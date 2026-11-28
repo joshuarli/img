@@ -79,7 +79,9 @@ Reproduce coverage with `scripts/bench run --tier scenario --base ca30d34`. For 
 
 Set libaom's `disable-trellis-quant` option to `2` for nonzero qindex at native speed 6. It retains final-pass trellis optimization while omitting it from the rate-distortion search. In five admitted macOS rounds at score 90 and Balanced, all 50 outputs verified. The candidate-to-current ratios were 0.910× [0.867, 0.947] for wall, 0.981× [0.924, 1.024] for peak RSS and 1.001× [1.000, 1.003] for bytes. The byte interval crossed the 1.002× budget. `photo-00.jpg` grew by 0.53%.
 
-Use `benchmarks/codecs/workflow.py` with `WORKFLOW_FORMATS=avif`, `WORKFLOW_SCORES=90` and the current verifier. The development inputs were `texture-original-00.jpg`, `photo-00.jpg`, `ui-text-original-01.jpg`, `texture-15.png` and `ui-text-07.png`. Check the size uncertainty on `photo-11.jpg`, `photo-26.jpg`, `texture-original-11.jpg`, `texture-original-18.png`, `ui-text-original-08.jpg`, `ui-text-23.png`, `synthetic-05.png` and `synthetic-17.png` from the frozen holdout manifest.
+The untimed macOS holdout preview yielded four passing pairs. Both executables refused the other four inputs. Candidate sizes changed by +4.17% on `synthetic-05.png` and +4.95% on `synthetic-17.png`. Across passing pairs, the byte ratio was 1.018× [0.992, 1.046]. The trial did not qualify against the byte budget, so the current trellis settings stay in use.
+
+Use `benchmarks/codecs/workflow.py` with `WORKFLOW_FORMATS=avif`, `WORKFLOW_SCORES=90` and the current verifier. The development inputs were `texture-original-00.jpg`, `photo-00.jpg`, `ui-text-original-01.jpg`, `texture-15.png` and `ui-text-07.png`. The frozen holdout was `photo-11.jpg`, `photo-26.jpg`, `texture-original-11.jpg`, `texture-original-18.png`, `ui-text-original-08.jpg`, `ui-text-23.png`, `synthetic-05.png` and `synthetic-17.png`.
 
 ## C7 native Linux mixed batch
 
