@@ -8,7 +8,7 @@ Optimize wall time (including successful batch throughput) and encoded output si
 
 ## Status
 
-- Vacation 2026-11-27: `.work/` deleted. Resume with "resume the roadmap"; no slice is in progress.
+- Vacation 2026-11-28: `.work/` deleted. Resume with "resume the roadmap"; no slice is in progress.
 - Last codec revision: `6df34a9`. CI at `7fc9d30` passed the Rust checks and tests on all three supported hosts but failed the Python benchmark evidence tests: noisy fake-program wall-time verdicts on macOS, and the build-overlap fixture on Linux. The Nov 28 metric-policy patch gives those tests deterministic resource samples, replaces the invalid BusyBox sleep alias with a compiled fixture, and makes process listing portable and checked. Its 22 harness tests pass on the local Linux host; each of the three formerly failing tests also passes 20/20 repeated runs. A green full-platform run is still required. WebP's last recorded green integration was `1057014`: 923 library tests, 373 lossless tests at 4096 cases, musl checks and independent pixel-exact decoding.
 - Rebuild before the first gate, in order:
   1. `mkdir -p .work/tmp && TMPDIR=$PWD/.work/tmp CARGO_BUILD_JOBS=4 scripts/bench build --base f0ceea6` — builds `target/dist/img`, `.work/wt/bench-base-f0ceea6aae09` and `.work/bench/bin/img-f0ceea6aae093ba50d747dca51737458257a2caf`.
