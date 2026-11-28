@@ -32,6 +32,18 @@ decode fixtures a workload needs, free disk and leftover benchmark processes; an
 problem stops the run before anything executes and names the fix. `--dry-run` prints
 the commands and writes nothing.
 
+The scored WebP example uses one Rayon thread by default. Set
+`IMG_BENCH_DEFAULT_THREADS=1` to let img use the available cores and pass
+`-mt` to cwebp. The JSON records the thread mode and available Rayon thread
+count in `threadMode` and `rayonThreads`. The cwebp record leaves its thread
+count unset when cwebp chooses it.
+
+Set `IMG_BENCH_PEAK_CHILD_RSS=1` to record `peakChildRssBytes` for each scored
+workflow. The field is the largest peak RSS among the encoder launches for
+that fixture and score. The launcher uses macOS `time -l` or GNU
+`time -f %M`. With the option enabled, reported wall time also includes the
+launcher.
+
 **Performance policy (2026-11-28).** Optimize wall time and output bytes at verified
 fidelity; successful throughput is the batch wall-time measure. New captures and
 reports omit total CPU time, and CPU use cannot fail acceptance. Peak RSS remains
