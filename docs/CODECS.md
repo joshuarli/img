@@ -75,9 +75,15 @@ The slowest passing current scored case was `texture-original-00.jpg` to AVIF, b
 
 Reproduce coverage with `scripts/bench run --tier scenario --base ca30d34`. For the profile, build img at the same dist optimization with stripping disabled and line-table debug info. Run `img optimize texture-original-00.jpg -o out.avif --format avif --score 90 --effort balanced --quiet` under the Instruments Time Profiler template, with host gates before and after. Export the `time-profile` table and group the target process's leaf frames by sample weight.
 
+### AVIF final-pass trellis experiment
+
+Set libaom's `disable-trellis-quant` option to `2` for nonzero qindex at native speed 6. It retains final-pass trellis optimization while omitting it from the rate-distortion search. In five admitted macOS rounds at score 90 and Balanced, all 50 outputs verified. The candidate-to-current ratios were 0.910× [0.867, 0.947] for wall, 0.981× [0.924, 1.024] for peak RSS and 1.001× [1.000, 1.003] for bytes. The byte interval crossed the 1.002× budget. `photo-00.jpg` grew by 0.53%.
+
+Use `benchmarks/codecs/workflow.py` with `WORKFLOW_FORMATS=avif`, `WORKFLOW_SCORES=90` and the current verifier. The development inputs were `texture-original-00.jpg`, `photo-00.jpg`, `ui-text-original-01.jpg`, `texture-15.png` and `ui-text-07.png`. Check the size uncertainty on `photo-11.jpg`, `photo-26.jpg`, `texture-original-11.jpg`, `texture-original-18.png`, `ui-text-original-08.jpg`, `ui-text-23.png`, `synthetic-05.png` and `synthetic-17.png` from the frozen holdout manifest.
+
 ## C7 native Linux mixed batch
 
-On Linux musl x86-64 (Ryzen 9 9950X), current img and `ca30d34` used the same 23 input hashes, a 2.66 GB image admission budget, four Rayon threads and CPU affinity to physical cores 0–3. Five paired rounds verified all 460 timed outputs. The load gate rejected 26 starts and discarded 22 attempted rounds.
+On Linux musl x86-64 (Ryzen 9 9950X), current img and `ca30d34` used the same 23 input hashes, a 2.66 GB image admission budget, four Rayon threads and CPU affinity to physical cores 0–3. Five paired rounds verified all 460 timed outputs. The load gate rejected 26 starts. Fifteen rounds failed the post-run load check and seven overlapped builds.
 
 | Jobs | Current img/s | Baseline img/s | Current peak RSS | Baseline peak RSS |
 | --- | ---: | ---: | ---: | ---: |
