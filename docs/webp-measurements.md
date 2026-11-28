@@ -34,3 +34,15 @@ To reproduce, build the dist binaries from `48dc91f` and from that revision with
 On the seven campaign inputs, img Balanced and cwebp 1.6.0 at methods 4 and 6 each produced a verified score at every quality from 0 through 100 in steps of five. All 441 outputs were byte-identical between the single-thread and default-thread configurations. Eleven of 21 input and target-score pairs had adjacent qualities that bracketed the score in all three tools. Across those pairs, the interpolated img byte ratios ranged from 0.962× to 1.295× against method 4 and from 0.993× to 1.295× against method 6. On `large.png` at score 80, the interpolated estimates were 21,068 bytes for img and 16,274 for both methods. This sweep established size and score. Wall and RSS require the paired replay of the bracketing encodes.
 
 Use `img convert --format webp --quality Q --effort balanced` and `cwebp -q Q -m M -exact -alpha_q 100 -metadata all`. Set `RAYON_NUM_THREADS=1` for the single-thread configuration. For the default configuration, unset it and pass `-mt` to cwebp. Score every result through `benchmarks/codecs/verify.rs`. Use the adjacent bracket and linear byte interpolation in `benchmarks/codecs/jpeg/matching.py` at scores 80, 90 and 95.
+
+## Lossless search removals
+
+The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
+
+| Change | Largest growth against current |
+| --- | ---: |
+| Remove sub-image optimal parsing, retaining greedy and literal alternatives | 0.026% on photopea-ui L9 |
+| Emit only sub-image literals | 0.212% on mm-logo-alpha L9 |
+| Retain merged histogram membership, omitting cross-entropy reassignment | 0.048% on camera L9 |
+
+Each variant met the 0.25% case cap and the named L9 cwebp gaps. Wall and peak RSS still determine whether any change is worth keeping. To reproduce, start from `d5670fd`. For the first two variants, change sub-image serialization in `codecs/webpkit/src/lossless/vp8l/encode.rs` while preserving the main image parse. For the third, track each original block's merge representative in both builders in `codecs/webpkit/src/lossless/vp8l/meta.rs` and use the surviving histograms directly. Encode RGBA8 through Webpkit with the explicit lossless effort level and empty metadata, and use `cwebp -z N -exact` at the same level.
