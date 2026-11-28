@@ -11,3 +11,14 @@ In the newest capture containing both tools, five-run serial workflow medians we
 Several searches were rejected on the measured configurations: a trellis inner-loop micro-hoist was slower in all five paired rounds; an all-literal meta-Huffman shot saved 38 bytes on coins L6 while costing 5–11% wall on other inputs; transform-spec hashing found 20 distinct pixel streams among 20 mm-logo-alpha specs. These results do not rule out other changes.
 
 At revision `ddb143b`, 373 lossless library tests passed with 4096 proptest cases, and independent dwebp decoding of L6 chelsea, text and coins matched source RGBA pixels. Native Linux timing was not measured.
+
+## Current encoder profiles
+
+Instruments Time Profiler sampled the symbolized dist encoder on an Apple M1 Max with one Rayon thread. Both profiles passed the host load gate before and after capture. The harness decoded the PNG once, packed RGBA8 samples, encoded once to save the output, then repeated the same encode for at least eight seconds. To reproduce, keep dist optimization and disable stripping, enable line-table debug info, and record the process with the Time Profiler template. For L1 use `Encoder::lossless().effort(Effort::level(1))`. For q90 use `Encoder::lossy().effort(Effort::AUTO).quality(90)`. Both use empty metadata.
+
+| Input and mode | Target-process samples | Leading self-time shares |
+| --- | ---: | --- |
+| mm-logo-alpha, codec L1 | 54,823 | `find_candidates` 42.2%, cross-color transform leaf frames 17.4% |
+| coffee, direct lossy q90 | 8,129 | `trellis_quantize_block` 19.9%, `block_token_cost` 10.4%, `bit_cost` 6.7% |
+
+Independent dwebp decoding of the 24,720-byte L1 output reproduced the source samples, including hidden RGB. Coffee produced 59,772 bytes at SSIMULACRA2 81.94. The shares use sample weights for the leaf frame of the target process. The profile covers the first encode and one repeat for L1, and the first encode and 98 repeats for q90.
