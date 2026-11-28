@@ -69,4 +69,15 @@ Single-thread L1 timing kept five paired rounds per fixture on the M1 Max. Every
 | Merged histogram membership / current | 0.992 [0.985, 0.999] | 0.964 [0.937, 0.988] |
 | Current / cwebp `-z1` | 110.85 [65.56, 200.98] | 5.17 [4.72, 5.74] |
 
-The direct L1 current-to-cwebp byte ratio was 0.824× [0.600, 0.985]. The direct wall interval includes process startup, PNG input preparation and writing the WebP output. Higher-effort timing is in progress.
+The direct L1 current-to-cwebp byte ratio was 0.824× [0.600, 0.985]. The direct wall interval includes process startup, PNG input preparation and writing the WebP output.
+
+The same seven-fixture protocol at L6 retained all five rounds per fixture and discarded three attempts that overlapped Cargo builds.
+
+| Comparison | Wall ratio | Peak RSS ratio |
+| --- | ---: | ---: |
+| Greedy sub-image and literals / current | 0.984 [0.976, 0.992] | 1.000 [0.992, 1.009] |
+| Sub-image literals only / current | 0.978 [0.969, 0.987] | 0.998 [0.990, 1.007] |
+| Merged histogram membership / current | 0.993 [0.988, 0.999] | 0.975 [0.964, 0.988] |
+| Current / cwebp `-z6` | 138.04 [58.41, 340.76] | 4.65 [3.64, 5.77] |
+
+The direct L6 current-to-cwebp byte ratio was 0.956× [0.861, 1.019]. L9 timing is in progress.
