@@ -17,7 +17,11 @@ mod direct {
 
     pub fn turbo(data: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> {
         let (width, height, gray) = header(data)?;
-        Ok(libjpeg_turbo_sys::decode(data, width, height, gray, usize::MAX >> 1)?)
+        libjpeg_turbo_sys::decode(data, width, height, gray, usize::MAX >> 1, &|| false)
+            .map_err(|failure| match failure {
+                libjpeg_turbo_sys::Failure::Invalid(message) => message.into(),
+                libjpeg_turbo_sys::Failure::Cancelled => "unexpected JPEG decode cancellation".into(),
+            })
     }
 
     pub fn jpegli(data: &[u8]) -> Result<usize, Box<dyn Error>> {

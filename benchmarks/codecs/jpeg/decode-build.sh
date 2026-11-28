@@ -6,9 +6,13 @@ scratch=${JPEG_SCRATCH:-$root/.work/tmp/jpeg-candidates}
 decode_loop() {
   name=$1 img=$2 features=$3
   mkdir -p "$scratch/$name"
-  turbo= direct_turbo=
+  turbo= direct_turbo= img_features=
   patches=$(awk -v img="$img" '/^\[/ { on = ($0 == "[patch.crates-io]"); next } on && NF { sub(/path = "/, "path = \"" img "/"); print }' "$img/Cargo.toml")
-  if [ -n "$features" ]; then turbo="libjpeg-turbo-sys = { path = \"$img/codecs/libjpeg-turbo-sys\", optional = true }" direct_turbo=', "dep:libjpeg-turbo-sys"'; fi
+  if [ -n "$features" ]; then
+    turbo="libjpeg-turbo-sys = { path = \"$img/codecs/libjpeg-turbo-sys\", optional = true }"
+    direct_turbo=', "dep:libjpeg-turbo-sys"'
+    img_features=', features = ["native-codecs"]'
+  fi
   cat > "$scratch/$name/Cargo.toml" <<EOF4
 [package]
 name = "jpeg-decode-loop"
@@ -21,7 +25,7 @@ path = "$root/benchmarks/codecs/jpeg/decode-loop.rs"
 [features]
 direct = ["dep:zune-jpeg", "dep:zune-core", "dep:zenjpeg", "dep:enough"$direct_turbo]
 [dependencies]
-img = { path = "$img", default-features = false }
+img = { path = "$img", default-features = false$img_features }
 zune-jpeg = { version = "=0.5.15", optional = true }
 zune-core = { version = "=0.5.1", optional = true }
 zenjpeg = { version = "=0.8.4", optional = true }
