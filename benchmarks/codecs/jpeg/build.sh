@@ -9,12 +9,22 @@ mkdir -p "$scratch"
 [ "$(git -C "$scratch/libjpeg-turbo" rev-parse HEAD)" = 7723f50f3f66b9da74376e6d8badb6162464212c ]
 [ "$(git -C "$scratch/mozjpeg" rev-parse HEAD)" = 6c9f0897afa1c2738d7222a0a9ab49e8b536a267 ]
 [ "$(git -C "$scratch/libjxl" rev-parse HEAD)" = 794a5dcf0d54f9f0b20d288a12e87afb91d20dfc ]
-cmake -S "$scratch/libjpeg-turbo" -B "$scratch/turbo-build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_SHARED=OFF
+cmake -S "$scratch/libjpeg-turbo" -B "$scratch/turbo-build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_SHARED=OFF -DCMAKE_INSTALL_LIBDIR=lib
 cmake --build "$scratch/turbo-build" -j4
 cmake --install "$scratch/turbo-build" --prefix "$scratch/turbo-install"
 cmake -S "$scratch/libjxl" -B "$scratch/jxl-build" -G Ninja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DJPEGXL_ENABLE_BENCHMARK=OFF -DJPEGXL_ENABLE_EXAMPLES=OFF -DJPEGXL_ENABLE_MANPAGES=OFF -DJPEGXL_ENABLE_DOXYGEN=OFF -DJPEGXL_ENABLE_OPENEXR=OFF -DJPEGXL_ENABLE_SJPEG=OFF -DJPEGXL_BUNDLE_LIBPNG=ON -DBUILD_SHARED_LIBS=OFF -DCMAKE_DISABLE_FIND_PACKAGE_GIF=ON -DJPEG_LIBRARY="$scratch/turbo-install/lib/libjpeg.a" -DJPEG_INCLUDE_DIR="$scratch/turbo-install/include" '-DCMAKE_C_FLAGS=-include math.h' -DCMAKE_CXX_FLAGS="-I$scratch/jxl-build/third_party/libpng"
-cmake --build "$scratch/jxl-build" --target cjpegli djpegli -j4
-cmake -S "$scratch/mozjpeg" -B "$scratch/moz-local" -G Ninja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DENABLE_SHARED=OFF -DPNG_PNG_INCLUDE_DIR="$scratch/libjxl/third_party/libpng" -DZLIB_INCLUDE_DIR="$scratch/libjxl/third_party/zlib" -DCMAKE_LIBRARY_PATH="$scratch/jxl-build/third_party/libpng;$scratch/jxl-build/third_party/zlib" -DCMAKE_C_FLAGS="-I$scratch/jxl-build/third_party/libpng -I$scratch/jxl-build/third_party/zlib"
+if [ "${DECODE_ONLY:-0}" = 1 ]; then
+  cmake --build "$scratch/jxl-build" --target jpegli-static hwy -j4
+  set -- -DPNG_SUPPORTED=OFF
+else
+  cmake --build "$scratch/jxl-build" --target cjpegli djpegli -j4
+  set -- -DPNG_SUPPORTED=ON \
+    "-DPNG_PNG_INCLUDE_DIR=$scratch/libjxl/third_party/libpng" \
+    "-DZLIB_INCLUDE_DIR=$scratch/libjxl/third_party/zlib" \
+    "-DCMAKE_LIBRARY_PATH=$scratch/jxl-build/third_party/libpng;$scratch/jxl-build/third_party/zlib" \
+    "-DCMAKE_C_FLAGS=-I$scratch/jxl-build/third_party/libpng -I$scratch/jxl-build/third_party/zlib"
+fi
+cmake -S "$scratch/mozjpeg" -B "$scratch/moz-local" -G Ninja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DENABLE_SHARED=OFF "$@"
 cmake --build "$scratch/moz-local" -j4
 [ "${DECODE_ONLY:-0}" = 1 ] && exit 0
 mkdir -p "$scratch/decode"

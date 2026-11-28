@@ -47,7 +47,6 @@ fn main() {
     cc::Build::new().cpp(true).std("c++17").opt_level(3).include("$scratch/libjxl").include("$scratch/jxl-build/lib/include/jpegli").include("$scratch/jxl-build/lib/include").file("$root/benchmarks/codecs/jpeg/decode-jpegli.cc").compile("decodejpegli");
     for d in ["$scratch/jxl-build/lib", "$scratch/jxl-build/third_party/highway"] { println!("cargo:rustc-link-search=native={d}"); }
     for l in ["jpegli-static", "hwy"] { println!("cargo:rustc-link-lib=static={l}"); }
-    println!("cargo:rustc-link-lib=c++");
 }
 EOF5
   cp "$img/Cargo.lock" "$scratch/$name/Cargo.lock"
