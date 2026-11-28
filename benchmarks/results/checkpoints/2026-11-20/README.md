@@ -16,9 +16,9 @@ The only competitor in this checkpoint is B. Settings: scored workflows at score
 ## Reproduce
 
 ```
-scripts/bench build --base f0ceea6
-scripts/bench run --tier scenario --base f0ceea6
-scripts/bench run --tier scenario --base f0ceea6 --split holdout --skip jpeg-decode
+scripts/bench build --base ca30d34
+scripts/bench run --tier scenario --base ca30d34
+scripts/bench run --tier scenario --base ca30d34 --split holdout --skip jpeg-decode
 ```
 
 The JPEG decode fixtures come from development images, so holdout skips them.

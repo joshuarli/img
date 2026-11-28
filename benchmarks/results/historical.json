@@ -4,7 +4,7 @@
   "decoderChange": "7b2ba88 moved JPEG decoding from zune-jpeg to libjpeg-turbo, changing decoded JPEG source samples",
   "verifier": "zune-jpeg JPEG decode at each record's own revision",
   "status": "historical, unreplayed: JPEG-source records are checked for source and output identity and size only; all other records still replay",
-  "replay": "git worktree add .work/wt/verify-historical 7b2ba88^ && cd .work/wt/verify-historical && cargo test --locked --all-features --test benchmark_verify (not yet exercised)",
+  "replay": "Use the original history backup for pre-decoder checkouts that require archived outputs. Create the worktree at 7b2ba88^ in that backup and run cargo test --locked --all-features --test benchmark_verify (not yet exercised).",
   "documents": [
    "timed-2026-11-14.json",
    "timed-2026-11-15.json",
@@ -43,11 +43,12 @@
   ]
  },
  "missingArtifacts": {
-  "reason": "668bb86 (WebP lane) saved these captures without committing their 81 output files; their records are kept as measured but cannot be replayed",
+  "reason": "668bb86 (WebP lane) saved these captures without committing their 81 output files; their records are kept as measured but cannot be replayed. The history trim also moved surviving outputs exclusive to the two archived validation captures into the original history backup. The records and source fixtures stay here. A checkout of the original master at 73aaaa62e93178a4595c8c656def6edf65cebdeb restores the saved outputs.",
   "documents": [
    "timed-validation-l1meta.json",
    "untimed-dev-l1meta.json",
-   "untimed-validation-l1meta.json"
+   "untimed-validation-l1meta.json",
+   "untimed-validation-2026-11-15.json"
   ]
  },
  "overwrittenArtifacts": {
