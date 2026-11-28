@@ -22,3 +22,9 @@ Instruments Time Profiler sampled the symbolized dist encoder on an Apple M1 Max
 | coffee, direct lossy q90 | 8,129 | `trellis_quantize_block` 19.9%, `block_token_cost` 10.4%, `bit_cost` 6.7% |
 
 Independent dwebp decoding of the 24,720-byte L1 output reproduced the source samples, including hidden RGB. Coffee produced 59,772 bytes at SSIMULACRA2 81.94. The shares use sample weights for the leaf frame of the target process. The profile covers the first encode and one repeat for L1, and the first encode and 98 repeats for q90.
+
+## Cross-color residual experiment
+
+On an Apple M1 Max, five admitted paired rounds of the Fast lossless WebP workflow produced 35 byte-identical pairs. All 70 outputs passed independent fidelity checks. One attempt was discarded for an overlapping Cargo build. The candidate-to-baseline ratios were 1.058 [1.045, 1.072] for wall time, 0.998 [0.994, 1.001] for peak RSS and 1.000 for output bytes. On mm-logo-alpha, the candidate was at least 6.3% slower in each paired round. The baseline implementation remains in use.
+
+To reproduce, build the dist binaries from `48dc91f` and from that revision with `residual_magnitude` in `codecs/webpkit/src/lossless/transform/cross_color.rs` evaluating `u32::from(i8::from_ne_bytes([byte]).unsigned_abs())` for its input byte. Run `benchmarks/codecs/workflow.py` in Fast lossless WebP mode on `coffee.png`, `large.png`, `grass.png`, `camera.png`, `chelsea.png`, `mm-logo-alpha.png` and `photopea-ui.png` under `benchmarks/corpus` with both binaries, five kept rounds and one Rayon thread.
