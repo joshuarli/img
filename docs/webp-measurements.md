@@ -35,6 +35,19 @@ On the seven campaign inputs, img Balanced and cwebp 1.6.0 at methods 4 and 6 ea
 
 Use `img convert --format webp --quality Q --effort balanced` and `cwebp -q Q -m M -exact -alpha_q 100 -metadata all`. Set `RAYON_NUM_THREADS=1` for the single-thread configuration. For the default configuration, unset it and pass `-mt` to cwebp. Score every result through `benchmarks/codecs/verify.rs`. Use the adjacent bracket and linear byte interpolation in `benchmarks/codecs/jpeg/matching.py` at scores 80, 90 and 95.
 
+### Matched direct lossy timing on Linux
+
+On native Linux musl x86-64 (Ryzen 9 9950X, CPU affinity to four physical cores), 11 of 21 input and target pairs bracketed the target in all three tools. Those brackets retained five interleaved rounds per fixture in both thread configurations. All timed files matched the hashes of the scored sweep files. There were 141 rejected or deferred single-thread attempts and two default-thread attempts.
+
+| Threads | cwebp method | img / cwebp wall | img / cwebp peak RSS | img / cwebp bytes |
+| --- | ---: | ---: | ---: | ---: |
+| One | 4 | 5.762× | 2.913× | 1.063× |
+| One | 6 | 2.323× | 2.960× | 1.087× |
+| Default | 4 | 3.019× | 2.915× | 1.063× |
+| Default | 6 | 1.180× | 2.935× | 1.087× |
+
+The table gives geometric means over matched input and score pairs. Wall uses the median of five linearly interpolated bracket measurements. Peak RSS uses the greater of the two bracket medians from three fresh encoder launches under `/usr/bin/time -f %M`. The latter avoids charging the benchmark runner's inherited RSS to short-lived encoders. Under default threading at score 80, img was 0.793× method 6 wall on photopea-ui and 6.954× on mm-logo-alpha.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
