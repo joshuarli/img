@@ -39,15 +39,13 @@ win ships even while its stretch target is open.
 **Evidence levels** used below: *implemented*; *directional* (ungated, one round, or
 few cases); *qualified on dev* (gated, repeated paired rounds on development data:
 at least 5 for workflows, 9 for decoders); *qualified on holdout*; *qualified per
-native platform*. Everything below is macOS ARM64 unless stated; nothing is
-qualified on native Linux.
+native platform*. Results use macOS ARM64 unless a platform is specified.
 
 ## Scoreboard
 
-R is the strongest current qualifying reference for the row; B is `f0ceea6`.
-All timings are macOS ARM64 (Apple M1), gated by `perf-gate-ready`. Linux
-ARM64 and x86-64 performance is **unmeasured** (no native hardware; emulated
-runs establish compatibility only).
+R is the strongest current qualifying reference for the row and B is `f0ceea6`.
+The scoreboard uses gated macOS ARM64 measurements. The C7 checkpoint below
+adds gated native Linux x86-64 mixed-batch measurements.
 
 | Objective | Measured target | Result |
 | --- | --- | --- |
@@ -76,6 +74,19 @@ JPEG decode completed nine single-threaded rounds on 136 fixtures with no discar
 The slowest passing current scored case was `texture-original-00.jpg` to AVIF, balanced, score 90, at a median 20.07 s. The admitted Time Profiler trace of that command captured 58,447 target-process samples. The leading leaf frames were `av1_optimize_txb` (17.9%) and `av1_quantize_fp_facade` (11.0%). The profiled output matched the 2,142,416-byte timed output byte for byte and independently scored 90.0645. This points to libaom transform-block quantization as the next AVIF encode target.
 
 Reproduce coverage with `scripts/bench run --tier scenario --base ca30d34`. For the profile, build img at the same dist optimization with stripping disabled and line-table debug info. Run `img optimize texture-original-00.jpg -o out.avif --format avif --score 90 --effort balanced --quiet` under the Instruments Time Profiler template, with host gates before and after. Export the `time-profile` table and group the target process's leaf frames by sample weight.
+
+## C7 native Linux mixed batch
+
+On Linux musl x86-64 (Ryzen 9 9950X), current img and `ca30d34` used the same 23 input hashes, a 2.66 GB image admission budget, four Rayon threads and CPU affinity to physical cores 0–3. Five paired rounds verified all 460 timed outputs. The load gate rejected 26 starts and discarded 22 attempted rounds.
+
+| Jobs | Current img/s | Baseline img/s | Current peak RSS | Baseline peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1.03 | 0.27 | 693 MiB | 1,436 MiB |
+| 4 | 2.01 | 0.60 | 1,451 MiB | 3,160 MiB |
+
+Current produced 9,703,993 bytes per batch and the baseline produced 9,831,486. Across the two job counts, the current-to-baseline ratios were 0.281× [0.264, 0.298] for wall time per image and 0.470× [0.459, 0.482] for peak RSS. The wider 27-input coverage run verified all 27 current outputs and all 23 that the baseline produced.
+
+Use the frozen Mac shared input hashes, including the Mac-generated `texture-27.avif`. Set `BATCH_VERIFIER` to the current shared verifier and run `benchmarks/codecs/batch.py` in `keep90` mode for five paired rounds at jobs 1 and 4. Pin four physical CPUs with `taskset` and set `IMG_MEMORY_BUDGET=2660000000` and `RAYON_NUM_THREADS=4`.
 
 ## Archived integration checkpoint — 2026-11-22
 
