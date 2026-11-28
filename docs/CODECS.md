@@ -96,6 +96,8 @@ Current produced 9,703,993 bytes per batch and the baseline produced 9,831,486. 
 
 Use the frozen Mac shared input hashes, including the Mac-generated `texture-27.avif`. Set `BATCH_VERIFIER` to the current shared verifier and run `benchmarks/codecs/batch.py` in `keep90` mode for five paired rounds at jobs 1 and 4. Pin four physical CPUs with `taskset` and set `IMG_MEMORY_BUDGET=2660000000` and `RAYON_NUM_THREADS=4`.
 
+Native JPEG decode retained nine single-threaded rounds per class on 136 fixtures. After a host reboot interrupted the first run, each fixture class ran under the same load gate and retained its own capture. The final run had 99 load deferrals or discards. Current-to-baseline wall ranged from 0.731× [0.718, 0.744] for baseline 4:2:0 to 1.073× [1.033, 1.118] for balanced img output. The largest class RSS ratio was 2.109× for grayscale. Decode timing has no scenario budget. Reproduce with `benchmarks/codecs/decode-prepare jpeg`, then pass each class manifest to `benchmarks/codecs/jpeg/decode-qualify.py` with both img harnesses and nine rounds.
+
 ## Archived integration checkpoint — 2026-11-22
 
 The pushed scratch archive contains follow-up measurements of frozen candidate
