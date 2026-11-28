@@ -3286,7 +3286,7 @@ mod tests {
     #[test]
     fn serial_and_parallel_evaluation_agree() {
         use super::{
-            CrossColorCache, PixelSource, PlaneCache, build_best_tasks, encode_best,
+            CrossColorCache, PixelSource, PlaneCache, SpecScores, build_best_tasks, encode_best,
             estimate_specs_scored, estimate_task, evaluate_best_tasks, final_keep, keep_smallest,
             provisional_keep, reduce_task_minima, run_best_task, schedule,
         };
@@ -3720,8 +3720,8 @@ mod tests {
 #[cfg(test)]
 mod proptests {
     use super::{
-        BestTask, CrossColorCache, PixelSource, PlaneCache, RefModel, StreamSwitches,
-        TransformPlan, best_cache_bits, emit_stream, emit_stream_meta, encode, encode_best,
+        BestTask, CrossColorCache, PixelSource, PlaneCache, RefModel, TransformPlan, best_cache_bits,
+        emit_stream, emit_stream_meta, encode, encode_best,
         encode_best_at, encode_with, floor_streams, meta_shot, parse_lz77, run_best_task, schedule,
         search_lz77_variant, task_specs,
     };
