@@ -67,6 +67,8 @@ The scenario run on an Apple M1 Max used current img and baseline `ca30d34`. PNG
 
 The exact PNG batch passed with three retained rounds. The JPEG score-90 batch did not establish comparable throughput across all 55 attempted inputs. The current search returned `input.score` on `synthetic-19.png`, which the baseline verified at 90.0538. Conversely, the current outputs on `grayscale-22.png` and `texture-16.png` verified while the baseline outputs scored 89.9930 and 89.9299.
 
+On the frozen `synthetic-19.png`, current `convert --format jpeg --score 90 --effort balanced` produced 114,571 bytes at an independently verified score of 90.0519. That is 123 bytes larger than the source, so the same search under `optimize`, which requires a smaller output, exited 3 without publishing a file. The baseline's passing output was 114,014 bytes.
+
 The repeat on the 29 inputs that verified in every full-set sample retained three paired rounds. Two rounds overlapped builds and seven attempts were deferred at the load gate. All 348 outputs verified. At `-j 1`, current and baseline delivered 16.17 and 13.25 img/s. At `-j 4`, they delivered 52.07 and 43.04 img/s with peak RSS of 64 and 120 MiB. Output totals were 2,719,463 and 2,753,274 bytes. Reproduce the input set by intersecting the `succeeded` lists from every sample of the scenario's `batch/jpeg90.json`, then rerun `benchmarks/codecs/batch.py` in `jpeg90` mode on that frozen set at both job counts.
 
 JPEG decode completed nine single-threaded rounds on 136 fixtures with no discards. The current-to-baseline wall ratio by class ranged from 0.715× for baseline 4:2:0 to 0.938× for Turbo progressive 4:2:0. The largest per-file peak RSS ratio was 1.280× on a balanced img fixture. This scenario has no decoder budget.
