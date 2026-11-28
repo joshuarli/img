@@ -1,6 +1,6 @@
 use std::{fs, sync::{Arc, atomic::{AtomicBool, Ordering::Relaxed}}};
 use img::still::StillImage;
-use jpegli_sys::{Color, Encoder, Scans};
+use jpegli_sys::{Color, Encoder, Quantization, Scans};
 
 fn footprint() -> u64 {
     let mut info: libc::rusage_info_v4 = unsafe { std::mem::zeroed() };
@@ -19,7 +19,7 @@ fn main() {
     let base = footprint();
     let done = Arc::new(AtomicBool::new(false));
     let sampler = { let done = done.clone(); std::thread::spawn(move || { let mut peak = 0; while !done.load(Relaxed) { peak = peak.max(footprint()); std::thread::sleep(std::time::Duration::from_millis(1)); } peak }) };
-    let mut encoder = Encoder::new(w, h, color, scans, quality, usize::MAX >> 1, 1 << 30).unwrap();
+    let mut encoder = Encoder::new(w, h, color, scans, quality, Quantization::Standard, usize::MAX >> 1, 1 << 30).unwrap();
     encoder.rows(&samples, h).unwrap();
     let out = encoder.finish().unwrap();
     done.store(true, Relaxed);
