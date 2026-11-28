@@ -70,8 +70,8 @@ for (config, stage, detail), count in sorted(counts.items()):
 threads = {'aom-s6-t4': 4}
 for group in groups:
     print(f'\n### {group} timing\n')
-    print('| Role | Configuration | Threads | Wall ms | Wall range ms | User CPU ms | RSS MiB |')
-    print('| --- | --- | ---: | ---: | ---: | ---: | ---: |')
+    print('| Role | Configuration | Threads | Wall ms | Wall range ms | RSS MiB |')
+    print('| --- | --- | ---: | ---: | ---: | ---: |')
     for role, candidates in [('encode', timing_configs), ('decode', ['dav1d', 'rav1d', 'rav1d-asm', 'zen'])]:
         all_samples = collections.defaultdict(list)
         for r in timing:
@@ -86,7 +86,6 @@ for group in groups:
                 summaries[key] = {'wall_ms': statistics.median(r['wall_ms'] for r in samples),
                                   'low': min(r['wall_ms'] for r in samples),
                                   'high': max(r['wall_ms'] for r in samples),
-                                  'cpu_ms': statistics.median(r['cpu_ms'] for r in samples),
                                   'rss_bytes': statistics.median(r['rss_bytes'] for r in samples)}
                 continue
             by_quality = collections.defaultdict(list)
@@ -106,7 +105,6 @@ for group in groups:
             summaries[key] = {'wall_ms': blend(statistics.median, 'wall_ms'),
                               'low': blend(min, 'wall_ms'),
                               'high': blend(max, 'wall_ms'),
-                              'cpu_ms': blend(statistics.median, 'cpu_ms'),
                               'rss_bytes': max(statistics.median(r['rss_bytes'] for r in s) for s in (lo, hi))}
         common = {image for image in images if all((config, image) in summaries for config in candidates)}
         if role == 'encode' and not any((config, image) in summaries for config in candidates for image in images):
@@ -115,11 +113,11 @@ for group in groups:
             selected = sorted(common) if role == 'decode' else [image for image in sorted(images) if (config, image) in summaries]
             complete = [summaries[config, image] for image in selected]
             if not complete:
-                values = [timing_status] * 4 if not timing else ['unavailable'] * 4
+                values = [timing_status] * 3 if not timing else ['unavailable'] * 3
             else:
                 means = [statistics.mean(s[key] for s in complete) / scale
-                         for key, scale in [('wall_ms', 1), ('cpu_ms', 1), ('rss_bytes', 1048576)]]
+                         for key, scale in [('wall_ms', 1), ('rss_bytes', 1048576)]]
                 low = statistics.mean(s['low'] for s in complete)
                 high = statistics.mean(s['high'] for s in complete)
-                values = [f'{means[0]:.2f} ({len(complete)})', f'{low:.2f}–{high:.2f}', f'{means[1]:.2f}', f'{means[2]:.2f}']
+                values = [f'{means[0]:.2f} ({len(complete)})', f'{low:.2f}–{high:.2f}', f'{means[1]:.2f}']
             print('| ' + ' | '.join([role, config, str(threads.get(config, 1))] + values) + ' |')

@@ -3,11 +3,17 @@
 ## Context
 
 **Goal:** a permissively licensed JPEG/PNG/AVIF stack with reproducible
-leadership in encode and decode speed, complete CLI workflows, batch
-throughput and memory, against current, competently configured competitors.
-Fidelity, compression efficiency, metadata/color, precision, exact alpha,
-limits and publication behavior are constraints, not trade goods. No copyleft
+leadership in encode/decode and complete CLI wall time, successful batch
+throughput, and output size against current, competently configured competitors.
+Fidelity, metadata/color, precision, exact alpha, memory limits and publication
+behavior remain constraints. No copyleft
 enters production; WebP is a separate campaign ([roadmap.md#campaign-webp-hillclimb](roadmap.md#campaign-webp-hillclimb)).
+
+**Metric policy (2026-11-28).** Total CPU time is removed from current reports,
+targets and acceptance gates. Parallel work may use more CPU to finish sooner.
+Peak RSS remains a resource constraint; architecture, thread/core settings, load
+gates and profiling remain relevant to reproducibility. Historical raw captures
+are unchanged, and their CPU fields and CPU-only rejections do not steer new work.
 
 **Baselines.** B is img at `f0ceea6` (frozen starting point). Historical Zen is
 rimage `5424df8` (zenjpeg 0.8.4, zenpng 0.1.4, zenavif 0.1.6; AGPL, benchmark
@@ -45,15 +51,48 @@ runs establish compatibility only).
 
 | Objective | Measured target | Result |
 | --- | --- | --- |
-| Direct JPEG encode | ≤ 0.80× R wall, no more CPU/RSS | **Measured** (CLI `convert --quality 90`, 23 prepared inputs, 3 gated rounds, `c5de9b1`, 2026-11-20). vs MozJPEG 4.1.5 `cjpeg -quality 90`: fast 0.36× wall, 0.23× CPU; balanced 0.42× wall, 0.29× CPU — wall/CPU met, RSS 2.3× (small inputs, where img's fixed footprint dominates). vs cjpegli (libjxl v0.11.1, the same encoder library img vendors): 1.5–1.7× wall and 1.0–1.25× CPU on these 0.2–1 MP inputs, equal wall (0.27 s) on a 7.4 MP photo; its q90 scores 82.6 against img's 84.5, so byte gaps are setting differences. Peak footprint on the 7.4 MP photo is 111 MiB against cjpegli's 99 MiB, down from 602 MiB before direct quality stopped scoring and 160 MiB before opacity checks stopped expanding the image. The remainder is the 13 MB input buffer the caller owns. Adoption met (img wraps the same encoder library). Standalone google/jpegli `c7d342c` (current main, no release tag), 12 dev inputs, 3 gated rounds, matched-score interpolation on the 3–6 inputs where every tool brackets the score (directional): img balanced 0.97–1.01× its bytes at 1.10–1.42× wall and 0.92–1.06× CPU; img fast 1.04–1.08× bytes at 0.79–0.83× CPU ([run](../benchmarks/results/codecs/jpeg/standalone-jpegli-c7d342c-2026-11-20.json)). Stretch open; no tuning experiment against it has been run |
-| Direct AVIF encode | ≤ 0.80× R wall | Historical only: speed 8 0.09×, speed 6 0.26× Zen Best, single-threaded. Images of 512×512 and up now encode with four libaom row threads (0.49× wall, 1.04× CPU at matched score), and direct quality reaches all 256 qindex values |
-| Exact PNG encode | ≥ 20% less wall and CPU than R at the frozen envelope | **Measured** (CLI, 5 rounds). Large images (2–7 MP): wall 0.94/0.44/0.33× Zen at fast/balanced/best with 0.95–0.97× its bytes. Small images 0.84–1.01× Zen wall. CPU 1.0–1.4× Zen on small and 1.2–2.1× on large images — open (filter trials and libdeflate work; the efficiency cores inflate CPU of parallel chunks). Fixed 2026-11-20: filtered data a few bytes past a 1 MiB chunk boundary (e.g. RGB8 2144×326) failed to encode at every effort |
+| Direct JPEG encode | ≤ 0.80× R wall within the memory budget | **Measured** (CLI `convert --quality 90`, 23 prepared inputs, 3 gated rounds, `c5de9b1`, 2026-11-20). vs MozJPEG 4.1.5 `cjpeg -quality 90`: fast 0.36× wall; balanced 0.42× wall — wall met, RSS 2.3× (small inputs, where img's fixed footprint dominates). vs cjpegli (libjxl v0.11.1, the same encoder library img vendors): 1.5–1.7× wall on these 0.2–1 MP inputs, equal wall (0.27 s) on a 7.4 MP photo; its q90 scores 82.6 against img's 84.5, so byte gaps are setting differences. Peak footprint on the 7.4 MP photo is 111 MiB against cjpegli's 99 MiB, down from 602 MiB before direct quality stopped scoring and 160 MiB before opacity checks stopped expanding the image. The remainder is the 13 MB input buffer the caller owns. Adoption met (img wraps the same encoder library). Standalone google/jpegli `c7d342c` (current main, no release tag), 12 dev inputs, 3 gated rounds, matched-score interpolation on the 3–6 inputs where every tool brackets the score (directional): img balanced 0.97–1.01× its bytes at 1.10–1.42× wall; img fast 1.04–1.08× bytes ([run](../benchmarks/results/codecs/jpeg/standalone-jpegli-c7d342c-2026-11-20.json)). Stretch open; no tuning experiment against it has been run |
+| Direct AVIF encode | ≤ 0.80× R wall | Historical only: speed 8 0.09×, speed 6 0.26× Zen Best, single-threaded. Images of 512×512 and up now encode with four libaom row threads (0.49× wall at matched score), and direct quality reaches all 256 qindex values |
+| Exact PNG encode | ≥ 20% less wall than R at the frozen size envelope | **Measured** (CLI, 5 rounds). Large images (2–7 MP): wall 0.94/0.44/0.33× Zen at fast/balanced/best with 0.95–0.97× its bytes. Small images 0.84–1.01× Zen wall. The wall target remains open for Fast and small images; increased total CPU use is not a deficit under the current policy. Fixed 2026-11-20: filtered data a few bytes past a 1 MiB chunk boundary (e.g. RGB8 2144×326) failed to encode at every effort |
 | JPEG decode | ≤ 0.80× R, RSS ≤ R | **Measured.** vs Zen 0.31–0.88× by class; vs R (stock libjpeg-turbo 3.2.1 or patched zune) 0.90× on jpegli progressive, 0.95× on other progressive, 1.00× on baseline — adoption met, stretch open |
 | PNG decode | ≤ 0.80× R | **Measured** ([png-decode.md](codecs/png-decode.md), 137 exact fixtures, 9 gated rounds). png 0.18.1 is the fastest exact permissive decoder, so it is R: libpng 1.6.59 1.41×, libspng 0.7.4 2.04×, zune-png disqualified (16-bit tRNS alpha). img's decoder vs Zen 0.56× time [0.52, 0.59], worst file 0.94×, at 0.83× RSS. Adoption met; stretch needs decoder work beyond png itself |
 | AVIF decode | Adoption: ≤ 1.05× upstream dav1d; stretch ≤ 0.80× | **Adoption qualified on dev** (31 fixtures, 9 gated rounds, 0 discarded, 2026-11-20, [report](../benchmarks/results/codecs/avif/decode-report-2026-11-20-dav1d.txt)). img now decodes with vendored dav1d 1.5.4 ([integration](codecs/dav1d-integration.md)); RGB is byte-identical to the former rav1d path and raw planes to upstream meson dav1d on 31/31. AVIF→RGB img / (libavif + dav1d + yuv) 0.992–0.995× time; RSS 1.09–1.10× on large images, 1.24–1.29× on small ones (img's larger binary). img vs its own rav1d build (`e7f01ac`): 0.904–0.907× time, 0.96× RSS. img/Zen 0.14–0.19×. Stretch open |
-| Scored workflow | ≤ 0.75× B, ≤ 0.80× R | **B milestone met on the change tier** (`scripts/bench run --only workflow-scored --base f0ceea6`, 1 gated round, 5 dev files, score 90, balanced, `cb8be1a`): wall 0.57× [0.43, 0.73], CPU 0.54×, peak RSS 0.76×, bytes 0.999×; by format AVIF 0.48×, PNG 0.48×, JPEG 0.83× wall. Full-resolution AVIF against `01c2300`: 7.4 MP at score 90 in 17.3 s instead of 97.9 s with 8% fewer bytes ([AVIF.md](AVIF.md)). ICC-tagged JPEG scoring is 2.5–3.9× faster after converting straight to linear sRGB. R (Zen, rebuilt `5424df8`, 1 gated round, 7 inputs × JPEG/PNG/AVIF × 80/90/95, balanced, 2026-11-20): **met** on the 21 cases Zen completes — wall 0.13× [0.07, 0.23], CPU 0.13×, peak RSS 0.71×, bytes 0.77×; Zen fails every AVIF case and 12 JPEG cases. **B milestone qualified on dev and holdout** (checkpoint `0e4d339`, scenario tier, 5 gated rounds, [bundle](../benchmarks/results/checkpoints/2026-11-20/README.md)): dev 16 shared cases wall 0.495× [0.376, 0.636], CPU 0.54×, RSS 0.62×, bytes 0.987×; holdout 55 shared cases wall 0.482× [0.419, 0.554], CPU 0.51×, RSS 0.60×, bytes 1.002× [0.997, 1.008] (inconclusive against the 1.002 byte budget; AVIF 1.012×, worst `synthetic-17.png` +10.6%, open). The candidate completes 68/150 holdout cases against B's 55 and fails none that B completes |
-| Large-image auxiliary memory | ≥ 25% below B | **Met: scored JPEG, PNG and AVIF** (directional, single runs). Peak footprint at score 90 (macOS `time -l`), B → now: JPEG 8 MP 201 → 73 B/px (0.36×), PNG 8 MP 199 → 77 (0.39×), AVIF 3 MP 197 → 86 (0.44×) with identical bytes. Levers: planar owned SSIMULACRA2 input, row-streamed distorted blurs, and returning freed large blocks to the OS (`src/allocator.rs`, jpegli, libjpeg-turbo and libaom patches; libmalloc's large-block cache held 29 B/px). Admission reservations by layout are under [Batch admission](#batch-admission-2026-11-20). Lossless PNG 36–71 B/px; WebP and auto unchanged (500–720 B/px, WebP lane) |
-| Batch throughput | ≥ 1.5× R and 2× Zen at equal cores and memory | **Measured** (48 dev PNGs, gated, 3 rounds). Lossless best: 19.6 img/s at `-j 4` vs B 6.1 and Zen 5.7 (3.2×/3.4×) at 1.04×/1.14× their peak RSS; at `-j 2` 15.5 img/s within B's RSS. JPEG score 90: 5.5 img/s vs B 3.3 (1.67×) at 1.10× RSS; Zen completes 14/48 at 0.9 img/s. Against rebuilt Zen (lossless best, 55 dev images, 1 gated round, 2026-11-20): Zen does not scale with `-j` (30.2–30.8 img/s, 22 MiB, 49/55 completed at every job count) while img reaches 37.1/67.7/102.7/129.6 img/s at `-j 1/2/4/8` with 24/31/42/59 MiB. At equal memory (img `-j 1`, 24 vs 22 MiB) img is 1.20× Zen; 2× needs `-j 2` at 1.4× its RSS — open: per-worker memory (about 7–11 MiB per extra worker). Memory-bound scored work: **qualified on dev** for the compact-reference scheduler (see Batch admission): 1.50–1.51× successful throughput at `-j 2`/`-j 4` in the same budget |
+| Scored workflow | ≤ 0.75× B, ≤ 0.80× R | **B milestone met on the change tier** (`scripts/bench run --only workflow-scored --base f0ceea6`, 1 gated round, 5 dev files, score 90, balanced, `cb8be1a`): wall 0.57× [0.43, 0.73], peak RSS 0.76×, bytes 0.999×; by format AVIF 0.48×, PNG 0.48×, JPEG 0.83× wall. Full-resolution AVIF against `01c2300`: 7.4 MP at score 90 in 17.3 s instead of 97.9 s with 8% fewer bytes ([AVIF.md](AVIF.md)). ICC-tagged JPEG scoring is 2.5–3.9× faster after converting straight to linear sRGB. R (Zen, rebuilt `5424df8`, 1 gated round, 7 inputs × JPEG/PNG/AVIF × 80/90/95, balanced, 2026-11-20): **met** on the 21 cases Zen completes — wall 0.13× [0.07, 0.23], peak RSS 0.71×, bytes 0.77×; Zen fails every AVIF case and 12 JPEG cases. **B milestone qualified on dev and holdout** (checkpoint `0e4d339`, scenario tier, 5 gated rounds, [bundle](../benchmarks/results/checkpoints/2026-11-20/README.md)): dev 16 shared cases wall 0.495× [0.376, 0.636], RSS 0.62×, bytes 0.987×; holdout 55 shared cases wall 0.482× [0.419, 0.554], RSS 0.60×, bytes 1.002× [0.997, 1.008] (inconclusive against the 1.002 byte budget; AVIF 1.012×, worst `synthetic-17.png` +10.6%, open). The candidate completes 68/150 holdout cases against B's 55 and fails none that B completes |
+| Large-image auxiliary memory | Resource constraint: respect the working-memory budget | **Historical reduction: scored JPEG, PNG and AVIF** (directional, single runs). Peak footprint at score 90 (macOS `time -l`), B → now: JPEG 8 MP 201 → 73 B/px (0.36×), PNG 8 MP 199 → 77 (0.39×), AVIF 3 MP 197 → 86 (0.44×) with identical bytes. Levers: planar owned SSIMULACRA2 input, row-streamed distorted blurs, and returning freed large blocks to the OS (`src/allocator.rs`, jpegli, libjpeg-turbo and libaom patches; libmalloc's large-block cache held 29 B/px). Admission reservations by layout are under [Batch admission](#batch-admission-2026-11-20). Lossless PNG 36–71 B/px; WebP and auto unchanged (500–720 B/px, WebP lane) |
+| Batch throughput | ≥ 1.5× R and 2× Zen at equal cores and memory | **Measured** (48 dev PNGs, gated, 3 rounds). Lossless best: 19.6 img/s at `-j 4` vs B 6.1 and Zen 5.7 (3.2×/3.4×) at 1.04×/1.14× their peak RSS; at `-j 2` 15.5 img/s within B's RSS. JPEG score 90: 5.5 img/s vs B 3.3 (1.67×) at 1.10× RSS; Zen completes 14/48 at 0.9 img/s. Against rebuilt Zen (lossless best, 55 dev images, 1 gated round, 2026-11-20): Zen does not scale with `-j` (30.2–30.8 img/s, 22 MiB, 49/55 completed at every job count) while img reaches 37.1/67.7/102.7/129.6 img/s at `-j 1/2/4/8` with 24/31/42/59 MiB. At equal memory (img `-j 1`, 24 vs 22 MiB) img is 1.20× Zen; 2× needs `-j 2` at 1.4× its RSS — open: per-worker memory (about 7–11 MiB per extra worker). Memory-bound scored work: the Nov 20 capture suggests 1.50–1.51× successful throughput; the clean Nov 22 archive below measures the combined compact/scoring change at 1.96–2.01× a variant with neither change |
+
+## Archived integration checkpoint — 2026-11-22
+
+The pushed scratch archive contains follow-up measurements of frozen candidate
+`b89205c`, not current master. They are ARM64 macOS results. The raw JSON retains
+binary hashes, sample hashes and verification verdicts, but `.work` output files
+were deleted on Nov 27; these records are not fully replayable artifact bundles.
+Archive revision: `11f23db5052cb85a42c0b56aa6c094af451f3ea1`.
+
+- **Scored workflow:** five rounds, 16 shared successful cases, 0.445× wall and
+  0.987× bytes against B. The separate Zen comparison has three rounds and 11
+  shared successes at 0.193× wall and 0.710× bytes; it is narrower evidence than
+  the five-round workflow qualification standard.
+  [B capture](https://github.com/joshuarli/img/blob/11f23db5052cb85a42c0b56aa6c094af451f3ea1/qual/q1-workflow-base/run.json),
+  [Zen capture](https://github.com/joshuarli/img/blob/11f23db5052cb85a42c0b56aa6c094af451f3ea1/qual/q2-workflow-zen/run.json).
+- **Combined compact admission and parallel scoring:** three clean rounds, 16
+  large JPEG inputs at each job count, all 576 timed outputs hash-identified and
+  verifier-accepted. At `-j 2`/`-j 4`, compact admission adds 1.53×/1.57× throughput
+  to the parallel-scoring build; channel parallelism adds 1.33×/1.30× to compact
+  admission. Together they deliver 1.96×/2.01× the throughput of the variant with
+  neither change, with identical output hashes.
+  [Scheduler capture](https://github.com/joshuarli/img/blob/11f23db5052cb85a42c0b56aa6c094af451f3ea1/qual/q3-scheduler/run.json).
+- **Allocator A/B:** three retained rounds after 434 rejected or not-started attempts, same
+  output bytes. The page-returning allocator measured 1.045× wall and 0.573× peak
+  RSS geometrically across `-j 1`/`-j 4`. The system-allocator variant's source
+  patch was not retained, so this is provisional evidence with a reproduction
+  gap. Its memory benefit must be judged against admission needs and wall time.
+  [Allocator capture](https://github.com/joshuarli/img/blob/11f23db5052cb85a42c0b56aa6c094af451f3ea1/qual/q5-allocator/run.json).
+- **Remaining:** the mixed comparison completed 27 inputs for the candidate and
+  23 for B, so it did not establish equivalent-work throughput. The mixed Zen
+  capture failed to parse output. Current-master, representative mixed/alpha and
+  native Linux qualification remain open. Extend these measurements rather than
+  restarting the already-completed compact/scoring diagnosis.
 
 ## Selected implementations
 
@@ -124,9 +163,7 @@ time 0.64× (fast), 0.48× (balanced), 0.48× (best) of B; total bytes
 +0.007%, −0.010%, +0.015%; largest group change best photo +0.06%, largest
 file +0.5% (mm-logo-alpha, best) — a named size-for-speed tradeoff.
 CLI workflow ([cli-chunked-2026-11-19.json](../benchmarks/results/codecs/png/cli-chunked-2026-11-19.json),
-`run.py` then `report.py`): on the large images CPU rises about 20% over B
-because the chunks also run on the efficiency cores, and peak RSS is within
-1.11× of B (the adapter now hands one sample copy to OxiPNG instead of two).
+`run.py` then `report.py`): peak RSS is within 1.11× of B (the adapter now hands one sample copy to OxiPNG instead of two).
 Images above about 8 MP are refused on this 8 GB host by the CLI's 256
 bytes-per-pixel admission reservation, as they are by Zen; measured peaks
 are about 45 bytes per pixel.
@@ -156,17 +193,16 @@ memory free at admission; otherwise the bit-identical compact reference starts t
 job immediately. On 16 large dev JPEGs (3–16 MP) at score 90, balanced, default
 budget (2.66 GB), 3 gated rounds ([data](../benchmarks/results/batch/jpeg90-large-compact-2026-11-20.json)):
 
-| `-j` | Successful img/s before → after | CPU s | Peak RSS MiB |
-| --- | --- | --- | --- |
-| 1 | 0.16 → 0.18 (rounds 2–3 equal; round 1 overlapped a build) | 96 → 90 | 1302 → 1295 |
-| 2 | 0.19 → 0.29 (1.51×) | 94 → 104 | 1779 → 1778 |
-| 4 | 0.20 → 0.30 (1.50×) | 91 → 107 | 1795 → 1608 |
+| `-j` | Successful img/s before → after | Peak RSS MiB |
+| --- | --- | --- |
+| 1 | 0.16 → 0.18 (rounds 2–3 equal; round 1 overlapped a build) | 1302 → 1295 |
+| 2 | 0.19 → 0.29 (1.51×) | 1779 → 1778 |
+| 4 | 0.20 → 0.30 (1.50×) | 1795 → 1608 |
 
-Outputs are identical and verified (16/16 at every job count). The gain costs
-11–18% more CPU, the compact reference's known overhead. Before, memory admitted one
-large job at a time, so `-j 2` and `-j 4` used one core. Not yet measured: mixtures of
-large and small jobs, the alpha path in a batch, and the page-returning allocator
-A/B on sustained workloads. Native musl behavior needs native Linux hardware:
+The retained outputs verify (16/16 at every job count). Before, memory admitted
+one large job at a time, so `-j 2` and `-j 4` used one core. The archived Nov 22
+checkpoint above has clean rounds and per-output hashes for the combined change,
+plus an allocator A/B. Equivalent-work mixed/alpha qualification remains open. Native musl behavior needs native Linux hardware:
 `docker run --platform linux/arm64` on this host is a VM, not native.
 
 ## Fast operating point (2026-11-20)
@@ -174,8 +210,9 @@ A/B on sustained workloads. Native musl behavior needs native Linux hardware:
 Best keeps its regression envelope. Fast may trade size for speed within an explicit
 policy: at most 3% larger by content-group geometric mean, no file more than 10%
 larger, unchanged achieved fidelity and semantics, in exchange for at least 20% lower
-encode, decode or workflow latency or peak memory, with no unexplained regression in
-the other resource metrics. Adaptive trials count against the workflow.
+encode, decode or workflow wall time within the memory constraints. Adaptive trials
+count against the workflow. A CPU reduction alone does not qualify a size tradeoff,
+and a CPU increase does not disqualify a latency win.
 
 - **JPEG final repack at progressive level 1** instead of 2 (12 dev inputs × scores
   80/90/95, 5 gated rounds, [workflow](../benchmarks/results/codecs/jpeg/fast-repack-level1-2026-11-20.json),
@@ -185,15 +222,17 @@ the other resource metrics. Adaptive trials count against the workflow.
   20% requirement**; not adopted.
 - **PNG Fast** (55 dev PNGs plus 7 large, in-process, 3 gated rounds,
   [data](../benchmarks/results/codecs/png/fast-variants-2026-11-20.json)), against preset 0 at libdeflate 5:
-  MinSum-only filter: CPU 0.89×, bytes +3.1% on dev, worst +37% — fails.
-  libdeflate 4: CPU 0.87–0.91×, bytes +1.3%, worst +5.5%, but unchunked, so 4-thread
-  wall on large images is 1.68× — fails. libdeflate 3: CPU 0.81×, bytes +3.6%, worst
-  +8% — fails on size and wall. MinSum at level 4: CPU 0.80×, bytes +5.5%, worst
-  +43% — fails. No candidate qualifies.
+  MinSum-only filter: bytes +3.1% on dev, worst +37% — fails the size policy.
+  libdeflate 4: bytes +1.3%, worst +5.5%, but unchunked, so 4-thread wall on large
+  images is 1.68× — fails on wall time. libdeflate 3: bytes +3.6%, worst +8% —
+  fails on size and wall. MinSum at level 4: bytes +5.5%, worst +43% — fails on
+  size. No measured candidate qualifies. The former CPU-only reason to skip
+  chunked level 4 is retired; it may be tested if profiling supports a wall-time
+  gain within the size envelope. No such wall-time result has been measured.
 - **Adopted (not a tradeoff):** Fast scored JPEG reuses the sequential score for its
   progressive repack, which keeps the quantized coefficients (12 dev inputs ×
   80/90/95, 5 gated rounds, [data](../benchmarks/results/codecs/jpeg/fast-repack-reuse-2026-11-20.json)):
-  wall 0.928× [0.901, 0.956], CPU 0.920×, outputs byte-identical.
+  wall 0.928× [0.901, 0.956], outputs byte-identical.
 
 ## Historical results (pre-2026-11-19, against historical Zen)
 
@@ -213,11 +252,19 @@ the other resource metrics. Adaptive trials count against the workflow.
 
 ## Experiment results
 
-On six 1–7 MP images, PNG fast, balanced and best used 1.30, 0.94 and 1.89 times Zen's CPU respectively in three gated rounds. Best spent CPU in libdeflate level-11 near-optimal parsing. Lower levels and single filters saved 9–20% CPU at unacceptable size cost. Greedy chunking was projected at 0.87–0.91× CPU, short of the policy target.
+PNG Best's profile identified libdeflate level-11 near-optimal parsing; its measured wall time and smaller output remain the relevant outcomes. The old CPU-efficiency target is retired. Existing lower-level/single-filter results still fail on bytes or wall time as detailed above; a new experiment must measure those objectives, rather than treating operation counts as elapsed time.
 
-The fast-ssim2 rayon feature reduced per-score time to 0.84× but increased workflow RSS to 1.27× and CPU up to 2.3×. Channel parallelism instead retained the summation order: on 18 development cases, five gated rounds gave 0.910× wall [0.857, 0.965], 1.010× CPU and 1.001× RSS, with identical outputs. The vertical IIR blur rules out row bands with halos. [Results](../benchmarks/results/codecs/score/parallel-channels-workflow-2026-11-20.json).
+The fast-ssim2 rayon feature reduced per-score time to 0.84× but increased workflow RSS to 1.27×. Channel parallelism instead retained the summation order: on 18 development cases, five gated rounds gave 0.910× wall [0.857, 0.965] and 1.001× RSS, with identical outputs. The vertical IIR blur rules out row bands with halos. [Results](../benchmarks/results/codecs/score/parallel-channels-workflow-2026-11-20.json).
 
 JPEG decoder dispatch, zero-correction skipping and scalar narrow-band masks together achieved 0.974× master on 52 progressive fixtures in five gated rounds and were dropped as too small. The profile attributed 39% to AC refinement, 11% to AC first and 9% to DC first. For PNG decode, the profile attributed 71% to fdeflate inflate and 12% to Paeth. The tested libdeflate decompressor ran 0.82–0.95× on large IDAT and 1.2–1.4× on small input, giving up streaming.
+
+The AVIF confirming-probe diagnosis is complete (`1eb4597`). Score is nonmonotonic:
+`synthetic-17` has an isolated failing dip at q90 while q88–89.5 pass. One probe
+recovers B's 45,680-byte output, but across 91 development and 65 fresh jointly
+completed cases it changes only one output (about −0.2%). The rule was not adopted;
+its runner, patch and [untimed capture](../benchmarks/results/codecs/avif/search-probe-2026-11-22.json)
+are retained. Encode counts diagnose search behavior but do not establish wall
+cost. Any new decision needs measured wall time and fresh qualification after tuning.
 
 ## Verification lanes
 

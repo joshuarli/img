@@ -2,10 +2,14 @@
 
 This is the single plan for this repository: all current and future work, and the handoff for resuming it. Campaigns are sections below, and their items interleave in **Sequence**. "Resume the roadmap" means continue from **Status**.
 
+## Performance policy — 2026-11-28
+
+Optimize wall time (including successful batch throughput) and encoded output size at independently verified fidelity. Total CPU time is not an objective, reported performance metric or acceptance gate; parallel work may use more CPU to finish sooner. Preserve memory limits and admission budgets, and record peak RSS as a resource constraint. Keep architecture, core/thread settings, load gates and profiling evidence for reproducibility. Historical captures retain their original fields; old CPU targets and verdicts no longer steer this plan.
+
 ## Status
 
 - Vacation 2026-11-27: `.work/` deleted. Resume with "resume the roadmap"; no slice is in progress.
-- Last accepted: `6df34a9` (master, clean, pushed). No green check is recorded at that revision; run `make lint` and `make test` before claiming one. WebP's last recorded green integration was `1057014`: 923 library tests, 373 lossless tests at 4096 cases, musl checks and independent pixel-exact decoding.
+- Last codec revision: `6df34a9`. CI at `7fc9d30` passed the Rust checks and tests on all three supported hosts but failed the Python benchmark evidence tests: noisy fake-program wall-time verdicts on macOS, and the build-overlap fixture on Linux. The Nov 28 metric-policy patch gives those tests deterministic resource samples, replaces the invalid BusyBox sleep alias with a compiled fixture, and makes process listing portable and checked. Its 22 harness tests pass on the local Linux host; each of the three formerly failing tests also passes 20/20 repeated runs. A green full-platform run is still required. WebP's last recorded green integration was `1057014`: 923 library tests, 373 lossless tests at 4096 cases, musl checks and independent pixel-exact decoding.
 - Rebuild before the first gate, in order:
   1. `mkdir -p .work/tmp && TMPDIR=$PWD/.work/tmp CARGO_BUILD_JOBS=4 scripts/bench build --base f0ceea6` — builds `target/dist/img`, `.work/wt/bench-base-f0ceea6aae09` and `.work/bench/bin/img-f0ceea6aae093ba50d747dca51737458257a2caf`.
   2. `python3 -I scripts/qualification-corpus .work/qcorpus` — needs network access to the manifest's source URLs.
@@ -14,31 +18,32 @@ This is the single plan for this repository: all current and future work, and th
   5. Reference and variant binaries: `archive/img-scratch:tmp/refbuilds.sh` and `tmp/variants.sh` from pins `5424df8`, `b89205c`, `77eb60a`; `img-avifprobe` from the committed `benchmarks/results/codecs/avif/search-probe-2026-11-22.patch`. `img-sysalloc` had no committed source change and is gone; redo that A/B only by reintroducing the change.
   6. First gate: `perf-gate-ready` before and after any timing, then `scripts/bench run --tier scenario --base f0ceea6` as in `benchmarks/results/checkpoints/2026-11-20/README.md`.
 - Recoverable: none; every deleted path is rebuildable from the pins and recipes above. Scratch recipes and q1-q6 run records are on the pushed orphan `archive/img-scratch`; no credentials were stored there.
-- Parked `experiment/webp-match-chunks`: unfinished and predates the NEON match kernel; retry only if profiling still identifies match comparison as a wall-time hotspot. Parked `perf/dav1d-decode`: the asm build differs from upstream meson on 26 of 31 fixtures by up to 7 levels; retry when the asm build is bit-identical. Remote-only experiment branches hold no local work.
-- Next WebP slice: profile current production code. Codec campaign next experiments are listed in Sequence.
+- Parked `experiment/webp-match-chunks`: unfinished and predates the NEON match kernel; retry only if profiling still identifies match comparison as a wall-time hotspot. Parked `perf/dav1d-decode` is superseded by the production dav1d integration: separate-process qualification resolved the earlier symbol collision and matched all 31 fixtures; use [the integrated recipe](codecs/dav1d-integration.md). Remote-only experiment branches hold no local work.
+- Archived progress: candidate `b89205c` already measured combined compact/scoring throughput at 1.96–2.01× a variant with neither change, and completed an allocator A/B; [the measurements](CODECS.md#archived-integration-checkpoint--2026-11-22) record their scope and replay limits.
+- Next codec slice: C7, extend that evidence to current code, equivalent-work mixed/alpha inputs and available native platforms, then select one wall-time or size bottleneck. C1–C5 are profile-dependent candidates, not a queue of mandatory implementations. Next WebP slice: profile current production code.
 
 ## Sequence
 
 | ID | Campaign and slice | Owned files | Prerequisites | Acceptance command |
 | --- | --- | --- | --- | --- |
+| C7 | Codecs: extend the archived checkpoint to current code and equivalent-work mixed/alpha batches | `src/`, `benchmarks/` | Existing q1/q3/q5 evidence; immutable builds, fixed cores and `IMG_MEMORY_BUDGET` | `make bench TIER=scenario`; gated native-platform measurements where available |
 | W1 | WebP: profile mm-logo-alpha L1 and coffee q90 | `codecs/webpkit/`, `benchmarks/` | Symbolized dist build and sampling profiler | `perf-gate-ready` before and after measurement |
 | W2 | WebP: one bounded throughput experiment, at most one profile-justified follow-up | `codecs/webpkit/` | W1 | WebP checks below and gated interleaved measurements |
 | W3 | WebP: paired evaluation of sub-image LZ77, sub-image optimal parsing and cluster reassignment | `codecs/webpkit/` | W2 or no plausible target | WebP checks below and gated interleaved measurements |
 | W4 | WebP: compare direct lossy, direct lossless and scored workflow against cwebp | `benchmarks/`, `examples/`, `BENCHMARKS.md` | W3; direct-codec harness | `perf-gate-ready` before and after measurement |
 | W5 | WebP: publish tables, tradeoffs and remaining gaps | `BENCHMARKS.md`, `README.md` | W4 | `make benchmark-verify` |
-| C1 | Codecs: profile PNG Best's level-11 matchfinder across filter trials | `vendor/libdeflater/`, `vendor/oxipng/`, `benchmarks/` | Gated baseline | `scripts/bench run --only workflow-scored --base f0ceea6` |
-| C2 | Codecs: investigate bounded column stripes for streamed scoring | `vendor/fast-ssim2/`, `benchmarks/` | Preserve summation order | `cargo test --locked --all-features --test score_planar` |
+| C1 | Codecs: profile PNG encode wall time and test one size-preserving improvement | `vendor/libdeflater/`, `vendor/oxipng/`, `benchmarks/` | C7 identifies PNG on the workflow critical path | `scripts/bench run --only workflow-scored --base f0ceea6` |
+| C2 | Codecs: investigate bounded column stripes for streamed scoring | `vendor/fast-ssim2/`, `benchmarks/` | C7 identifies scorer wall time; preserve summation order and mixed-batch throughput | `cargo test --locked --all-features --test score_planar` |
 | C3 | Codecs: profile JPEG AC refinement or investigate equal-size scan scripts | `vendor/libjpeg-turbo/`, `benchmarks/` | Large progressive fixtures | `make decoder-reference-check` |
 | C4 | Codecs: measure size-gated libdeflate PNG decoding | `src/still/`, `benchmarks/` | Large single-IDAT fixtures | `make decoder-reference-check` |
 | C5 | Codecs: profile AVIF conversion and identity-check a dav1d refresh separately | `src/still/`, `codecs/`, `benchmarks/` | Large 4:4:4 fixtures | `make decoder-reference-check` |
-| C6 | Codecs: investigate holdout AVIF byte regression using development data | `src/optimizer.rs`, `benchmarks/` | Log quantizers on synthetic-17 | `scripts/bench run --only workflow-scored --base f0ceea6` |
-| C7 | Codecs: qualify batch mixtures, alpha and allocator A/B | `src/`, `benchmarks/` | Fixed `IMG_MEMORY_BUDGET` | `make bench TIER=scenario` |
+| C6 | Codecs: measure the preserved AVIF probe only if its size benefit warrants another experiment | `src/optimizer.rs`, `benchmarks/` | Diagnosis completed in `1eb4597`; use fresh qualification inputs after tuning | `scripts/bench run --only workflow-scored --base f0ceea6` |
 
 ## Campaign: WebP hillclimb
 
 ### Goal and state
 
-Close the speed and memory gap with cwebp without materially regressing compressed size, publish measured tradeoffs and close. Overall parity is not a precondition for closing. The backend remains experimental. Profile mm-logo-alpha codec L1 lossless and coffee q90 direct lossy, optionally coffee min-80 workflow. Record self-time shares; operation counts alone do not choose a target. Inspect generated code before proposing unsafe code.
+Close the wall-time and output-size gaps with cwebp within the existing memory constraints, publish measured tradeoffs and close. Overall parity is not a precondition for closing. The backend remains experimental. Profile mm-logo-alpha codec L1 lossless and coffee q90 direct lossy, optionally coffee min-80 workflow. Record self-time shares; operation counts alone do not choose a target. Inspect generated code before proposing unsafe code.
 
 ### Decisions
 
@@ -61,7 +66,7 @@ cargo check --manifest-path codecs/webpkit/Cargo.toml --locked --no-default-feat
 cargo test --locked --all-features --test webp_codec --test codec_boundary --test optimizer
 ```
 
-Compare coffee, grass, camera, photopea-ui, mm-logo-alpha, `generated/large.png` and chelsea. For direct lossy compare matched SSIMULACRA2 across quality sweeps against cwebp `-m4` and `-m6`; for lossless compare L1, L6 and L9 with cwebp `-z` levels; for scored workflows use `examples/benchmark.rs`. Record bytes, achieved fidelity, median wall, CPU and peak RSS, distinguishing single and default threads.
+Compare coffee, grass, camera, photopea-ui, mm-logo-alpha, `generated/large.png` and chelsea. For direct lossy compare matched SSIMULACRA2 across quality sweeps against cwebp `-m4` and `-m6`; for lossless compare L1, L6 and L9 with cwebp `-z` levels; for scored workflows use `examples/benchmark.rs`. Record bytes, achieved fidelity, median wall and peak RSS, distinguishing single and default threads.
 
 ### Needs environment
 
@@ -79,7 +84,7 @@ The unsafe/SIMD grant covers the `parse_optimal` DP inner loop, hash-chain match
 
 ### Goal and state
 
-Build a permissively licensed stack with reproducible encode and decode leadership, complete workflows, batch throughput and memory against capable competitors. Fidelity, compression, metadata, color, precision, exact alpha, limits and publication are constraints. Adoption may ship while stretch goals remain open.
+Build a permissively licensed stack with reproducibly lower encode/decode and workflow wall time, higher successful batch throughput, and smaller output against capable competitors. Fidelity, metadata, color, precision, exact alpha, memory limits and publication are constraints. Adoption may ship while stretch goals remain open.
 
 ### Decisions
 
@@ -87,11 +92,11 @@ B is img `f0ceea6`; historical Zen is `5424df8`, a benchmark-only AGPL reference
 
 ### Baseline
 
-The 2026-11-20 five-round checkpoint qualified scored workflow on development and holdout: wall 0.495× and 0.482× B. Holdout bytes 1.002× [0.997, 1.008] were inconclusive; AVIF was 1.012× and synthetic-17 was 10.6% larger. PNG encode CPU, JPEG and PNG decode stretch, AVIF decode stretch, scored AVIF bytes and equal-memory batch throughput remain open. [Codec measurements](CODECS.md) records the selected implementations, full scoreboard and methods.
+The 2026-11-20 five-round checkpoint qualified scored workflow on development and holdout: wall 0.495× and 0.482× B. Holdout bytes 1.002× [0.997, 1.008] were inconclusive; AVIF was 1.012× and synthetic-17 was 10.6% larger. PNG wall-time/size stretch, JPEG and PNG decode stretch, AVIF decode stretch, scored AVIF bytes and equal-memory batch throughput remain open. The AVIF probe diagnosis is complete (`1eb4597`): one probe restores the outlier's 45,680 bytes but changes just one of 156 jointly completed dev/fresh cases by about −0.2%; it remains unadopted and has no measured wall-time result. The former PNG CPU deficit is retired under the current policy. [Codec measurements](CODECS.md) records the selected implementations, full scoreboard and methods.
 
 ### Acceptance
 
-Preserve correctness and compare per case against the strongest qualifying reference using interleaved gated measurements. Use at least five rounds for workflows and nine for decoders. Verify the relevant codec and boundary tests, and `make benchmark-verify` for recorded results.
+Preserve correctness and compare wall time and output size per case against the strongest qualifying reference using interleaved gated measurements under stated core and memory budgets. Increased total CPU use does not reject a wall-time or size win. Use at least five rounds for workflows and nine for decoders. Verify the relevant codec and boundary tests, and `make benchmark-verify` for recorded results.
 
 ### Needs environment
 

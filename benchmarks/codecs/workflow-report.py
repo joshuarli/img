@@ -43,7 +43,7 @@ if not keys:
     sys.exit(4)
 for group in sorted({k[1] for k in keys}) + ['all']:
     ks = [k for k in keys if group in ('all', k[1])]
-    print(group); [print('  ' + summary(m, ks)) for m in ('wall', 'cpu', 'peak_rss_bytes', 'bytes')]
+    print(group); [print('  ' + summary(m, ks)) for m in ('wall', 'peak_rss_bytes', 'bytes')]
 regressed = verdict.write(pathlib.Path(sys.argv[1]).with_suffix('.verdict.json'),
-                          [verdict.judge(m, [('/'.join(map(str, k)), r) for k, r in ratios(m, keys)]) for m in ('wall', 'cpu', 'peak_rss_bytes', 'bytes')])
+                          [verdict.judge(m, [('/'.join(map(str, k)), r) for k, r in ratios(m, keys)]) for m in ('wall', 'peak_rss_bytes', 'bytes')])
 sys.exit(1 if lost else 3 if regressed else 0)

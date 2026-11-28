@@ -3,13 +3,13 @@ Next: 27
 
 Priorities are assumed from impact and likelihood. Evidence was reproduced against `ba5f682175a746e80f351a6908b555fa7d0ce09c`; CI failures are outside this review.
 
-### RIMG-13 · P2 · Bench evidence tests fail on CI and the bytes budget is undisposed
+### RIMG-13 · P2 · Confirm the benchmark evidence-test repairs on supported hosts
 
 - **Area:** tests · bench
 - **Where:** tests/test_bench.py (Evidence); BENCH_DISPOSITIONS
-- **Problem:** CI has failed on master since 2026-11-24 16:32 UTC. On run 45473216691 (master, 19:43) the Linux jobs failed `test_a_round_overlapping_a_build_is_discarded_with_its_disposition`; on PR #15 (an unrelated bootstrap/python.lock bump) macOS failed `test_batch_verifies_each_distinct_output_once` and `test_identical_outputs_are_verified_once_and_distinct_outputs_each`. The failing set changes between runs and platforms, which points at timing or ordering dependence. Both runs also print `VERDICT bytes inconclusive … 1 cases over 1.1 (1 undisposed): bad 1.2` with `UNDISPOSED bytes bad: add a reason under BENCH_DISPOSITIONS`.
-- **Recommendation:** Reproduce the Evidence tests repeatedly on Linux and macOS, remove their dependence on wall-clock or ordering, and either fix the `bad` bytes case or record its disposition with a reason.
-- **Fix with:** root-cause
+- **Problem:** CI run 46123620618 at `7fc9d30` reproduced both causes: artifact-verification tests judged real fake-program wall-time noise against performance budgets, and Alpine could neither dispatch the renamed BusyBox `sleep` applet nor run the BSD `ps -axo` process query. The Nov 28 metric-policy patch isolates resource values in the test subprocesses, compiles a portable fake build process, and uses checked `ps -e -o` output. All 22 harness tests pass on the local Linux host; supported-host CI confirmation remains. The printed `UNDISPOSED bytes bad` is the intentional negative case in `Budgets.test_cases_over_the_limit_need_a_disposition`, not an undisposed production result.
+- **Recommendation:** Confirm the repaired suite on macOS and both Linux CI hosts; retain the real wall/size gates and overlap rejection. RIMG-26 tracks repeated Alpine/macOS coverage.
+- **Fix with:** none
 - **Effort:** M
 
 ### RIMG-18 · P2 · Test source replacement identity after path substitution
@@ -26,8 +26,8 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Area:** Tests
 - **Where:** tests/test_bench.py:219
 - **Problem:** In the img-builder image built from the repository Dockerfile (docker build . then docker run --init -v $PWD:$PWD -w $PWD img-builder sh -c 'git config --global --add safe.directory "*" && python3 -m unittest -q tests.test_bench.Evidence.test_a_round_overlapping_a_build_is_discarded_with_its_disposition'), the test fails 3 of 3 runs on origin/master 137ad9e with: Regex didn't match: '^discarded: overlapped fakebuild \(pid \d+\)$' not found in 'kept'. make ci fails on it the same way, so Linux CI cannot pass. Observed 2026-11-25 on an x86_64 Linux host.
-- **Recommendation:** Find why the benchmark does not detect the overlapping fakebuild process inside the container (process visibility, the name match, or timing) and fix the detection or the fixture. Acceptance: the test passes 20 of 20 runs in the Linux CI image and on macOS.
-- **Fix with:** root-cause
+- **Recommendation:** The Nov 28 patch fixes the BusyBox applet-name and unsupported `ps -x` causes described in RIMG-13; the repaired overlap and two resource-sensitive artifact tests each pass 20/20 repetitions on the local Linux host. Confirm the overlap test passes 20 of 20 runs in the Linux CI image and on macOS; do not disable overlap detection to pass the test.
+- **Fix with:** none
 - **Effort:** S
 
 ### RIMG-11 · P3 · Make apply_srgb_profile independent of the ICC header clock

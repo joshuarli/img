@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import importlib.machinery, importlib.util, os, pathlib, subprocess, sys, tempfile, unittest
+import importlib.machinery, importlib.util, os, pathlib, shlex, subprocess, sys, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 loader = importlib.machinery.SourceFileLoader('bench', str(ROOT / 'scripts/bench'))
@@ -162,6 +162,19 @@ for line in sys.stdin:
 """
 
 
+FIXED_RESOURCES = """
+import itertools, os, runpy, sys, time, types
+wait4 = os.wait4
+def fixed_wait4(*args):
+    pid, status, usage = wait4(*args)
+    return pid, status, types.SimpleNamespace(ru_maxrss=1048576)
+os.wait4 = fixed_wait4
+time.perf_counter = itertools.count().__next__
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+
+
 class Evidence(unittest.TestCase):
     """End-to-end runs of the workflow and batch runners against a scripted img and verifier, ungated."""
 
@@ -181,7 +194,9 @@ class Evidence(unittest.TestCase):
                 'WORKFLOW_VERIFIER': str(self.dir / 'verify'), 'BATCH_VERIFIER': str(self.dir / 'verify'), **extra}
 
     def script(self, name, *args, env):
-        return subprocess.run([sys.executable, str(ROOT / 'benchmarks/codecs' / name), *map(str, args)], capture_output=True, text=True, env=env)
+        # Artifact-verification tests need stable resource samples, independent of process startup noise.
+        entry = ['-c', FIXED_RESOURCES] if name in ('workflow.py', 'batch.py') else []
+        return subprocess.run([sys.executable, *entry, str(ROOT / 'benchmarks/codecs' / name), *map(str, args)], capture_output=True, text=True, env=env)
 
     def workflow(self, plan, rounds, **extra):
         env = self.env(plan, **extra)
@@ -213,8 +228,37 @@ class Evidence(unittest.TestCase):
         self.assertEqual(len({x['sha256'] for x in doc['samples']}), 2)
         self.assertTrue(all(x['verified'] and pathlib.Path(x['output']).exists() for x in doc['samples']))
 
+    def test_workflow_reports_ignore_legacy_cpu_values_and_keep_wall_and_size_gates(self):
+        import json
+        doc, report = self.workflow({'new': ['good'], 'base': ['good']}, rounds=1)
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        self.assertTrue(all('cpu' not in x for x in doc['samples']))
+        path = self.dir / 'run.json'
+        verdict_path = path.with_suffix('.verdict.json')
+        original_verdict = verdict_path.read_text()
+        self.assertEqual({v['metric'] for v in json.loads(original_verdict)}, {'wall', 'peak_rss_bytes', 'bytes'})
+        for x in doc['samples']:
+            x['cpu'] = 1e9 if x['tool'] == 'new' else 1.0
+        path.write_text(json.dumps(doc))
+        legacy = self.script('workflow-report.py', path, 'new', 'base', env=self.env({}))
+        self.assertEqual(legacy.returncode, 0, legacy.stdout + legacy.stderr)
+        self.assertEqual(legacy.stdout, report.stdout)
+        self.assertEqual(verdict_path.read_text(), original_verdict)
+        for metric in ('wall', 'bytes'):
+            with self.subTest(metric=metric):
+                regressed = json.loads(json.dumps(doc))
+                for x in regressed['samples']:
+                    if x['tool'] == 'new': x[metric] *= 2
+                path.write_text(json.dumps(regressed))
+                failed = self.script('workflow-report.py', path, 'new', 'base', env=self.env({}))
+                self.assertEqual(failed.returncode, 3, failed.stdout + failed.stderr)
+                self.assertEqual(next(v['status'] for v in json.loads(verdict_path.read_text()) if v['metric'] == metric), 'regression')
+
     def test_a_round_overlapping_a_build_is_discarded_with_its_disposition(self):
-        build = self.dir / 'fakebuild'; build.symlink_to('/bin/sleep')
+        # A renamed BusyBox sleep symlink is not a valid applet on Alpine.
+        build = self.dir / 'fakebuild'
+        source = self.dir / 'fakebuild.c'; source.write_text('#include <unistd.h>\nint main(void) { sleep(2); return 0; }\n')
+        subprocess.run([*shlex.split(os.environ.get('CC', 'cc')), str(source), '-o', str(build)], check=True, capture_output=True)
         doc, report = self.workflow({'new': ['good'], 'base': ['good']}, rounds=1, BENCH_DISQUALIFYING='fakebuild', FAKE_SPAWN=str(build))
         self.assertRegex(doc['dispositions'][0]['disposition'], r'^discarded: overlapped fakebuild \(pid \d+\)$')
         self.assertEqual(doc['dispositions'][-1], {'attempt': len(doc['dispositions']), 'disposition': 'kept', 'round': 0})
@@ -242,6 +286,9 @@ class Evidence(unittest.TestCase):
         p = self.batch({'new': ['good'], 'base': ['good']}, rounds=3)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(len(self.verified_lines()), 2)
+        doc = __import__('json').loads((self.dir / 'batch.json').read_text())
+        self.assertTrue(all('cpu' not in x for x in doc['samples']))
+        self.assertNotIn('cpu ', p.stdout.lower())
 
 
 if __name__ == '__main__':

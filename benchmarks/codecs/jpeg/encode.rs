@@ -2,7 +2,6 @@ use std::{env, error::Error, fs, time::Instant};
 use enough::Unstoppable;
 
 fn usage() -> libc::rusage { unsafe { let mut r: libc::rusage = std::mem::zeroed(); assert_eq!(libc::getrusage(libc::RUSAGE_SELF, &mut r), 0); r } }
-fn user(r: &libc::rusage) -> f64 { r.ru_utime.tv_sec as f64 * 1000.0 + r.ru_utime.tv_usec as f64 / 1000.0 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     let a: Vec<_> = env::args().collect();
@@ -24,7 +23,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let pixels = &data[pos..];
     assert_eq!(pixels.len(), width as usize * height as usize * if gray { 1 } else { 3 });
     let q: u8 = a[3].parse()?;
-    let before = usage();
     let start = Instant::now();
     let output = match a[1].as_str() {
         "img-fast" | "img-best" => {
@@ -45,6 +43,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let elapsed = start.elapsed().as_secs_f64() * 1000.0;
     let after = usage();
     if a.len() > 4 { fs::write(&a[4], &output)?; }
-    println!("{{\"wall_ms\":{},\"cpu_ms\":{},\"rss_bytes\":{},\"output_bytes\":{}}}", elapsed, user(&after)-user(&before), after.ru_maxrss, output.len());
+    println!("{{\"wall_ms\":{},\"rss_bytes\":{},\"output_bytes\":{}}}", elapsed, after.ru_maxrss, output.len());
     Ok(())
 }

@@ -14,16 +14,16 @@ for r in R: m[(r['tool'],r['input'])].append(r)
 def v(t,i,k):
     rs=m[(t,i)]; return rs[0]['bytes'] if k=='bytes' else st.median(x[k] for x in rs)
 inputs=sorted({r['input'] for r in R})
-print(f'vs {base}: group: bytes ratio | wall ratio | cpu ratio | rss ratio (sums) | per-image losses (bytes>0%, wall>5%)')
+print(f'vs {base}: group: bytes ratio | wall ratio | rss ratio (sums) | per-image losses (bytes>0%, wall>5%)')
 for o in others:
     g=collections.defaultdict(lambda: collections.defaultdict(float)); L=[]
     for i in inputs:
         if not m.get((o,i)) or not m.get((base,i)): continue
         a=g[group(i)]
-        for k in ('bytes','wall','user','rss'): a['b'+k]+=v(base,i,k); a['o'+k]+=v(o,i,k)
+        for k in ('bytes','wall','rss'): a['b'+k]+=v(base,i,k); a['o'+k]+=v(o,i,k)
         a['n']+=1
         n=i.rsplit('/',1)[1]
         if v(o,i,'bytes')>v(base,i,'bytes'): L.append(f"{n}:B+{100*(v(o,i,'bytes')/v(base,i,'bytes')-1):.1f}%")
         if v(o,i,'wall')>1.05*v(base,i,'wall'): L.append(f"{n}:T{v(o,i,'wall')/v(base,i,'wall'):.2f}")
-    print(f' {o:10} '+' | '.join(f"{k}(n{int(a['n'])}) B{a['obytes']/a['bbytes']:.3f} T{a['owall']/a['bwall']:.2f} C{(a['ouser'])/max(a['buser'],1e-9):.2f} M{a['orss']/a['brss']:.2f}" for k,a in sorted(g.items())))
+    print(f' {o:10} '+' | '.join(f"{k}(n{int(a['n'])}) B{a['obytes']/a['bbytes']:.3f} T{a['owall']/a['bwall']:.2f} M{a['orss']/a['brss']:.2f}" for k,a in sorted(g.items())))
     print('            losses:',' '.join(L) if L else 'none')

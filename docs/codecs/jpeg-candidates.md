@@ -1,5 +1,10 @@
 # JPEG candidates
 
+Historical comparison: the tables retain their original CPU measurements. Since
+2026-11-28, current reports and acceptance use wall time and output size, with
+memory as a resource constraint; CPU time is no longer a campaign metric. See
+[the current policy](../roadmap.md#performance-policy--2026-11-28).
+
 This is an ARM64 macOS comparison of single-threaded encoders and decoders on scaled, untagged inputs. Zen is a benchmark reference only and is ineligible for production.
 
 ## Sources and notices

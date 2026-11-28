@@ -68,8 +68,8 @@ for (config, stage, detail), count in sorted(counts.items()):
 
 for group in groups:
     print(f'\n### {group} timing\n')
-    print('| Role | Configuration | Wall ms | Wall range ms | User CPU ms | RSS MiB |')
-    print('| --- | --- | ---: | ---: | ---: | ---: |')
+    print('| Role | Configuration | Wall ms | Wall range ms | RSS MiB |')
+    print('| --- | --- | ---: | ---: | ---: |')
     measured = {r['config'] for r in timing if r['role'] == 'encode'}
     encode_candidates = [x for x in configs if x != 'jpegli-xyb' and (not timing or x in measured)]
     for role, candidates in [('encode', encode_candidates), ('decode', ['turbo', 'jpegli', 'zune', 'zen'])]:
@@ -82,7 +82,7 @@ for group in groups:
         for key, samples in all_samples.items():
             if role == 'decode':
                 if len(samples) != 5: continue
-                summaries[key] = {'wall_ms':statistics.median(r['wall_ms'] for r in samples), 'low':min(r['wall_ms'] for r in samples), 'high':max(r['wall_ms'] for r in samples), 'cpu_ms':statistics.median(r['cpu_ms'] for r in samples), 'rss_bytes':statistics.median(r['rss_bytes'] for r in samples)}
+                summaries[key] = {'wall_ms':statistics.median(r['wall_ms'] for r in samples), 'low':min(r['wall_ms'] for r in samples), 'high':max(r['wall_ms'] for r in samples), 'rss_bytes':statistics.median(r['rss_bytes'] for r in samples)}
                 continue
             by_quality = collections.defaultdict(list)
             for r in samples: by_quality[r['quality']].append(r)
@@ -93,15 +93,15 @@ for group in groups:
             a,b = pair; weight = (90-a['score'])/(b['score']-a['score'])
             lo,hi = by_quality[a['quality']],by_quality[b['quality']]
             def blend(fn, field): return fn(r[field] for r in lo)*(1-weight)+fn(r[field] for r in hi)*weight
-            summaries[key] = {'wall_ms':blend(statistics.median,'wall_ms'), 'low':blend(min,'wall_ms'), 'high':blend(max,'wall_ms'), 'cpu_ms':blend(statistics.median,'cpu_ms'), 'rss_bytes':max(statistics.median(r['rss_bytes'] for r in s) for s in (lo,hi))}
+            summaries[key] = {'wall_ms':blend(statistics.median,'wall_ms'), 'low':blend(min,'wall_ms'), 'high':blend(max,'wall_ms'), 'rss_bytes':max(statistics.median(r['rss_bytes'] for r in s) for s in (lo,hi))}
         common = {image for image in images if all((config,image) in summaries for config in candidates)}
         for config in candidates:
             complete = [summaries[config,image] for image in sorted(common)]
             if not complete:
-                values = [timing_status] * 4 if not timing else ['unavailable'] * 4
+                values = [timing_status] * 3 if not timing else ['unavailable'] * 3
             else:
-                means = [statistics.mean(s[key] for s in complete) / scale for key, scale in [('wall_ms', 1), ('cpu_ms', 1), ('rss_bytes', 1048576)]]
+                means = [statistics.mean(s[key] for s in complete) / scale for key, scale in [('wall_ms', 1), ('rss_bytes', 1048576)]]
                 low = statistics.mean(s['low'] for s in complete)
                 high = statistics.mean(s['high'] for s in complete)
-                values = [f'{means[0]:.2f} ({len(complete)})', f'{low:.2f}–{high:.2f}', f'{means[1]:.2f}', f'{means[2]:.2f}']
+                values = [f'{means[0]:.2f} ({len(complete)})', f'{low:.2f}–{high:.2f}', f'{means[1]:.2f}']
             print('| ' + ' | '.join([role, config] + values) + ' |')

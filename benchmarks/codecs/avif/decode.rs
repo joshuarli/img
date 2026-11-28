@@ -9,7 +9,6 @@ use std::ptr::NonNull;
 use std::{env, error::Error, fs, time::Instant};
 
 fn usage() -> libc::rusage { unsafe { let mut r: libc::rusage = std::mem::zeroed(); assert_eq!(libc::getrusage(libc::RUSAGE_SELF, &mut r), 0); r } }
-fn user(r: &libc::rusage) -> f64 { r.ru_utime.tv_sec as f64 * 1000.0 + r.ru_utime.tv_usec as f64 / 1000.0 }
 
 struct PictureGuard(Dav1dPicture);
 impl Drop for PictureGuard {
@@ -107,7 +106,6 @@ fn rav1d_decode(data: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> {
 fn main() -> Result<(), Box<dyn Error>> {
     let a: Vec<_> = env::args().collect();
     let data = fs::read(&a[2])?;
-    let before = usage();
     let start = Instant::now();
     let output: Vec<u8> = if a[1] == "rav1d" {
         rav1d_decode(&data)?
@@ -121,7 +119,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let after = usage();
     if a.len() > 3 { fs::write(&a[3], &output)?; }
     black_box(&output);
-    println!("{{\"wall_ms\":{},\"cpu_ms\":{},\"rss_bytes\":{},\"output_bytes\":{}}}",
-             elapsed, user(&after) - user(&before), after.ru_maxrss, output.len());
+    println!("{{\"wall_ms\":{},\"rss_bytes\":{},\"output_bytes\":{}}}",
+             elapsed, after.ru_maxrss, output.len());
     Ok(())
 }

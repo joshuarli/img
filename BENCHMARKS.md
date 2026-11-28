@@ -32,8 +32,16 @@ decode fixtures a workload needs, free disk and leftover benchmark processes; an
 problem stops the run before anything executes and names the fix. `--dry-run` prints
 the commands and writes nothing.
 
+**Performance policy (2026-11-28).** Optimize wall time and output bytes at verified
+fidelity; successful throughput is the batch wall-time measure. New captures and
+reports omit total CPU time, and CPU use cannot fail acceptance. Peak RSS remains
+a resource constraint under explicit memory budgets. Architecture, available cores,
+thread settings, load gates and sampled profiles remain reproducibility data.
+Historical captures and the dated evidence below retain their original CPU fields;
+those fields and old CPU verdicts are superseded as campaign criteria.
+
 **Budgets.** `benchmarks/budgets.json` holds the regression budgets (new/base): 5% for
-wall, CPU, peak RSS, encode and scoring time, 0.2% for output bytes, and a 10% limit
+wall, peak RSS, encode and scoring time, 0.2% for output bytes, and a 10% limit
 per individual case. A metric *regresses* when the bootstrap 95% CI lower bound of its
 geomean ratio exceeds the budget, is *within budget* when the upper bound is at or
 below it, and is otherwise *inconclusive*. Every case over the per-case limit needs a

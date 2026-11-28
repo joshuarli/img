@@ -20,7 +20,6 @@
 #endif
 
 static double millis(const timespec& t) { return t.tv_sec * 1000.0 + t.tv_nsec / 1000000.0; }
-static double user(const rusage& r) { return r.ru_utime.tv_sec * 1000.0 + r.ru_utime.tv_usec / 1000.0; }
 int main(int argc, char** argv) {
     if (argc < 4) return 2;
     FILE* input = fopen(argv[2], "rb"); if (!input) return 3;
@@ -32,8 +31,8 @@ int main(int argc, char** argv) {
     if (fread(pixels.data(), 1, pixels.size(), input) != pixels.size()) return 4;
     fclose(input);
     int quality = atoi(argv[3]);
-    timespec start, end; rusage before, after;
-    getrusage(RUSAGE_SELF, &before); clock_gettime(CLOCK_MONOTONIC, &start);
+    timespec start, end; rusage after;
+    clock_gettime(CLOCK_MONOTONIC, &start);
     jpeg_compress_struct c{}; jpeg_error_mgr e{}; c.err=jpeg_std_error(&e);
     jpeg_create_compress(&c); unsigned char* out=nullptr; unsigned long len=0; jpeg_mem_dest(&c,&out,&len);
     c.image_width=w; c.image_height=h; c.input_components=channels; c.in_color_space=channels==1?JCS_GRAYSCALE:JCS_RGB;
@@ -58,6 +57,6 @@ int main(int argc, char** argv) {
     jpeg_finish_compress(&c); jpeg_destroy_compress(&c);
     clock_gettime(CLOCK_MONOTONIC, &end); getrusage(RUSAGE_SELF, &after);
     if (argc > 4) { FILE* f=fopen(argv[4], "wb"); if (!f || fwrite(out,1,len,f)!=len || fclose(f)) return 5; }
-    printf("{\"wall_ms\":%.6f,\"cpu_ms\":%.6f,\"rss_bytes\":%ld,\"output_bytes\":%lu}\n", millis(end)-millis(start),user(after)-user(before),after.ru_maxrss,len);
+    printf("{\"wall_ms\":%.6f,\"rss_bytes\":%ld,\"output_bytes\":%lu}\n", millis(end)-millis(start),after.ru_maxrss,len);
     free(out); return 0;
 }

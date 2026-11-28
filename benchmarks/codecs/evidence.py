@@ -39,7 +39,7 @@ class OverlapWatch:
 
     def poll(self):
         table = {}
-        for line in subprocess.run(['ps', '-axo', 'pid=,ppid=,comm='], capture_output=True, text=True).stdout.splitlines():
+        for line in subprocess.run(['ps', '-e', '-o', 'pid=,ppid=,comm='], capture_output=True, text=True, check=True).stdout.splitlines():
             pid, ppid, comm = line.strip().split(None, 2)
             table[int(pid)] = (int(ppid), os.path.basename(comm))
         ancestors, pid = set(), os.getpid()

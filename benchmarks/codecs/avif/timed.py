@@ -31,8 +31,9 @@ def measure(args, output=None):
         raise SystemExit('process killed by SIGKILL: ' + str(args))
     if code == 0:
         data = json.loads(stdout)
+        data.pop('cpu_ms', None)
     else:
-        data = {'wall_ms': 0.0, 'cpu_ms': 0.0, 'error': stderr.decode(errors='replace')[-500:]}
+        data = {'wall_ms': 0.0, 'error': stderr.decode(errors='replace')[-500:]}
     data['rss_bytes'] = usage.ru_maxrss
     data['exit'] = code
     if output:

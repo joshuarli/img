@@ -12,22 +12,10 @@ static double now_ms(void) {
     return t.tv_sec * 1000.0 + t.tv_nsec / 1e6;
 }
 
-static double cpu_ms(void) {
-    struct rusage r;
-    getrusage(RUSAGE_SELF, &r);
-    return (r.ru_utime.tv_sec + r.ru_stime.tv_sec) * 1000.0 +
-           (r.ru_utime.tv_usec + r.ru_stime.tv_usec) / 1000.0;
-}
-
 static long peak_rss(void) {
     struct rusage r;
     getrusage(RUSAGE_SELF, &r);
     return r.ru_maxrss;
-}
-
-static void report(double start, double cpu_before, size_t output_bytes) {
-    printf("{\"wall_ms\":%.3f,\"cpu_ms\":%.3f,\"rss_bytes\":%ld,\"output_bytes\":%zu}\n",
-           now_ms() - start, cpu_ms() - cpu_before, peak_rss(), output_bytes);
 }
 
 static int read_pnm(const char *path, uint32_t *width, uint32_t *height, uint8_t **pixels)
@@ -108,7 +96,6 @@ static int encode(const char *input, const char *output, uint32_t width, uint32_
     encoder->maxThreads = threads;
     avifRWData data = AVIF_DATA_EMPTY;
 
-    double cpu_before = cpu_ms();
     double start = now_ms();
     avifResult result = avifImageRGBToYUV(image, &rgb);
     if (result == AVIF_RESULT_OK) {
@@ -127,7 +114,6 @@ static int encode(const char *input, const char *output, uint32_t width, uint32_
         }
     }
     double elapsed = now_ms() - start;
-    double cpu_after = cpu_ms() - cpu_before;
 
     int status = 1;
     if (result != AVIF_RESULT_OK) {
@@ -135,8 +121,8 @@ static int encode(const char *input, const char *output, uint32_t width, uint32_
     } else if (write_file(output, data.data, data.size)) {
         status = 1;
     } else {
-        printf("{\"wall_ms\":%.3f,\"cpu_ms\":%.3f,\"rss_bytes\":%ld,\"output_bytes\":%zu}\n",
-               elapsed, cpu_after, peak_rss(), data.size);
+        printf("{\"wall_ms\":%.3f,\"rss_bytes\":%ld,\"output_bytes\":%zu}\n",
+               elapsed, peak_rss(), data.size);
         status = 0;
     }
     avifRWDataFree(&data);
@@ -162,7 +148,6 @@ static int decode(const char *input, const char *output)
     decoder->maxThreads = 1;
     decoder->codecChoice = AVIF_CODEC_CHOICE_DAV1D;
 
-    double cpu_before = cpu_ms();
     double start = now_ms();
     avifResult result = avifDecoderSetIOMemory(decoder, bytes, (size_t)size);
     if (result == AVIF_RESULT_OK) result = avifDecoderParse(decoder);
@@ -194,14 +179,13 @@ static int decode(const char *input, const char *output)
         if (output) result = write_file(output, pixels, pixel_bytes) ? AVIF_RESULT_UNKNOWN_ERROR : AVIF_RESULT_OK;
     }
     double elapsed = now_ms() - start;
-    double cpu_after = cpu_ms() - cpu_before;
 
     int status = 1;
     if (result != AVIF_RESULT_OK) {
         fprintf(stderr, "decode failed: %s\n", avifResultToString(result));
     } else {
-        printf("{\"wall_ms\":%.3f,\"cpu_ms\":%.3f,\"rss_bytes\":%ld,\"output_bytes\":%zu}\n",
-               elapsed, cpu_after, peak_rss(), pixel_bytes);
+        printf("{\"wall_ms\":%.3f,\"rss_bytes\":%ld,\"output_bytes\":%zu}\n",
+               elapsed, peak_rss(), pixel_bytes);
         status = 0;
     }
     free(pixels);

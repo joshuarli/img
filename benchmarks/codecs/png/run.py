@@ -22,7 +22,7 @@ def run(s,path,r):
     _,status,ru=os.wait4(p.pid,0); wall=time.perf_counter()-t; err=p.stderr.read().decode()
     ok=os.waitstatus_to_exitcode(status)==0 and os.path.exists(dst)
     return dict(tool=s['label'],input=path.replace(root+'/',''),round=r,ok=ok,bytes=os.path.getsize(dst) if ok else None,
-        wall=wall,user=ru.ru_utime,sys=ru.ru_stime,rss=ru.ru_maxrss,err=None if ok else err[-300:],
+        wall=wall,rss=ru.ru_maxrss,err=None if ok else err[-300:],
         sha=hashlib.sha256(open(dst,'rb').read()).hexdigest() if ok else None)
 rec=[]; discarded=0; r=0
 while r<rounds:

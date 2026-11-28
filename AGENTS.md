@@ -4,6 +4,8 @@ img is a Rust still-image CLI and library (JPEG, PNG, WebP, AVIF) that optimizes
 
 Roadmap: [docs/roadmap.md](docs/roadmap.md) holds all current and future work; its Status is the resume point.
 
+Performance objectives are lower wall time (including higher successful batch throughput) and smaller output at verified fidelity. Total CPU time is not a metric or acceptance gate. Keep memory limits and admission budgets as resource constraints, and retain CPU architecture, thread counts and host-load checks for reproducible measurements.
+
 ## Verification
 
 `make clean` removes the checkout's ordinary `./target` directory. It refuses a file or symlink at that path.

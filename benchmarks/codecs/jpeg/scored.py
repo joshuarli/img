@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, os, resource, subprocess, sys, time
+import json, os, subprocess, sys, time
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[3]
@@ -10,12 +10,10 @@ efforts = os.environ.get('SCORED_EFFORTS', 'fast,balanced,best').split(',')
 repeats = int(os.environ.get('SCORED_REPEATS', '3'))
 
 def timed(command):
-    before = resource.getrusage(resource.RUSAGE_CHILDREN)
     start = time.perf_counter()
     p = subprocess.run([str(x) for x in command], capture_output=True, env={**os.environ, 'RAYON_NUM_THREADS': '1'})
     wall = time.perf_counter() - start
-    after = resource.getrusage(resource.RUSAGE_CHILDREN)
-    return p, wall * 1000, (after.ru_utime - before.ru_utime + after.ru_stime - before.ru_stime) * 1000
+    return p, wall * 1000
 
 def main():
     out = Path(sys.argv[1])
@@ -34,17 +32,16 @@ def main():
                         continue
                     while subprocess.run(['perf-gate-ready'], capture_output=True).returncode:
                         time.sleep(20)
-                    record = {'input': item['source'], 'group': item['group'], 'encoder': encoder, 'effort': effort, 'target': target, 'wall_ms': [], 'cpu_ms': []}
+                    record = {'input': item['source'], 'group': item['group'], 'encoder': encoder, 'effort': effort, 'target': target, 'wall_ms': []}
                     for _ in range(repeats):
                         dest = work / f'{encoder}.jpg'
                         dest.unlink(missing_ok=True)
-                        p, wall, cpu = timed([binaries[encoder], 'optimize', source, '-o', dest, '--format', 'jpeg', '--score', target, '--effort', effort, '--quiet'])
+                        p, wall = timed([binaries[encoder], 'optimize', source, '-o', dest, '--format', 'jpeg', '--score', target, '--effort', effort, '--quiet'])
                         record['exit'] = p.returncode
                         if p.returncode:
                             record['error'] = (p.stdout + p.stderr).decode(errors='replace')[-500:]
                             break
                         record['wall_ms'].append(wall)
-                        record['cpu_ms'].append(cpu)
                     if subprocess.run(['perf-gate-ready', '-1'], capture_output=True).returncode:
                         record['gate'] = 'host load after the timed repeats; rerun to replace'
                     if record['exit'] == 0:

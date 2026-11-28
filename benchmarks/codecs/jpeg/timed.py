@@ -28,9 +28,10 @@ def measure(args, encoder, output=None):
     if code == -9: raise SystemExit('process killed by SIGKILL: ' + str(args))
     if encoder and code == 0:
         data = json.loads(stdout)
+        data.pop('cpu_ms', None)
         data['rss_bytes'] = usage.ru_maxrss
     else:
-        data = {'wall_ms': elapsed * 1000, 'cpu_ms': usage.ru_utime * 1000, 'rss_bytes': usage.ru_maxrss}
+        data = {'wall_ms': elapsed * 1000, 'rss_bytes': usage.ru_maxrss}
     data['exit'] = code
     if code: data['error'] = stderr.decode(errors='replace')[-500:]
     if output:

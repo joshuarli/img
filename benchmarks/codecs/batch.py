@@ -2,7 +2,7 @@
 """Gated batch throughput: python3 batch.py OUT.json ROUNDS INDIR MODE LABEL=BINARY... -- JOBS...
 MODE is 'lossless' (PNG lossless, best), 'jpeg90' (JPEG --score 90, balanced), 'avif90' (AVIF --score 90, balanced)
 or 'keep90' (--score 90, balanced, each output in its input's format). Each run converts every input in INDIR into a
-fresh --out-dir; wall, user+sys CPU and peak RSS come from wait4. Rounds are admitted by evidence.run_rounds (load gate
+fresh --out-dir; wall time and peak RSS are recorded. Rounds are admitted by evidence.run_rounds (load gate
 before and after, no overlapping build) with every attempt's disposition recorded. Every output of every timed run is
 hashed after the run exits and retained by hash; BATCH_VERIFIER (a benchmarks/codecs/verify.rs build shared by every
 tool) checks each distinct retained output once. An input succeeds in a run only when the run reported it and that
@@ -42,7 +42,7 @@ def run_round(r):
                 digest, retained = store.retain(x['output']) if x['output'] else (evidence.sha256(source), source)
                 results.append({'input': source, 'output': retained, 'sha256': digest, 'bytes': x.get('outputBytes'), 'format': x['format']})
             batch.append({'round': r, 'tool': label, 'jobs': j, 'exit': os.waitstatus_to_exitcode(status), 'wall': wall,
-                          'cpu': ru.ru_utime + ru.ru_stime, 'peak_rss_bytes': ru.ru_maxrss if sys.platform == 'darwin' else ru.ru_maxrss * 1024,
+                          'peak_rss_bytes': ru.ru_maxrss if sys.platform == 'darwin' else ru.ru_maxrss * 1024,
                           'attempted': len(files), 'results': results, 'failures': [{'input': x['input'], 'kind': x['kind']} for x in doc['failures']]})
     return batch
 
@@ -70,7 +70,7 @@ for j in jobs:
         ok = min(len(s['succeeded']) for s in rows)
         print(f"{mode} -j {j} {label}: attempted {statistics.median(s['attempted'] / s['wall'] for s in rows):.2f} img/s, "
               f"successful {statistics.median(len(s['succeeded']) / s['wall'] for s in rows):.2f} img/s, coverage {ok}/{len(files)}, "
-              f"cpu {statistics.median(s['cpu'] for s in rows):.1f} s, peak RSS {max(s['peak_rss_bytes'] for s in rows) / 2**20:.0f} MiB, "
+              f"peak RSS {max(s['peak_rss_bytes'] for s in rows) / 2**20:.0f} MiB, "
               f"bytes {sum(x['bytes'] or 0 for x in rows[-1]['results'])}")
 sets = {(s['tool'], s['jobs'], s['round']): set(s['succeeded']) for s in samples}
 common, union = set.intersection(*sets.values()), set.union(*sets.values())

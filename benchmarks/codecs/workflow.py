@@ -3,7 +3,7 @@
 WORKFLOW_FORMATS and WORKFLOW_SCORES are comma lists; the score 'lossless' runs --lossless instead of --score.
 Rounds are admitted by evidence.run_rounds (load gate before and after, no overlapping build); every attempt's
 disposition is recorded. Within a round every (input, format, score) case runs each binary once in alternating order.
-Wall, user+sys CPU and peak RSS come from wait4. Each output is hashed after its process exits and retained by hash;
+Wall time and peak RSS are recorded. Each output is hashed after its process exits and retained by hash;
 after the rounds WORKFLOW_VERIFIER (a benchmarks/codecs/verify.rs build, the same binary for every tool) checks every
 distinct retained output once against its source: exact samples for lossless, measured score at or above the target
 otherwise. Every sample records the verdict of its own output's hash."""
@@ -37,7 +37,7 @@ def run_round(r):
             ok = code == 0 and os.path.exists(dest)
             digest, retained = store.retain(dest) if ok else (None, None)
             batch.append({'round': r, 'tool': label, 'input': os.path.basename(source), 'format': fmt, 'score': score, 'exit': code,
-                          'wall': wall, 'cpu': ru.ru_utime + ru.ru_stime, 'peak_rss_bytes': ru.ru_maxrss if sys.platform == 'darwin' else ru.ru_maxrss * 1024,
+                          'wall': wall, 'peak_rss_bytes': ru.ru_maxrss if sys.platform == 'darwin' else ru.ru_maxrss * 1024,
                           'output': retained, 'bytes': os.path.getsize(retained) if ok else None, 'sha256': digest,
                           'error': None if ok else (err.decode(errors='replace')[-300:] or f'exit {code} without an output')})
     return batch

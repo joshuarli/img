@@ -21,7 +21,7 @@ while r < rounds:
                 if os.path.exists(dest): os.unlink(dest)
                 t = time.perf_counter(); p = subprocess.Popen(cmd(tool, src, q, dest), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 _, st, ru = os.wait4(p.pid, 0); wall = time.perf_counter() - t
-                batch.append(dict(round=r, tool=tool, input=src, q=q, exit=os.waitstatus_to_exitcode(st), wall=wall, cpu=ru.ru_utime + ru.ru_stime,
+                batch.append(dict(round=r, tool=tool, input=src, q=q, exit=os.waitstatus_to_exitcode(st), wall=wall,
                                   peak_rss_bytes=ru.ru_maxrss, bytes=os.path.getsize(dest) if os.path.exists(dest) and os.waitstatus_to_exitcode(st) == 0 else None))
     if subprocess.run(['perf-gate-ready', '-1'], capture_output=True).returncode: discarded += 1; continue
     samples += batch; r += 1; print('round', r, flush=True)
