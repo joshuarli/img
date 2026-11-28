@@ -46,3 +46,14 @@ The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Curr
 | Retain merged histogram membership, omitting cross-entropy reassignment | 0.048% on camera L9 |
 
 Each variant met the 0.25% case cap and the named L9 cwebp gaps. Wall and peak RSS still determine whether any change is worth keeping. To reproduce, start from `d5670fd`. For the first two variants, change sub-image serialization in `codecs/webpkit/src/lossless/vp8l/encode.rs` while preserving the main image parse. For the third, track each original block's merge representative in both builders in `codecs/webpkit/src/lossless/vp8l/meta.rs` and use the surviving histograms directly. Encode RGBA8 through Webpkit with the explicit lossless effort level and empty metadata, and use `cwebp -z N -exact` at the same level.
+
+Single-thread L1 timing kept five paired rounds per fixture on the M1 Max. Every timed output matched its independently decoded size-matrix output byte for byte. There were two build overlaps, one post-run load rejection and one load deferral. The wall ratios below use the geometric mean of per-fixture medians of paired ratios, with 95% bootstrap intervals over the seven fixtures.
+
+| Comparison | Wall ratio | Peak RSS ratio |
+| --- | ---: | ---: |
+| Greedy sub-image and literals / current | 0.992 [0.987, 0.996] | 1.004 [0.993, 1.017] |
+| Sub-image literals only / current | 0.988 [0.983, 0.994] | 0.987 [0.975, 0.997] |
+| Merged histogram membership / current | 0.992 [0.985, 0.999] | 0.964 [0.937, 0.988] |
+| Current / cwebp `-z1` | 110.85 [65.56, 200.98] | 5.17 [4.72, 5.74] |
+
+The direct L1 current-to-cwebp byte ratio was 0.824× [0.600, 0.985]. The direct wall interval includes process startup, PNG input preparation and writing the WebP output. Higher-effort timing is in progress.
