@@ -2863,6 +2863,26 @@ cwebp were 0.693 (range 0.671–0.714) and 0.537
 The compact route meets the native batch throughput and
 RSS targets. Four per-input size gaps remain in this capture.
 
+### Enable compact scoring on the Fast CLI path
+
+Build `6fe67a0` and `d6add5e` with `cargo build --locked
+--profile dist --features build-binary --bin img`. In each
+admitted round on macOS ARM64, alternate the order of the two
+builds and run `img optimize --score 95 --effort fast -j 2
+--out-dir DIR` with `IMG_MEMORY_BUDGET=4294967296`. Use
+`mm-logo-alpha-vp8l.webp`, `photo-01-vp8l.webp` and
+`synthetic-04-vp8l.webp` from the frozen batch inputs. Use a
+fresh output directory for each run. The two larger inputs
+exercise the compact reference. The third is below the
+4 Mi pixel cutoff.
+
+Five admitted pairs produced identical hashes for all three
+outputs on both builds. The score reports agreed on all inputs,
+and both `score_planar` tests passed. One attempt overlapped
+a build. Maximum peak RSS fell from 2,109 MiB to 1,850 MiB.
+The paired median RSS ratio was 0.895 (range 0.813–0.930).
+The paired median wall ratio was 0.992 (range 0.983–1.014).
+
 ### Predict smooth alpha gradients from the top
 
 On the two prepared synthetic PAMs, fix predictor mode
