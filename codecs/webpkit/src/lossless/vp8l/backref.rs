@@ -769,10 +769,57 @@ pub(crate) fn parse_optimal(
     chain: &HashChain,
     chain_cap: u32,
 ) -> Vec<Token> {
-    let n = pixels.len();
-    if n < MIN_MATCH as usize {
+    if pixels.len() < MIN_MATCH as usize {
         return greedy_tokens.to_vec();
     }
+    let histogram =
+        crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
+    let model = CostModel::from_histogram(&histogram);
+    parse_costed(pixels, width, chain, chain_cap, |_| &model, |i, cost| {
+        cost.literal_cost(pixels[i])
+    })
+}
+
+pub(super) fn parse_grouped(
+    pixels: &[u32],
+    width: u32,
+    chain: &HashChain,
+    chain_cap: u32,
+    cache_bits: u32,
+    plan: &super::meta::MetaPlan,
+) -> Vec<Token> {
+    let models: Vec<_> = plan.group_histograms.iter().map(CostModel::from_histogram).collect();
+    let mut keys = Vec::new();
+    if cache_bits > 0 {
+        let mut cache = ColorCache::new(cache_bits);
+        keys.reserve(pixels.len());
+        for &pixel in pixels {
+            let key = ColorCache::index(pixel, cache_bits);
+            keys.push(if cache.get(key) == pixel { key as u16 } else { u16::MAX });
+            cache.insert(pixel);
+        }
+    }
+    parse_costed(pixels, width, chain, chain_cap, |i| {
+        let (x, y) = (i % width as usize, i / width as usize);
+        let block = (y >> plan.bits) * plan.entropy_xsize as usize + (x >> plan.bits);
+        &models[usize::from(plan.groups[block])]
+    }, |i, model| {
+        match keys.get(i).copied() {
+            Some(key) if key != u16::MAX => model.green[crate::lossless::constants::ALPHABET_SIZE[0] + usize::from(key)],
+            _ => model.literal_cost(pixels[i]),
+        }
+    })
+}
+
+fn parse_costed<'a>(
+    pixels: &[u32],
+    width: u32,
+    chain: &HashChain,
+    chain_cap: u32,
+    model_at: impl Fn(usize) -> &'a CostModel,
+    literal_at: impl Fn(usize, &CostModel) -> u64,
+) -> Vec<Token> {
+    let n = pixels.len();
     // Backward pass: the `cost`/`chain`/`cands` scratch and the cost model exist
     // only to fill `choice`. Scope them so they drop before the forward
     // reconstruction allocates the token list, keeping the `cost` ring and hash
@@ -780,12 +827,6 @@ pub(crate) fn parse_optimal(
     // `choice` escapes, so the recorded decisions — and the emitted tokens — are
     // unchanged.
     let choice = {
-        // Pass-1 histogram of the greedy stream, cache-agnostic (cache_bits = 0) —
-        // reusing the encoder's own model so the DP prices the identical
-        // distribution the emit pass sees before any cache decision.
-        let histogram =
-            crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
-        let cost_model = CostModel::from_histogram(&histogram);
         let plane_map = PlaneCodeMap::new(width);
 
         // `cost[p]` = minimal Q16 cost to code `pixels[p..]`, with `cost[n] = 0`.
@@ -808,8 +849,8 @@ pub(crate) fn parse_optimal(
             work!(OptimalDpStep);
             // Literal is always available and seeds the minimum (its earliest-wins
             // tiebreak keeps ties -> literal, matching the greedy floor).
-            let mut best = cost_model
-                .literal_cost(pixels[i])
+            let cost_model = model_at(i);
+            let mut best = literal_at(i, cost_model)
                 .saturating_add(cost[(i + 1) % ring]);
             let mut best_choice = Choice::Literal;
             chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);

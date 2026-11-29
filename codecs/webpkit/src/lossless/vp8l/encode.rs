@@ -2312,6 +2312,28 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                         keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
                     }
                 }
+                if let Ok(iterations) = std::env::var("WEBP_GROUPED_REPARSE")
+                    && let Ok(iterations) = iterations.parse::<u8>()
+                {
+                    let (_, chain) = parse_lz77(&stored);
+                    let chain = chain.for_optimal(&stored);
+                    for _ in 0..iterations {
+                        let tokens = super::backref::parse_grouped(
+                            &stored, width, &chain, MAX_CHAIN_OPTIMAL, cache_bits, &plan,
+                        );
+                        let reparsed = RefModel::new(&tokens, &stored, width);
+                        let Some(mut next) = meta::plan_at_bits(
+                            reparsed.tokens(), &stored, width, height, cache_bits, bits,
+                        ) else {
+                            break;
+                        };
+                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                        while merge_group_by_encoded_cost(&mut next, 256) {
+                            keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                        }
+                        plan = next;
+                    }
+                }
             }
         } else {
             meta_shot(&mut stream, width, height, alpha, &plans, cache_bits, &model, false, &stored, width, height);
