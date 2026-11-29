@@ -143,13 +143,12 @@ pub(crate) fn reconstruct_row_into(
 /// residual-byte histogram per channel (in `residual.to_le_bytes()` order —
 /// blue, green, red, alpha), each paired with a touched-bin list so a mode's
 /// accumulate + Shannon-finalize + reset is O(interior pixels), never a 256-bin
-/// scan, plus a shared `used_counts` staging buffer. Allocated once in
+/// scan. Allocated once in
 /// [`forward`] and threaded through every `best_mode` call so mode scoring does
 /// zero per-mode/per-tile heap work — every buffer is cleared and reused.
 struct EntropyScratch {
     counts: [[u32; 256]; 4],
     touched: [Vec<u8>; 4],
-    used_counts: Vec<u32>,
     /// The interior pixels of the tile currently being scored, each as
     /// `(value, left, top_left, top, top_right)`. Gathered once per tile so all
     /// 14 modes reuse the same neighbor loads instead of re-reading `argb`.
@@ -161,7 +160,6 @@ impl EntropyScratch {
         Self {
             counts: [[0u32; 256]; 4],
             touched: core::array::from_fn(|_| Vec::new()),
-            used_counts: Vec::new(),
             neighbors: Vec::new(),
         }
     }
@@ -312,21 +310,11 @@ fn best_mode(
         accumulate(scratch);
         // Finalize the Shannon cost per channel, then reset only touched bins.
         let mut cost = 0u64;
-        for c in 0..4 {
-            scratch.used_counts.clear();
-            let n = scratch.touched[c].len();
-            for k in 0..n {
-                let byte = scratch.touched[c][k];
-                scratch
-                    .used_counts
-                    .push(scratch.counts[c][usize::from(byte)]);
-            }
-            cost += shannon_bits(total, &scratch.used_counts);
-            for k in 0..n {
-                let byte = scratch.touched[c][k];
-                scratch.counts[c][usize::from(byte)] = 0;
-            }
-            scratch.touched[c].clear();
+        for (counts, touched) in scratch.counts.iter_mut().zip(&mut scratch.touched) {
+            cost += shannon_bits(
+                total,
+                touched.drain(..).map(|byte| core::mem::take(&mut counts[usize::from(byte)])),
+            );
         }
         if cost == 0 {
             return mode as u32;
@@ -556,15 +544,13 @@ mod tests {
             }
             let mut cost = 0u64;
             for c in 0..4 {
-                scratch.used_counts.clear();
+                let mut used_counts = Vec::new();
                 let n = scratch.touched[c].len();
                 for k in 0..n {
                     let byte = scratch.touched[c][k];
-                    scratch
-                        .used_counts
-                        .push(scratch.counts[c][usize::from(byte)]);
+                    used_counts.push(scratch.counts[c][usize::from(byte)]);
                 }
-                cost += shannon_bits(total, &scratch.used_counts);
+                cost += shannon_bits(total, used_counts);
                 for k in 0..n {
                     let byte = scratch.touched[c][k];
                     scratch.counts[c][usize::from(byte)] = 0;

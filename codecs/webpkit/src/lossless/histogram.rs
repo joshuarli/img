@@ -467,14 +467,13 @@ fn channel_bits(bins: &[u32]) -> (u64, u64) {
 /// just its used (nonzero) symbols. Σ n·log2(total/n) = total·log2(total) − Σ n·log2(n),
 /// fixed point — the O(used) sibling of [`channel_bits`], for the predictor's
 /// per-tile mode-entropy scoring (avoids a 256-bin scan per mode).
-pub(crate) fn shannon_bits(total: u64, used_counts: &[u32]) -> u64 {
+pub(crate) fn shannon_bits(total: u64, used_counts: impl IntoIterator<Item = u32>) -> u64 {
     if total == 0 {
         return 0;
     }
-    let mut acc = total * fixed_log2(total);
-    for &n in used_counts {
-        let n64 = u64::from(n);
-        acc -= n64 * fixed_log2(n64);
+    let mut acc = weighted_log2(total);
+    for n in used_counts {
+        acc -= weighted_log2(u64::from(n));
     }
     acc >> LOG2_FRAC_BITS
 }
@@ -788,7 +787,7 @@ mod tests {
         fn shannon_bits_matches_channel_bits(bins in prop::collection::vec(0u32..=5000, 0..=300)) {
             let total: u64 = bins.iter().map(|&n| u64::from(n)).sum();
             let used: Vec<u32> = bins.iter().copied().filter(|&n| n > 0).collect();
-            prop_assert_eq!(shannon_bits(total, &used), channel_bits(&bins).0);
+            prop_assert_eq!(shannon_bits(total, used), channel_bits(&bins).0);
         }
 
         /// The entropy estimate is a lower bound on a real fixed-length coding:

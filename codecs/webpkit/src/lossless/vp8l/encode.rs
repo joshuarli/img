@@ -1050,7 +1050,7 @@ fn stream_entropy(pixels: &[u32]) -> u64 {
         }
     }
     let total = pixels.len() as u64;
-    counts.iter().map(|plane| shannon_bits(total, plane)).sum()
+    counts.iter().map(|plane| shannon_bits(total, plane.iter().copied())).sum()
 }
 
 /// Run one transform family's search at `breadth`: adds the optimal-parse and
