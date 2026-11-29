@@ -14,7 +14,7 @@ use core::cmp::Reverse;
 use crate::lossless::constants::{ALPHABET_SIZE, MIN_TRANSFORM_BITS, subsample_size};
 use crate::lossless::histogram::{ClusterHistogram, Histogram};
 use crate::lossless::prelude::*;
-use crate::lossless::vp8l::backref::{Resolved, Token, resolve};
+use crate::lossless::vp8l::backref::{Resolved, Token, resolve_iter};
 use crate::lossless::work::work;
 
 /// The decoder's precision field is `read_bits(3) + 2`, so `bits` is in `2..=9`.
@@ -53,7 +53,7 @@ pub(crate) fn plan(
     cache_bits: u32,
 ) -> Option<MetaPlan> {
     let bits = choose_bits(width, ysize)?;
-    plan_at_bits(tokens, pixels, width, ysize, cache_bits, bits)
+    plan_at_bits(tokens.iter().copied(), pixels, width, ysize, cache_bits, bits)
 }
 
 /// The meta precisions worth emitting for this image: the finest grid
@@ -79,7 +79,7 @@ pub(crate) fn bits_candidates(width: u32, ysize: u32, finer: bool) -> Vec<u32> {
 /// [`plan`] at an explicit precision; `None` under the same conditions, with
 /// the block grid derived from `bits` instead of [`choose_bits`].
 pub(crate) fn plan_at_bits(
-    tokens: &[Token],
+    tokens: impl Iterator<Item = Token>,
     pixels: &[u32],
     width: u32,
     ysize: u32,
@@ -142,7 +142,7 @@ fn choose_bits(width: u32, ysize: u32) -> Option<u32> {
               same narrowing the decoder's `decode_one` does at decode.rs:504)"
 )]
 fn build_block_histograms(
-    tokens: &[Token],
+    tokens: impl Iterator<Item = Token>,
     pixels: &[u32],
     width: u32,
     cache_bits: u32,
@@ -154,7 +154,7 @@ fn build_block_histograms(
     let mut hists: Vec<Histogram> = (0..num_blocks)
         .map(|_| Histogram::new(green_alphabet))
         .collect();
-    resolve(tokens, pixels, cache_bits, width, |pos, unit| {
+    resolve_iter(tokens, pixels, cache_bits, width, |pos, unit| {
         let x = pos as u32 % width;
         let y = pos as u32 / width;
         let block = ((y >> bits) * entropy_xsize + (x >> bits)) as usize;
@@ -609,7 +609,7 @@ mod tests {
             let green_alphabet = ALPHABET_SIZE[0] + cache_codes;
             let tokens = parse(&pixels, true);
             let blocks = build_block_histograms(
-                &tokens, &pixels, w, cache_bits, bits, entropy_xsize, green_alphabet, num_blocks,
+                tokens.iter().copied(), &pixels, w, cache_bits, bits, entropy_xsize, green_alphabet, num_blocks,
             );
             let fast = greedy_cluster(blocks.clone(), bits, entropy_xsize);
             let reference = greedy_cluster_reference(blocks, bits, entropy_xsize);
@@ -627,7 +627,7 @@ mod tests {
             let green_alphabet = ALPHABET_SIZE[0] + cache_codes;
             let tokens = parse(&pixels, true);
             let blocks = build_block_histograms(
-                &tokens, &pixels, w, cache_bits, bits, entropy_xsize, green_alphabet, num_blocks,
+                tokens.iter().copied(), &pixels, w, cache_bits, bits, entropy_xsize, green_alphabet, num_blocks,
             );
             let mut sum = Histogram::new(green_alphabet);
             for b in &blocks {

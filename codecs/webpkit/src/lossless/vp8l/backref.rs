@@ -256,14 +256,25 @@ fn parse_with_chain(pixels: &[u32], chain: &HashChain) -> Vec<Token> {
 /// Cache lookups see the same slot contents as the decoder at each literal. A literal
 /// whose color already sits in its cache slot becomes a [`Resolved::Cache`]
 /// (a fresh zero slot legitimately matches a black pixel).
+#[cfg(test)]
 pub(crate) fn resolve(
     tokens: &[Token],
     pixels: &[u32],
     cache_bits: u32,
     width: u32,
+    sink: impl FnMut(usize, Resolved),
+) {
+    resolve_iter(tokens.iter().copied(), pixels, cache_bits, width, sink);
+}
+
+pub(crate) fn resolve_iter(
+    tokens: impl Iterator<Item = Token>,
+    pixels: &[u32],
+    cache_bits: u32,
+    width: u32,
     mut sink: impl FnMut(usize, Resolved),
 ) {
-    work!(ResolveWalk, tokens.len() as u64);
+    work!(ResolveWalk, tokens.size_hint().0 as u64);
     let mut cache = (cache_bits > 0).then(|| {
         work!(ColorCacheAlloc);
         ColorCache::new(cache_bits)
@@ -272,7 +283,7 @@ pub(crate) fn resolve(
     // map is built once instead of rescanning the 120-entry table per copy.
     let plane_map = PlaneCodeMap::new(width);
     let mut pos = 0usize;
-    for &token in tokens {
+    for token in tokens {
         match token {
             Token::Literal(argb) => {
                 let unit = cache.as_mut().map_or(Resolved::Literal(argb), |cache| {
