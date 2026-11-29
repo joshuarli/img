@@ -1,5 +1,5 @@
 use std::{collections::{BTreeMap,BTreeSet},ffi::OsString,fs,io,os::unix::fs::MetadataExt,path::{Path,PathBuf},sync::{Condvar,Mutex,OnceLock,atomic::{AtomicBool,AtomicUsize,Ordering}},time::{Duration,Instant}};
-use img::{cancellation::Cancellation,optimizer::{self,FormatSelection,Operation,Request},perceptual::ReferenceMemory,publication::{self,Destination,ReplacementSource,Source},still::{self,Format}};
+use img::{cancellation::Cancellation,optimizer::{self,FormatSelection,Operation,Request},perceptual::ReferenceMemory,publication::{self,Destination,ReplacementSource,Source},still::{self,Effort,Format}};
 use serde_json::{Value,json};
 use crate::admission::{MemoryBudget, ReservationError, memory_limit, webp_working_reservation};
 use crate::cli::{Arguments,Command};
@@ -257,6 +257,7 @@ const FAST_SCORED_BYTES_PER_PIXEL:u64=112;
 const COMPACT_SCORED_BYTES_PER_PIXEL:u64=72;
 const FAST_ALPHA_SCORED_BYTES_PER_PIXEL:u64=160;
 const COMPACT_ALPHA_SCORED_BYTES_PER_PIXEL:u64=80;
+const COMPACT_WEBP_OPTIMIZE_MIN_PIXELS: u64 = 4 << 20;
 fn reservation(header:&still::Description,input:usize,lossless:bool,legacy:bool,fast_limit:u64)->(u64,ReferenceMemory) {
     if legacy {return (webp_working_reservation(header,input),ReferenceMemory::Fast);}
     let pixels=u64::from(header.width).saturating_mul(u64::from(header.height));
@@ -300,21 +301,30 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     // The fast reference is taken only when it fits without waiting; otherwise
     // the bit-identical compact reference lets the job start sooner.
     let obtainable=budget.free_now().saturating_add(reserved.bytes());
-    let (mut reservation,mut scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
+    let (mut reservation,scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
+    let fast_webp_optimize = args.command == Command::Optimize
+        && args.effort == Effort::Fast
+        && header.format == Format::Webp
+        && inferred == Format::Webp
+        && matches!(args.fidelity, optimizer::Fidelity::Score(_));
     let overlap_reservation = reservation.saturating_add(webp_working_reservation(&header, bytes.len()));
     let use_overlap = overlap_reservation <= obtainable
         && std::env::var_os("IMG_TRIAL_OVERLAP_LOSSLESS").is_some()
-        && args.command == Command::Optimize
-        && args.effort == still::Effort::Fast
-        && matches!(args.fidelity, optimizer::Fidelity::Score(_))
-        && header.format == Format::Webp
-        && inferred == Format::Webp
+        && fast_webp_optimize
         && std::thread::available_parallelism().is_ok_and(|n| n.get() > 1)
         && std::env::var("RAYON_NUM_THREADS").ok().and_then(|n| n.parse::<usize>().ok()) != Some(1);
     if use_overlap {
         reservation = overlap_reservation;
-        scoring_memory = ReferenceMemory::Compact;
     }
+    let large_fast_webp_optimize = fast_webp_optimize
+        && !args.auto
+        && u64::from(header.width) * u64::from(header.height) >= COMPACT_WEBP_OPTIMIZE_MIN_PIXELS;
+    let scoring_memory = if use_overlap || large_fast_webp_optimize {
+        ReferenceMemory::Compact
+    } else {
+        scoring_memory
+    };
+
     reserved.grow(reservation.max(bytes.len() as u64)).map_err(admission_failure(reservation))?;
     drop(admission);
     let operation=if args.command==Command::Convert {Operation::Convert(inferred)} else {Operation::Optimize(if args.auto {FormatSelection::Auto} else if args.format.is_some()||args.output.is_some() {FormatSelection::Exact(inferred)} else {FormatSelection::Source})};
