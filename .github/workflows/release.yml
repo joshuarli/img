@@ -28,6 +28,11 @@ jobs:
     outputs:
       default_branch: ${{ steps.ref.outputs.default_branch }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
       - name: Require the default branch
         id: ref
         env:
