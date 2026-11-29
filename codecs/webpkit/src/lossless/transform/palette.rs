@@ -123,8 +123,35 @@ pub(crate) fn forward(argb: &[u32], width: u32) -> Option<Palette> {
     if colors.len() > 256 {
         return None;
     }
-    let num_colors = u32::try_from(colors.len()).ok()?;
+    Some(bundle_indices(argb, width, &colors, |pixel| {
+        u32::try_from(colors.binary_search(&pixel).unwrap_or(0)).unwrap_or(0)
+    }))
+}
 
+pub(crate) fn forward_alpha(argb: &[u32], width: u32) -> Palette {
+    let green = |pixel: u32| ((pixel >> 8) & 255) as usize;
+    let mut used = [false; 256];
+    for &pixel in argb {
+        used[green(pixel)] = true;
+    }
+    let mut colors = Vec::new();
+    let mut indices = [0u32; 256];
+    for (sample, present) in (0u32..256).zip(used) {
+        if present {
+            indices[sample as usize] = u32::try_from(colors.len()).expect("at most 256 alpha values");
+            colors.push(sample << 8);
+        }
+    }
+    bundle_indices(argb, width, &colors, |pixel| indices[green(pixel)])
+}
+
+fn bundle_indices(
+    argb: &[u32],
+    width: u32,
+    colors: &[u32],
+    index: impl Fn(u32) -> u32,
+) -> Palette {
+    let num_colors = u32::try_from(colors.len()).expect("at most 256 palette colors");
     // Same threshold as the decoder (`decode.rs`): more colors need fewer index
     // bits per pixel, so fewer indices bundle into each green byte.
     let bits: u32 = if colors.len() > 16 {
@@ -159,9 +186,7 @@ pub(crate) fn forward(argb: &[u32], width: u32) -> Option<Palette> {
         let mut bundle = 0u32;
         let mut count = 0u32;
         for &pixel in row {
-            let pos = colors.binary_search(&pixel).unwrap_or(0);
-            let index = u32::try_from(pos).unwrap_or(0);
-            bundle |= index << (count * bpp);
+            bundle |= index(pixel) << (count * bpp);
             count += 1;
             if count == pixels_per_byte {
                 bundled.push(bundle << 8);
@@ -175,12 +200,12 @@ pub(crate) fn forward(argb: &[u32], width: u32) -> Option<Palette> {
         }
     }
 
-    Some(Palette {
+    Palette {
         bits,
         num_colors,
         colormap,
         bundled,
-    })
+    }
 }
 
 #[cfg(test)]
@@ -188,6 +213,19 @@ mod tests {
     use super::{expand_color_map, forward, inverse, inverse_row};
     use crate::lossless::constants::subsample_size;
     use proptest::prelude::*;
+
+    #[test]
+    fn alpha_palette_matches_sorted_color_palette() {
+        for count in [1, 2, 3, 4, 5, 16, 17, 255, 256] {
+            let pixels: Vec<_> = (0..7 * 257).map(|i| (255 - (i * 71) % count) << 8).collect();
+            let sorted = forward(&pixels, 7).unwrap();
+            let indexed = super::forward_alpha(&pixels, 7);
+            assert_eq!(indexed.num_colors, sorted.num_colors);
+            assert_eq!(indexed.bits, sorted.bits);
+            assert_eq!(indexed.colormap, sorted.colormap);
+            assert_eq!(indexed.bundled, sorted.bundled);
+        }
+    }
 
     #[test]
     fn expand_color_map_cumulative_delta_with_transparent_tail() {
