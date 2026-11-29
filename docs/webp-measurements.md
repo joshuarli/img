@@ -1263,6 +1263,35 @@ outside that call. Cwebp's median process wall was 37.7 ms
 and its reported input read and encode medians were 19
 and 14 ms. The tools time different internal boundaries.
 
+An instrumented img build split the same job into source
+PNG decode (5.9 ms), output WebP decode (4.6 ms), exact
+sample and metadata checks (1.1 ms), and publication
+(11.1 ms). Values are medians of five admitted pairs with
+unchanged output hashes. The publication section includes
+the file and directory syncs required by img's contract.
+Cwebp 1.6.0's file output uses `fwrite` and `fclose`.
+[Publication contract](CODEC-BOUNDARY.md)
+
+Repeat the comparison with both tools writing to stdout.
+All ten pairs matched the original output hashes. Photopea's
+default-thread wall ratio was 0.773 (0.754–1.122) and peak
+RSS ratio was 0.938. With one thread the ratios were
+0.814 (0.810–0.818) wall and 0.926 RSS. The default-thread
+spread still crosses 1.00.
+
+In the matched-publication comparison, both tools again
+write to stdout. The same harness stages each output in the
+destination directory, syncs it, links without clobbering,
+unlinks the staging name, and syncs the directory. The wall
+interval includes the harness's publication. Peak RSS is
+measured for the encoder process. Five admitted pairs per
+mode preserved all output hashes.
+
+| Photopea mode | Wall ratio | Wall range | Encoder peak RSS ratio |
+| --- | ---: | ---: | ---: |
+| Default threads | 0.782 | 0.765–0.955 | 0.942 |
+| One thread | 0.841 | 0.810–0.844 | 0.935 |
+
 On native x86-64, repeat the six-order direct PAM capture
 on CPUs 0–3. All three files remained identical to the
 selector's output. Photopea's default-thread median wall
