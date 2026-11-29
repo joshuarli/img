@@ -103,50 +103,77 @@ fn write_simple_code(bw: &mut BitWriter, count: usize, sym0: u32, sym1: u32) {
 /// cheaper emitted, so trimming can never cost bits.
 fn write_full_code(bw: &mut BitWriter, lengths: &[u32]) {
     bw.write_bits(0, 1); // normal (full) form
-    let (plan, trimmed_flag) = choose_full(lengths);
+    let (plan, trimmed_flag) = choose_full(lengths, true);
     plan.emit(bw, trimmed_flag);
 }
 
 /// The cheaper of the untrimmed and max-symbol-trimmed serializations of
 /// `lengths`, exactly as [`write_full_code`] emits it.
-fn choose_full(lengths: &[u32]) -> (FullCode, bool) {
+fn choose_full(lengths: &[u32], writing: bool) -> (FullCode, bool) {
     let last = lengths.iter().rposition(|&l| l != 0).map_or(0, |i| i + 1);
-    let full = plan_length_tokens(lengths, false);
-    let trimmed = (last < lengths.len())
-        .then(|| plan_length_tokens(&lengths[..last], true))
+    let full = plan_length_tokens(lengths, false, writing);
+    let mut trimmed = (last < lengths.len())
+        .then(|| plan_length_tokens(&lengths[..last], true, writing))
         .filter(|t| trim_fields(t.tokens.len()).is_some());
+    #[cfg(feature = "std")]
+    if writing && std::env::var_os("WEBP_HEADER_TRIM_TAIL").is_some() {
+        for end in (last + 1)..(last + 7).min(lengths.len()) {
+            let candidate = plan_length_tokens(&lengths[..end], true, writing);
+            if trim_fields(candidate.tokens.len()).is_some()
+                && trimmed.as_ref().is_none_or(|best| candidate.total_bits(true) < best.total_bits(true))
+            {
+                trimmed = Some(candidate);
+            }
+        }
+    }
     match trimmed {
         Some(t) if t.total_bits(true) < full.total_bits(false) => (t, true),
         _ => (full, false),
     }
 }
 
-fn plan_length_tokens(lengths: &[u32], trimmed: bool) -> FullCode {
+fn plan_length_tokens(lengths: &[u32], trimmed: bool, writing: bool) -> FullCode {
     let initial = FullCode::plan(lengths);
     #[cfg(feature = "std")]
     if std::env::var_os("WEBP_REPRICE_HEADERS").is_some()
         && !lengths.is_empty()
         && (!trimmed || trim_fields(initial.tokens.len()).is_some())
     {
-        let mut best = initial;
-        for _ in 0..2 {
-            let candidate = reprice_length_tokens(lengths, &best);
-            if trimmed && trim_fields(candidate.tokens.len()).is_none() {
-                break;
+        let improve = |mut best: FullCode, unseen: u32| {
+            for _ in 0..2 {
+                let candidate = reprice_length_tokens(lengths, &best, unseen);
+                if trimmed && trim_fields(candidate.tokens.len()).is_none() {
+                    break;
+                }
+                if candidate.total_bits(trimmed) >= best.total_bits(trimmed) {
+                    break;
+                }
+                best = candidate;
             }
-            if candidate.total_bits(trimmed) >= best.total_bits(trimmed) {
-                break;
+            best
+        };
+        let mut best = improve(initial, 7);
+        if (writing || std::env::var_os("WEBP_HEADER_EXTRA_SEED_PRICING").is_some())
+            && std::env::var_os("WEBP_HEADER_EXTRA_SEED").is_some()
+        {
+            let literal_tokens: Vec<_> = lengths.iter().map(|&code| Token { code, extra: 0 }).collect();
+            if !trimmed || trim_fields(literal_tokens.len()).is_some() {
+                let unseen = std::env::var("WEBP_HEADER_EXTRA_PRICE").ok()
+                    .and_then(|v| v.parse::<u32>().ok()).filter(|&v| (1..=16).contains(&v)).unwrap_or(7);
+                let candidate = improve(FullCode::from_tokens(literal_tokens), unseen);
+                if candidate.total_bits(trimmed) < best.total_bits(trimmed) {
+                    best = candidate;
+                }
             }
-            best = candidate;
         }
         return best;
     }
-    let _ = trimmed;
+    let _ = (trimmed, writing);
     initial
 }
 
 #[cfg(feature = "std")]
-fn reprice_length_tokens(lengths: &[u32], seed: &FullCode) -> FullCode {
+fn reprice_length_tokens(lengths: &[u32], seed: &FullCode, unseen: u32) -> FullCode {
     let mut previous = alloc::vec![DEFAULT_CODE_LENGTH; lengths.len()];
     let mut value = DEFAULT_CODE_LENGTH;
     for (&length, prior) in lengths.iter().zip(&mut previous) {
@@ -156,7 +183,7 @@ fn reprice_length_tokens(lengths: &[u32], seed: &FullCode) -> FullCode {
         }
     }
     let costs = core::array::from_fn::<_, CODE_LENGTH_CODES, _>(|symbol| {
-        if seed.cl_lengths[symbol] == 0 { 7 } else { seed.cl_codes[symbol].1 }
+        if seed.cl_lengths[symbol] == 0 { unseen } else { seed.cl_codes[symbol].1 }
     });
     let mut suffix = alloc::vec![0; lengths.len() + 1];
     let mut choices = alloc::vec![(Token { code: 0, extra: 0 }, 1); lengths.len()];
@@ -215,7 +242,7 @@ pub(crate) fn serialized_bits(lengths: &[u32]) -> u64 {
         let first = if sym[0] <= 1 { 2 } else { 9 };
         return 2 + first + if count == 2 { 8 } else { 0 };
     }
-    let (plan, trimmed) = choose_full(lengths);
+    let (plan, trimmed) = choose_full(lengths, false);
     1 + plan.total_bits(trimmed)
 }
 
