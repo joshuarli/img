@@ -662,6 +662,33 @@ The remaining pixel payloads differ by 524 bits. For the alpha
 logo at levels 1 and 9, cwebp uses a 256-entry palette and no cache,
 while img's winner uses no transform and a 7-bit cache.
 
+### Reduce cache and group overhead in meta-Huffman streams
+
+On macOS ARM64, all trials below ran against the same prepared
+Photopea UI RGBA and recovered it exactly with dwebp at direct
+levels 1, 6 and 9. Whole-file sizes are in bytes.
+
+| Trial | Level 1 | Level 6 | Level 9 |
+| --- | ---: | ---: | ---: |
+| Existing encoder | 31,508 | 31,508 | 31,152 |
+| Extra cache-free greedy and initial DP shots | 31,508 | 31,508 | 31,152 |
+| Merge a wide-cache group pair within 512 extra estimated bits | 31,374 | 31,374 | 31,086 |
+| Cap floor and palette meta-Huffman caches at 8 bits | 31,038 | 31,038 | 30,728 |
+| `cwebp -z N -exact -mt` | 35,856 | 30,052 | 28,792 |
+
+For the cache-free shots, at `94d25cd` evaluate the existing
+finest grid at cache size zero for the greedy and first DP streams
+of the raw, subtract-green and palette families above 1 Mi pixels.
+The alpha-logo sizes also stayed the same at all three efforts.
+At `a41585d`, apply the 512-bit margin only when the green alphabet
+includes more than 256 cache entries. The margin lowered the
+level 9 group count from 19 to 9 and enlarged the pixel payload.
+For the 8-bit cap, change only the meta-Huffman input cache size
+in those same large floor and palette families. The level 9
+header shrank by 10,548 bits while the pixel payload grew by
+7,164 bits. Its 1,936-byte gap to cwebp remains open. These
+are untimed rate screens.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
