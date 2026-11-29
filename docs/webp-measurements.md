@@ -269,6 +269,34 @@ For large, `match_hop` fell from 2.812 billion to 1.460 billion and
 Optimal parse counts stayed fixed and all three L6 controls reproduced
 their counters and bytes.
 
+### Reuse the lossless match chain
+
+Large lossless streams re-key the greedy parser's previous-position
+array in place for the four-pixel hash. The optimal parse and its
+repricing passes share that chain. The candidate order remains the
+same. A regression test checks every chain entry on either side of
+the 1 Mi-pixel threshold.
+
+Build the `dist` binaries at `606e7d8` and `f6fde47`. Run
+`img convert INPUT --format webp --lossless --effort fast -o OUTPUT`
+with default codec threads. Use the frozen generated gradient,
+validation alpha logo, and qualification `photo-01.jpg`. On the M1
+Max, five admitted pairs per fixture produced byte-identical WebP
+files and independent `dwebp -pam` decoding matched within every
+pair. One attempt overlapped a build and one failed the load gate.
+Ratios compare the reused-chain build with the separate-chain baseline.
+
+| Fixture | Median wall | Paired wall range | Median peak RSS | Output bytes |
+| --- | ---: | ---: | ---: | ---: |
+| large.png | 0.990× | 0.979–0.992× | 0.902× | 4,358 |
+| mm-logo-alpha.png | 0.997× | 0.990–1.090× | 0.884× | 24,722 |
+| photo-01.jpg | 0.986× | 0.984–1.025× | 0.971× | 6,851,884 |
+
+The gradient and alpha logo both reduced peak RSS across every pair.
+The photo's paired RSS ratios ranged from 0.942× to 1.012×.
+The three workloads retain their existing bytes and still need
+independent cwebp parity qualification.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
