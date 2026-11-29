@@ -616,8 +616,13 @@ All six level 6 and 9 trial files match the existing Linux
 x86-64 baseline WebP SHA-256 digests. Sizes were nonincreasing
 across the three tested efforts. The focused Rayon suite passed
 112 tests, including a comparison against independent short and
-long walks. The alloc-only build passed. Paired wall and peak RSS
-checks are open. The alpha logo and Photopea retain cwebp size gaps.
+long walks. The alloc-only build passed. On the macOS ARM64 CLI
+Fast gradient, five admitted alternating pairs gave a median wall
+ratio of 0.924 (0.714–0.959) and a median peak RSS ratio of 1.002
+against the existing img build. Every timed file matched its
+dwebp-verified preflight for the corresponding build. The other
+paired checks are open. The alpha logo and Photopea retain cwebp
+size gaps at some efforts.
 
 ### Bitmask indexing for optimal-parse costs
 
