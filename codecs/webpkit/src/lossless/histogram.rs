@@ -149,6 +149,10 @@ impl Histogram {
         }
     }
 
+    pub(crate) const fn extra_bits(&self) -> u64 {
+        self.extra_bits
+    }
+
     /// Count one ARGB literal across the green/red/blue/alpha channels.
     pub(crate) fn add_literal(&mut self, argb: u32) {
         self.green[((argb >> 8) & 0xff) as usize] += 1;
