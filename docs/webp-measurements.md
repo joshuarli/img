@@ -1780,8 +1780,35 @@ trial's wall time and 0.763× (0.748–0.769) method 4's.
 Its median peak RSS was 135.4 MB, versus 123.8 MB for the
 sequential trial and 143.4 MB for method 4. This compares
 the lower trial bracket with the upper method 4 bracket.
+The full matched-score capture also reproduced all six
+native bracket hashes and kept six rounds after eight
+preflight delays and one host-load discard. At score 80,
+median wall was 0.116 s. The paired wall ratios were
+0.758 (0.756–0.771) against method 4 and 0.027
+(0.0266–0.0273) against method 6. Peak RSS ratios were
+0.947 and 0.765. The native byte comparisons therefore
+also apply to the macOS result.
+
 The experimental source is preserved locally at
 `3704119` on `campaign/webp-alpha-overlap`.
+
+### Refine the logo rate sweep
+
+Keep the experimental Fast alpha path and codec effort 9.
+Vary the segment count, spatial-noise shaping, and deblock
+strength and sharpness on native x86-64. The smallest
+tested file to reach score 80 used three segments, spatial-noise
+shaping 0, deblock strength 100, and quality 64. It wrote
+62,336 bytes at score 80.080. One segment and deblock strength
+100 at the same quality wrote 62,350 bytes at score 80.120.
+Independent dwebp reproduced the source alpha in both files.
+
+In a cwebp sweep at qualities 50 through 55, method 6
+reached score 80.167 at quality 54 with 61,054 bytes.
+The smallest passing trial was 2.1% larger. Interpolating
+the narrower method 6 bracket gives 60,882 bytes at score
+80. This screen measures size and decoded fidelity. The
+wall and RSS captures above used the earlier tuning.
 
 ## Lossless search removals
 
