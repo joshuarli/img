@@ -39,7 +39,7 @@ use crate::lossless::huffman::serialize::{serialized_bits, write_huffman_code};
 use crate::lossless::lz77::{PlaneCodeMap, prefix_encode};
 use crate::lossless::prelude::*;
 use crate::lossless::transform::{cross_color, palette, predictor, subtract_green};
-use crate::lossless::vp8l::backref::{Resolved, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve};
+use crate::lossless::vp8l::backref::{Resolved, Token, parse_lz77, parse_optimal, parse_rle, resolve, resolve_iter};
 use crate::lossless::vp8l::meta::{self, MetaPlan};
 use crate::lossless::work::work;
 
@@ -223,8 +223,7 @@ fn encode_stream(
 
     if !use_lz77 {
         // Fast method: the literal, no-cache baseline only (per tier).
-        let tokens_literal = parse(pixels, false);
-        let model_literal = RefModel::new(&tokens_literal, pixels, width);
+        let model_literal = RefModel::literals(pixels, width);
         return emit_stream(
             width,
             height,
@@ -322,8 +321,7 @@ fn search_lz77_variant(
     // order; `best` additionally folds the meta-Huffman shots, so the pair
     // equals the `meta_huffman: false` and `true` results of one shared pass.
     let literal_best = {
-        let tokens_literal = parse(pixels, false);
-        let model_literal = RefModel::new(&tokens_literal, pixels, working_width);
+        let model_literal = RefModel::literals(pixels, working_width);
         let (cache_literal, hist_literal) = best_cache_bits(&model_literal);
         let mut best = emit(0, &model_literal, &model_literal.histogram(0));
         if cache_literal > 0 {
@@ -532,7 +530,7 @@ fn meta_shot(
     if candidates.len() == base_len + 1 {
         let finer_bits = candidates.remove(0);
         if let Some(plan) =
-            meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, finer_bits)
+            meta::plan_at_bits(model.parsed_tokens(), pixels, working_width, ysize, cache_bits, finer_bits)
         {
             keep_smaller(
                 best,
@@ -551,7 +549,7 @@ fn meta_shot(
     let mut candidates = candidates.into_iter();
     let Some(bits) = candidates.next() else { return };
     let Some(plan) =
-        meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, bits)
+        meta::plan_at_bits(model.parsed_tokens(), pixels, working_width, ysize, cache_bits, bits)
     else {
         return;
     };
@@ -576,7 +574,7 @@ fn meta_shot(
     }
     for bits in candidates {
         if let Some(plan) =
-            meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, bits)
+            meta::plan_at_bits(model.parsed_tokens(), pixels, working_width, ysize, cache_bits, bits)
         {
             keep_smaller(
                 best,
@@ -2147,8 +2145,8 @@ struct CopyCost {
 /// per-cache-size `accumulate` recomputed for all `1..=MAX_CACHE_BITS + 1`
 /// candidates (times two strategies, times two tiers).
 pub(crate) struct RefModel<'a> {
-    /// The parsed token stream (borrowed for the model's lifetime).
-    tokens: &'a [Token],
+    /// The parsed token stream, or no stream when every pixel is coded as a literal.
+    tokens: Option<&'a [Token]>,
     /// The pixels the tokens were parsed from, for the copies' cache inserts.
     pixels: &'a [u32],
     /// Image width, for the header and the distance plane-code mapping.
@@ -2181,11 +2179,19 @@ impl<'a> RefModel<'a> {
             })
             .collect();
         Self {
-            tokens,
+            tokens: Some(tokens),
             pixels,
             width,
             copies,
         }
+    }
+
+    fn literals(pixels: &'a [u32], width: u32) -> Self {
+        Self { tokens: None, pixels, width, copies: Vec::new() }
+    }
+
+    fn parsed_tokens(&self) -> &'a [Token] {
+        self.tokens.expect("meta-Huffman search requires a parsed stream")
     }
 
     /// Build the symbol histogram for a `cache_bits`-wide cache (`0` = disabled).
@@ -2223,12 +2229,32 @@ impl<'a> RefModel<'a> {
         &self,
         cache_bits: u32,
         histogram: &mut Histogram,
+        cache: Option<&mut ColorCache>,
+    ) {
+        match self.tokens {
+            Some(tokens) => {
+                self.accumulate_tokens(tokens.iter().copied(), cache_bits, histogram, cache);
+            },
+            None => self.accumulate_tokens(
+                self.pixels.iter().copied().map(Token::Literal),
+                cache_bits,
+                histogram,
+                cache,
+            ),
+        }
+    }
+
+    fn accumulate_tokens(
+        &self,
+        tokens: impl Iterator<Item = Token>,
+        cache_bits: u32,
+        histogram: &mut Histogram,
         mut cache: Option<&mut ColorCache>,
     ) {
         work!(HistogramPass);
         let mut pos = 0usize;
         let mut next_copy = 0usize;
-        for &token in self.tokens {
+        for token in tokens {
             match token {
                 Token::Literal(argb) => {
                     match cache.as_deref_mut() {
@@ -2387,7 +2413,7 @@ fn emit_coded_pixels_meta(
     }
     emit_tokens_meta(
         bw,
-        model.tokens,
+        model.parsed_tokens(),
         model.pixels,
         cache_bits,
         model.width,
@@ -2460,14 +2486,17 @@ fn emit_coded_pixels(
     for prefix in &prefixes {
         write_huffman_code(bw, &prefix.lengths);
     }
-    emit_tokens(
-        bw,
-        model.tokens,
-        model.pixels,
-        cache_bits,
-        model.width,
-        &prefixes,
-    );
+    match model.tokens {
+        Some(tokens) => emit_tokens(bw, tokens, model.pixels, cache_bits, model.width, &prefixes),
+        None => emit_token_iter(
+            bw,
+            model.pixels.iter().copied().map(Token::Literal),
+            model.pixels,
+            cache_bits,
+            model.width,
+            &prefixes,
+        ),
+    }
 }
 
 /// Emit a nested (`is_level0 = false`) sub-image of `width`-wide `pixels`: the
@@ -2480,8 +2509,7 @@ fn emit_coded_pixels(
 /// run-heavy tile grids and entropy image but lose on scattered ones.
 fn emit_subimage(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
     write_color_cache(bw, 0);
-    let literals: Vec<Token> = pixels.iter().map(|&p| Token::Literal(p)).collect();
-    let model = RefModel::new(&literals, pixels, width);
+    let model = RefModel::literals(pixels, width);
     emit_coded_pixels(bw, 0, &model, &model.histogram(0));
 }
 
@@ -2551,8 +2579,19 @@ fn emit_tokens(
     width: u32,
     prefixes: &[Prefix; 5],
 ) {
+    emit_token_iter(bw, tokens.iter().copied(), pixels, cache_bits, width, prefixes);
+}
+
+fn emit_token_iter(
+    bw: &mut BitWriter,
+    tokens: impl ExactSizeIterator<Item = Token>,
+    pixels: &[u32],
+    cache_bits: u32,
+    width: u32,
+    prefixes: &[Prefix; 5],
+) {
     let [green, red, blue, alpha, dist] = prefixes;
-    resolve(tokens, pixels, cache_bits, width, |_pos, unit| match unit {
+    resolve_iter(tokens, pixels, cache_bits, width, |_pos, unit| match unit {
         Resolved::Literal(argb) => {
             green.emit(bw, ((argb >> 8) & 0xff) as usize);
             red.emit(bw, ((argb >> 16) & 0xff) as usize);
@@ -3924,6 +3963,29 @@ mod proptests {
                     reference_accumulate(&tokens, &pixels, cache_bits, width),
                     "histogram mismatch at cache_bits={}",
                     cache_bits
+                );
+            }
+        }
+
+        #[test]
+        fn borrowed_literals_match_explicit_tokens(
+            width in 1u32..=12,
+            height in 1u32..=12,
+            seed in any::<u64>(),
+            palette in 1u32..=12,
+        ) {
+            let pixels = seeded_pixels(seed, (width * height) as usize, palette);
+            let tokens = parse(&pixels, false);
+            let parsed = RefModel::new(&tokens, &pixels, width);
+            let borrowed = RefModel::literals(&pixels, width);
+            for cache_bits in 0..=MAX_CACHE_BITS {
+                let hist = parsed.histogram(cache_bits);
+                let borrowed_hist = borrowed.histogram(cache_bits);
+                prop_assert_eq!(&borrowed_hist, &hist);
+                let alpha = alpha_used(&pixels);
+                prop_assert_eq!(
+                    emit_stream(width, height, alpha, &[], cache_bits, &borrowed, &borrowed_hist),
+                    emit_stream(width, height, alpha, &[], cache_bits, &parsed, &hist),
                 );
             }
         }

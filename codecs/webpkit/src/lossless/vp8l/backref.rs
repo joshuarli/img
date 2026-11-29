@@ -67,6 +67,7 @@ pub(crate) enum Resolved {
 /// literal (the baseline that keeps solid images at zero pixel bits); with it
 /// set, a hash-chain finder emits greedy matches refined by one-step lazy
 /// lookahead.
+#[cfg(test)]
 pub(crate) fn parse(pixels: &[u32], use_lz77: bool) -> Vec<Token> {
     if !use_lz77 || pixels.len() < MIN_MATCH as usize {
         return pixels.iter().map(|&p| Token::Literal(p)).collect();
@@ -75,7 +76,7 @@ pub(crate) fn parse(pixels: &[u32], use_lz77: bool) -> Vec<Token> {
     parse_with_chain(pixels, &chain)
 }
 
-/// Greedy LZ77 [`parse`] that also hands back the [`HashChain`] it built, so a
+/// Greedy LZ77 parsing that also hands back the [`HashChain`] it built, so a
 /// following [`parse_optimal`] over the same pixels can reuse it instead of
 /// rebuilding the identical (pure-function-of-`pixels`) chain. The chain is a pure
 /// function of `pixels`, so whether the DP reuses this one or builds its own it
@@ -136,7 +137,7 @@ pub(crate) fn parse_rle(pixels: &[u32], width: u32) -> Vec<Token> {
     tokens
 }
 
-/// The greedy one-step-lazy match loop of [`parse`], factored out so the same code
+/// The greedy one-step-lazy match loop, shared with the reference tests so the same code
 /// serves both the standalone [`parse`] (which builds its own chain) and
 /// [`parse_lz77`] (which returns the chain for reuse). Given a prebuilt `chain`,
 /// this is a pure function of `pixels`, so both entry points yield identical tokens.
@@ -189,6 +190,16 @@ pub(crate) fn resolve(
     pixels: &[u32],
     cache_bits: u32,
     width: u32,
+    sink: impl FnMut(usize, Resolved),
+) {
+    resolve_iter(tokens.iter().copied(), pixels, cache_bits, width, sink);
+}
+
+pub(crate) fn resolve_iter(
+    tokens: impl ExactSizeIterator<Item = Token>,
+    pixels: &[u32],
+    cache_bits: u32,
+    width: u32,
     mut sink: impl FnMut(usize, Resolved),
 ) {
     work!(ResolveWalk, tokens.len() as u64);
@@ -200,7 +211,7 @@ pub(crate) fn resolve(
     // map is built once instead of rescanning the 120-entry table per copy.
     let plane_map = PlaneCodeMap::new(width);
     let mut pos = 0usize;
-    for &token in tokens {
+    for token in tokens {
         match token {
             Token::Literal(argb) => {
                 let unit = cache.as_mut().map_or(Resolved::Literal(argb), |cache| {
