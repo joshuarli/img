@@ -6,8 +6,10 @@ publish = false
 
 [dependencies]
 img = { path = "../../..", features = ["build-binary"] }
+libc = "0.2"
 libwebp-sys = "=0.14.4"
 rayon = "1.12"
+serde_json = "1.0"
 webpkit = { path = "../../../codecs/webpkit", features = ["rayon"] }
 
 [profile.dist]

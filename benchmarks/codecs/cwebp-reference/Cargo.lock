@@ -900,8 +900,10 @@ name = "webp-in-process-reference"
 version = "0.0.0"
 dependencies = [
  "img",
+ "libc",
  "libwebp-sys",
  "rayon",
+ "serde_json",
  "webpkit",
 ]
 

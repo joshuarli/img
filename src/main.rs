@@ -1,5 +1,7 @@
+mod admission;
 mod cli;
 mod runtime;
+mod signals;
 
 #[global_allocator]
 static ALLOCATOR: img::allocator::PageReturningAllocator = img::allocator::PageReturningAllocator;
