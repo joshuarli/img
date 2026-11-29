@@ -792,6 +792,12 @@ interval costs across candidate distances reproduced
 the 28,818-byte original-label stream byte for byte.
 Timing and peak RSS remain open.
 
+The reversed-label stream uses 16 groups, against
+cwebp's 13. Its nested map and prelude save 310 bits
+and its pixel payload saves 2,220 bits. The five prefix
+tables per group cost 2,706 more bits in aggregate.
+The remaining 22-byte gap is in table serialization.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct
