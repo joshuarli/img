@@ -1493,8 +1493,17 @@ scores, sizes and verdicts across 260 candidate evaluations.
 The independent verifier accepted all 26 outputs. The
 tight-budget CLI regression and all 37 tests in
 `optimizer`, `codec_boundary` and `webp_codec` passed.
-Full multi-image timing, RSS and per-input size
-qualification against the reference remain open.
+
+Compare those ordinary-setting winners against the frozen
+cwebp search from the native 26-input batch. The input
+SHA-256 hashes match, and cwebp's per-input sizes were
+identical across its admitted rounds. Img matched 14
+sizes, improved three, and exceeded nine, all on VP8L
+inputs. The larger winners are camera, Chelsea, coffee,
+large, the alpha logo, Photopea, synthetic 04, synthetic
+12 and texture 18. Combine the earlier content-selected
+routes with the Photopea trial before repeating the
+full batch under a single configuration.
 [Admission fallback source][overlap-fallback-trial]
 
 #### Refresh the native low-effort Photopea baseline
