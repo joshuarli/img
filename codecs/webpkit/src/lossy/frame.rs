@@ -54,7 +54,7 @@ use crate::lossy::enc_header::{
     HeaderParams, SegmentParams, frame_header_bytes, write_control_header,
 };
 use crate::lossy::fdct::{fdct4x4, fwht};
-use crate::lossy::idct::{transform_one, transform_wht};
+use crate::lossy::idct::{transform_dc, transform_one, transform_wht};
 use crate::lossy::loop_filter::FInfo;
 use crate::lossy::perceptual;
 use crate::lossy::predict::{predict_chroma8, predict_luma4, predict_luma16};
@@ -2326,6 +2326,14 @@ fn luma16_perceptual_disto(
     perceptual::disto16(sse, tlambda, &src_win, &rec_win)
 }
 
+fn reconstruct_i4(plane: &mut [u8], off: usize, stride: usize, quantized: &Quantized) {
+    match quantized.last {
+        ..0 => (),
+        0 => transform_dc(quantized.recon[0], plane, off, stride),
+        _ => transform_one(&quantized.recon, plane, off, stride),
+    }
+}
+
 /// Encode the macroblock's luma as sixteen intra-4×4 sub-blocks, reconstructing each
 /// into `planes.y` in raster order (so later sub-blocks predict from reconstructed
 /// siblings, exactly as [`reconstruct::reconstruct_luma_i4x4`] does). Returns the
@@ -2375,7 +2383,6 @@ fn search_luma_i4x4(
     // known at plan time (wavefront), so `B_DC_PRED` stands in for them — the
     // context only tunes the rate estimate, never the emitted stream.
     let lambda = i4x4_lambda(quant.y1.ac.q) * 4;
-    let mut scratch = [0u8; 16];
     for n in 0..16 {
         let (x, y) = (n % 4, n / 4);
         let (bx, by) = (x * 4, y * 4);
@@ -2435,14 +2442,9 @@ fn search_luma_i4x4(
             );
             let coeffs = fdct4x4(residual);
             let q = quantize_block(coeffs, quant.y1, 0);
-            // Reconstruct this candidate into `scratch` (prediction + IDCT) and
-            // score post-quantization distortion plus true token and mode cost.
-            for r in 0..4 {
-                scratch[r * 4..r * 4 + 4]
-                    .copy_from_slice(&planes.y[sub + r * stride..sub + r * stride + 4]);
-            }
-            transform_one(&q.recon, &mut scratch, 0, 4);
-            let dist = sse_block(&src.y, src_off, src_stride, &scratch, 0, 4, 4);
+            // Each predictor overwrites the current block and reads only its neighbors.
+            reconstruct_i4(&mut planes.y, sub, stride, &q);
+            let dist = sse_block(&src.y, src_off, src_stride, &planes.y, sub, stride, 4);
             let rate = block_token_cost(q.levels, 0, q.last, 3, nz_ctx0, plan.probas, plan.rate)
                 + i4_bmode_cost(top_ctx, left_ctx, mode) as i64;
             let score = RD_DISTO_MULT * dist + lambda * rate;
@@ -2470,13 +2472,9 @@ fn search_luma_i4x4(
             // `I4_TRELLIS_KEEPS` get the exact eval and the rest stay discarded.
             for &(_, mode, coeffs) in scored.iter().take(I4_TRELLIS_KEEPS.min(I4_RD_CANDIDATES)) {
                 predict_luma4(&mut planes.y, sub, stride, mode);
-                for r in 0..4 {
-                    scratch[r * 4..r * 4 + 4]
-                        .copy_from_slice(&planes.y[sub + r * stride..sub + r * stride + 4]);
-                }
                 let q = quantize_one(coeffs, quant.y1, 0, 3, true, plan.probas, plan.rate);
-                transform_one(&q.recon, &mut scratch, 0, 4);
-                let dist = sse_block(&src.y, src_off, src_stride, &scratch, 0, 4, 4);
+                reconstruct_i4(&mut planes.y, sub, stride, &q);
+                let dist = sse_block(&src.y, src_off, src_stride, &planes.y, sub, stride, 4);
                 let rate = block_token_cost(q.levels, 0, q.last, 3, nz_ctx0, plan.probas, plan.rate)
                     + i4_bmode_cost(top_ctx, left_ctx, mode) as i64;
                 let score = RD_DISTO_MULT * dist + lambda * rate;
@@ -2497,9 +2495,7 @@ fn search_luma_i4x4(
 
         // Commit the winner's prediction, then its already-chosen reconstruction.
         predict_luma4(&mut planes.y, sub, stride, best_mode);
-        if best_q.recon.iter().any(|&c| c != 0) {
-            transform_one(&best_q.recon, &mut planes.y, sub, stride);
-        }
+        reconstruct_i4(&mut planes.y, sub, stride, &best_q);
         cand.imodes[n] = best_mode;
         cand.luma[n] = Block {
             levels: best_q.levels,

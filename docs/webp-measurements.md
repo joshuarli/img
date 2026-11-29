@@ -1617,6 +1617,32 @@ exact alpha under dwebp. The paired peak RSS ratio was
 0.963 and the wall ratio was 0.997. This isolates the
 allocation change in the current encoder.
 
+### Score intra-4×4 reconstructions in place
+
+Each predictor overwrites the current 4×4 block and
+reads its neighbors. Reconstruct and score each candidate
+in that block. Use the quantizer's last nonzero index
+to skip empty residuals and dispatch DC-only blocks to
+the existing DC inverse transform.
+
+At codec effort 9 and quality 55, ten native x86-64 logo
+rounds preserved the VP8 payload and the full
+short-copy trial file. The VP8-only paired wall ratio
+was 0.857 (0.837–0.900) and the full encode ratio was
+0.911 (0.892–0.923). The 56 frame and 11 inverse-transform
+tests passed.
+
+Five macOS PAM pairs per fixture compared the same
+change in the current VP8 encoder, at effort 9 and
+quality 55. All payloads matched byte for byte.
+
+| Fixture | Trial / prior wall | Wall range | Trial / prior peak RSS |
+| --- | ---: | ---: | ---: |
+| Gradient | 0.925 | 0.888–0.946 | 1.002 |
+| Alpha logo | 0.924 | 0.904–0.942 | 1.001 |
+| Photopea UI | 0.926 | 0.919–0.960 | 1.000 |
+| Coffee | 0.989 | 0.945–1.016 | 1.000 |
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
