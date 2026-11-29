@@ -1180,6 +1180,15 @@ the timed file hash. Of 678 leaf samples, 18.8% landed in
 code-length planner. The remaining wall gap spans multiple
 stages.
 
+Selecting the left suffix minimum whenever its cost tied
+preserved the exact file. This trial replaced both tuple
+comparisons in `SuffixMinima` with cost-only comparisons.
+Five admitted rotating comparisons on native x86-64 at
+default threads gave a paired wall ratio of 1.088
+(1.003–1.109) and a peak RSS ratio of 1.003 (0.989–1.005)
+against the unchanged 257-hop trial. Keep the tuple
+comparisons.
+
 #### Replay the scored workflow at 257 hops
 
 Build img at `48cd40c` with `--profile dist --features build-binary`
