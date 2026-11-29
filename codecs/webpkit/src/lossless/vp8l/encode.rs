@@ -160,8 +160,84 @@ const _: () = assert!(
 #[must_use]
 pub(crate) fn encode_alpha_stream(alpha: &[u8], width: u32, height: u32) -> Vec<u8> {
     let argb: Vec<u32> = alpha.iter().map(|&a| u32::from(a) << 8).collect();
-    let mut full = encode_with(width, height, &argb, true, MAX_CHAIN_OPTIMAL, true);
+    let mut full = if argb.len() >= DEEP_CHAIN_MIN_PIXELS
+        && let Some(stream) = encode_alpha_short_copies(width, height, &argb)
+    {
+        stream
+    } else {
+        encode_with(width, height, &argb, true, MAX_CHAIN_OPTIMAL, true)
+    };
     full.split_off(VP8L_HEADER_BYTES)
+}
+
+fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<Vec<u8>> {
+    let run_tokens = parse_rle(pixels, width);
+    let copied: usize = run_tokens.iter().map(|token| match token {
+        Token::Copy { length, .. } => *length as usize,
+        Token::Literal(_) => 0,
+    }).sum();
+    if copied * 10 < pixels.len() * 9 {
+        return None;
+    }
+    let encode = |parses: &[Vec<Token>; 4], pixels: &[u32], working_width, plans: &[TransformPlan]| {
+        let one = |tokens: &[Token]| {
+            let model = RefModel::new(tokens, pixels, working_width);
+            let (cache_bits, histogram) = best_cache_bits(&model);
+            let mut stream = emit_stream(width, height, true, plans, cache_bits, &model, &histogram);
+            meta_shot(
+                &mut stream, width, height, true, plans, cache_bits, &model, false, pixels, working_width, height,
+            );
+            stream
+        };
+        let mut best = one(&parses[0]);
+        for tokens in &parses[1..] {
+            keep_smaller(&mut best, one(tokens));
+        }
+        best
+    };
+    let mut parses = alpha_copy_parses(run_tokens, pixels, width);
+    let mut best = encode(&parses, pixels, width, &[]);
+    if let Some(palette) = palette::forward(pixels, width) {
+        let working_width = subsample_size(width, palette.bits);
+        let plan = TransformPlan::ColorIndexing {
+            num_colors: palette.num_colors,
+            colormap: palette.colormap,
+        };
+        let candidate = if palette.bits == 0 {
+            replace_alpha_literals(&mut parses, &palette.bundled);
+            encode(&parses, &palette.bundled, working_width, &[plan])
+        } else {
+            let bundled = &palette.bundled;
+            let palette_parses = alpha_copy_parses(parse_rle(bundled, working_width), bundled, working_width);
+            encode(&palette_parses, bundled, working_width, &[plan])
+        };
+        keep_smaller(&mut best, candidate);
+    }
+    let mut transformed = pixels.to_vec();
+    subtract_green::forward(&mut transformed);
+    replace_alpha_literals(&mut parses, &transformed);
+    keep_smaller(&mut best, encode(&parses, &transformed, width, &[TransformPlan::SubtractGreen]));
+    Some(best)
+}
+
+fn alpha_copy_parses(run_tokens: Vec<Token>, pixels: &[u32], width: u32) -> [Vec<Token>; 4] {
+    let [adjacent, extended, lazy] = [2, 3, 5].map(|mode| super::backref::parse_near(pixels, width, mode));
+    [run_tokens, adjacent, extended, lazy]
+}
+
+fn replace_alpha_literals(parses: &mut [Vec<Token>; 4], pixels: &[u32]) {
+    for tokens in parses {
+        let mut pos = 0;
+        for token in tokens {
+            match token {
+                Token::Literal(pixel) => {
+                    *pixel = pixels[pos];
+                    pos += 1;
+                },
+                Token::Copy { length, .. } => pos += *length as usize,
+            }
+        }
+    }
 }
 
 /// The native ARGB pixels and dimensions of one encode pass.
