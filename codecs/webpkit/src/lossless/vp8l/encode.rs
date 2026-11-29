@@ -2200,6 +2200,15 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
         let cross_search = fields.next();
         let mut plans = Vec::new();
         let mut source = alloc::borrow::Cow::Borrowed(argb);
+        if std::env::var_os("WEBP_PHOTO_PALETTE").is_some()
+            && let Some(palette) = palette::forward(argb, width).filter(|palette| palette.bits == 0)
+        {
+            plans.push(TransformPlan::ColorIndexing {
+                num_colors: palette.num_colors,
+                colormap: palette.colormap,
+            });
+            source = alloc::borrow::Cow::Owned(palette.bundled);
+        }
         if use_sg {
             subtract_green::forward(source.to_mut());
             plans.push(TransformPlan::SubtractGreen);
@@ -2250,6 +2259,8 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
         let tokens = match std::env::var("WEBP_PHOTO_PARSE").as_deref() {
             Ok("literal") => None,
             Ok("rle") => Some(parse_rle(&stored, width)),
+            Ok("near") => Some(super::backref::parse_near(&stored, width, RowMatch::Lookahead)),
+            Ok("near-extended") => Some(super::backref::parse_near(&stored, width, RowMatch::Extended)),
             Ok("optimal") => {
                 let (greedy, chain) = parse_lz77(&stored);
                 Some(parse_optimal(&stored, width, &greedy, &chain, MAX_CHAIN_OPTIMAL))
