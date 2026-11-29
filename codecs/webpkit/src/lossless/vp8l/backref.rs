@@ -930,9 +930,9 @@ impl MatchCache {
         Some(Self { chunk_shift: chunk_len.trailing_zeros(), chunks })
     }
 
-    fn fill(&self, position: usize, row: &mut Vec<(u32, u32)>) {
+    fn packed(&self, position: usize) -> &[u32] {
         let chunk = position >> self.chunk_shift;
-        self.chunks[chunk].fill(position - (chunk << self.chunk_shift), row);
+        self.chunks[chunk].packed(position - (chunk << self.chunk_shift))
     }
 }
 
@@ -970,11 +970,25 @@ impl MatchChunk {
         Some(Self { offsets, matches })
     }
 
-    fn fill(&self, position: usize, row: &mut Vec<(u32, u32)>) {
+    fn packed(&self, position: usize) -> &[u32] {
         let reverse = self.offsets.len() - 2 - position;
-        row.clear();
-        row.extend(self.matches[self.offsets[reverse] as usize..self.offsets[reverse + 1] as usize]
-            .iter().map(|&packed| (packed & ((1 << 20) - 1), (packed >> 20) + 1)));
+        &self.matches[self.offsets[reverse] as usize..self.offsets[reverse + 1] as usize]
+    }
+}
+
+enum MatchCandidates<'a> {
+    Packed(core::slice::Iter<'a, u32>),
+    Expanded(core::slice::Iter<'a, (u32, u32)>),
+}
+
+impl Iterator for MatchCandidates<'_> {
+    type Item = (u32, u32);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Packed(iter) => iter.next().map(|&packed| (packed & ((1 << 20) - 1), (packed >> 20) + 1)),
+            Self::Expanded(iter) => iter.next().copied(),
+        }
     }
 }
 
@@ -1066,17 +1080,19 @@ fn parse_costed<'a>(
             let (literal_cost, raw) = literal_at(i, cost_model);
             let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
             let mut best_choice = if raw { Choice::RawLiteral } else { Choice::Literal };
-            if let Some(matches) = matches {
-                matches.fill(i, &mut cands);
+            let candidates = if let Some(matches) = matches {
+                MatchCandidates::Packed(matches.packed(i).iter())
             } else {
                 chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
-            }
+                memo.advance();
+                MatchCandidates::Expanded(cands.iter())
+            };
             if let Some(table) = &minima {
                 let mut complete = (u64::MAX, 0);
                 let mut low = MIN_MATCH;
                 let mut high = MIN_MATCH;
                 let mut length_price = cost_model.green[NUM_LITERAL_CODES + (MIN_MATCH - 1) as usize];
-                for &(dist, len) in &cands {
+                for (dist, len) in candidates {
                     while high <= len {
                         let (suffix, next) = table.minimum(i + low as usize, i + high as usize);
                         complete = complete.min((length_price.saturating_add(suffix), next));
@@ -1106,7 +1122,7 @@ fn parse_costed<'a>(
                     }
                 }
             } else {
-                for &(dist, len) in &cands {
+                for (dist, len) in candidates {
                     let (length_symbol, length_bits, _) = prefix_encode(len);
                     let (dist_symbol, dist_bits, _) = prefix_encode(plane_map.plane_code(dist));
                     let c = cost_model.copy_cost(length_symbol, length_bits, dist_symbol, dist_bits)
@@ -1122,8 +1138,6 @@ fn parse_costed<'a>(
                 table.insert(i, best, n);
             }
             choice[i] = best_choice;
-            // This position's records become the previous ones for `i - 1`.
-            memo.advance();
         }
         choice
     };

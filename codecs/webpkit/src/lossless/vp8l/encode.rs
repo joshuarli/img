@@ -3683,16 +3683,21 @@ fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool) -> Vec<u32
         let mut best = direct;
         let mut best_cost = cost(&best);
         let reversed = reversed_lengths(histogram);
-        let reversed_cost = cost(&reversed);
-        if reversed_cost < best_cost {
-            best = reversed;
-            best_cost = reversed_cost;
+        if reversed != best {
+            let reversed_cost = cost(&reversed);
+            if reversed_cost < best_cost {
+                best = reversed;
+                best_cost = reversed_cost;
+            }
         }
         if perturbed.as_slice() != histogram {
             for candidate in [
                 build_code_lengths(&perturbed, MAX_MAIN_CODE_LENGTH),
                 reversed_lengths(&perturbed),
             ] {
+                if candidate == best {
+                    continue;
+                }
                 let candidate_cost = cost(&candidate);
                 if candidate_cost < best_cost {
                     best = candidate;
