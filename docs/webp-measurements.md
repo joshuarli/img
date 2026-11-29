@@ -1212,7 +1212,92 @@ the campaign's 1.00 limit. The trial still requires std.
 Its alloc-only check failed on std references elsewhere
 in the trial stack.
 
+#### Read complete length-prefix intervals directly
+
+At `19fab45`, use the extra-bit count as the suffix table
+level for each complete length-prefix interval. That row
+already stores the exact minimum over `2^extra_bits`
+positions, including the earliest endpoint on ties.
+Continue using the two-window query for partial intervals.
+The focused suite passed 36 tests. A new test checks both
+queries against a scan, including ties and two ring wraps.
+
+Each row compares five admitted rotating runs at 257 hops
+with the previous direct trial and cwebp 1.6.0
+`-z 9 -exact`. Both Rust versions produced the same exact
+28,792-byte stream. The cwebp stream was also 28,792 bytes
+and independently verified as pixel-exact.
+
+| Host and threads | Paired wall vs previous trial | Paired wall vs cwebp | Paired peak RSS vs cwebp |
+| --- | ---: | ---: | ---: |
+| macOS ARM64 default | 0.908 (0.900–0.910) | 0.794 (0.791–0.796) | 0.457 (0.454–0.459) |
+| macOS ARM64 single | 0.934 (0.927–0.937) | 0.586 (0.486–0.592) | 0.853 (0.828–0.859) |
+| Linux ARM64 default | 0.921 (0.903–0.956) | 0.881 (0.872–0.896) | 0.483 (0.482–0.484) |
+| Linux ARM64 single | 0.933 (0.917–0.939) | 0.596 (0.501–0.613) | 0.899 (0.898–0.900) |
+| Linux x86-64 default | 0.835 (0.820–0.836) | 1.147 (1.137–1.156) | 0.541 (0.540–0.546) |
+| Linux x86-64 single | 0.871 (0.860–0.882) | 0.835 (0.822–0.850) | 0.912 (0.901–0.926) |
+
+Two alternatives preserved the exact file and slowed
+native default-thread encoding in five admitted pairs.
+An aligned binary range tree used 0.976× peak RSS
+(0.973–0.985) with wall at 1.396× (1.382–1.426).
+Packing each sparse row's cost and relative endpoint into
+one 64-bit word used 0.990× peak RSS (0.984–0.991) with wall
+at 1.038× (1.025–1.058). Keep the sparse table's entries.
+
+#### Replay scored Photopea with the direct interval lookup
+
+Build img at `19fab45` and repeat the macOS score-95 Fast
+optimize comparison above with one worker and a 4 GiB
+admission budget. Five admitted pairs published 28,792
+bytes at score 100 on both sides. The two distinct outputs
+passed exact dwebp verification and covered all ten timed
+files.
+
+| Tool | Median wall | Maximum peak RSS |
+| --- | ---: | ---: |
+| img Fast optimize | 1.494 s | 134 MiB |
+| Frozen cwebp search | 1.517 s | 252 MiB |
+
+Paired wall was 0.983 (0.968–0.986) and paired peak RSS
+was 0.536 (0.533–0.547). This Photopea workflow meets the
+wall, peak RSS and output size targets on macOS.
+
+#### Parallelize merge pricing and cache nearby distance prefixes
+
+At `269c673`, price the initial exact merge deltas and the
+deltas affected by each merge in parallel when at least
+six groups remain. Select and apply merges in the original
+order. At `325fde4`, cache the nearby distance-prefix
+symbol once per interval parse and derive its extra-bit
+count from that symbol. Use the existing plane lookup for
+distances outside the cache.
+
+Five admitted rotating runs per step on native x86-64
+default threads reproduced the same exact 28,792-byte
+file. Parallel merge pricing had 0.973× wall
+(0.963–0.983) versus the direct interval lookup. Cached
+distance prefixes had 0.951× wall (0.941–0.957) versus the
+parallel merge build. The combined build has 1.052× wall
+(1.037–1.064) and 0.546× peak RSS (0.538–0.547) versus
+cwebp. All 14 LZ77 and 36 back-reference tests passed with
+Rayon. [Combined trial source][distance-prefix-trial]
+
+A further trial traversed group cost models by reverse tile
+rows and used the literal distance prefix directly on a
+cache miss. Five admitted native pairs preserved the file
+with wall at 1.000× (0.988–1.010) versus the combined build.
+Keep the existing group traversal and cache-miss lookup.
+
+A separate native profile of the combined build used
+`perf record -e cycles:u -F 199 --call-graph fp` on CPUs 0–3
+over five default-thread encodes. It reproduced the
+timed output hash. The match finder had 29.5% of 809 leaf
+samples, the contextual encoder had 14.0%, and the seed
+parser had 13.2%.
+
 [hop-screen]: https://github.com/joshuarli/img/tree/48cd40ca9dbd6f614a45507a3acaf9af36733009
+[distance-prefix-trial]: https://github.com/joshuarli/img/tree/campaign/webp-photopea-distance-prefixes
 
 ### Bound the palette eligibility scan
 

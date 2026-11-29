@@ -7,18 +7,18 @@ scoring and the three alpha routes enabled, both Linux runs verify
 all 26 score-95 optimize inputs at 4 GiB. Native x86-64 completes
 0.710 images/s versus cwebp's 0.496 and peaks at 644 MiB versus
 1,237 MiB. Linux ARM64 completes 0.555 images/s versus 0.334 and
-peaks at 703 MiB versus 1,189 MiB. Photopea is the sole larger
-winner on both systems.
+peaks at 703 MiB versus 1,189 MiB. Photopea was the sole larger
+winner in those batch captures.
 [Native batch measurements](webp-measurements.md#run-the-alpha-batch-on-native-x86-64) [ARM64 batch measurements](webp-measurements.md#run-the-alpha-batch-on-linux-arm64)
 
-The 257-hop direct Photopea trial matches cwebp's exact
-28,792-byte file size and cuts peak RSS in all six host and
-thread combinations. It beats cwebp's wall time in five of
-those six. Default-thread native x86-64 still takes 1.353×
-cwebp's wall time. The macOS Fast optimize replay matches
-28,792 bytes at score 100 and uses 0.540× the reference
-peak RSS. Its wall ratio remains open at 1.030.
-[Direct parser measurements](webp-measurements.md#skip-consecutive-failed-guards-and-screen-the-hop-limit) [Workflow measurements](webp-measurements.md#replay-the-scored-workflow-at-257-hops)
+The direct Photopea interval lookup matches cwebp's
+28,792-byte file size at exact RGBA and cuts peak RSS across
+all six host and thread combinations. It beats wall time in
+five. Parallel merge pricing and cached distance prefixes
+bring the native x86-64 default-thread wall ratio to 1.052.
+The macOS Fast optimize replay meets all three targets at
+28,792 bytes, score 100, 0.983× wall and 0.536× peak RSS.
+[Direct measurements](webp-measurements.md#read-complete-length-prefix-intervals-directly) [Workflow measurements](webp-measurements.md#replay-scored-photopea-with-the-direct-interval-lookup)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores
