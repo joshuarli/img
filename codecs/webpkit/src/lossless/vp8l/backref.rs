@@ -32,6 +32,7 @@ use crate::lossless::work::work;
 pub(crate) enum Token {
     /// A single ARGB pixel coded literally.
     Literal(u32),
+    RawLiteral(u32),
     /// Copy `length` pixels from `distance` pixels back (`distance >= 1`).
     Copy {
         /// Run length in pixels (`MIN_MATCH..=MAX_COPY_LENGTH`).
@@ -297,6 +298,13 @@ pub(crate) fn resolve_iter(
                     unit
                 });
                 sink(pos, unit);
+                pos += 1;
+            },
+            Token::RawLiteral(argb) => {
+                if let Some(cache) = &mut cache {
+                    cache.insert(argb);
+                }
+                sink(pos, Resolved::Literal(argb));
                 pos += 1;
             },
             Token::Copy { length, distance } => {
@@ -746,6 +754,7 @@ fn channel_costs_arr<const N: usize>(counts: &[u32]) -> [u64; N] {
 #[derive(Clone, Copy)]
 enum Choice {
     Literal,
+    RawLiteral,
     Copy { len: u32, dist: u32 },
 }
 
@@ -780,7 +789,7 @@ pub(crate) fn parse_optimal(
         crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
     let model = CostModel::from_histogram(&histogram);
     parse_costed(pixels, width, chain, chain_cap, interval_search("all"), |_| &model, |i, cost| {
-        cost.literal_cost(pixels[i])
+        (cost.literal_cost(pixels[i]), false)
     })
 }
 
@@ -831,14 +840,26 @@ pub(super) fn parse_grouped(
             cache.insert(pixel);
         }
     }
+    #[cfg(feature = "std")]
+    let optional_cache = std::env::var_os("WEBP_OPTIONAL_CACHE_SYMBOL").is_some();
+    #[cfg(not(feature = "std"))]
+    let optional_cache = false;
     parse_costed(pixels, width, chain, chain_cap, interval_search("grouped"), |i| {
         let (x, y) = (i % width as usize, i / width as usize);
         let block = (y >> plan.bits) * plan.entropy_xsize as usize + (x >> plan.bits);
         &models[usize::from(plan.groups[block])]
     }, |i, model| {
+        let literal = model.weighted_literal_cost(pixels[i], damp);
         match keys.get(i).copied() {
-            Some(key) if key != u16::MAX => model.green[crate::lossless::constants::ALPHABET_SIZE[0] + usize::from(key)],
-            _ => model.weighted_literal_cost(pixels[i], damp),
+            Some(key) if key != u16::MAX => {
+                let cached = model.green[crate::lossless::constants::ALPHABET_SIZE[0] + usize::from(key)];
+                if optional_cache && literal < cached {
+                    (literal, true)
+                } else {
+                    (cached, false)
+                }
+            },
+            _ => (literal, false),
         }
     })
 }
@@ -893,7 +914,7 @@ fn parse_costed<'a>(
     chain_cap: u32,
     intervals: bool,
     model_at: impl Fn(usize) -> &'a CostModel,
-    literal_at: impl Fn(usize, &CostModel) -> u64,
+    literal_at: impl Fn(usize, &CostModel) -> (u64, bool),
 ) -> Vec<Token> {
     let n = pixels.len();
     // Backward pass: the `cost`/`chain`/`cands` scratch and the cost model exist
@@ -927,9 +948,9 @@ fn parse_costed<'a>(
             // Literal is always available and seeds the minimum (its earliest-wins
             // tiebreak keeps ties -> literal, matching the greedy floor).
             let cost_model = model_at(i);
-            let mut best = literal_at(i, cost_model)
-                .saturating_add(cost[(i + 1) % ring]);
-            let mut best_choice = Choice::Literal;
+            let (literal_cost, raw) = literal_at(i, cost_model);
+            let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
+            let mut best_choice = if raw { Choice::RawLiteral } else { Choice::Literal };
             chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
             for &(dist, len) in &cands {
                 let plane_code = plane_map.plane_code(dist);
@@ -973,6 +994,10 @@ fn parse_costed<'a>(
                 tokens.push(Token::Literal(pixels[i]));
                 i += 1;
             },
+            Choice::RawLiteral => {
+                tokens.push(Token::RawLiteral(pixels[i]));
+                i += 1;
+            },
             Choice::Copy { len, dist } => {
                 tokens.push(Token::Copy {
                     length: len,
@@ -998,7 +1023,7 @@ mod tests {
         let mut out = Vec::new();
         for &token in tokens {
             match token {
-                Token::Literal(argb) => out.push(argb),
+                Token::Literal(argb) | Token::RawLiteral(argb) => out.push(argb),
                 Token::Copy { length, distance } => {
                     let start = out.len() - distance as usize;
                     for k in 0..length as usize {

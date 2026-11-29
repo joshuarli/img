@@ -230,7 +230,7 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
     let run_tokens = parse_rle(pixels, width);
     let copied: usize = run_tokens.iter().map(|token| match token {
         Token::Copy { length, .. } => *length as usize,
-        Token::Literal(_) => 0,
+        Token::Literal(_) | Token::RawLiteral(_) => 0,
     }).sum();
     if copied * 10 < pixels.len() * 9 {
         return None;
@@ -272,7 +272,7 @@ fn replace_alpha_literals(tokens: &mut [Token], pixels: &[u32]) {
     let mut pos = 0;
     for token in tokens {
         match token {
-            Token::Literal(pixel) => {
+            Token::Literal(pixel) | Token::RawLiteral(pixel) => {
                 *pixel = pixels[pos];
                 pos += 1;
             },
@@ -384,7 +384,7 @@ fn rle_candidate(pixels: &[u32], width: u32) -> Option<Vec<Token>> {
         .iter()
         .map(|t| match t {
             Token::Copy { length, .. } => *length as usize,
-            Token::Literal(_) => 0,
+            Token::Literal(_) | Token::RawLiteral(_) => 0,
         })
         .sum();
     (copy_px * 100 >= pixels.len()).then_some(tokens)
@@ -2795,7 +2795,7 @@ impl AlphaCopyCache {
         let mut pos = 0;
         for &token in tokens {
             match token {
-                Token::Literal(_) => pos += 1,
+                Token::Literal(_) | Token::RawLiteral(_) => pos += 1,
                 Token::Copy { length, distance } => {
                     costs.push(CopyCost::new(length, distance, &plane_map));
                     let count = length.min(distance) as usize;
@@ -2859,7 +2859,7 @@ impl<'a> RefModel<'a> {
             .iter()
             .filter_map(|&token| match token {
                 Token::Copy { length, distance } => Some(CopyCost::new(length, distance, &plane_map)),
-                Token::Literal(_) => None,
+                Token::Literal(_) | Token::RawLiteral(_) => None,
             })
             .collect();
         Self {
@@ -2939,6 +2939,13 @@ impl<'a> RefModel<'a> {
                             }
                             cache.insert(argb);
                         },
+                    }
+                    pos += 1;
+                },
+                Token::RawLiteral(argb) => {
+                    histogram.add_literal(argb);
+                    if let Some(cache) = cache.as_deref_mut() {
+                        cache.insert(argb);
                     }
                     pos += 1;
                 },
