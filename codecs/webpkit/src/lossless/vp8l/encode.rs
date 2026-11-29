@@ -3122,9 +3122,38 @@ fn emit_stream_meta(
     bw.write_bits(1, 1); // meta-Huffman present
     bw.write_bits(plan.bits - MIN_TRANSFORM_BITS, NUM_TRANSFORM_BITS); // inverse of read_bits(3)+2
     let entropy_pixels: Vec<u32> = plan.groups.iter().map(|&g| u32::from(g) << 8).collect();
-    emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
+    if std::env::var_os("WEBP_PARSE_ENTROPY_MAP").is_some() && entropy_pixels.len() <= 8192 {
+        emit_parsed_entropy_map(&mut bw, plan.entropy_xsize, &entropy_pixels);
+    } else {
+        emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
+    }
     emit_coded_pixels_meta(&mut bw, cache_bits, model, plan);
     bw.into_bytes()
+}
+
+fn emit_parsed_entropy_map(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
+    let mut best = BitWriter::new();
+    emit_subimage(&mut best, width, pixels);
+    let (greedy, chain) = parse_lz77(pixels);
+    let optimal = parse_optimal(pixels, width, &greedy, &chain, MAX_CHAIN_OPTIMAL);
+    let rle = parse_rle(pixels, width);
+    for tokens in [&rle, &greedy, &optimal] {
+        let model = RefModel::new(tokens, pixels, width);
+        for bits in [0, 2, 4] {
+            let mut candidate = BitWriter::new();
+            write_color_cache(&mut candidate, bits);
+            emit_coded_pixels(&mut candidate, bits, &model, &model.histogram(bits));
+            if candidate.bit_len() < best.bit_len() {
+                best = candidate;
+            }
+        }
+    }
+    let mut remaining = best.bit_len();
+    for byte in best.into_bytes() {
+        let count = remaining.min(8);
+        bw.write_bits(u32::from(byte), count as u32);
+        remaining -= count;
+    }
 }
 
 fn rebuilt_group_map(plan: &MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> MetaPlan {
