@@ -952,26 +952,50 @@ fn parse_costed<'a>(
             let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
             let mut best_choice = if raw { Choice::RawLiteral } else { Choice::Literal };
             chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
-            for &(dist, len) in &cands {
-                let plane_code = plane_map.plane_code(dist);
-                let (dist_symbol, dist_bits, _) = prefix_encode(plane_code);
-                let mut first = if intervals { MIN_MATCH } else { len };
-                while first <= len {
-                    let (length_symbol, length_bits, extra) = prefix_encode(first);
-                    let last = len.min(first - extra + (1 << length_bits) - 1);
-                    let (suffix, next) = if let Some(table) = &minima {
-                        table.minimum(i + first as usize, i + last as usize)
+            if let Some(table) = &minima {
+                let mut complete = (u64::MAX, 0);
+                let mut low = MIN_MATCH;
+                let mut high = MIN_MATCH;
+                let mut length_price = cost_model.green[NUM_LITERAL_CODES + (MIN_MATCH - 1) as usize];
+                for &(dist, len) in &cands {
+                    while high <= len {
+                        let (suffix, next) = table.minimum(i + low as usize, i + high as usize);
+                        complete = complete.min((length_price.saturating_add(suffix), next));
+                        low = high + 1;
+                        if low > MAX_COPY_LENGTH {
+                            high = low;
+                            break;
+                        }
+                        let (symbol, bits, _) = prefix_encode(low);
+                        high = low + (1 << bits) - 1;
+                        length_price = cost_model.green[NUM_LITERAL_CODES + symbol as usize]
+                            + (u64::from(bits) << COST_FRAC_BITS);
+                    }
+                    let optimum = if low <= len {
+                        let (suffix, next) = table.minimum(i + low as usize, i + len as usize);
+                        complete.min((length_price.saturating_add(suffix), next))
                     } else {
-                        (cost[(i + len as usize) % ring], i + len as usize)
+                        complete
                     };
-                    let c = cost_model
-                        .copy_cost(length_symbol, length_bits, dist_symbol, dist_bits)
-                        .saturating_add(suffix);
+                    let (dist_symbol, dist_bits, _) = prefix_encode(plane_map.plane_code(dist));
+                    let distance_price = cost_model.dist[dist_symbol as usize]
+                        + (u64::from(dist_bits) << COST_FRAC_BITS);
+                    let c = optimum.0.saturating_add(distance_price);
                     if c < best {
                         best = c;
-                        best_choice = Choice::Copy { len: (next - i) as u32, dist };
+                        best_choice = Choice::Copy { len: (optimum.1 - i) as u32, dist };
                     }
-                    first = last + 1;
+                }
+            } else {
+                for &(dist, len) in &cands {
+                    let (length_symbol, length_bits, _) = prefix_encode(len);
+                    let (dist_symbol, dist_bits, _) = prefix_encode(plane_map.plane_code(dist));
+                    let c = cost_model.copy_cost(length_symbol, length_bits, dist_symbol, dist_bits)
+                        .saturating_add(cost[(i + len as usize) % ring]);
+                    if c < best {
+                        best = c;
+                        best_choice = Choice::Copy { len, dist };
+                    }
                 }
             }
             cost[i % ring] = best;
