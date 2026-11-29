@@ -892,6 +892,26 @@ all 30 independent dwebp checks passed. The wall medians versus
 the scalar selector were 0.997, 1.001 and 1.012 respectively.
 Photopea slowed in all five pairs. Keep the scalar kernel.
 
+When the preview has more than 256 distinct colors, consider
+only the greedy parser. Leave both parsers available for
+palette-eligible previews. This selects the greedy
+subtract-green stream for Photopea and keeps the raw short-copy
+alpha-logo winner. On macOS ARM64, the automatic selector at
+explicit level 1 kept five direct PAM pairs per fixture against
+`cwebp -z 1 -exact -mt`. Each tool read the same PAM. dwebp
+recovered exact source pixels, and the timed files matched their
+preflights. Two attempts failed the host-load gate.
+
+| Fixture | Trial / cwebp bytes | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 12,998 / 13,442 | 0.648 | 0.640–0.651 | 0.917 |
+| Alpha logo | 24,722 / 24,624 | 0.926 | 0.900–0.938 | 0.548 |
+| Photopea UI | 34,046 / 35,856 | 2.383 | 2.319–2.422 | 1.086 |
+
+The gradient meets all three direct level 1 targets for this
+macOS configuration. The logo misses the rate gate and Photopea
+misses both resource gates. The selector remains experimental.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
