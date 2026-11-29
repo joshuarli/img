@@ -39,6 +39,16 @@ On coffee, img retained 339,206 bytes at those two floors and the
 reference found a 336,030-byte exact result. Whole-workflow timing,
 memory and the other fixtures still need coverage.
 
+An in-process reference trial used libwebp-sys 0.14.4, whose bundled
+encoder reported 1.6.0. For prepared WebP input, decode into the
+encoder picture's YUVA planes for lossy candidates and its ARGB
+buffer for lossless candidates. On native Linux, all nine candidates
+were byte-identical to the pinned cwebp executable on coffee VP8L
+and the alpha-logo VP8L when sidecar metadata was omitted. Importing
+an RGBA buffer instead changed the lossy results. The direct input
+path can support same-process peak RSS measurement once the remaining
+input, metadata and publication cases are covered. [libwebp WebP input path](https://github.com/webmproject/libwebp/blob/v1.6.0/imageio/webpdec.c#L132-L223)
+
 The official Linux ARM64 libwebp 1.6.0 tools ran in the Alpine ARM64
 guest. The three `-z 1 -exact` reference encodes of coffee, large and
 mm-logo-alpha produced matching sizes and decoded RGBA bytes on Linux
@@ -164,7 +174,12 @@ both outputs to the same RGBA. The ratios compare trial and baseline.
 | mm-logo-alpha.png | 0.816× | 0.811–0.819× | 1.000× |
 | photopea-ui.png | 0.771× | 0.647–0.793× | 1.002× |
 
-The trial remains outside the encoder pending a wider size check.
+The separate direct L1 check restored the 13 prepared development
+originals to RGBA8. Compared with the baseline sizes, only large
+changed. The 8-megapixel photograph stayed at 6,833,190 bytes against
+cwebp's 7,113,156. Independent dwebp recovered the exact samples for
+all 13 streams. The trial stays isolated while deeper effort checks
+establish whether they need to retain the shorter-chain candidate.
 
 Build Webpkit with `work-count`, decode the inputs to RGBA8 before
 resetting the counters, then encode once with `Effort::level(1)`.
@@ -189,7 +204,30 @@ streams in both builds. Independent dwebp decoding recovered the packed
 RGBA input. The Linux ARM64 build passed the same direct L1 identity
 check on coffee. Build for Linux aarch64 with the same dist profile and
 run against the reference RGBA PAM from the pinned Linux ARM64 tools.
-This trial is pending timing.
+
+The macOS timing variant uses a constant power-of-two mask and
+allocates only `min(n + 1, ring)` costs. Five admitted pairs at
+coffee L6 and large, photopea-ui and mm-logo-alpha L1 preserved the
+same output SHA-256 on each fixture. Paired wall medians ranged
+from 0.996× to 1.053× with every fixture's range crossing 1.00.
+The experiment stayed outside production.
+
+### Combined transforms at large-image L1
+
+On Linux x86-64, the direct L1 trace returned the transform-free floor
+on mm-logo-alpha and photopea-ui, and the standalone predictor on
+large. The trace printed each evaluated task's smallest stream just
+before `reduce_task_minima` and reproduced the original bytes.
+
+In a separate build, remove `PredictorCross` tasks from
+`encode_best_breadth` at L1 for images at or above
+`DEEP_CHAIN_MIN_PIXELS`. Decode the prepared lossless WebPs to RGBA8,
+encode those samples at L1, and compare with `cwebp -z 1 -exact` on
+the corresponding originals. Independent dwebp recovered the same
+samples for all 13 development inputs. Twelve img streams stayed
+byte-identical. On `photo-01.jpg`, bytes rose from 6,833,190 to
+7,680,962 against cwebp's 7,113,156. The wider size check rules out
+adopting the size-based pruning rule as tested.
 
 ### Earlier investigations
 
@@ -383,6 +421,19 @@ VP8 exceeded the reference's peak RSS on all five inputs in both
 modes. The default-thread large VP8 run used 13.62 MiB versus 9.73 MiB.
 The img measurements include the packed-sample copy.
 
+The native timing comparison then retained nine gated pairs per
+fixture in each thread mode on CPUs 0–3. All 360 timed outputs
+matched the reference. The table gives ranges of fixture-level
+paired medians. The single-thread and default-thread runs rejected
+202 and 92 attempts for host load or build overlap.
+
+| Threads | Codec | img / dwebp wall | img / dwebp peak RSS |
+| --- | --- | ---: | ---: |
+| One | VP8 | 1.833–3.316× | 1.154–1.431× |
+| One | VP8L | 0.919–1.979× | 0.899–1.047× |
+| Default | VP8 | 2.091–3.505× | 1.148–1.488× |
+| Default | VP8L | 0.917–2.004× | 0.899–1.037× |
+
 ### Borrow decoded samples for PAM output
 
 The trial lets the decode harness call the existing
@@ -474,3 +525,14 @@ The alpha-logo decode is closer to the target with this implementation.
 The opaque Photopea UI case exceeds the memory target. This harness
 uses Webpkit directly. Any use in img needs the still-image, color and
 metadata checks at the img boundary.
+
+An isolated img adapter uses Webpkit for VP8 when the container
+declares alpha. The existing parser still rejects animation and
+collects metadata within the img limits. The adapter checks the
+decoded dimensions against the original canvas. On native Linux,
+all 37 release tests passed across `webp_codec`, `codec_boundary`
+and `optimizer`. Nine default-thread pairs per fixture on CPUs 0–3
+matched the independent RGBA for both alpha inputs. The logo's
+paired wall and RSS ratios were 1.480× and 0.996×. The generated
+transparent input had ratios of 1.314× and 1.388×. The adapter
+remains experimental.
