@@ -1195,9 +1195,7 @@ fn run_mb_planning(
     // (no top-right) uses skew 1 for wider, fewer diagonals.
     let skew = if gates.uses_i4x4 { 2 } else { 1 };
 
-    // Accumulate every macroblock's plan tagged with its raster index; a final
-    // sort restores raster order without needing a placeholder-filled buffer.
-    let mut indexed: Vec<(usize, MbPlan)> = Vec::with_capacity(n);
+    let mut plans: Vec<_> = core::iter::repeat_with(|| None).take(n).collect();
     let num_diagonals = skew * (mb_h - 1) + (mb_w - 1) + 1;
     for d in 0..num_diagonals {
         let members = diagonal_members(d, mb_w, mb_h, skew);
@@ -1241,11 +1239,13 @@ fn run_mb_planning(
         };
         for (idx, mbplan, blocks) in results {
             commit_blocks(planes, idx, mb_w, &blocks);
-            indexed.push((idx, mbplan));
+            plans[idx] = Some(mbplan);
         }
     }
-    indexed.sort_by_key(|&(idx, _)| idx);
-    indexed.into_iter().map(|(_, plan)| plan).collect()
+    plans
+        .into_iter()
+        .map(|plan| plan.expect("each macroblock receives a raster plan"))
+        .collect()
 }
 
 /// The `(mb_x, mb_y)` members of anti-diagonal `d` for the given `skew`
