@@ -258,7 +258,7 @@ fn greedy_cluster(
         let Some((d, a, b)) = best else { break };
         // Stop once no merge helps AND we are within the group cap; otherwise force
         // the least-harmful merge until the cap is met.
-        if d >= 0 && active_count <= MAX_GROUPS {
+        if d >= 256 && active_count <= MAX_GROUPS {
             break;
         }
         // Merge b into a (a < b). split_at_mut avoids the aliasing borrow.

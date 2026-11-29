@@ -321,35 +321,35 @@ fn search_lz77_variant(
     // > 0). `plain` and `best` fold the same non-meta candidates in the same
     // order; `best` additionally folds the meta-Huffman shots, so the pair
     // equals the `meta_huffman: false` and `true` results of one shared pass.
-    let literal_best = {
-        let tokens_literal = parse(pixels, false);
-        let model_literal = RefModel::new(&tokens_literal, pixels, working_width);
-        let (cache_literal, hist_literal) = best_cache_bits(&model_literal);
-        let mut best = emit(0, &model_literal, &model_literal.histogram(0));
-        if cache_literal > 0 {
-            keep_smaller(
-                &mut best,
-                emit(cache_literal, &model_literal, &hist_literal),
-            );
-        }
-        best
+    let rle_only = !optimal_parse && meta_huffman;
+    let (tokens_lz77, chain) = if rle_only {
+        (parse_rle(pixels, working_width), None)
+    } else {
+        let (tokens, chain) = parse_lz77(pixels);
+        (tokens, Some(chain))
     };
-    let mut plain = literal_best.clone();
-    let mut best = literal_best;
-    // The greedy LZ77 stream. Kept alive as the DP seed and the meta-Huffman input;
-    // its hash chain is carried alongside so the DP reuses it instead of rebuilding
-    // the same pure-function-of-pixels chain (byte-identical either way).
-    let (tokens_lz77, chain) = parse_lz77(pixels);
     let model_lz77 = RefModel::new(&tokens_lz77, pixels, working_width);
     let (cache_lz77, hist_lz77) = best_cache_bits(&model_lz77);
     let lz77_stream = emit(cache_lz77, &model_lz77, &hist_lz77);
-    keep_smaller(&mut plain, lz77_stream.clone());
-    keep_smaller(&mut best, lz77_stream);
+    let mut plain = if optimal_parse || !meta_huffman {
+        let tokens_literal = parse(pixels, false);
+        let model_literal = RefModel::new(&tokens_literal, pixels, working_width);
+        let (cache_literal, hist_literal) = best_cache_bits(&model_literal);
+        let mut literals = emit(0, &model_literal, &model_literal.histogram(0));
+        if cache_literal > 0 {
+            keep_smaller(&mut literals, emit(cache_literal, &model_literal, &hist_literal));
+        }
+        keep_smaller(&mut literals, lz77_stream);
+        literals
+    } else {
+        lz77_stream
+    };
+    let mut best = plain.clone();
     // libwebp's third candidate family: run-length/previous-row copies only.
     // Cheap near distances beat longer far ones on run-heavy content; the
     // stream is self-floored against the candidates already folded in.
     let ysize = pixels.len() as u32 / working_width;
-    if let Some(tokens_rle) = rle_candidate(pixels, working_width) {
+    if !rle_only && let Some(tokens_rle) = rle_candidate(pixels, working_width) {
         let model_rle = RefModel::new(&tokens_rle, pixels, working_width);
         let (cache_rle, hist_rle) = best_cache_bits(&model_rle);
         let rle_stream = emit(cache_rle, &model_rle, &hist_rle);
@@ -379,7 +379,7 @@ fn search_lz77_variant(
     // when strictly smaller by real bytes), seeded from the greedy stream. Large
     // images open the deeper staircase walk at every effort level.
     if optimal_parse {
-        let chain = chain.for_optimal(pixels);
+        let chain = chain.unwrap().for_optimal(pixels);
         let optimal_chain_cap = effective_chain_cap(chain_cap, pixels.len());
         let tokens_dp = parse_optimal(pixels, working_width, &tokens_lz77, &chain, optimal_chain_cap);
         let shallow_dp = (chain_cap == MAX_CHAIN_OPTIMAL && pixels.len() < DEEP_CHAIN_MIN_PIXELS)
@@ -2064,6 +2064,35 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if argb.len() >= DEEP_CHAIN_MIN_PIXELS && level <= 3 {
+        let alpha_used = argb.iter().any(|&p| p >> 24 != 0xff);
+        let encode_one = |plans: &[TransformPlan], working_width, pixels: &[u32]| {
+            search_lz77_variant(
+                width, height, alpha_used, plans, working_width, pixels,
+                false, true, false, false, MAX_CHAIN,
+            ).1
+        };
+        match level {
+            1 => {
+                if let Some(spec) = palette_specs(width, argb).pop() {
+                    return encode_one(&spec.plans, spec.working_width, &spec.pixels);
+                }
+            },
+            2 => {
+                let mut pixels = argb.to_vec();
+                subtract_green::forward(&mut pixels);
+                return encode_one(&[TransformPlan::SubtractGreen], width, &pixels);
+            },
+            3 => {
+                let (residual, tile_data) = predictor::forward(argb, width, height, 4);
+                return encode_one(
+                    &[TransformPlan::Predictor { bits: 4, tile_data }], width, &residual,
+                );
+            },
+            _ => {},
+        }
+        return encode_one(&[], width, argb);
+    }
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
     encode_best_breadth(level, breadth, width, height, argb)
 }
@@ -2245,15 +2274,15 @@ impl<'a> RefModel<'a> {
                     }
                     pos += 1;
                 },
-                Token::Copy { length, .. } => {
+                Token::Copy { length, distance } => {
                     let cost = self.copies[next_copy];
                     next_copy += 1;
                     histogram.add_length(cost.length_symbol, cost.length_bits);
                     histogram.add_distance(cost.dist_symbol, cost.dist_bits);
                     if let Some(cache) = cache.as_deref_mut() {
-                        for pixel in &self.pixels[pos..pos + length as usize] {
-                            cache.insert(*pixel);
-                        }
+                        cache.insert_copy(
+                            &self.pixels[pos..pos + length as usize], distance as usize,
+                        );
                     }
                     pos += length as usize;
                 },
