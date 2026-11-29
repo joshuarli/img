@@ -2303,10 +2303,16 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
             );
         }
         let mut stream = emit_stream(width, height, alpha, &plans, cache_bits, &model, &histogram);
+        let mut header_cache = std::env::var_os("WEBP_REUSE_EMITTED_HEADERS").map(|_| HeaderCache::new());
+        let mut emit_grouped = |model: &RefModel<'_>, plan: &MetaPlan| {
+            emit_stream_meta_with_headers(
+                width, height, alpha, &plans, cache_bits, model, plan, header_cache.as_mut(),
+            )
+        };
         if let Ok(value) = std::env::var("WEBP_PHOTO_META_BITS") {
             let bits = value.parse().unwrap();
             if bits != 0 && let Some(mut plan) = meta::plan_at_bits(model.tokens(), &stored, width, height, cache_bits, bits) {
-                keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+                keep_smaller(&mut stream, emit_grouped(&model, &plan));
                 if std::env::var_os("WEBP_EXACT_GROUP_REMAP").is_some()
                     && plan.group_histograms.len() <= 48
                 {
@@ -2314,7 +2320,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                         if !remap_by_prefix_cost(&mut plan, &model, cache_bits) {
                             break;
                         }
-                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+                        keep_smaller(&mut stream, emit_grouped(&model, &plan));
                     }
                 }
                 if let Ok(margin) = std::env::var("WEBP_EXACT_GROUP_MERGE")
@@ -2322,7 +2328,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                     && plan.group_histograms.len() <= 48
                 {
                     emit_exact_merges(&mut plan, margin, |plan| {
-                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, plan));
+                        keep_smaller(&mut stream, emit_grouped(&model, plan));
                     });
                 }
                 if let Ok(iterations) = std::env::var("WEBP_GROUPED_REPARSE")
@@ -2353,7 +2359,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                             };
                             next
                         };
-                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                        keep_smaller(&mut stream, emit_grouped(&reparsed, &next));
                         if let Ok(neighbor) = std::env::var("WEBP_GROUP_NEIGHBOR")
                             && let Ok(neighbor) = neighbor.parse::<u64>()
                         {
@@ -2361,13 +2367,13 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                                 if !remap_by_prefix_cost_with_neighbors(&mut next, &reparsed, cache_bits, neighbor) {
                                     break;
                                 }
-                                keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                                keep_smaller(&mut stream, emit_grouped(&reparsed, &next));
                             }
                         }
                         let merge_bits = std::env::var("WEBP_REPARSE_MERGE_BITS").ok()
                             .and_then(|value| value.parse::<i64>().ok()).unwrap_or(256);
                         emit_exact_merges(&mut next, merge_bits, |plan| {
-                            keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, plan));
+                            keep_smaller(&mut stream, emit_grouped(&reparsed, plan));
                         });
                         plan = next;
                     }
@@ -3145,6 +3151,21 @@ fn emit_stream_meta(
     model: &RefModel<'_>,
     plan: &MetaPlan,
 ) -> Vec<u8> {
+    emit_stream_meta_with_headers(header_width, header_height, alpha_used, plans, cache_bits, model, plan, None)
+}
+
+type HeaderCache = alloc::collections::BTreeMap<Vec<u32>, (Vec<u8>, u64)>;
+
+fn emit_stream_meta_with_headers(
+    header_width: u32,
+    header_height: u32,
+    alpha_used: bool,
+    plans: &[TransformPlan],
+    cache_bits: u32,
+    model: &RefModel<'_>,
+    plan: &MetaPlan,
+    header_cache: Option<&mut HeaderCache>,
+) -> Vec<u8> {
     let reordered;
     let plan = if let Ok(style) = std::env::var("WEBP_ENTROPY_MAP_LABELS") {
         reordered = relabel_entropy_groups(plan, &style);
@@ -3164,7 +3185,7 @@ fn emit_stream_meta(
     } else {
         emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
     }
-    emit_coded_pixels_meta(&mut bw, cache_bits, model, plan);
+    emit_coded_pixels_meta(&mut bw, cache_bits, model, plan, header_cache);
     bw.into_bytes()
 }
 
@@ -3226,8 +3247,12 @@ fn emit_parsed_entropy_map(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
             }
         }
     }
-    let mut remaining = best.bit_len();
-    for byte in best.into_bytes() {
+    let bits = best.bit_len();
+    write_packed_bits(bw, &best.into_bytes(), bits);
+}
+
+fn write_packed_bits(bw: &mut BitWriter, bytes: &[u8], mut remaining: u64) {
+    for &byte in bytes {
         let count = remaining.min(8);
         bw.write_bits(u32::from(byte), count as u32);
         remaining -= count;
@@ -3442,6 +3467,7 @@ fn emit_coded_pixels_meta(
     cache_bits: u32,
     model: &RefModel<'_>,
     plan: &MetaPlan,
+    mut header_cache: Option<&mut HeaderCache>,
 ) {
     let prefix_sets: Vec<[Prefix; 5]> = plan
         .group_histograms
@@ -3458,7 +3484,23 @@ fn emit_coded_pixels_meta(
         .collect();
     for set in &prefix_sets {
         for prefix in set {
-            write_huffman_code(bw, &prefix.lengths);
+            let lengths = &prefix.lengths;
+            if let Some(cache) = header_cache.as_deref_mut() {
+                if let Some((bytes, bits)) = cache.get(lengths.as_slice()) {
+                    write_packed_bits(bw, bytes, *bits);
+                } else {
+                    let mut header = BitWriter::new();
+                    write_huffman_code(&mut header, lengths);
+                    let bits = header.bit_len();
+                    let bytes = header.into_bytes();
+                    write_packed_bits(bw, &bytes, bits);
+                    if cache.len() < 512 {
+                        cache.insert(lengths.clone(), (bytes, bits));
+                    }
+                }
+            } else {
+                write_huffman_code(bw, lengths);
+            }
         }
     }
     emit_tokens_meta(
