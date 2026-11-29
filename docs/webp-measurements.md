@@ -1164,10 +1164,19 @@ the files but left Photopea at 1.064× cwebp wall in a separate
 six-round capture. The zero-cost stop alone also preserved
 the normal macOS CLI Fast outputs from PNG across five
 admitted pairs per fixture, with all three wall ranges
-crossing the original selector. The predictor changes still
-need a standalone comparison on the production transform
-search, single-thread timings and CLI timings on the other
-platforms.
+crossing the original selector.
+
+Apply only the predictor changes to the existing production
+transform search. The native x86-64 default-thread screen
+kept five pairs per case and preserved the original bytes
+and exact PAMs. Trial-to-baseline wall ratios were 0.972
+(0.933–0.982) for the gradient at level 1, 1.017
+(1.002–1.030) for camera at level 6 and 1.005 (0.952–1.076)
+for coffee at level 6. The narrower automatic path accounts
+for most of the gradient's improvement. Keep the predictor
+trial isolated while the regressions and single-thread
+behavior are unresolved. The camera level 9 run was stopped
+after repeated host-load rejections.
 
 ### Pass packed RGB8 to the lossless encoder
 
@@ -1206,6 +1215,41 @@ five-pair Photopea comparison with pinned cwebp still had a
 wall ratio of 1.131 (1.070–1.157) and peak RSS ratio of 0.956.
 The two tools wrote 35,626 and 35,856 bytes respectively and
 independent dwebp recovered the exact source samples from each.
+
+### Run fixed-cache stream candidates concurrently
+
+Combine the parallel predictor, packed RGB8 encode and packed
+sample check with a Rayon join for the two fixed-cache parser
+paths. One task accumulates the global histogram and writes the
+plain stream. The other plans and writes the best grouped
+stream. Retain the plain stream on a tie.
+
+The bundled macOS CLI trial from PNG preserved all three WebP
+files across five admitted pairs per fixture against the prior
+prototype. All three fixtures also retained five default-thread
+pairs against cwebp. Pinned dwebp recovered the exact source from
+both tool outputs. The gradient and alpha logo met the wall,
+memory and bytes targets in this capture. Photopea still exceeded
+the wall target.
+
+| Fixture | Trial / cwebp bytes | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 12,998 / 13,442 | 0.384 | 0.374–0.396 | 0.906 |
+| Alpha logo | 24,348 / 24,624 | 0.558 | 0.534–0.617 | 0.602 |
+| Photopea UI | 35,626 / 35,856 | 1.108 | 1.075–1.156 | 0.959 |
+
+With one Rayon thread and cwebp run without `-mt`, the files
+stayed identical to the default-thread outputs. Five pairs
+per case gave wall ratios of 0.608, 0.661 and 1.192 and peak
+RSS ratios of 0.895, 0.596 and 0.946, respectively. Photopea's
+wall range was 1.142–1.584. Two attempted pairs failed the
+host-load gate.
+
+On native x86-64, repeat the six-order direct PAM capture
+on CPUs 0–3. All three files remained identical to the
+selector's output. Photopea's default-thread median wall
+and peak RSS ratios against cwebp were 0.952 and 0.897.
+The wall range of 0.905–1.046 still crosses 1.00.
 
 ### Reuse histogram entropy totals across group comparisons
 
