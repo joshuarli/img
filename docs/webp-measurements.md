@@ -2,6 +2,27 @@
 
 The current campaign baseline and measurement protocol are in the [roadmap](roadmap.md#campaign-webp-hillclimb). Detailed matched-score captures and reproduction context are in [BENCHMARKS](../BENCHMARKS.md). Measurements below describe the configurations tested, not a claim of current parity.
 
+## Reopened qualification set
+
+Use the seven prior campaign fixtures plus six development originals from the
+qualification manifest. Use `photo-01.jpg` for large photographic input,
+`texture-18.png` for texture, `ui-text-10.png` and `ui-text-21.png` for
+two UI sizes, and `synthetic-04.png` and `synthetic-12.png` for alpha.
+Keep all 50 manifest holdouts separate from development. Verify the original
+files against the manifest before preparing workload inputs. [Corpus manifest](../benchmarks/corpus/qualification/manifest.json)
+
+For scored convert, use the opt-in `cwebp-search` reference. It adds
+three exact lossless settings to the prior six-point method 4 grid. Preserve
+the earlier captures under their original tool labels. For direct lossy
+comparison, retain both method 4 and method 6 and the score floors 80, 90
+and 95. Direct lossless compares levels 1, 6 and 9. [Benchmark entry point](../BENCHMARKS.md#running-benchmarks)
+
+The untimed two-fixture check completed all 12 img and cwebp-search records.
+On coffee at floors 90 and 95, the combined reference chose an exact
+336,030-byte output. img produced an exact 343,298-byte output at both
+floors. Independent dwebp decoding reproduced the source RGBA for the
+score-95 winners on coffee and UI.
+
 The 2026-11-15 matched-score capture deepened the optimal-parse chain walk to 256 and reduced large.png lossless output from 12,682 to 4,846 bytes. Its wall rose from 8,640 to 40,385 ms. The captured destination gate remained unmet.
 
 The 2026-11-18 lossless comparison recorded camera L9 at 124,614 bytes versus cwebp -z9 at 123,720, coffee L9 at 340,156 versus 336,030, and mm-logo-alpha L1 at 24,720 versus 23,696. These cases do not bound the corpus.

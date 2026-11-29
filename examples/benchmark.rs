@@ -76,7 +76,17 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     let source_diff_sha256={use sha2::{Digest,Sha256};format!("{:x}",Sha256::digest(&source_diff))};
     let binary_sha256={use sha2::{Digest,Sha256};format!("{:x}",Sha256::digest(fs::read(&current)?))};
     let withdrawn=std::env::var_os("IMG_WITHDRAWN_BIN").map(PathBuf::from).unwrap_or_else(||repository.join(".work/wt/withdrawn/target/release/rimage"));
+    let tool_filter: Option<Vec<String>> = std::env::var("IMG_BENCH_TOOLS").ok().map(|v| v.split(',').map(str::to_string).collect());
     let mut tools=vec![("img",current.as_os_str().to_owned(),"new"),("img-png",current.as_os_str().to_owned(),"new-png"),("original-mozjpeg",original.as_os_str().to_owned(),"original-jpeg"),("original-oxipng",original.as_os_str().to_owned(),"original-png"),("original-ravif",original.as_os_str().to_owned(),"original-avif"),("cwebp","cwebp".into(),"cwebp"),("cwebp-lossless","cwebp".into(),"cwebp-lossless")];
+    if tool_filter.as_ref().is_some_and(|filter| filter.iter().any(|tool| tool == "cwebp-search")) {
+        let reference = std::env::var_os("IMG_BENCH_CWEBP_BIN").ok_or("cwebp-search requires IMG_BENCH_CWEBP_BIN")?;
+        let reference = fs::canonicalize(reference)?;
+        let version = Command::new(&reference).arg("-version").output()?;
+        if !version.status.success() || String::from_utf8(version.stdout)?.lines().next() != Some("1.6.0") {
+            return Err("cwebp-search requires cwebp 1.6.0".into());
+        }
+        tools.push(("cwebp-search", reference.into_os_string(), "cwebp-search"));
+    }
     tools.extend([("img-jpeg",current.as_os_str().to_owned(),"new-jpeg"),("img-avif",current.as_os_str().to_owned(),"new-avif")]);
     if withdrawn.exists() {tools.extend([("withdrawn",withdrawn.as_os_str().to_owned(),"withdrawn"),("zen-jpeg",withdrawn.as_os_str().to_owned(),"withdrawn-jpeg"),("zen-png",withdrawn.as_os_str().to_owned(),"withdrawn-png"),("zen-avif",withdrawn.as_os_str().to_owned(),"withdrawn-avif")]);}
     let mut tool_digests=serde_json::Map::new();
@@ -89,7 +99,6 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     }
     let rustc=Command::new("rustc").arg("--version").output().ok().map(|o|String::from_utf8_lossy(&o.stdout).trim().to_owned());
     let output_prefix=std::env::var("IMG_BENCH_OUTPUT_PREFIX").unwrap_or_default();
-    let tool_filter: Option<Vec<String>> = std::env::var("IMG_BENCH_TOOLS").ok().map(|v| v.split(',').map(str::to_string).collect());
     let fixture_filter: Option<Vec<String>> = std::env::var("IMG_BENCH_FIXTURES").ok().map(|v| v.split(',').map(str::to_string).collect());
     if let Some(filter)=&fixture_filter {cases.retain(|(name,_,_)|filter.iter().any(|f|f==name));}
     let mut records=vec![];
@@ -105,6 +114,9 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                     }
                     if kind.ends_with("png") && target!=80.0 {continue;}
                     let mut record=support::record_base(tool,name,&revision);record["attempts"]=json!([]);record["run"]=json!(run);record["target"]=json!(target);record["sourcePath"]=json!(format!("{source_directory}/{name}"));record["width"]=json!(width);record["height"]=json!(height);record["inputBytes"]=json!(source.len());record["parameters"]=match *kind {"new"=>json!({"target":target,"effort":"fast","globalCandidateCap":10}),"withdrawn"=>json!({"target":target,"effort":"fast","oracle":"rimage 5424df8 zenwebp 0.4.6"}),"new-png"=>json!({"lossless":true,"effort":"fast"}),"original-jpeg"=>json!({"qualityGrid":[1,25,50,75,95,100],"progressive":true,"qtable":"NRobidoux"}),"original-png"=>json!({"lossless":true,"effort":2}),"original-avif"=>json!({"qualityGrid":[1,25,50,75,95,100],"speed":6,"sourcePrecision":"original ravif defaults to 10-bit; scored decode may refuse"}),_=>json!({"qualityGrid":[0,25,50,75,95,100],"method":4,"alphaQuality":100,"exact":true,"metadata":"all"})};
+                    if *kind == "cwebp-search" {
+                        record["parameters"]["losslessLevels"] = json!([1, 6, 9]);
+                    }
                     let tool_default_threads=default_threads && (kind.starts_with("new") || kind.starts_with("cwebp"));
                     if tool_default_threads {
                         record["threadMode"]=json!("default");
@@ -120,8 +132,16 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                         let reference=if exact_kind {None} else {Some(PerceptualReference::new(&image).map_err(|e|e.to_string())?)};
                         let mut winner:Option<(Vec<u8>,Option<f64>,bool)>=None;
                         let qualities=if kind.starts_with("new")||kind.starts_with("withdrawn")||kind.ends_with("png")||*kind=="cwebp-lossless" {vec![95]} else if kind.starts_with("original-") {vec![1,25,50,75,95,100]} else {vec![0,25,50,75,95,100]};
-                        for quality in qualities {
-                            let attempt=scratch.join(format!("{tool}-{quality}"));fs::create_dir_all(&attempt).map_err(|e|e.to_string())?;
+                        let lossless_levels: &[u8] = if *kind == "cwebp-search" { &[1, 6, 9] } else { &[] };
+                        let candidates = qualities.into_iter().map(|quality| (Some(quality), None))
+                            .chain(lossless_levels.iter().map(|&level| (None, Some(level))));
+                        for (quality, lossless_level) in candidates {
+                            let quality = quality.unwrap_or_default();
+                            let candidate_name = match lossless_level {
+                                Some(level) => format!("{tool}-z{level}"),
+                                None => format!("{tool}-{quality}"),
+                            };
+                            let attempt=scratch.join(candidate_name);fs::create_dir_all(&attempt).map_err(|e|e.to_string())?;
                             let candidate=attempt.join(if kind.starts_with("original-") {format!("{}.{}",Path::new(name).file_stem().unwrap().to_str().unwrap(),extension)} else {format!("output.{extension}")});
                             if candidate.exists() {fs::remove_file(&candidate).map_err(|e|e.to_string())?;}
                             let mut command=Command::new(executable);
@@ -131,7 +151,10 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                             } else {
                                 command.env("RAYON_NUM_THREADS","1");
                             }
-                            match *kind {
+                            if let Some(level) = lossless_level {
+                                command.args(["-quiet", "-z", &level.to_string(), "-exact", "-metadata", "all"])
+                                    .arg(&input).arg("-o").arg(&candidate);
+                            } else { match *kind {
                                 "new"|"withdrawn"=>{command.arg("convert").arg(&input).arg("-o").arg(&candidate).args(["--score",&target.to_string(),"--effort","fast","--quiet"]);},
                                 "new-jpeg"|"withdrawn-jpeg"|"new-avif"|"withdrawn-avif"=>{command.arg("convert").arg(&input).arg("-o").arg(&candidate).args(["--format",if kind.ends_with("jpeg") {"jpeg"} else {"avif"},"--score",&target.to_string(),"--effort","fast","--quiet"]);},
                                 "new-png"|"withdrawn-png"=>{command.arg("convert").arg(&input).arg("-o").arg(&candidate).args(["--lossless","--effort","fast","--quiet"]);},
@@ -140,13 +163,17 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                                 "original-avif"=>{command.arg("avif").arg(&input).arg("-d").arg(&attempt).args(["-q",&quality.to_string(),"--speed","6","-t","1","--quiet"]);},
                                 "cwebp-lossless"=>{command.args(["-quiet","-lossless","-z","9","-exact","-metadata","all"]).arg(&input).arg("-o").arg(&candidate);},
                                 _=>{command.args(["-quiet","-q",&quality.to_string(),"-m","4","-alpha_q","100","-exact","-metadata","all"]).arg(&input).arg("-o").arg(&candidate);},
-                            }
+                            } }
                             let invocation=std::iter::once(command.get_program()).chain(command.get_args()).map(|arg|arg.to_string_lossy().into_owned()).collect::<Vec<_>>();
                             let (output,rss)=run_tool(&mut command,capture_rss)?;
                             if let Some(rss)=rss {
                                 record["peakChildRssBytes"]=json!(record["peakChildRssBytes"].as_u64().unwrap_or(0).max(rss));
                             }
-                            record["attempts"].as_array_mut().unwrap().push(json!({"quality":if kind.ends_with("png")||*kind=="cwebp-lossless" {None} else {Some(quality)},"command":invocation,"exitCode":output.status.code(),"stderr":String::from_utf8_lossy(&output.stderr)}));
+                            let mut attempt_record = json!({"quality":if kind.ends_with("png")||*kind=="cwebp-lossless"||lossless_level.is_some() {None} else {Some(quality)},"command":invocation,"exitCode":output.status.code(),"stderr":String::from_utf8_lossy(&output.stderr)});
+                            if let Some(level) = lossless_level {
+                                attempt_record["losslessLevel"] = json!(level);
+                            }
+                            record["attempts"].as_array_mut().unwrap().push(attempt_record);
                             if !output.status.success() {continue;}
                             let bytes=fs::read(&candidate).map_err(|e|e.to_string())?;let decoded=StillImage::decode(&bytes).map_err(|e|e.to_string())?;
                             if decoded.dimensions()!=image.dimensions() {return Err("output dimensions differ".into());}
@@ -156,7 +183,7 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                             } else {
                                 img::optimizer::samples_equal(&image,&decoded)
                             };
-                            if exact_kind&&!samples_match {continue;}
+                            if (exact_kind || lossless_level.is_some()) && !samples_match {continue;}
                             let score=if exact_kind {None} else {let score=reference.as_ref().unwrap().score_encoded(&bytes).map_err(|e|e.to_string())?;record["attempts"].as_array_mut().unwrap().last_mut().unwrap()["score"]=json!(score);if score<target {continue;}Some(score)};
                             if winner.as_ref().is_none_or(|w|bytes.len()<w.0.len()) {winner=Some((bytes,score,samples_match));}
                         }

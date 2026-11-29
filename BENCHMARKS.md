@@ -38,6 +38,15 @@ The scored WebP example uses one Rayon thread by default. Set
 count in `threadMode` and `rayonThreads`. The cwebp record leaves its thread
 count unset when cwebp chooses it.
 
+Select `IMG_BENCH_TOOLS=img,cwebp-search` and set
+`IMG_BENCH_CWEBP_BIN` to the pinned cwebp 1.6.0 executable for the combined
+scored convert reference. The capture records the executable SHA-256 and
+all nine attempts at each score floor. The search runs method 4 at
+qualities 0, 25, 50, 75, 95 and 100, then lossless levels 1, 6 and 9.
+Lossless settings qualify when the decoded samples and required color facts
+match the source. The smallest qualifying output wins. The legacy
+`cwebp` tool label continues to select the six-attempt lossy grid.
+
 Set `IMG_BENCH_PEAK_CHILD_RSS=1` to record `peakChildRssBytes` for each scored
 workflow. The field is the largest peak RSS among the encoder launches for
 that fixture and score. The launcher uses macOS `time -l` or GNU
