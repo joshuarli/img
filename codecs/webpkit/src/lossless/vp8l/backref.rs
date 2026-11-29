@@ -893,9 +893,17 @@ pub(super) fn parse_optimal_with_matches(
     let histogram =
         crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
     let model = CostModel::from_histogram(&histogram);
-    parse_costed(pixels, width, chain, chain_cap, interval_search("all"), matches, |_| &model, |i, cost| {
-        (cost.literal_cost(pixels[i]), false)
-    })
+    let intervals = interval_search("all");
+    let literal = |i, cost: &CostModel| (cost.literal_cost(pixels[i]), false);
+    #[cfg(feature = "std")]
+    if intervals && matches.is_none()
+        && let Some(stride) = std::env::var("WEBP_TRIAL_FLAT_RUN_STRIDE").ok()
+            .and_then(|value| value.parse::<usize>().ok())
+            .filter(|&stride| (2..=64).contains(&stride) && stride.is_power_of_two())
+    {
+        return parse_costed::<true>(pixels, width, chain, chain_cap, intervals, None, stride, |_| &model, literal);
+    }
+    parse_costed::<false>(pixels, width, chain, chain_cap, intervals, matches, 1, |_| &model, literal)
 }
 
 pub(super) fn parse_grouped(
@@ -950,7 +958,7 @@ pub(super) fn parse_grouped(
     let optional_cache = std::env::var_os("WEBP_OPTIONAL_CACHE_SYMBOL").is_some();
     #[cfg(not(feature = "std"))]
     let optional_cache = false;
-    parse_costed(pixels, width, chain, chain_cap, interval_search("grouped"), matches, |i| {
+    parse_costed::<false>(pixels, width, chain, chain_cap, interval_search("grouped"), matches, 1, |i| {
         let (x, y) = (i % width as usize, i / width as usize);
         let block = (y >> plan.bits) * plan.entropy_xsize as usize + (x >> plan.bits);
         &models[usize::from(plan.groups[block])]
@@ -1194,13 +1202,14 @@ impl SuffixMinima {
     }
 }
 
-fn parse_costed<'a>(
+fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
     pixels: &[u32],
     width: u32,
     chain: &HashChain,
     chain_cap: u32,
     intervals: bool,
     matches: Option<&MatchCache>,
+    flat_stride: usize,
     model_at: impl Fn(usize) -> &'a CostModel,
     literal_at: impl Fn(usize, &CostModel) -> (u64, bool),
 ) -> Vec<Token> {
@@ -1234,6 +1243,8 @@ fn parse_costed<'a>(
         // runs. Empty on the first iteration (`i = n - 1`), so it starts by scanning.
         let mut memo = ShiftMemo::default();
         let mut rows = matches.map(MatchCache::rows);
+        let mut flat_tail = 0u32;
+        let (near_symbol, near_bits, _) = prefix_encode(plane_map.plane_code(1));
         for i in (0..n).rev() {
             work!(OptimalDpStep);
             // Literal is always available and seeds the minimum (its earliest-wins
@@ -1242,7 +1253,29 @@ fn parse_costed<'a>(
             let (literal_cost, raw) = literal_at(i, cost_model);
             let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
             let mut best_choice = if raw { Choice::RAW_LITERAL } else { Choice::LITERAL };
-            let candidates = if let Some(rows) = &mut rows {
+            let fixed_length = if STRIDE_FLAT_RUNS {
+                flat_tail = if pixels.get(i + 1) == Some(&pixels[i]) {
+                    (flat_tail + 1).min(MAX_COPY_LENGTH)
+                } else {
+                    1
+                };
+                (i & (flat_stride - 1) != 0 && flat_tail >= MIN_MATCH
+                    && i > 0 && pixels[i - 1] == pixels[i]).then_some(flat_tail)
+            } else {
+                None
+            };
+            let candidates = if let Some(len) = fixed_length {
+                let (symbol, bits, _) = prefix_encode(len);
+                let c = cost_model.copy_cost(symbol, bits, near_symbol, near_bits)
+                    .saturating_add(cost[(i + len as usize) % ring]);
+                if c < best {
+                    best = c;
+                    best_choice = Choice::copy(len, 1);
+                }
+                memo.record(1, len);
+                memo.advance();
+                MatchCandidates::Expanded([].iter())
+            } else if let Some(rows) = &mut rows {
                 MatchCandidates::Packed(rows.next().expect("one cached row per pixel").iter())
             } else {
                 chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
@@ -1442,6 +1475,28 @@ mod tests {
             }
         }
         out
+    }
+
+    #[test]
+    fn strided_flat_runs_decode_across_copy_limits_and_color_changes() {
+        use super::{CostModel, MAX_COPY_LENGTH, parse_costed};
+        use crate::lossless::vp8l::encode::RefModel;
+
+        let width = 97;
+        let pixels: Vec<_> = [(0xffab_1234, 19), (0, MAX_COPY_LENGTH as usize + 51), (1, 5), (0, 97)]
+            .into_iter()
+            .flat_map(|(pixel, count)| core::iter::repeat_n(pixel, count))
+            .collect();
+        let (greedy, chain) = parse_lz77(&pixels);
+        let model = CostModel::from_histogram(&RefModel::new(&greedy, &pixels, width).histogram(0));
+        for stride in [2, 4, 16, 64] {
+            let tokens = parse_costed::<true>(
+                &pixels, width, &chain, 8, true, None, stride, |_| &model,
+                |i, costs| (costs.literal_cost(pixels[i]), false),
+            );
+            assert!(tokens.iter().any(|token| matches!(token, Token::Copy { .. })));
+            assert_eq!(decode_tokens(&tokens), pixels);
+        }
     }
 
     /// A straightforward `parse` loop that recomputes `find(i + 1)` on every step
