@@ -955,6 +955,32 @@ the 28,810-byte control in every timed run. It raised paired
 wall time to 1.482× (range 1.480–1.486) across five admitted
 rounds. Keep the sparse table for this search.
 
+#### Re-emit only the winning grouped stream
+
+Select the smallest grouped candidate with the original tables.
+Retain its tokens and group plan, then try alternate Huffman
+headers once and keep the smaller stream. On Photopea this
+reproduced the 28,794-byte file byte for byte.
+
+Five admitted default-thread macOS ARM64 rounds verified the
+same output with dwebp. Median wall fell from 0.938 s when
+every candidate tried alternate headers to 0.853 s with one
+re-emission. The paired ratio was 0.909 (range 0.887–0.920).
+Against cwebp the paired wall ratio was 1.005 (range
+0.986–1.006) and the peak RSS ratio was 0.558 (range
+0.553–0.569). The two-byte size gap and wall parity stay open.
+
+Testing up to four finalists, pricing actual serialized
+headers, rotating symbol order for Huffman ties, and seeding
+code-length repricing with separate zero and nonzero run
+plans did not improve the 28,794-byte result.
+
+Run `img optimize --score 95 --effort fast -j 1` on
+`photopea-ui-vp8l.webp` from the frozen batch inputs at a
+4 GiB admission budget. The trial published the same
+28,794-byte file from the 30,052-byte input at score 100.
+Independent dwebp decoding reproduced exact RGBA.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct

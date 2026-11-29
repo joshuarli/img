@@ -11,11 +11,11 @@ peaks at 703 MiB versus 1,189 MiB. Photopea is the sole larger
 winner on both systems.
 [Native batch measurements](webp-measurements.md#run-the-alpha-batch-on-native-x86-64) [ARM64 batch measurements](webp-measurements.md#run-the-alpha-batch-on-linux-arm64)
 
-Photopea's one-pass lossless trial with parallel match discovery
-is 18 bytes larger than cwebp. Its paired wall ratio of 1.003
-leaves latency parity unresolved. Alternate Huffman headers
-narrow the size gap to two bytes with a paired wall ratio of
-1.100 after removing repeated match and prefix work. [Photopea measurements](webp-measurements.md#reprice-alternate-headers-only-during-emission)
+Photopea's trial publishes 28,794 bytes at score 100 in the
+Fast optimize workflow, two bytes above cwebp. Re-emitting
+alternate Huffman headers only on the winner brings the
+paired direct wall ratio to 1.005 on macOS ARM64.
+[Photopea measurements](webp-measurements.md#re-emit-only-the-winning-grouped-stream)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores
