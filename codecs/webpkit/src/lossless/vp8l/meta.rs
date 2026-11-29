@@ -299,12 +299,15 @@ fn binned_clusters(blocks: &[Histogram], bins: usize) -> Vec<ClusterHistogram> {
         }
         entropy
     }).collect();
-    let mut cells: Vec<Option<Histogram>> = vec![None; bins.pow(3)];
+    let axis_bins = core::array::from_fn::<_, 3, _>(|channel| {
+        if lower[channel] == upper[channel] { 1 } else { bins }
+    });
+    let mut cells: Vec<Option<Histogram>> = vec![None; axis_bins.iter().product()];
     for (histogram, score) in blocks.iter().zip(scores) {
         let mut i = 0;
         for c in 0..score.len() {
             let span = upper[c] - lower[c] + 1;
-            i = i * bins + ((score[c] - lower[c]) * bins as u64 / span) as usize;
+            i = i * axis_bins[c] + ((score[c] - lower[c]) * axis_bins[c] as u64 / span) as usize;
         }
         if let Some(current) = &mut cells[i] {
             current.add_assign(histogram);
