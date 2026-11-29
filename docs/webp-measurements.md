@@ -23,6 +23,21 @@ On coffee at floors 90 and 95, the combined reference chose an exact
 floors. Independent dwebp decoding reproduced the source RGBA for the
 score-95 winners on coffee and UI.
 
+The first paired scored-convert capture used one thread on the Apple M1
+Max. Five alternating rounds completed all 30 records on coffee. One
+earlier capture overlapped a build and was discarded. All 30 timed outputs
+matched the checked untimed outputs byte for byte.
+
+| Score floor | Median img wall | Median cwebp-search wall | Paired wall ratio range | Median paired peak child RSS ratio |
+| ---: | ---: | ---: | ---: | ---: |
+| 80 | 1.021 s | 4.255 s | 0.239–0.241× | 1.144× |
+| 90 | 8.398 s | 4.253 s | 1.966–2.034× | 3.340× |
+| 95 | 8.392 s | 4.257 s | 1.964–1.980× | 3.325× |
+
+Coffee exposes a high-score lossless workflow deficit even when both
+outputs have the same score. This capture measures peak encoder-child RSS.
+Whole-workflow RSS and batch admission need separate measurements.
+
 The 2026-11-15 matched-score capture deepened the optimal-parse chain walk to 256 and reduced large.png lossless output from 12,682 to 4,846 bytes. Its wall rose from 8,640 to 40,385 ms. The captured destination gate remained unmet.
 
 The 2026-11-18 lossless comparison recorded camera L9 at 124,614 bytes versus cwebp -z9 at 123,720, coffee L9 at 340,156 versus 336,030, and mm-logo-alpha L1 at 24,720 versus 23,696. These cases do not bound the corpus.
