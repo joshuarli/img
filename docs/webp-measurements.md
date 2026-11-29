@@ -642,6 +642,18 @@ bound. Its five admitted pairs gave a median wall ratio of 0.781
 the source RGBA from both builds. All 15 native pairs reduced wall
 time. The gradient's peak RSS and the deeper timing checks remain open.
 
+On macOS ARM64, compare the short-walk CLI Fast candidate directly
+with pinned `cwebp -z 1 -exact -mt` from the same input PNGs. Both
+commands wrote WebP files inside the timed interval. All 30 timed
+files matched their dwebp-verified preflights. Each fixture kept five
+alternating pairs. Two attempted pairs failed the host-load gate.
+
+| Fixture | Median wall ratio vs. cwebp | Wall range | Median peak RSS ratio | Trial / cwebp bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 10.17 | 9.93–10.23 | 9.75 | 8,080 / 13,442 |
+| Alpha logo | 53.86 | 53.40–54.03 | 10.79 | 24,722 / 24,624 |
+| Photopea UI | 58.85 | 58.34–59.72 | 10.44 | 31,944 / 35,856 |
+
 ### Combine the shorter walk with large-image transform pruning
 
 At `7b7c7e8`, combine the shared shallow/deep walks with the
@@ -660,6 +672,13 @@ The native alpha logo also kept the baseline's 24,722-byte output
 and exact RGBA. Five admitted pairs gave median wall and peak RSS
 ratios of 0.724 (0.717–0.769) and 0.876 (0.852–0.878). The logo's
 98-byte level 1 gap to cwebp remains open.
+
+The native Photopea median wall ratio was 0.842 (0.793–0.955)
+and median peak RSS ratio was 1.001 (0.999–1.003). dwebp verified
+the 31,944-byte trial files against the same source as the
+31,508-byte baseline files. All 15 admitted native pairs
+across the three fixtures improved wall time. Level 6 preserved
+the existing bytes and exact RGBA on all three fixtures.
 
 ### Compress nested lossless grids with short copies
 
