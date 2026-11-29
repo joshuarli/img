@@ -782,13 +782,24 @@ pub(crate) fn parse_optimal(
     chain: &HashChain,
     chain_cap: u32,
 ) -> Vec<Token> {
+    parse_optimal_with_matches(pixels, width, greedy_tokens, chain, chain_cap, None)
+}
+
+pub(super) fn parse_optimal_with_matches(
+    pixels: &[u32],
+    width: u32,
+    greedy_tokens: &[Token],
+    chain: &HashChain,
+    chain_cap: u32,
+    matches: Option<&MatchCache>,
+) -> Vec<Token> {
     if pixels.len() < MIN_MATCH as usize {
         return greedy_tokens.to_vec();
     }
     let histogram =
         crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
     let model = CostModel::from_histogram(&histogram);
-    parse_costed(pixels, width, chain, chain_cap, interval_search("all"), None, |_| &model, |i, cost| {
+    parse_costed(pixels, width, chain, chain_cap, interval_search("all"), matches, |_| &model, |i, cost| {
         (cost.literal_cost(pixels[i]), false)
     })
 }

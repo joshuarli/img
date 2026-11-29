@@ -2247,6 +2247,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
             plans.push(TransformPlan::CrossColor { bits: cross_bits, tile_data: cross_tiles });
         }
         let alpha = argb.iter().any(|&pixel| pixel >> 24 != 255);
+        let mut shared_parse = None;
         let tokens = match std::env::var("WEBP_PHOTO_PARSE").as_deref() {
             Ok("literal") => None,
             Ok("rle") => Some(parse_rle(&stored, width)),
@@ -2257,7 +2258,19 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
             Ok("optimal-quad") => {
                 let (greedy, chain) = parse_lz77(&stored);
                 let chain = chain.for_optimal(&stored);
-                Some(parse_optimal(&stored, width, &greedy, &chain, MAX_CHAIN_OPTIMAL))
+                if std::env::var_os("WEBP_REUSE_SEED_MATCHES").is_some()
+                    && std::env::var_os("WEBP_REUSE_MATCHES").is_some()
+                    && std::env::var("WEBP_GROUPED_REPARSE").ok().and_then(|v| v.parse::<u8>().ok()).is_some_and(|n| n > 0)
+                {
+                    let matches = super::backref::MatchCache::build(&chain, &stored, MAX_CHAIN_OPTIMAL);
+                    let tokens = super::backref::parse_optimal_with_matches(
+                        &stored, width, &greedy, &chain, MAX_CHAIN_OPTIMAL, matches.as_ref(),
+                    );
+                    shared_parse = Some((chain, matches));
+                    Some(tokens)
+                } else {
+                    Some(parse_optimal(&stored, width, &greedy, &chain, MAX_CHAIN_OPTIMAL))
+                }
             },
             _ => Some(parse_lz77(&stored).0),
         };
@@ -2315,13 +2328,16 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                 if let Ok(iterations) = std::env::var("WEBP_GROUPED_REPARSE")
                     && let Ok(iterations) = iterations.parse::<u8>()
                 {
-                    let (_, chain) = parse_lz77(&stored);
-                    let chain = chain.for_optimal(&stored);
-                    let matches = if iterations > 1 && std::env::var_os("WEBP_REUSE_MATCHES").is_some() {
-                        super::backref::MatchCache::build(&chain, &stored, MAX_CHAIN_OPTIMAL)
-                    } else {
-                        None
-                    };
+                    let (chain, matches) = shared_parse.unwrap_or_else(|| {
+                        let (_, chain) = parse_lz77(&stored);
+                        let chain = chain.for_optimal(&stored);
+                        let matches = if iterations > 1 && std::env::var_os("WEBP_REUSE_MATCHES").is_some() {
+                            super::backref::MatchCache::build(&chain, &stored, MAX_CHAIN_OPTIMAL)
+                        } else {
+                            None
+                        };
+                        (chain, matches)
+                    });
                     for _ in 0..iterations {
                         let tokens = super::backref::parse_grouped(
                             &stored, width, &chain, MAX_CHAIN_OPTIMAL, cache_bits, &plan, matches.as_ref(),
