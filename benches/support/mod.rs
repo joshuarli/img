@@ -18,6 +18,12 @@ pub fn photographic()->Vec<(String,Vec<u8>)> {load_corpus(&root().join("corpus")
 pub fn validation()->Vec<(String,Vec<u8>,String)> {
     load_corpus(&root().join("corpus/validation")).into_iter().map(|(name,bytes)|(name,bytes,String::from("corpus/validation"))).collect()
 }
+pub fn prepared_webp() -> Vec<(String, Vec<u8>, String)> {
+    let directory = "../.work/tmp/webp-optimize-inputs";
+    load_corpus(&root().join(directory)).into_iter()
+        .map(|(name, bytes)| (name, bytes, directory.to_owned()))
+        .collect()
+}
 pub fn generated()->Vec<(String,Vec<u8>)> {
     let mut cases=vec![];
     for name in ["ui","text","line","flat","transparent","gray","large","icc","deep"] {
@@ -123,6 +129,11 @@ fn verify_record(record:&Value,historical:bool,missing:bool)->Result<Replay,Stri
     let input=root().join(record["sourcePath"].as_str().unwrap());let output=root().join(record["outputPath"].as_str().unwrap());
     let source_bytes=fs::read(&input).map_err(|e|format!("source {}: {e}",input.display()))?;
     if source_bytes.len() as u64!=record["inputBytes"].as_u64().unwrap() {return Err("source size differs".into());}
+    if let Some(expected) = record["sourceSha256"].as_str() {
+        if format!("{:x}", Sha256::digest(&source_bytes)) != expected {
+            return Err("source SHA-256 differs".into());
+        }
+    }
     if !output.exists() && missing {return Ok(Replay::MissingArtifact);}
     let bytes=fs::read(&output).map_err(|e|format!("output {}: {e}",output.display()))?;
     if bytes.len() as u64!=record["outputBytes"].as_u64().unwrap() {return if missing {Ok(Replay::MissingArtifact)} else {Err("output size differs".into())};}

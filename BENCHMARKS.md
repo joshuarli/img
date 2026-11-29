@@ -53,6 +53,24 @@ source when no candidate is smaller. It checks WebP sidecar metadata and
 publishes the reference result through the same atomic output path as img.
 Use `IMG_BENCH_FIXTURES=compressed.webp` for a small capture.
 
+For the scored optimize development set, prepare WebP files from the
+originals under `.work/qcorpus` and the checked-in corpus, then select one
+manifest entry per capture.
+
+```sh
+export IMG_BENCH_CWEBP_BIN=/path/to/pinned/cwebp
+python3 -I scripts/qualification-corpus .work/qcorpus
+python3 -I benchmarks/codecs/webp-optimize-inputs.py "$IMG_BENCH_CWEBP_BIN"
+IMG_BENCH_CORPUS=webp-optimize IMG_BENCH_FIXTURES=coffee-vp8.webp \
+  IMG_BENCH_TOOLS=img-optimize,cwebp-search-optimize \
+  IMG_BENCH_OUTPUT_PREFIX=coffee-vp8- IMG_RESULTS_NAME=coffee-vp8.json \
+  target/dist/examples/benchmark run
+```
+
+The preparation manifest pins original and encoded hashes. Each original
+produces a method 4 quality 75 source and an exact level 6 lossless source.
+Keep the generated files with their captures for `make benchmark-verify`.
+
 Set `IMG_BENCH_PEAK_CHILD_RSS=1` to record `peakChildRssBytes` for each scored
 workflow. The field is the largest peak RSS among the encoder launches for
 that fixture and score. The launcher uses macOS `time -l` or GNU

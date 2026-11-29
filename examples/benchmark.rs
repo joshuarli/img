@@ -60,9 +60,13 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     let repository=Path::new(env!("CARGO_MANIFEST_DIR"));let benchmark=support::root();let output_dir=benchmark.join("results");fs::create_dir_all(&output_dir)?;
     let scratch=repository.join(format!(".work/tmp/benchmark-capture-{}",std::process::id()));fs::create_dir_all(&scratch)?;
     let generated=benchmark.join("corpus/generated");fs::create_dir_all(&generated)?;
-    let validation_corpus=std::env::var("IMG_BENCH_CORPUS").is_ok_and(|v|v=="validation");
-    let mut cases=if validation_corpus {support::validation()} else {support::photographic().into_iter().map(|(name,bytes)|(name,bytes,String::from("corpus"))).collect::<Vec<_>>()};
-    if !validation_corpus {
+    let corpus = std::env::var("IMG_BENCH_CORPUS").ok();
+    let mut cases = match corpus.as_deref() {
+        Some("validation") => support::validation(),
+        Some("webp-optimize") => support::prepared_webp(),
+        _ => support::photographic().into_iter().map(|(name,bytes)|(name,bytes,String::from("corpus"))).collect(),
+    };
+    if !matches!(corpus.as_deref(), Some("validation" | "webp-optimize")) {
         for (name,bytes) in support::generated() {
             let path=generated.join(&name);
             let bytes=if path.exists() {let stored=fs::read(&path)?;if !img::optimizer::samples_equal(&StillImage::decode(&bytes)?,&StillImage::decode(&stored)?) {return Err(format!("generated fixture changed; update {name} explicitly").into());}stored} else {fs::write(path,&bytes)?;bytes};
@@ -122,6 +126,10 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     for run in 0..if timed {5} else {1} {
         for (name,source,source_directory) in &cases {
             let image=StillImage::decode(source)?;let (width,height)=image.dimensions();
+            let optimize_source_sha256 = optimize.then(|| {
+                use sha2::{Digest, Sha256};
+                format!("{:x}", Sha256::digest(source))
+            });
             for target in [80.0,90.0,95.0] {
                 let mut order=(0..tools.len()).collect::<Vec<_>>();if run%2==1 {order.reverse();}
                 for index in order {
@@ -136,6 +144,7 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                     }
                     if optimize {
                         record["parameters"]["operation"] = json!("optimize");
+                        record["sourceSha256"] = json!(optimize_source_sha256);
                     }
                     let tool_default_threads=default_threads && (kind.starts_with("new") || kind.starts_with("cwebp"));
                     if tool_default_threads {
