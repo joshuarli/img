@@ -23,6 +23,19 @@ On coffee at floors 90 and 95, the combined reference chose an exact
 floors. Independent dwebp decoding reproduced the source RGBA for the
 score-95 winners on coffee and UI.
 
+The scored optimize check uses the same search on an existing WebP and
+retains the original if no smaller output qualifies. On Linux x86-64,
+all six `compressed.webp` cases completed at score 100. Img wrote
+66 bytes and the cwebp search wrote 68. Independent `dwebp -pam`
+outputs matched the source. With the 66-byte winner as the next source,
+all six cases preserved the original bytes. [Optimize capture command](../BENCHMARKS.md#running-benchmarks)
+
+The official Linux ARM64 libwebp 1.6.0 tools ran in the Alpine ARM64
+guest. The three `-z 1 -exact` reference encodes of coffee, large and
+mm-logo-alpha produced matching sizes and decoded RGBA bytes on Linux
+ARM64 and macOS ARM64. This check used the reference tools and did not
+measure wall time. [Pinned reference downloads](https://developers.google.com/speed/webp/download)
+
 The first paired scored-convert capture used one thread on the Apple M1
 Max. Five alternating rounds completed all 30 records on coffee. One
 earlier capture overlapped a build and was discarded. All 30 timed outputs
@@ -68,6 +81,14 @@ replay covers fixtures that can allocate the cross-color cache. At L6
 and L9, large and mm-logo-alpha exceed the cache's pixel budget and
 therefore use the same uncached path in both builds.
 
+The default-thread macOS replay held five admitted pairs in each of 16
+cases across L1, L6 and L9. Every output matched the corresponding
+baseline bytes. Photopea-ui L9 remains open after repeated post-run load
+rejections. At L6, camera's paired median wall was 1.080× with a
+0.939–1.094× range and 0.938× peak RSS. Photopea-ui's paired median wall
+was 0.993× with a 0.892–1.171× range and 0.893× peak RSS. The mixed wall
+results leave the ownership change unadopted.
+
 ### Borrow packed RGBA during encode
 
 The trial uses `StillImage::sample_bytes` in the WebP encoder adapter.
@@ -87,6 +108,56 @@ median peak RSS. This capture contains no wall results.
 
 The coffee measurements overlap across the two builds. The candidate
 remains isolated pending gated wall comparisons.
+
+### Shorter lossless match search at low effort
+
+The trial changes `effective_chain_cap` at `0522839`. For streams of at
+least `DEEP_CHAIN_MIN_PIXELS`, use the smaller of `MAX_CHAIN_OPTIMAL`
+and twice the effort's `breadth_cap`. This takes the large-stream cap from
+256 to 128 at levels 1 and 2. Deeper levels keep the 256-hop cap.
+
+Native Linux x86-64 ran `img convert --lossless --effort fast` on CPUs
+0–3 against `cwebp -z 1 -exact -mt` from libwebp 1.6.0. Compare
+`large.png` from `benchmarks/corpus/generated` and the two alpha images
+from `benchmarks/corpus/validation`. All three tools produced identical
+RGBA8 PAM bytes for each input when independently decoded with `dwebp`.
+
+| Fixture | Baseline bytes | Trial bytes | cwebp bytes |
+| --- | ---: | ---: | ---: |
+| large.png | 4,358 | 8,080 | 13,442 |
+| mm-logo-alpha.png | 24,722 | 24,722 | 24,624 |
+| photopea-ui.png | 31,508 | 31,508 | 35,856 |
+
+The alpha encodes matched the img baseline byte for byte. The gradient
+grew by 3,722 bytes and remained within the cwebp size bound. The logo
+still exceeds that bound by 98 bytes. The trial has no admitted wall
+result and remains outside the encoder.
+
+Build Webpkit with `work-count`, decode the inputs to RGBA8 before
+resetting the counters, then encode once with `Effort::level(1)`.
+For large, `match_hop` fell from 2.812 billion to 1.460 billion and
+`match_compare` from 9.278 billion to 5.457 billion. The optimal
+parse, predictor and cross-color iteration counts were identical.
+The L6 control had identical counters and bytes.
+
+### Bitmask indexing for optimal-parse costs
+
+At `fb67c95`, size the DP cost ring to the next power of two of
+`min(pixel_count, MAX_COPY_LENGTH)`. Read candidate suffix costs
+before overwriting the current slot so a maximum-length copy can
+still read the suffix it shares with that slot. Use `index & (ring - 1)`
+for each lookup.
+
+The native Linux x86-64 run passed all 32 backward-reference tests
+with the Rayon and oracle features and 4,096 property cases.
+Direct L1 on large, mm-logo-alpha and photopea-ui produced byte-identical
+streams in both builds. Independent dwebp decoding recovered the packed
+RGBA input. The Linux ARM64 build passed the same direct L1 identity
+check on coffee. Build for Linux aarch64 with the same dist profile and
+run against the reference RGBA PAM from the pinned Linux ARM64 tools.
+This trial is pending timing.
+
+### Earlier investigations
 
 The 2026-11-15 matched-score capture deepened the optimal-parse chain walk to 256 and reduced large.png lossless output from 12,682 to 4,846 bytes. Its wall rose from 8,640 to 40,385 ms. The captured destination gate remained unmet.
 
@@ -277,3 +348,57 @@ and thread mode. The capture contains no wall results.
 VP8 exceeded the reference's peak RSS on all five inputs in both
 modes. The default-thread large VP8 run used 13.62 MiB versus 9.73 MiB.
 The img measurements include the packed-sample copy.
+
+### Borrow decoded samples for PAM output
+
+The trial lets the decode harness call the existing
+`StillImage::sample_bytes` accessor and assert that the result borrows the
+packed buffer. Build that trial at the same encoder and decoder revision
+as the copying harness. Compare both with libwebp 1.6.0's `dwebp -pam -mt`.
+Run three interleaved sets of the same ten encoded fixtures with
+`taskset -c 0-3 /usr/bin/time -f %M` on Linux x86-64. All 90 runs wrote
+byte-identical PAM within their fixture.
+
+| Fixture | Borrowed / copied VP8 peak RSS | Borrowed / copied VP8L peak RSS |
+| --- | ---: | ---: |
+| coffee | 0.867× | 1.051× |
+| grass | 0.967× | 1.063× |
+| large | 0.788× | 1.002× |
+| mm-logo-alpha | 1.001× | 0.522× |
+| photopea-ui | 0.818× | 1.023× |
+
+The ratios compare medians from fresh processes. The small VP8L
+measurements on coffee and grass overlap between the two builds.
+Borrowing reduced the large lossless alpha logo from 37.6 to 19.6 MiB.
+The five VP8 runs still used 1.104–1.240× dwebp's memory. The lossless
+alpha improvement came from removing a client-side copy. For lossy
+alpha, look at the YUV frame lifetime while the decoder reads and
+reconstructs the alpha plane. The trial has no admitted timings and
+remains outside the public API.
+
+### Release the lossy YUV frame before alpha reconstruction
+
+In a scratch build of image-webp 0.2.4, copy the frame dimensions and
+drop the frame immediately after `fill_rgba` in the still-image alpha
+branch of `WebPDecoder::read_image`. The remainder reads the same alpha
+chunk and uses the saved dimensions to reconstruct it. Use cwebp 1.6.0
+with `-m 4 -q 75 -exact -alpha_q 100` to prepare WebP from
+`mm-logo-alpha.png` and `transparent.png`. Both versions fill a caller's
+packed RGBA8 buffer and write a PAM file. Run three interleaved sets per
+fixture with `taskset -c 0-3 /usr/bin/time -f %M` on Linux x86-64.
+Use `dwebp -pam -mt` as the independent reference.
+
+All 18 runs wrote byte-identical PAM within their fixture. The large
+logo's median peak RSS fell from 48.3 to 41.7 MiB, or 0.980× dwebp.
+The small generated fixture stayed between 1.1 and 1.2 MiB in the
+two Rust builds.
+
+Repeat with the img decoder harness from the borrowing trial and a Cargo
+path override for the patched image-webp crate. Across all five VP8
+fixtures and the generated transparent image, the 54 outputs matched
+the reference PAM exactly. On mm-logo-alpha, the img median fell from
+49.1 to 42.2 MiB against dwebp's 42.6 MiB. The three candidate-to-dwebp
+pairs ranged from 0.958 to 1.0005×. The other five fixtures still had
+median RSS ratios above 1.00, from 1.018× on grass to 1.242× on
+transparent. This trial leaves wall-time qualification and the
+dependency pin open.

@@ -2,7 +2,7 @@
 
 ## Status
 
-WebP parity is the active performance campaign. The development inputs and combined cwebp convert policy are frozen. Continue the lossless buffer ownership trial and complete the equivalent-work baselines below. [Current evidence](webp-measurements.md#reopened-qualification-set) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
+WebP parity is the active performance campaign. The development inputs and combined cwebp search policy are frozen. The scored optimize harness covers shrinking and retaining a compressed source. Extend that check to the development set and measure whole-workflow memory and equal-budget batch throughput. Continue the lossless search and decoder memory trials against the platform gates below. [Current evidence](webp-measurements.md#reopened-qualification-set) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
 
 ## Performance policy — 2026-11-28
 
