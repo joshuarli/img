@@ -2437,6 +2437,15 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                 }));
             }
             keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+            if let Some(alternate_cache) = std::env::var("WEBP_FINAL_CACHE_BITS").ok()
+                .and_then(|value| value.parse::<u32>().ok())
+                .filter(|&value| value <= MAX_CACHE_BITS && value != cache_bits)
+            {
+                let alternate_plan = rebuilt_group_map(&plan, &model, alternate_cache);
+                keep_smaller(&mut stream, emit_stream_meta(
+                    width, height, alpha, &plans, alternate_cache, &model, &alternate_plan,
+                ));
+            }
         }
         if std::env::var_os("WEBP_GROUP_EMISSION_BOUND_TRACE").is_some() {
             eprintln!("projected {projected} grouped emissions");
@@ -3314,7 +3323,8 @@ fn emit_parsed_entropy_map(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
 }
 
 fn rebuilt_group_map(plan: &MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> MetaPlan {
-    let alphabet = plan.group_histograms[0].green().len();
+    let cache_symbols = if cache_bits == 0 { 0 } else { 1 << cache_bits };
+    let alphabet = ALPHABET_SIZE[0] + cache_symbols;
     let mut histograms = vec![Histogram::new(alphabet); plan.group_histograms.len()];
     for (block, &id) in meta::build_block_histograms(
         model.tokens(), model.pixels, model.width, cache_bits, plan.bits,

@@ -163,9 +163,9 @@ fn plan_length_tokens(lengths: &[u32], trimmed: bool, writing: bool) -> FullCode
         && !lengths.is_empty()
         && (!trimmed || trim_fields(initial.tokens.len()).is_some())
     {
-        let improve = |mut best: FullCode, unseen: u32, prefer_longer: bool| {
+        let improve = |mut best: FullCode, unseen: u32, prefer_longer: bool, excluded_repeat: Option<u32>| {
             for _ in 0..2 {
-                let candidate = reprice_length_tokens(lengths, &best, unseen, prefer_longer);
+                let candidate = reprice_length_tokens(lengths, &best, unseen, prefer_longer, excluded_repeat);
                 if trimmed && trim_fields(candidate.tokens.len()).is_none() {
                     break;
                 }
@@ -176,7 +176,7 @@ fn plan_length_tokens(lengths: &[u32], trimmed: bool, writing: bool) -> FullCode
             }
             best
         };
-        let mut best = improve(initial, 7, false);
+        let mut best = improve(initial, 7, false, None);
         if (writing || std::env::var_os("WEBP_HEADER_EXTRA_SEED_PRICING").is_some())
             && std::env::var_os("WEBP_HEADER_EXTRA_SEED").is_some()
             && allow_alternate_headers()
@@ -200,7 +200,9 @@ fn plan_length_tokens(lengths: &[u32], trimmed: bool, writing: bool) -> FullCode
                 let unseen = std::env::var("WEBP_HEADER_EXTRA_PRICE").ok()
                     .and_then(|v| v.parse::<u32>().ok()).filter(|&v| (1..=16).contains(&v)).unwrap_or(7);
                 let prefer_longer = std::env::var_os("WEBP_HEADER_LONGER_REPEATS").is_some();
-                let candidate = improve(FullCode::from_tokens(seed), unseen, prefer_longer);
+                let excluded_repeat = std::env::var("WEBP_HEADER_EXCLUDED_REPEAT").ok()
+                    .and_then(|value| value.parse::<u32>().ok()).filter(|value| (16..=18).contains(value));
+                let candidate = improve(FullCode::from_tokens(seed), unseen, prefer_longer, excluded_repeat);
                 if candidate.total_bits(trimmed) < best.total_bits(trimmed) {
                     best = candidate;
                 }
@@ -213,7 +215,13 @@ fn plan_length_tokens(lengths: &[u32], trimmed: bool, writing: bool) -> FullCode
 }
 
 #[cfg(feature = "std")]
-fn reprice_length_tokens(lengths: &[u32], seed: &FullCode, unseen: u32, prefer_longer: bool) -> FullCode {
+fn reprice_length_tokens(
+    lengths: &[u32],
+    seed: &FullCode,
+    unseen: u32,
+    prefer_longer: bool,
+    excluded_repeat: Option<u32>,
+) -> FullCode {
     let mut previous = alloc::vec![DEFAULT_CODE_LENGTH; lengths.len()];
     let mut value = DEFAULT_CODE_LENGTH;
     for (&length, prior) in lengths.iter().zip(&mut previous) {
@@ -233,6 +241,9 @@ fn reprice_length_tokens(lengths: &[u32], seed: &FullCode, unseen: u32, prefer_l
         run = if lengths.get(i + 1) == Some(&length) { run + 1 } else { 1 };
         let mut best = (costs[length as usize] + suffix[i + 1], Token { code: length, extra: 0 }, 1);
         let mut repeats = |symbol: u32, minimum: usize, maximum: usize| {
+            if excluded_repeat == Some(symbol) {
+                return;
+            }
             let price = costs[symbol as usize] + u32::from(CODE_LENGTH_EXTRA_BITS[(symbol - 16) as usize]);
             for count in minimum..=run.min(maximum) {
                 let cost = price + suffix[i + count];
