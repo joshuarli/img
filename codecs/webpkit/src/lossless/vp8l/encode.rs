@@ -2064,8 +2064,138 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    let shortcut = (argb.len() >= 65_536)
+        .then(|| encode_sampled_family(width, height, argb))
+        .flatten();
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
-    encode_best_breadth(level, breadth, width, height, argb)
+    match shortcut {
+        Some(shortcut) if level <= 1 => shortcut,
+        shortcut => {
+            let mut best = encode_best_breadth(level, breadth, width, height, argb);
+            if let Some(shortcut) = shortcut {
+                keep_smaller(&mut best, shortcut);
+            }
+            best
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum SampleFamily {
+    Raw,
+    SubtractGreen,
+    Predictor,
+}
+
+#[derive(Clone, Copy)]
+enum SampleParser {
+    Greedy,
+    RowLookahead,
+    ExtendedRows,
+}
+
+fn encode_sample_tokens<const PREVIEW: bool>(
+    parser: SampleParser,
+    width: u32,
+    height: u32,
+    alpha: bool,
+    plans: &[TransformPlan],
+    working_width: u32,
+    pixels: &[u32],
+) -> Vec<u8> {
+    let tokens = match parser {
+        SampleParser::Greedy => parse_lz77(pixels).0,
+        SampleParser::RowLookahead => super::backref::parse_near(pixels, working_width, 5),
+        SampleParser::ExtendedRows => super::backref::parse_near(pixels, working_width, 3),
+    };
+    let model = RefModel::new(&tokens, pixels, working_width);
+    if PREVIEW {
+        let hist = model.histogram(0);
+        return emit_stream(width, height, alpha, plans, 0, &model, &hist);
+    }
+    let (cache_bits, histogram) = match parser {
+        SampleParser::Greedy => best_cache_bits(&model),
+        SampleParser::RowLookahead => (7, model.histogram(7)),
+        SampleParser::ExtendedRows => (11, model.histogram(11)),
+    };
+    let mut stream = emit_stream(width, height, alpha, plans, cache_bits, &model, &histogram);
+    meta_shot(
+        &mut stream, width, height, alpha, plans, cache_bits, &model, false,
+        pixels, working_width, pixels.len() as u32 / working_width,
+    );
+    stream
+}
+
+fn encode_sample_family<const PREVIEW: bool>(
+    family: SampleFamily,
+    parser: SampleParser,
+    width: u32,
+    height: u32,
+    argb: &[u32],
+) -> Vec<u8> {
+    let alpha = argb.iter().any(|&pixel| pixel >> 24 != 0xff);
+    let encode = |plans: &[TransformPlan], working_width, pixels: &[u32]| {
+        encode_sample_tokens::<PREVIEW>(parser, width, height, alpha, plans, working_width, pixels)
+    };
+    match family {
+        SampleFamily::Raw => encode(&[], width, argb),
+        SampleFamily::SubtractGreen => {
+            let mut pixels = argb.to_vec();
+            subtract_green::forward(&mut pixels);
+            encode(&[TransformPlan::SubtractGreen], width, &pixels)
+        },
+        SampleFamily::Predictor => {
+            let (residual, tile_data) = predictor::forward(argb, width, height, 4);
+            encode(&[TransformPlan::Predictor { bits: 4, tile_data }], width, &residual)
+        },
+    }
+}
+
+fn encode_sampled_family(width: u32, height: u32, argb: &[u32]) -> Option<Vec<u8>> {
+    let w = width as usize;
+    let h = height as usize;
+    let tile_width = w.min(96);
+    let tile_height = h.min(16);
+    let sample_height = 9 * tile_height;
+    let mut sample = Vec::with_capacity(tile_width * sample_height);
+    let mut neighboring = 0;
+    for block_y in 0..3 {
+        let y = block_y * (h - tile_height) / 2;
+        for block_x in 0..3 {
+            let x = block_x * (w - tile_width) / 2;
+            for dy in 0..tile_height {
+                let start = (y + dy) * w + x;
+                let row = &argb[start..start + tile_width];
+                for (dx, &pixel) in row.iter().enumerate() {
+                    let pos = start + dx;
+                    if (dx > 0 && argb[pos - 1] == pixel)
+                        || (dy > 0 && argb[pos - w] == pixel)
+                    {
+                        neighboring += 1;
+                    }
+                }
+                sample.extend_from_slice(row);
+            }
+        }
+    }
+    if neighboring * 100 >= sample.len() * 92 {
+        let (family, parser) = if palette::forward(&sample, tile_width as u32).is_some() {
+            (SampleFamily::Raw, SampleParser::RowLookahead)
+        } else {
+            (SampleFamily::SubtractGreen, SampleParser::ExtendedRows)
+        };
+        return Some(encode_sample_family::<false>(family, parser, width, height, argb));
+    }
+
+    let predictor = encode_sample_family::<true>(
+        SampleFamily::Predictor, SampleParser::Greedy,
+        tile_width as u32, sample_height as u32, &sample,
+    );
+    (predictor.len() <= sample.len() / 4).then(|| {
+        encode_sample_family::<false>(
+            SampleFamily::Predictor, SampleParser::Greedy, width, height, argb,
+        )
+    })
 }
 
 /// [`encode_best_at`] for an AUTO-resolved level. AUTO's size cap tops out at
@@ -2273,6 +2403,13 @@ impl<'a> RefModel<'a> {
 /// back lets [`emit_coded_pixels`] skip re-accumulating the same bins — pinned by
 /// `best_cache_bits_histogram_matches_fresh`.
 fn best_cache_bits(model: &RefModel<'_>) -> (u32, Histogram) {
+    best_cache_bits_at(model, 1..=MAX_CACHE_BITS)
+}
+
+fn best_cache_bits_at(
+    model: &RefModel<'_>,
+    sizes: impl Iterator<Item = u32>,
+) -> (u32, Histogram) {
     // Reuse one max-size scratch histogram + cache across all MAX_CACHE_BITS + 1
     // candidates instead of allocating a fresh pair per size (a fresh-per-size pass
     // would do ~12 heap allocations per model, times three models, times two tiers,
@@ -2292,7 +2429,7 @@ fn best_cache_bits(model: &RefModel<'_>) -> (u32, Histogram) {
     // (`ALPHABET_SIZE[0] + (1 << bits)`, or `ALPHABET_SIZE[0]` for no cache): the
     // bins past it are always zero, so this equals a fresh per-size histogram.
     let mut best_hist = hist.snapshot_truncated(ALPHABET_SIZE[0]);
-    for bits in 1..=MAX_CACHE_BITS {
+    for bits in sizes {
         work!(CacheBitsBuild);
         hist.reset();
         cache.reset(bits);
