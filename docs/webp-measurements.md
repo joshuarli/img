@@ -1673,6 +1673,47 @@ a paired full encode ratio of 0.765 (0.740–0.788) and a
 VP8-only ratio of 0.560 (0.549–0.612). The full WebP and VP8
 payload matched their corresponding controls in every round.
 
+### Replay matched-score logo after the alpha palette change
+
+Index alpha palettes using the green byte, which carries
+every source value in the headerless stream. A fixed lookup
+table reproduces the sorted color map and its bundled
+indices. In ten admitted native quality-55 rounds, this
+change preserved the full logo WebP and reduced the paired
+wall ratio to 0.928 (0.904–0.955). Median peak RSS fell from
+92.4 MB to 75.1 MB. The VP8-only control's paired wall
+ratio was 0.999. Both binaries also included an alpha
+cache-width shortcut. On its own, that shortcut preserved
+bytes but had overlapping wall measurements against its
+unchanged VP8 control, so the combined trial below leaves
+the cache-width sweep intact.
+
+Rank the four outer filters by the estimated no-cache
+VP8L size after a run and previous-row copy parse. The
+estimate picked the same complete WebP as exhaustive
+filtering at quality 55 on the logo and on both 4×
+synthetic patterns above. The smaller versions of those
+synthetics still use the existing residual estimate. It
+selected a gradient filter that produced 866 and 773 alpha
+bytes, versus 57 and 52 for the exhaustive vertical filter.
+All five cases retained exact alpha at qualities 55 and 90.
+Combine the large-plane filter estimate, the
+indexed palette, short-copy parse reuse, and the uniform-edge
+VP8 build. Replay the same two quality settings per encoder
+against pinned cwebp on native x86-64, CPUs 0–3. All bracket
+files matched the prior capture byte for byte, and dwebp
+verified exact alpha. Interpolate the six admitted rounds
+at SSIMULACRA2 80 using the method above.
+
+| Reference | Trial / reference bytes | Wall ratio | Wall range | Peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Method 4 | 63,909 / 64,141 | 1.685 | 1.562–1.718 | 0.499 |
+| Method 6 | 63,909 / 61,072 | 0.113 | 0.103–0.115 | 0.436 |
+
+The trial took 0.209 s median at the matched score. Method 4
+wall time and method 6 output bytes remain above target.
+The alpha search changes remain experimental.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
