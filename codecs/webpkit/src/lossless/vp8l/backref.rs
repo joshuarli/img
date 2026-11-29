@@ -775,7 +775,7 @@ pub(crate) fn parse_optimal(
     let histogram =
         crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
     let model = CostModel::from_histogram(&histogram);
-    parse_costed(pixels, width, chain, chain_cap, |_| &model, |i, cost| {
+    parse_costed(pixels, width, chain, chain_cap, interval_search("all"), |_| &model, |i, cost| {
         cost.literal_cost(pixels[i])
     })
 }
@@ -799,7 +799,7 @@ pub(super) fn parse_grouped(
             cache.insert(pixel);
         }
     }
-    parse_costed(pixels, width, chain, chain_cap, |i| {
+    parse_costed(pixels, width, chain, chain_cap, interval_search("grouped"), |i| {
         let (x, y) = (i % width as usize, i / width as usize);
         let block = (y >> plan.bits) * plan.entropy_xsize as usize + (x >> plan.bits);
         &models[usize::from(plan.groups[block])]
@@ -811,11 +811,55 @@ pub(super) fn parse_grouped(
     })
 }
 
+fn interval_search(mode: &str) -> bool {
+    #[cfg(feature = "std")]
+    {
+        return std::env::var("WEBP_COPY_INTERVALS").is_ok_and(|value| value == mode || value == "both");
+    }
+    #[cfg(not(feature = "std"))]
+    {
+        let _ = mode;
+        false
+    }
+}
+
+const INTERVAL_LEVELS: usize = 11;
+const INTERVAL_RING: usize = 8192;
+
+struct SuffixMinima(Vec<[(u64, usize); INTERVAL_LEVELS]>);
+
+impl SuffixMinima {
+    fn new(end: usize) -> Self {
+        let mut table = Self(vec![[(u64::MAX, 0); INTERVAL_LEVELS]; INTERVAL_RING]);
+        table.insert(end, 0, end);
+        table
+    }
+
+    fn insert(&mut self, at: usize, cost: u64, end: usize) {
+        let index = at & (INTERVAL_RING - 1);
+        self.0[index][0] = (cost, at);
+        for level in 1..INTERVAL_LEVELS {
+            if (1 << level) > end - at + 1 {
+                break;
+            }
+            let right = (at + (1 << (level - 1))) & (INTERVAL_RING - 1);
+            self.0[index][level] = self.0[index][level - 1].min(self.0[right][level - 1]);
+        }
+    }
+
+    fn minimum(&self, first: usize, last: usize) -> (u64, usize) {
+        let level = (last - first + 1).ilog2() as usize;
+        self.0[first & (INTERVAL_RING - 1)][level]
+            .min(self.0[(last + 1 - (1 << level)) & (INTERVAL_RING - 1)][level])
+    }
+}
+
 fn parse_costed<'a>(
     pixels: &[u32],
     width: u32,
     chain: &HashChain,
     chain_cap: u32,
+    intervals: bool,
     model_at: impl Fn(usize) -> &'a CostModel,
     literal_at: impl Fn(usize, &CostModel) -> u64,
 ) -> Vec<Token> {
@@ -839,6 +883,7 @@ fn parse_costed<'a>(
         // the reads yields the identical values a full `cost[0..=n]` array would.
         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
         let mut cost = vec![0u64; ring];
+        let mut minima = intervals.then(|| SuffixMinima::new(n));
         let mut choice = vec![Choice::Literal; n];
         let mut cands: Vec<(u32, u32)> = Vec::new();
         // Carries each position's per-distance match lengths to the next (`i - 1`)
@@ -855,18 +900,31 @@ fn parse_costed<'a>(
             let mut best_choice = Choice::Literal;
             chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
             for &(dist, len) in &cands {
-                let (length_symbol, length_bits, _) = prefix_encode(len);
                 let plane_code = plane_map.plane_code(dist);
                 let (dist_symbol, dist_bits, _) = prefix_encode(plane_code);
-                let c = cost_model
-                    .copy_cost(length_symbol, length_bits, dist_symbol, dist_bits)
-                    .saturating_add(cost[(i + len as usize) % ring]);
-                if c < best {
-                    best = c;
-                    best_choice = Choice::Copy { len, dist };
+                let mut first = if intervals { MIN_MATCH } else { len };
+                while first <= len {
+                    let (length_symbol, length_bits, extra) = prefix_encode(first);
+                    let last = len.min(first - extra + (1 << length_bits) - 1);
+                    let (suffix, next) = if let Some(table) = &minima {
+                        table.minimum(i + first as usize, i + last as usize)
+                    } else {
+                        (cost[(i + len as usize) % ring], i + len as usize)
+                    };
+                    let c = cost_model
+                        .copy_cost(length_symbol, length_bits, dist_symbol, dist_bits)
+                        .saturating_add(suffix);
+                    if c < best {
+                        best = c;
+                        best_choice = Choice::Copy { len: (next - i) as u32, dist };
+                    }
+                    first = last + 1;
                 }
             }
             cost[i % ring] = best;
+            if let Some(table) = &mut minima {
+                table.insert(i, best, n);
+            }
             choice[i] = best_choice;
             // This position's records become the previous ones for `i - 1`.
             memo.advance();
