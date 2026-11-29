@@ -333,7 +333,10 @@ pub(crate) fn resolve_iter(
 const INDEX_BITS: u32 = 28;
 const INDEX_MASK: u32 = (1 << INDEX_BITS) - 1;
 const NONE: u32 = INDEX_MASK;
-const MAX_RUN_HINT: u32 = u32::MAX >> INDEX_BITS;
+const DENSE_LINK: u32 = 1 << 31;
+const RUN_BITS: u32 = 9;
+const RUN_MASK: u32 = (1 << RUN_BITS) - 1;
+const SPARSE_SAMPLE_MASK: u32 = (DENSE_LINK - 1) >> INDEX_BITS;
 const _: () = assert!(crate::MAX_DIMENSION * crate::MAX_DIMENSION - 1 <= INDEX_MASK);
 /// Pair-hash multipliers (libwebp `kHashMultiplierLo` / `Hi`).
 const HASH_MUL_LO: u32 = 0x5bd1_e996;
@@ -379,7 +382,8 @@ impl HashChain {
     fn rebuild(&mut self, pixels: &[u32], quad: bool) {
         let hash_bits = effective_hash_bits(pixels.len());
         let mut head = vec![NONE; 1usize << hash_bits];
-        let mut run = 0;
+        let mut chain_run = 0;
+        let mut sample_run = 0;
         for (i, slot) in self.prev.iter_mut().enumerate() {
             let h = if quad {
                 quad_hash(pixels, i, hash_bits)
@@ -387,18 +391,39 @@ impl HashChain {
                 pair_hash(pixels, i, hash_bits)
             };
             let previous = head[h];
-            run = if quad && previous != NONE && previous + 1 == i as u32 {
-                (run + 1).min(MAX_RUN_HINT)
+            *slot = if quad {
+                chain_run = if previous != NONE && previous + 1 == i as u32 {
+                    (chain_run + 1).min(RUN_MASK)
+                } else {
+                    0
+                };
+                sample_run = if i > 0 && pixels[i] == pixels[i - 1] {
+                    (sample_run + 1).min(RUN_MASK)
+                } else {
+                    0
+                };
+                if chain_run != 0 {
+                    DENSE_LINK | (chain_run << RUN_BITS) | sample_run
+                } else {
+                    previous | (sample_run.min(SPARSE_SAMPLE_MASK) << INDEX_BITS)
+                }
             } else {
-                0
+                previous
             };
-            *slot = previous | (run << INDEX_BITS);
             head[h] = i as u32;
         }
     }
 
     fn predecessor(&self, position: usize) -> u32 {
-        self.prev[position] & INDEX_MASK
+        Self::decode_predecessor(position, self.prev[position])
+    }
+
+    fn decode_predecessor(position: usize, link: u32) -> u32 {
+        if link & DENSE_LINK != 0 {
+            position as u32 - 1
+        } else {
+            link & INDEX_MASK
+        }
     }
 
     /// Find the longest exact match for the pixels at `i` among earlier
@@ -505,9 +530,29 @@ impl HashChain {
                     guard = pixels[i + best_len]; // best_len < max_len, so in bounds
                 }
             } else {
-                let run = (link >> INDEX_BITS) as usize;
-                if run >= 4 {
+                if link & DENSE_LINK != 0 {
+                    let run = ((link >> RUN_BITS) & RUN_MASK) as usize;
                     let span = run.min(pos - window_min).min((chain_cap - hops - 1) as usize);
+                    if span >= 4 {
+                        let guard_link = self.prev[pos + best_len];
+                        let sample_run = if guard_link & DENSE_LINK != 0 {
+                            guard_link & RUN_MASK
+                        } else {
+                            guard_link >> INDEX_BITS
+                        } as usize;
+                        let jump = span.min(sample_run);
+                        if jump >= 4 {
+                            candidate = self.predecessor(pos - jump);
+                            hops += (jump + 1) as u32;
+                            continue;
+                        }
+                    }
+                    if span < 4 {
+                        candidate = pos as u32 - 1;
+                        hops += 1;
+                        continue;
+                    }
+                    let span = span.min(15);
                     let first = pos - span;
                     if let Some(hit) = pixels[first + best_len..pos + best_len]
                         .iter().rposition(|&pixel| pixel == guard)
@@ -521,7 +566,7 @@ impl HashChain {
                     continue;
                 }
             }
-            candidate = link & INDEX_MASK;
+            candidate = Self::decode_predecessor(pos, link);
             hops += 1;
         }
     }
@@ -1300,13 +1345,15 @@ mod tests {
 
     #[test]
     fn consecutive_guard_scan_preserves_capped_candidates() {
-        let pixels: Vec<u32> = [(0, 44), (1, 3), (0, 16), (2, 63), (0, 84), (3, 6)]
+        let pixels: Vec<u32> = [(0, 641), (1, 3), (0, 16), (2, 63), (0, 752), (3, 6)]
             .into_iter()
             .flat_map(|(pixel, count)| core::iter::repeat_n(pixel, count))
             .collect();
         let chain = super::HashChain::build_quad(&pixels);
-        assert!(chain.prev.iter().any(|&entry| entry >> super::INDEX_BITS >= 4));
-        for cap in [4, 8, 17, 32, MAX_CHAIN_OPTIMAL] {
+        assert!(chain.prev.iter().any(|&entry| {
+            entry & super::DENSE_LINK != 0 && (entry >> super::RUN_BITS) & super::RUN_MASK >= 256
+        }));
+        for cap in [4, 8, 17, 32, MAX_CHAIN_OPTIMAL, 257, 279, 512] {
             let mut memo = super::ShiftMemo::default();
             let (mut actual, mut expected) = (Vec::new(), Vec::new());
             for position in (0..pixels.len()).rev() {
