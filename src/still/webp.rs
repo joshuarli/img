@@ -8,7 +8,6 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     if decoder.is_animated() { return Err(Error::new(ErrorKind::Unsupported, "WebP animation is unsupported")); }
     let (width, height) = decoder.dimensions();
     super::check_dimensions(width, height)?;
-    decoder.set_memory_limit(super::IMAGE_MEMORY_BYTES as usize);
     let icc = decoder.icc_profile().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
     let exif = decoder.exif_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
     let xmp = decoder.xmp_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
@@ -21,7 +20,23 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let layout = if has_alpha { SampleLayout::Rgba8 } else { SampleLayout::Rgb8 };
     let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
     let mut buffer = vec![0; size];
-    decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    let mut coded_width = 0;
+    let mut coded_height = 0;
+    // SAFETY: the input is readable for its full length and both dimensions are writable C integers.
+    let header = unsafe {
+        libwebp_decode_sys::WebPGetInfo(bytes.as_ptr(), bytes.len(), &mut coded_width, &mut coded_height)
+    };
+    if header == 0 || coded_width != width as i32 || coded_height != height as i32 {
+        return Err(Error::new(ErrorKind::Invalid, "WebP header dimensions disagree"));
+    }
+    let stride = coded_width * if has_alpha { 4 } else { 3 };
+    let decode = if has_alpha { libwebp_decode_sys::WebPDecodeRGBAInto } else { libwebp_decode_sys::WebPDecodeRGBInto };
+    // SAFETY: the decoder borrows disjoint input and output buffers. The checked dimensions
+    // determine the stride and the API receives the full writable output length.
+    let decoded = unsafe { decode(bytes.as_ptr(), bytes.len(), buffer.as_mut_ptr(), buffer.len(), stride) };
+    if decoded.is_null() {
+        return Err(Error::new(ErrorKind::Invalid, "libwebp rejected the WebP frame"));
+    }
     let mut image = StillImage::from_samples(width, height, layout, buffer)?;
     image.format = Format::Webp;
     image.info.format = zencodec::ImageFormat::WebP;

@@ -14,7 +14,7 @@ required-features = ["build-binary"]
 
 [features]
 default = ["native-codecs", "resize", "quantization", "metadata"]
-native-codecs = ["dep:fdeflate", "png-optimizer", "dep:libc", "dep:libm", "dep:crc32fast", "dep:zune-jpeg", "jpegli", "libjpeg-turbo", "dep:webpkit", "dep:image-webp", "dav1d", "libavif", "dep:yuv", "dep:moxcms", "dep:fast-ssim2", "dep:bytemuck", "dep:zencodec", "dep:zenpixels", "dep:rgb", "dep:log", "dep:zune-core", "dep:zune-image", "dep:quantette", "dep:quantizr"]
+native-codecs = ["dep:fdeflate", "png-optimizer", "dep:libc", "dep:libm", "dep:crc32fast", "dep:zune-jpeg", "jpegli", "libjpeg-turbo", "dep:webpkit", "dep:image-webp", "dep:libwebp-decode-sys", "dav1d", "libavif", "dep:yuv", "dep:moxcms", "dep:fast-ssim2", "dep:bytemuck", "dep:zencodec", "dep:zenpixels", "dep:rgb", "dep:log", "dep:zune-core", "dep:zune-image", "dep:quantette", "dep:quantizr"]
 png-optimizer = ["dep:oxipng"]
 jpegli = ["dep:jpegli-sys"]
 libjpeg-turbo = ["dep:libjpeg-turbo-sys"]
@@ -41,6 +41,7 @@ libjpeg-turbo-sys = { path = "codecs/libjpeg-turbo-sys", optional = true }
 # vendored webpkit snapshot staged for the parity campaign (MIT OR Apache-2.0).
 webpkit = { path = "codecs/webpkit", version = "0.1.0", features = ["rayon"], optional = true }
 image-webp = { version = "=0.2.4", optional = true }
+libwebp-decode-sys = { package = "libwebp-sys", version = "=0.14.4", optional = true }
 dav1d-sys = { path = "codecs/dav1d-sys", optional = true }
 libavif-sys = { path = "codecs/libavif-sys", optional = true }
 yuv = { version = "=0.8.20", default-features = false, optional = true }
