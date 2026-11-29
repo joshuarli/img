@@ -48,6 +48,14 @@ impl ColorCache {
         self.entries[i] = argb;
     }
 
+    /// For an overlapping copy, the last `distance` pixels repeat every earlier
+    /// color. Inserting them in order preserves the last write to every slot.
+    pub(crate) fn insert_copy(&mut self, pixels: &[u32], distance: usize) {
+        for &pixel in &pixels[pixels.len().saturating_sub(distance)..] {
+            self.insert(pixel);
+        }
+    }
+
     /// Fetch the pixel stored at a cache index (the value of a color-cache code).
     ///
     /// `index` comes from an untrusted color-cache code; a bounds-checked read
@@ -67,6 +75,7 @@ fn alloc_zeroed(len: usize) -> Vec<u32> {
 #[cfg(test)]
 mod tests {
     use super::ColorCache;
+    use crate::lossless::prelude::*;
 
     #[test]
     fn insert_then_get_round_trips() {
@@ -74,6 +83,33 @@ mod tests {
         let argb = 0xAABB_CCDD;
         cache.insert(argb);
         assert_eq!(cache.get(ColorCache::index(argb, 11)), argb);
+    }
+
+    #[test]
+    fn copy_suffix_matches_all_cache_writes() {
+        use crate::lossless::constants::MAX_CACHE_BITS;
+
+        for bits in 1..=MAX_CACHE_BITS {
+            for distance in [1, 2, 5, 17, 257] {
+                let period: Vec<_> = (0..distance as u32)
+                    .map(|i| i.wrapping_mul(0x1e35_a7bd))
+                    .collect();
+                for length in [1, distance, distance + 1, 4 * distance + 1] {
+                    let pixels: Vec<_> = period.iter().cycle().take(length).copied().collect();
+                    let mut all = ColorCache::new(bits);
+                    let mut suffix = ColorCache::new(bits);
+                    for background in [u32::MAX, 1, 7, 13, 256] {
+                        all.insert(background);
+                        suffix.insert(background);
+                    }
+                    for &pixel in &pixels {
+                        all.insert(pixel);
+                    }
+                    suffix.insert_copy(&pixels, distance);
+                    assert_eq!(all.entries, suffix.entries, "bits={bits} length={length} distance={distance}");
+                }
+            }
+        }
     }
 
     #[test]
