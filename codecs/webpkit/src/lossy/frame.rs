@@ -2586,6 +2586,23 @@ const fn mode_available(mode: u8, has_top: bool, has_left: bool) -> bool {
     }
 }
 
+fn uniform_prediction_edge<const SIDE: usize>(
+    plane: &[u8],
+    off: usize,
+    stride: usize,
+    has_top: bool,
+    has_left: bool,
+) -> bool {
+    let value = match (has_top, has_left) {
+        (true, true) => plane[off - stride - 1],
+        (true, false) => plane[off - stride],
+        (false, true) => plane[off - 1],
+        (false, false) => return true,
+    };
+    (!has_top || plane[off - stride..off - stride + SIDE].iter().all(|&p| p == value))
+        && (!has_left || (0..SIDE).all(|row| plane[off + row * stride - 1] == value))
+}
+
 /// Sum of squared (source − prediction) errors over a `size`×`size` block,
 /// accumulated in `i64`. `src` is a row-contiguous source plane read from
 /// `src_off`; `pred` is a padded reconstruction plane read from `pred_off`. Each
@@ -2707,6 +2724,11 @@ fn select_luma16_mode_rd(
 ) -> (u8, Luma16Encode) {
     let (mb_x, mb_y) = mb;
     let stride = planes.y_stride;
+    if uniform_prediction_edge::<16>(&planes.y, y_off, stride, has_top, has_left) {
+        // Equal predictions have equal costs. DC is first in the mode search.
+        predict_luma16(&mut planes.y, y_off, stride, DC_PRED, has_top, has_left);
+        return (DC_PRED, encode_luma16_residual(src, planes, mb_x, mb_y, plan));
+    }
     let lambda = luma16_lambda(plan.quant.y1.ac.q);
     // Phase 1 scores every whole-block mode with round-to-nearest quantization:
     // the trellis DP is the dominant encode cost and plain levels rank modes
@@ -2788,6 +2810,13 @@ fn select_chroma8_mode_rd(
 ) -> (u8, Chroma8Encode) {
     let (mb_x, mb_y) = mb;
     let stride = planes.uv_stride;
+    if uniform_prediction_edge::<8>(&planes.u, uv_off, stride, has_top, has_left)
+        && uniform_prediction_edge::<8>(&planes.v, uv_off, stride, has_top, has_left)
+    {
+        predict_chroma8(&mut planes.u, uv_off, stride, DC_PRED, has_top, has_left);
+        predict_chroma8(&mut planes.v, uv_off, stride, DC_PRED, has_top, has_left);
+        return (DC_PRED, encode_chroma8_residual(src, planes, mb_x, mb_y, plan));
+    }
     let lambda = chroma_lambda(plan.quant.uv.ac.q);
     // Score candidates with round-to-nearest quantization (see
     // [`select_luma16_mode_rd`]): only the winning mode is re-encoded under the
@@ -4456,6 +4485,37 @@ horizontal best 171 91b074ccc6e6f73f";
         assert!(!super::mode_available(TM_PRED, true, false));
         assert!(!super::mode_available(TM_PRED, false, true));
         assert!(super::mode_available(TM_PRED, true, true));
+    }
+
+    #[test]
+    fn uniform_edges_produce_the_same_prediction_for_every_available_mode() {
+        fn verify<const SIDE: usize>(
+            predict: fn(&mut [u8], usize, usize, u8, bool, bool),
+        ) {
+            let stride = SIDE + 1;
+            let off = stride + 1;
+            let mut plane = vec![42; stride * stride];
+            for (has_top, has_left) in [(false, false), (false, true), (true, false), (true, true)] {
+                assert!(super::uniform_prediction_edge::<SIDE>(&plane, off, stride, has_top, has_left));
+                let mut dc = plane.clone();
+                predict(&mut dc, off, stride, DC_PRED, has_top, has_left);
+                for mode in super::WHOLE_BLOCK_MODES {
+                    if super::mode_available(mode, has_top, has_left) {
+                        let mut predicted = plane.clone();
+                        predict(&mut predicted, off, stride, mode, has_top, has_left);
+                        assert_eq!(predicted, dc);
+                    }
+                }
+            }
+            for edge in [0, SIDE, SIDE * stride] {
+                plane[edge] = 41;
+                assert!(!super::uniform_prediction_edge::<SIDE>(&plane, off, stride, true, true));
+                plane[edge] = 42;
+            }
+        }
+
+        verify::<8>(super::predict_chroma8);
+        verify::<16>(super::predict_luma16);
     }
 
     #[test]
