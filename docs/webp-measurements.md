@@ -591,6 +591,34 @@ rose by less than 1% at the paired median. On Linux x86-64 CPUs
 (1.061–1.135) and its median peak RSS ratio was 1.001. The Linux
 wall regression ended the trial after those pairs.
 
+### Keep the shallow and deep search in one match walk
+
+At `8848816`, use 128 hops for images of at least 1 Mi pixels at
+effort levels 0–2. Higher levels walk 256 hops and record where
+the short prefix ends in each position's match list. Separate
+cost rings keep the 128-hop and 256-hop token choices. Both use
+the original greedy seed. The deeper effort still considers
+the short candidate without repeating its hash-chain walk.
+
+On macOS ARM64, encode the three prepared RGBA inputs with
+`Effort::level(1|6|9)` and the same default Rayon settings. Compare
+against pinned libwebp 1.6.0 with `cwebp -z N -exact -mt`. Independent
+dwebp decoded all 18 files to the original RGBA. Each cell shows
+whole-file bytes for the trial and cwebp respectively.
+
+| Fixture | Level 1 | Level 6 | Level 9 |
+| --- | ---: | ---: | ---: |
+| Gradient | 8,080 / 13,442 | 4,358 / 6,124 | 3,980 / 4,668 |
+| Alpha logo | 24,722 / 24,624 | 24,722 / 25,886 | 24,572 / 23,696 |
+| Photopea UI | 31,944 / 35,856 | 31,508 / 30,052 | 31,152 / 28,792 |
+
+All six level 6 and 9 trial files match the existing Linux
+x86-64 baseline WebP SHA-256 digests. Sizes were nonincreasing
+across the three tested efforts. The focused Rayon suite passed
+112 tests, including a comparison against independent short and
+long walks. The alloc-only build passed. Paired wall and peak RSS
+checks are open. The alpha logo and Photopea retain cwebp size gaps.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
