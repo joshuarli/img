@@ -1049,6 +1049,52 @@ the winner-only build. Trying a different color-cache size
 for the finalist or excluding individual code-length repeat
 symbols did not close the size gap.
 
+#### Compact the lossless parser's working storage
+
+Store a two-byte match count per pixel and read each chunk's
+packed candidates with a reverse-row cursor. The parser also
+stores one 32-bit decision per pixel, using zero-distance
+values for literals and keeping the length and distance of
+every copy. All 34 back-reference tests passed. Both thread
+modes reproduced the same Photopea stream on macOS ARM64
+and native x86-64, with exact RGBA in dwebp.
+
+Five admitted pairs per row compare the same compact build
+with cwebp 1.6.0 `-z 9 -exact`. Each row verified the same
+28,794-byte img and 28,792-byte cwebp files. Add `-mt` for the
+default-thread cwebp runs. Both Linux hosts used CPUs 0–3.
+The ARM64 guest ran in Alpine on the M1 Max. Its combined
+capture failed the physical post-run check. Separate captures
+for each thread mode passed both physical gates.
+
+| Host and threads | Paired wall ratio | Paired peak RSS ratio |
+| --- | ---: | ---: |
+| macOS ARM64 default | 0.936 (0.931–0.956) | 0.454 (0.450–0.462) |
+| macOS ARM64 single | 0.837 (0.832–0.861) | 0.854 (0.843–0.871) |
+| Linux ARM64 default | 1.084 (1.072–1.086) | 0.483 (0.482–0.484) |
+| Linux ARM64 single | 0.842 (0.824–0.851) | 0.899 (0.898–0.899) |
+| Linux x86-64 default | 1.558 (1.529–1.565) | 0.542 (0.481–0.543) |
+| Linux x86-64 single | 1.276 (1.218–1.283) | 0.906 (0.882–0.917) |
+
+In the x86-64 captures, the preceding projected-merge control
+used median peak RSS of 71.7 and 72.7 MiB at default and single
+threads. The compact build used 54.6 and 55.8 MiB. Memory meets
+the comparison on all six rows. The two-byte gap, both x86-64
+wall gaps, and the ARM64 default-thread wall gap remain.
+
+Rounding the bounded cost ring to a power of two and replacing
+the remainder with a mask preserved the file. Five additional
+x86-64 pairs had median wall ratios of 1.010 and 1.013
+against the compact build at default and single threads.
+Keep the existing ring.
+
+A native x86-64 profile of the compact build on CPUs 0–3
+sampled user-space cycles across five default-thread encodes
+with `perf record -e cycles:u -F 199 --call-graph fp`.
+`HashChain::find_candidates` accounted for 47.8% of leaf
+samples, concentrated in match-list construction. The
+profiled build reproduced the exact file.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct
@@ -1787,6 +1833,32 @@ stays isolated.
 
 Changing only the initialization to `Vec::with_capacity` followed by
 `resize_with` reproduced the increased RSS at one and four threads.
+
+Reapplying the packed decision alone to `93d6530` reproduced the
+macOS default-thread RSS increase. Five pairs kept identical files
+and independently verified exact RGBA. Paired peak RSS was 1.117×
+on Photopea and 1.123× on the alpha logo. The standalone change
+remains isolated. The grouped Photopea trial uses both packed
+decisions and compact match lists, with different working storage.
+
+The native Linux x86-64 repeat on CPUs 0–3 kept five pairs
+per thread mode. For the standard L1 encoder, packing decisions
+reduced median Photopea peak RSS from 252.0 to 226.1 MiB at
+default threads and from 133.2 to 126.7 MiB at one thread.
+Both modes preserved the exact 31,508-byte stream. Paired
+wall ratios were 0.992 (range 0.882–1.203) and 0.993
+(range 0.984–0.998).
+
+The integrated parser packs decisions on Linux and uses the
+original enum layout on other platforms. In five admitted native
+default-thread pairs, the Linux build preserved the 31,508-byte
+file and reduced median peak RSS from 252.1 to 226.2 MiB
+(paired ratio 0.897, range 0.896–0.899). The paired wall ratio
+was 1.002 (range 0.993–1.133). In five admitted macOS pairs per
+fixture, both files stayed identical and median wall and peak RSS
+ratios were within 0.3% for Photopea and the alpha logo. All 34
+back-reference tests and the alloc-only check passed on macOS
+ARM64 and Linux x86-64.
 
 ### Combined transforms at large-image L1
 
