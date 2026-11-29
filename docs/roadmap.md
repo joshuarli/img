@@ -21,10 +21,13 @@ reaches 0.935× wall in that native direct comparison.
 The opt-in overlap and compact scoring trial meets the
 Photopea Fast optimize targets on all three hosts.
 It preserves all ten evaluations and writes 28,792 bytes
-at score 100. It takes 0.609×, 0.794× and 0.716× reference
-wall time on macOS ARM64, Linux ARM64 and native x86-64.
-Default use still needs a serial fallback at tight budgets
-and full multi-image qualification.
+at score 100. With the serial fallback, it takes 0.610×,
+0.791× and 0.731× reference wall time on macOS ARM64,
+Linux ARM64 and native x86-64. The fallback preserves
+that winner at 800 MiB. Both modes produced identical
+files on all 26 development inputs with ordinary codec
+settings. Default activation still needs full multi-image
+qualification against the reference.
 The alloc-only follow-up compiles and reproduces exact streams.
 [Direct measurements](webp-measurements.md#skip-longer-runs-of-failed-match-guards) [Workflow measurements](webp-measurements.md#overlap-the-deferred-exact-encode) [Huffman price measurements](webp-measurements.md#reuse-the-selected-huffman-price) [Alloc-only checks](webp-measurements.md#restore-alloc-only-compilation)
 

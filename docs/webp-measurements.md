@@ -1463,10 +1463,39 @@ WebPs at score 100. On native x86-64, all 40 tests in
 `webp_codec` passed with all features and the default
 serial setting.
 
-The trial remains opt-in. Default use needs a serial
-fallback when the extra reservation cannot fit and
-qualification on the full multi-image batch.
 [Workflow trial source][overlap-trial]
+
+At `b62722f`, opt-in CLI jobs take the second reservation
+only when it fits immediately under the admission lock.
+With room for one encoder, the CLI uses the original
+reservation and scorer and runs the exact encode serially.
+Library calls use the serial path. At 800 MiB, all three
+hosts wrote the same exact 28,792-byte img winner with
+the opt-in setting enabled.
+
+Repeat the six-order Photopea comparison at 4 GiB with
+the same encoder settings above. All 18 timed outputs
+per host verified, and pinned dwebp recovered exact RGBA
+from both distinct streams. The table shows paired medians
+and ranges.
+
+| Host | Wall vs serial | Wall vs cwebp | Peak RSS vs cwebp |
+| --- | ---: | ---: | ---: |
+| macOS ARM64 | 0.704 (0.594–0.708) | 0.610 (0.592–0.612) | 0.545 (0.537–0.562) |
+| Linux ARM64 | 0.769 (0.744–0.784) | 0.791 (0.771–0.804) | 0.646 (0.628–0.647) |
+| Linux x86-64 | 0.780 (0.767–0.805) | 0.731 (0.713–0.758) | 0.713 (0.706–0.720) |
+
+On native x86-64, run the 26 prepared development WebPs
+with the ordinary codec settings at score 95, Fast,
+two image workers and 4 GiB. Serial and opt-in runs
+produced byte-identical files and identical settings,
+scores, sizes and verdicts across 260 candidate evaluations.
+The independent verifier accepted all 26 outputs. The
+tight-budget CLI regression and all 37 tests in
+`optimizer`, `codec_boundary` and `webp_codec` passed.
+Full multi-image timing, RSS and per-input size
+qualification against the reference remain open.
+[Admission fallback source][overlap-fallback-trial]
 
 #### Refresh the native low-effort Photopea baseline
 
@@ -1527,6 +1556,7 @@ decodes. The configured `std` encoder reproduced the
 [alloc-trial]: https://github.com/joshuarli/img/tree/b1eacb891d998b50123da460f874109a3d10ca17
 [huffman-price-trial]: https://github.com/joshuarli/img/tree/1b751467d972bea10b0b65364a77a4bfc5b3df4d
 [overlap-trial]: https://github.com/joshuarli/img/tree/380f1a07ba9ab6cfedceeecb4dbe07ed6e93e330
+[overlap-fallback-trial]: https://github.com/joshuarli/img/tree/b62722f851801b61afba929cc100e6e3ed40869a
 
 ### Bound the palette eligibility scan
 
