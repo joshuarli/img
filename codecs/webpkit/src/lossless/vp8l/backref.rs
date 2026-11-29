@@ -741,7 +741,8 @@ pub(crate) fn parse_optimal(
         // the reads yields the identical values a full `cost[0..=n]` array would.
         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
         let mut cost = vec![0u64; ring];
-        let mut choice = vec![Choice::LITERAL; n];
+        let mut choice = Vec::with_capacity(n);
+        choice.resize_with(n, || Choice::LITERAL);
         let mut cands: Vec<(u32, u32)> = Vec::new();
         // Carries each position's per-distance match lengths to the next (`i - 1`)
         // iteration so `find_candidates` can shift them instead of re-scanning
