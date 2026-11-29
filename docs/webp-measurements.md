@@ -1494,6 +1494,58 @@ On native Linux musl x86-64 (Ryzen 9 9950X, CPU affinity to four physical cores)
 
 The table gives geometric means over matched input and score pairs. Wall uses the median of five linearly interpolated bracket measurements. Peak RSS uses the greater of the two bracket medians from three fresh encoder launches under `/usr/bin/time -f %M`. The latter avoids charging the benchmark runner's inherited RSS to short-lived encoders. Under default threading at score 80, img was 0.793× method 6 wall on photopea-ui and 6.954× on mm-logo-alpha.
 
+### Short-copy search for lossy alpha
+
+For alpha planes of at least 1,048,576 pixels, try the
+distance-one and previous-row parse. When copies cover at
+least 90% of the plane, emit the best of the plain and
+subtract-green candidates using the existing cache and
+group search. Preserve the four outer alpha filters and
+the legacy search on planes below the thresholds.
+
+On the 4.7-megapixel alpha logo, five admitted macOS
+Balanced quality 90 CLI pairs produced identical dwebp
+decoded pixels from 93,280-byte trial files and 93,068-byte
+baseline files. The trial's paired wall ratio was
+0.0227 (0.0225–0.0230) and peak RSS ratio was 0.491.
+The alpha payload grew from 24,124 to 24,336 bytes.
+
+Add a sorted color-indexing candidate and repeat on native
+Linux x86-64 using prepared RGBA PAM on CPUs 0–3. The five
+default-thread pairs preserved the decoded pixels and
+gave wall and peak RSS ratios of 0.037 and 0.617. The
+color-indexed alpha payload was 24,173 bytes in the
+93,118-byte trial. On this source, pinned cwebp at quality
+90 and alpha quality 100 wrote 25,437 alpha bytes at
+method 4 and 23,262 at method 6. This compares exact alpha
+payloads independently of the lossy RGB score. Both
+short-copy variants still need alpha-fixture coverage and
+a matched-score replay of the full file.
+
+Try the adjacent-row offsets, two- and three-row offsets,
+and distance-one or previous-row lookahead alongside the
+basic parse for each transform. The native untimed quality
+90 screen reproduced the baseline's decoded pixels on
+the logo and on two diagnostic patterns made by expanding
+the development synthetics 4× with nearest-neighbor
+sampling. The logo went from 93,068 to 92,770 bytes.
+The two patterns went from 57,020 to 56,646 and from
+34,606 to 34,284 bytes. The 14 alpha tests and 27 focused
+lossless tests passed. The macOS CLI kept five quality 90
+pairs for the logo and independently reproduced identical
+decoded pixels. The median wall ratio was 0.0817
+(0.0812–0.0830), with a peak RSS ratio of 0.617.
+
+The native logo rate comparison brackets SSIMULACRA2 80
+with qualities 50 and 55 in img and both cwebp methods.
+Each of the six outputs preserves the source alpha under
+dwebp. Adjacent linear interpolation gives 76,125 bytes
+for img, 64,141 for method 4 and 61,072 for method 6.
+The size ratios are 1.187 and 1.246. The speed gain is
+measured against the prior img build at quality 90. A
+matched-score timing and RSS comparison, production
+alpha coverage and the holdout remain open.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
