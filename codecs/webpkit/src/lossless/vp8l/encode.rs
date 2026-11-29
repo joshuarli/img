@@ -2197,6 +2197,10 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             let source = source;
             if predictor_bits == 0 {
                 (source.into_owned(), Vec::new())
+            } else if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_CONTEXT") {
+                predictor::forward_with_context(
+                    &source, width, height, predictor_bits, 14, false, Some(value.parse().unwrap()),
+                )
             } else if let Ok(value) = std::env::var("WEBP_PHOTO_GREEN_ONLY")
                 && source.iter().all(|&pixel| pixel & 0xffff_00ff == 0xff00_0000)
             {

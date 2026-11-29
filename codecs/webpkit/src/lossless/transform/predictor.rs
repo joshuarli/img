@@ -314,34 +314,11 @@ fn pick_mode(
     scratch: &mut EntropyScratch,
     finalists: usize,
 ) -> u32 {
-    let tile = 1usize << bits;
-    let x0 = (tx << bits).max(1);
-    let y0 = (ty << bits).max(1);
-    let x1 = ((tx << bits) + tile).min(width);
-    let y1 = ((ty << bits) + tile).min(height);
-    let total = (y1.saturating_sub(y0) * x1.saturating_sub(x0)) as u64;
-    // Gather each interior pixel's value and its four neighbors once. They are
-    // identical across all 14 modes, so this replaces 14 re-reads of `argb` per
-    // pixel with a single pass — the scored order (row-major over the interior)
-    // is unchanged, so the histograms and argmin are byte-for-byte identical.
-    scratch.neighbors.clear();
-    for y in y0..y1 {
-        let row = y * width;
-        for x in x0..x1 {
-            let i = row + x;
-            scratch.neighbors.push((
-                argb[i],
-                argb[i - 1],
-                argb[i - width - 1],
-                argb[i - width],
-                argb[i - width + 1],
-            ));
-        }
-    }
+    let tile_width = gather_neighbors(argb, width, height, bits, tx, ty, scratch);
+    let total = scratch.neighbors.len() as u64;
     let mut keep = [true; ACCUMULATE_MODES.len()];
     if finalists < keep.len() {
         scratch.sample_neighbors.clear();
-        let tile_width = x1.saturating_sub(x0);
         if tile_width != 0 {
             for row in scratch.neighbors.chunks(tile_width).step_by(2) {
                 scratch.sample_neighbors.extend(row.iter().step_by(2).copied());
@@ -375,6 +352,93 @@ fn pick_mode(
         }
     }
     best
+}
+
+fn gather_neighbors(
+    argb: &[u32],
+    width: usize,
+    height: usize,
+    bits: u32,
+    tx: usize,
+    ty: usize,
+    scratch: &mut EntropyScratch,
+) -> usize {
+    let tile = 1usize << bits;
+    let x0 = (tx << bits).max(1);
+    let y0 = (ty << bits).max(1);
+    let x1 = ((tx << bits) + tile).min(width);
+    let y1 = ((ty << bits) + tile).min(height);
+    // Gather each interior pixel's value and its four neighbors once. They are
+    // identical across all 14 modes, so this replaces 14 re-reads of `argb` per
+    // pixel with a single pass — the scored order (row-major over the interior)
+    // is unchanged, so the histograms and argmin are byte-for-byte identical.
+    scratch.neighbors.clear();
+    for y in y0..y1 {
+        let row = y * width;
+        for x in x0..x1 {
+            let i = row + x;
+            scratch.neighbors.push((
+                argb[i],
+                argb[i - 1],
+                argb[i - width - 1],
+                argb[i - width],
+                argb[i - width + 1],
+            ));
+        }
+    }
+    x1.saturating_sub(x0)
+}
+
+fn select_contextual_modes(
+    argb: &[u32],
+    width: usize,
+    height: usize,
+    bits: u32,
+    cols: usize,
+    tile_data: &mut [u32],
+    neighbor_bonus: i64,
+) {
+    use crate::lossless::histogram::fixed_log2;
+
+    let weighted = |n: u64| if n == 0 { 0 } else { (n * fixed_log2(n)) as i64 };
+    let mut context = [[0u32; 256]; 4];
+    let mut scratch = EntropyScratch::new();
+    for i in 0..tile_data.len() {
+        let (tx, ty) = (i % cols, i / cols);
+        gather_neighbors(argb, width, height, bits, tx, ty, &mut scratch);
+        let left = (tx > 0).then(|| (tile_data[i - 1] >> 8) as usize);
+        let top = (ty > 0).then(|| (tile_data[i - cols] >> 8) as usize);
+        let mut best = (i64::MAX, 0);
+        for (mode, accumulate) in ACCUMULATE_MODES.into_iter().enumerate() {
+            accumulate(&mut scratch);
+            let mut cost = -neighbor_bonus * (i64::from(left == Some(mode)) + i64::from(top == Some(mode)));
+            for (channel, prior) in context.iter().enumerate() {
+                for &byte in &scratch.touched[channel] {
+                    let bin = usize::from(byte);
+                    let count = u64::from(scratch.counts[channel][bin]);
+                    let base = u64::from(prior[bin]);
+                    cost -= weighted(count) + weighted(base + count) - weighted(base);
+                    let magnitude = bin.min(256 - bin);
+                    let bias = [6554, 6160, 3696, 2218, 1331, 798, 479, 287,
+                        172, 103, 62, 37, 22, 13, 8, 5];
+                    cost -= count as i64 * bias.get(magnitude).copied().unwrap_or(0);
+                    scratch.counts[channel][bin] = 0;
+                }
+                scratch.touched[channel].clear();
+            }
+            best = best.min((cost, mode));
+        }
+        tile_data[i] = (best.1 as u32) << 8;
+        ACCUMULATE_MODES[best.1](&mut scratch);
+        for (channel, prior) in context.iter_mut().enumerate() {
+            for &byte in &scratch.touched[channel] {
+                let bin = usize::from(byte);
+                prior[bin] += scratch.counts[channel][bin];
+                scratch.counts[channel][bin] = 0;
+            }
+            scratch.touched[channel].clear();
+        }
+    }
 }
 
 fn mode_cost(scratch: &mut EntropyScratch, total: u64, accumulate: fn(&mut EntropyScratch)) -> u64 {
@@ -417,6 +481,13 @@ pub(crate) fn forward_channels(
     argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
     green_only: bool,
 ) -> (Vec<u32>, Vec<u32>) {
+    forward_with_context(argb, width, height, bits, finalists, green_only, None)
+}
+
+pub(crate) fn forward_with_context(
+    argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
+    green_only: bool, neighbor_bonus: Option<i64>,
+) -> (Vec<u32>, Vec<u32>) {
     let tiles_per_row = subsample_size(width, bits) as usize;
     let tiles_per_col = subsample_size(height, bits) as usize;
     let mut tile_data = vec![0u32; tiles_per_row * tiles_per_col];
@@ -430,7 +501,11 @@ pub(crate) fn forward_channels(
     // Select every tile's mode first: residual formation below re-reads it from
     // `tile_data` through the same index math the decoder uses. One scratch,
     // reused across every tile, keeps mode scoring allocation-free.
-    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists, green_only);
+    if let Some(bonus) = neighbor_bonus {
+        select_contextual_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, bonus << 16);
+    } else {
+        select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists, green_only);
+    }
 
     // Row 0: origin against black (mode 0), then left (mode 1).
     residual[0] = sub_pixels(argb[0], ARGB_BLACK);
