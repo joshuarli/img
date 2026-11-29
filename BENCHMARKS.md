@@ -71,6 +71,29 @@ The preparation manifest pins original and encoded hashes. Each original
 produces a method 4 quality 75 source and an exact level 6 lossless source.
 Keep the generated files with their captures for `make benchmark-verify`.
 
+For whole-process peak RSS, build the isolated libwebp 1.6.0 reference.
+Save an untimed external cwebp comparison with the same img binary and
+thread mode. Use that capture's checked output files as the identity
+proof for the paired run.
+
+```sh
+CARGO_TARGET_DIR="$PWD/.work/tmp/cwebp-reference" \
+  cargo build --locked --profile dist \
+    --manifest-path benchmarks/codecs/cwebp-reference/Cargo.toml
+IMG_BENCH_CORPUS=webp-optimize IMG_BENCH_FIXTURES=coffee-vp8.webp \
+  IMG_BENCH_TOOLS=img-optimize,cwebp-search-optimize \
+  IMG_BENCH_OUTPUT_PREFIX=coffee-vp8-proof- IMG_RESULTS_NAME=coffee-vp8-proof.json \
+  target/dist/examples/benchmark capture
+python3 -I benchmarks/codecs/webp-optimize.py target/dist/img \
+  .work/tmp/cwebp-reference/dist/webp-in-process-reference \
+  .work/tmp/coffee-vp8-optimize.json single benchmarks/results/coffee-vp8-proof.json
+```
+
+The runner keeps five alternating, load-gated pairs per score floor.
+The measurement includes input, search, scoring and publication in
+one process on each side. Use `IMG_BENCH_DEFAULT_THREADS=1` when
+preparing the expected capture for `default` mode.
+
 Set `IMG_BENCH_PEAK_CHILD_RSS=1` to record `peakChildRssBytes` for each scored
 workflow. The field is the largest peak RSS among the encoder launches for
 that fixture and score. The launcher uses macOS `time -l` or GNU
