@@ -752,10 +752,27 @@ fn channel_costs_arr<const N: usize>(counts: &[u32]) -> [u64; N] {
 /// The optimal-parse decision at one position: code a literal, or take a copy of
 /// `len` at `dist`. Recorded per position by the backward DP and replayed forward.
 #[derive(Clone, Copy)]
-enum Choice {
-    Literal,
-    RawLiteral,
-    Copy { len: u32, dist: u32 },
+struct Choice(u32);
+
+const DIST_BITS: u32 = 20;
+const DIST_MASK: u32 = (1 << DIST_BITS) - 1;
+const _: () = assert!(WINDOW_SIZE <= DIST_MASK && MAX_COPY_LENGTH == 1 << (u32::BITS - DIST_BITS));
+
+fn pack_match(distance: u32, length: u32) -> u32 {
+    ((length - 1) << DIST_BITS) | distance
+}
+
+fn unpack_match(bits: u32) -> (u32, u32) {
+    (bits & DIST_MASK, (bits >> DIST_BITS) + 1)
+}
+
+impl Choice {
+    const LITERAL: Self = Self(0);
+    const RAW_LITERAL: Self = Self(1 << DIST_BITS);
+
+    fn copy(len: u32, dist: u32) -> Self {
+        Self(pack_match(dist, len))
+    }
 }
 
 /// Cost-model-driven near-optimal LZ77 parse: a backward dynamic program that,
@@ -877,12 +894,11 @@ pub(super) fn parse_grouped(
 }
 
 pub(super) struct MatchCache {
-    chunk_shift: u32,
     chunks: Vec<MatchChunk>,
 }
 
 struct MatchChunk {
-    offsets: Vec<u32>,
+    counts: Vec<u16>,
     matches: Vec<u32>,
 }
 
@@ -902,8 +918,8 @@ impl MatchCache {
         let requested = 1;
         let chunk_len = pixels.len().div_ceil(requested).next_power_of_two();
         let count = pixels.len().div_ceil(chunk_len);
-        let offsets = pixels.len() + count;
-        let limit = (BYTES / core::mem::size_of::<u32>()).checked_sub(offsets)? / count;
+        let count_bytes = pixels.len().checked_mul(core::mem::size_of::<u16>())?;
+        let limit = BYTES.checked_sub(count_bytes)? / core::mem::size_of::<u32>() / count;
         let build = |index: usize| {
             let start = index * chunk_len;
             let end = (start + chunk_len).min(pixels.len());
@@ -922,17 +938,21 @@ impl MatchCache {
         if std::env::var_os("WEBP_MATCH_CACHE_TRACE").is_some() {
             let matches: usize = chunks.iter().map(|chunk| chunk.matches.len()).sum();
             let reserved: usize = chunks.iter().map(|chunk| {
-                chunk.offsets.capacity() + chunk.matches.capacity()
+                chunk.counts.capacity() * core::mem::size_of::<u16>()
+                    + chunk.matches.capacity() * core::mem::size_of::<u32>()
             }).sum();
-            eprintln!("match cache: {} positions, {matches} candidates, {} bytes reserved across {count} chunks",
-                      pixels.len(), reserved * core::mem::size_of::<u32>());
+            eprintln!("match cache: {} positions, {matches} candidates, {reserved} bytes reserved across {count} chunks",
+                      pixels.len());
         }
-        Some(Self { chunk_shift: chunk_len.trailing_zeros(), chunks })
+        Some(Self { chunks })
     }
 
-    fn packed(&self, position: usize) -> &[u32] {
-        let chunk = position >> self.chunk_shift;
-        self.chunks[chunk].packed(position - (chunk << self.chunk_shift))
+    fn rows(&self) -> MatchRows<'_> {
+        MatchRows {
+            chunks: self.chunks.iter().rev(),
+            counts: [].iter(),
+            tail: &[],
+        }
     }
 }
 
@@ -944,13 +964,10 @@ impl MatchChunk {
         positions: core::ops::Range<usize>,
         limit: usize,
     ) -> Option<Self> {
-        const DIST_BITS: u32 = 20;
-        const _: () = assert!(WINDOW_SIZE < 1 << DIST_BITS && MAX_COPY_LENGTH == 1 << (u32::BITS - DIST_BITS));
-        let mut offsets = Vec::with_capacity(positions.len() + 1);
+        let mut counts = Vec::with_capacity(positions.len());
         let mut matches = Vec::new();
         let mut memo = ShiftMemo::default();
         let mut row = Vec::new();
-        offsets.push(0);
         for position in positions.rev() {
             chain.find_candidates(pixels, position, &mut row, &mut memo, chain_cap);
             if matches.len() + row.len() > limit {
@@ -961,18 +978,33 @@ impl MatchChunk {
                     .max(matches.len() + row.len()).min(limit);
                 matches.reserve_exact(next - matches.len());
             }
-            matches.extend(row.iter().map(|&(distance, length)| {
-                ((length - 1) << DIST_BITS) | distance
-            }));
-            offsets.push(matches.len() as u32);
+            counts.push(u16::try_from(row.len()).ok()?);
+            matches.extend(row.iter().map(|&(distance, length)| pack_match(distance, length)));
             memo.advance();
         }
-        Some(Self { offsets, matches })
+        Some(Self { counts, matches })
     }
+}
 
-    fn packed(&self, position: usize) -> &[u32] {
-        let reverse = self.offsets.len() - 2 - position;
-        &self.matches[self.offsets[reverse] as usize..self.offsets[reverse + 1] as usize]
+struct MatchRows<'a> {
+    chunks: core::iter::Rev<core::slice::Iter<'a, MatchChunk>>,
+    counts: core::slice::Iter<'a, u16>,
+    tail: &'a [u32],
+}
+
+impl<'a> Iterator for MatchRows<'a> {
+    type Item = &'a [u32];
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.counts.len() == 0 {
+            let chunk = self.chunks.next()?;
+            self.counts = chunk.counts.iter();
+            self.tail = &chunk.matches;
+        }
+        let count = usize::from(*self.counts.next()?);
+        let (row, tail) = self.tail.split_at(count);
+        self.tail = tail;
+        Some(row)
     }
 }
 
@@ -986,7 +1018,7 @@ impl Iterator for MatchCandidates<'_> {
 
     fn next(&mut self) -> Option<Self::Item> {
         match self {
-            Self::Packed(iter) => iter.next().map(|&packed| (packed & ((1 << 20) - 1), (packed >> 20) + 1)),
+            Self::Packed(iter) => iter.next().copied().map(unpack_match),
             Self::Expanded(iter) => iter.next().copied(),
         }
     }
@@ -1066,12 +1098,13 @@ fn parse_costed<'a>(
         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
         let mut cost = vec![0u64; ring];
         let mut minima = intervals.then(|| SuffixMinima::new(n));
-        let mut choice = vec![Choice::Literal; n];
+        let mut choice = vec![Choice::LITERAL; n];
         let mut cands: Vec<(u32, u32)> = Vec::new();
         // Carries each position's per-distance match lengths to the next (`i - 1`)
         // iteration so `find_candidates` can shift them instead of re-scanning
         // runs. Empty on the first iteration (`i = n - 1`), so it starts by scanning.
         let mut memo = ShiftMemo::default();
+        let mut rows = matches.map(MatchCache::rows);
         for i in (0..n).rev() {
             work!(OptimalDpStep);
             // Literal is always available and seeds the minimum (its earliest-wins
@@ -1079,9 +1112,9 @@ fn parse_costed<'a>(
             let cost_model = model_at(i);
             let (literal_cost, raw) = literal_at(i, cost_model);
             let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
-            let mut best_choice = if raw { Choice::RawLiteral } else { Choice::Literal };
-            let candidates = if let Some(matches) = matches {
-                MatchCandidates::Packed(matches.packed(i).iter())
+            let mut best_choice = if raw { Choice::RAW_LITERAL } else { Choice::LITERAL };
+            let candidates = if let Some(rows) = &mut rows {
+                MatchCandidates::Packed(rows.next().expect("one cached row per pixel").iter())
             } else {
                 chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
                 memo.advance();
@@ -1118,7 +1151,7 @@ fn parse_costed<'a>(
                     let c = optimum.0.saturating_add(distance_price);
                     if c < best {
                         best = c;
-                        best_choice = Choice::Copy { len: (optimum.1 - i) as u32, dist };
+                        best_choice = Choice::copy((optimum.1 - i) as u32, dist);
                     }
                 }
             } else {
@@ -1129,7 +1162,7 @@ fn parse_costed<'a>(
                         .saturating_add(cost[(i + len as usize) % ring]);
                     if c < best {
                         best = c;
-                        best_choice = Choice::Copy { len, dist };
+                        best_choice = Choice::copy(len, dist);
                     }
                 }
             }
@@ -1146,16 +1179,17 @@ fn parse_costed<'a>(
     let mut tokens = Vec::new();
     let mut i = 0usize;
     while i < n {
-        match choice[i] {
-            Choice::Literal => {
+        match choice[i].0 {
+            0 => {
                 tokens.push(Token::Literal(pixels[i]));
                 i += 1;
             },
-            Choice::RawLiteral => {
+            bits if bits == Choice::RAW_LITERAL.0 => {
                 tokens.push(Token::RawLiteral(pixels[i]));
                 i += 1;
             },
-            Choice::Copy { len, dist } => {
+            bits => {
+                let (dist, len) = unpack_match(bits);
                 tokens.push(Token::Copy {
                     length: len,
                     distance: dist,
@@ -1173,6 +1207,29 @@ mod tests {
     use crate::lossless::constants::{DEEP_CHAIN_MIN_PIXELS, MAX_CHAIN_OPTIMAL};
     use crate::lossless::color_cache::ColorCache;
     use proptest::prelude::*;
+
+    #[test]
+    fn compact_parse_storage_keeps_row_order_and_copy_endpoints() {
+        use super::{Choice, MatchCache, MatchChunk, pack_match, unpack_match};
+        use crate::lossless::constants::{MAX_COPY_LENGTH, WINDOW_SIZE};
+
+        let longest = pack_match(WINDOW_SIZE, MAX_COPY_LENGTH);
+        let shortest = pack_match(1, 1);
+        assert_eq!(unpack_match(longest), (WINDOW_SIZE, MAX_COPY_LENGTH));
+        assert_eq!(unpack_match(shortest), (1, 1));
+        assert_ne!(Choice::RAW_LITERAL.0, shortest);
+        assert_ne!(Choice::LITERAL.0, shortest);
+
+        let cache = MatchCache {
+            chunks: vec![
+                MatchChunk { counts: vec![0, 1], matches: vec![shortest] },
+                MatchChunk { counts: vec![2, 0], matches: vec![longest, shortest] },
+            ],
+        };
+        assert_eq!(cache.rows().collect::<Vec<_>>(), [
+            &[longest, shortest][..], &[], &[], &[shortest],
+        ]);
+    }
 
     /// Reproduce a token list the way the decoder would (forward element-wise
     /// copies, overlap-safe) — the oracle that `parse` is lossless.

@@ -703,7 +703,7 @@ mod tests {
         let mut trailing = vec![0u32; 280];
         trailing[..4].copy_from_slice(&[1, 2, 3, 3]);
         assert!(
-            choose_full(&trailing).1,
+            choose_full(&trailing, true).1,
             "the 280-symbol case must cover the trimmed serialization"
         );
         let cases: Vec<Vec<u32>> = vec![
