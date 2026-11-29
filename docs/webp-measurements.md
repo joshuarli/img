@@ -1537,6 +1537,17 @@ improved 12, totaling 8,548,970 bytes versus 8,618,810.
 Photopea was exact at 28,792 bytes. Grass VP8L passed
 at score 95.217, and the other 25 winners scored 100.
 
+Repeat on macOS ARM64 with `benchmarks/codecs/batch.py`
+in `webp95` mode, default codec threading, and two image
+workers. Both physical-host load checks passed. Five
+alternating pairs verified all 260 timed outputs, with
+39 distinct artifacts. Every round reproduced the screen's
+winner sizes. Img completed 0.688 images/s versus
+0.341 images/s. The paired wall ratio was 0.496
+(0.466–0.518), and the paired peak RSS ratio was
+0.704 (0.684–0.718). The highest peaks were
+1,379 MiB and 1,963 MiB respectively.
+
 #### Refresh the native low-effort Photopea baseline
 
 Run `ddb306d` at ordinary lossless level 1 with the
