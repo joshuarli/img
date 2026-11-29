@@ -2,7 +2,7 @@
 
 ## Status
 
-Paused 2026-11-29 for vacation. Scratch archives are on origin. Local scratch removal awaits confirmation. Say “resume the roadmap” to restart WebP qualification.
+Paused 2026-11-29 for vacation. Local `.work/` was deleted on 2026-11-29 after publishing the scratch archives. Say “resume the roadmap” to restart WebP qualification.
 
 The compact candidate at `c344c5e` passed the Linux ARM64 default-thread Fast optimize batch. Finish macOS ARM64 and Linux x86-64 in both thread modes and Linux ARM64 in single-thread mode. Then continue the scored workflow, direct encode, decode and holdout gates below. The parked row-seed trial at `8958413` still needs admitted timing and final narrow tests. [Compact batch evidence](webp-measurements.md#combine-the-content-selected-routes)
 
