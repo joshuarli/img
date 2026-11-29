@@ -147,6 +147,7 @@ pub(crate) fn reconstruct_row_into(
 /// [`forward`] and threaded through every `best_mode` call so mode scoring does
 /// zero per-mode/per-tile heap work — every buffer is cleared and reused.
 struct EntropyScratch {
+    green_only: bool,
     counts: [[u32; 256]; 4],
     touched: [Vec<u8>; 4],
     used_counts: Vec<u32>,
@@ -160,6 +161,7 @@ struct EntropyScratch {
 impl EntropyScratch {
     fn new() -> Self {
         Self {
+            green_only: false,
             counts: [[0u32; 256]; 4],
             touched: core::array::from_fn(|_| Vec::new()),
             used_counts: Vec::new(),
@@ -177,8 +179,10 @@ fn select_tile_modes(
     tiles_per_row: usize,
     tile_data: &mut [u32],
     finalists: usize,
+    green_only: bool,
 ) {
     let select_row = |scratch: &mut EntropyScratch, (ty, modes): (usize, &mut [u32])| {
+        scratch.green_only = green_only;
         for (tx, mode) in modes.iter_mut().enumerate() {
             *mode = pick_mode(argb, width, height, bits, tx, ty, scratch, finalists) << 8;
         }
@@ -232,6 +236,20 @@ fn count_run(
 }
 
 fn accumulate_mode<const MODE: u32>(scratch: &mut EntropyScratch) {
+    if scratch.green_only {
+        let counts = &mut scratch.counts[1];
+        let touched = &mut scratch.touched[1];
+        for &(cur, left, top_left, top, top_right) in &scratch.neighbors {
+            let predicted = predict(MODE, left, top_left, top, top_right);
+            let byte = ((cur >> 8) as u8).wrapping_sub((predicted >> 8) as u8);
+            let count = &mut counts[usize::from(byte)];
+            if *count == 0 {
+                touched.push(byte);
+            }
+            *count += 1;
+        }
+        return;
+    }
     let mut previous = 0;
     let mut len = 0;
     for &(cur, left, top_left, top, top_right) in &scratch.neighbors {
@@ -364,7 +382,8 @@ fn mode_cost(scratch: &mut EntropyScratch, total: u64, accumulate: fn(&mut Entro
     accumulate(scratch);
     // Finalize the Shannon cost per channel, then reset only touched bins.
     let mut cost = 0u64;
-    for c in 0..4 {
+    let channels = if scratch.green_only { 1..2 } else { 0..4 };
+    for c in channels {
         scratch.used_counts.clear();
         let n = scratch.touched[c].len();
         for k in 0..n {
@@ -391,6 +410,13 @@ pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<
 pub(crate) fn forward_shortlist(
     argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
 ) -> (Vec<u32>, Vec<u32>) {
+    forward_channels(argb, width, height, bits, finalists, false)
+}
+
+pub(crate) fn forward_channels(
+    argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
+    green_only: bool,
+) -> (Vec<u32>, Vec<u32>) {
     let tiles_per_row = subsample_size(width, bits) as usize;
     let tiles_per_col = subsample_size(height, bits) as usize;
     let mut tile_data = vec![0u32; tiles_per_row * tiles_per_col];
@@ -404,7 +430,7 @@ pub(crate) fn forward_shortlist(
     // Select every tile's mode first: residual formation below re-reads it from
     // `tile_data` through the same index math the decoder uses. One scratch,
     // reused across every tile, keeps mode scoring allocation-free.
-    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists);
+    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists, green_only);
 
     // Row 0: origin against black (mode 0), then left (mode 1).
     residual[0] = sub_pixels(argb[0], ARGB_BLACK);
@@ -1288,6 +1314,27 @@ mod tests {
                 0xff00_0008, // row 1
             ]
         );
+    }
+
+    #[test]
+    fn green_only_entropy_preserves_modes_and_residuals() {
+        let (width, height) = (67, 41);
+        let mut state = 0x59_76_12_a1u32;
+        let argb: Vec<u32> = (0..width * height)
+            .map(|offset| {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                let green = if offset / width < 12 { offset / width } else { state >> 24 };
+                0xff00_0000 | (green << 8)
+            })
+            .collect();
+        for bits in [4, 5, 6] {
+            for finalists in [2, 5, 14] {
+                assert_eq!(
+                    super::forward_channels(&argb, width, height, bits, finalists, false),
+                    super::forward_channels(&argb, width, height, bits, finalists, true),
+                );
+            }
+        }
     }
 
     #[test]

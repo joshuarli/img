@@ -2197,6 +2197,12 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             let source = source;
             if predictor_bits == 0 {
                 (source.into_owned(), Vec::new())
+            } else if let Ok(value) = std::env::var("WEBP_PHOTO_GREEN_ONLY")
+                && source.iter().all(|&pixel| pixel & 0xffff_00ff == 0xff00_0000)
+            {
+                predictor::forward_channels(
+                    &source, width, height, predictor_bits, value.parse().unwrap(), true,
+                )
             } else if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_FINALISTS") {
                 predictor::forward_shortlist(&source, width, height, predictor_bits, value.parse().unwrap())
             } else {
@@ -2207,7 +2213,7 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
         }
         let (stored, cross_tiles) = if cross_bits == 0 {
-            (predictor_pixels.clone(), Vec::new())
+            (predictor_pixels, Vec::new())
         } else if cross_search == Some("context") {
             let step = std::env::var("WEBP_PHOTO_CONTEXT_STEP").ok()
                 .map_or(1, |value| value.parse().unwrap());
@@ -2222,7 +2228,6 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
         } else {
             cross_color::forward(&predictor_pixels, width, height, cross_bits)
         };
-        drop(predictor_pixels);
         if cross_bits != 0 {
             plans.push(TransformPlan::CrossColor { bits: cross_bits, tile_data: cross_tiles });
         }
@@ -2253,6 +2258,14 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
         } else {
             best_cache_bits(&model)
         };
+        if tokens.is_none() && std::env::var_os("WEBP_PHOTO_PRICE_ONLY").is_some()
+            && let Ok(value) = std::env::var("WEBP_PHOTO_META_BITS")
+            && let Ok(bits) = value.parse::<u32>() && bits != 0
+        {
+            return emit_best_literal_stream(
+                width, height, alpha, &plans, cache_bits, &model, &histogram, bits,
+            );
+        }
         let mut stream = emit_stream(width, height, alpha, &plans, cache_bits, &model, &histogram);
         if let Ok(value) = std::env::var("WEBP_PHOTO_META_BITS") {
             let bits = value.parse().unwrap();
@@ -2756,6 +2769,67 @@ fn best_cache_bits_at(
         }
     }
     (best_bits, best_hist)
+}
+
+fn emit_best_literal_stream(
+    width: u32,
+    height: u32,
+    alpha: bool,
+    transforms: &[TransformPlan],
+    cache_bits: u32,
+    model: &RefModel<'_>,
+    histogram: &Histogram,
+    group_bits: u32,
+) -> Vec<u8> {
+    let prelude = || {
+        let mut writer = BitWriter::new();
+        write_header(&mut writer, width, height, alpha);
+        write_transforms(&mut writer, transforms, width, height);
+        write_color_cache(&mut writer, cache_bits);
+        writer
+    };
+
+    let mut plain = prelude();
+    plain.write_bits(0, 1);
+    let (plain_prefixes, plain_pixel_bits) = write_literal_prefixes(&mut plain, histogram);
+    let plain_bytes = (plain.bit_len() + plain_pixel_bits).div_ceil(8);
+
+    if let Some(plan) = meta::plan_at_bits(
+        model.tokens(), model.pixels, model.width, height, cache_bits, group_bits,
+    ) {
+        let mut grouped = prelude();
+        grouped.write_bits(1, 1);
+        grouped.write_bits(plan.bits - MIN_TRANSFORM_BITS, NUM_TRANSFORM_BITS);
+        let entropy_pixels: Vec<_> = plan.groups.iter().map(|&group| u32::from(group) << 8).collect();
+        emit_subimage(&mut grouped, plan.entropy_xsize, &entropy_pixels);
+        let mut pixel_bits = 0;
+        let mut prefixes = Vec::with_capacity(plan.group_histograms.len());
+        for histogram in &plan.group_histograms {
+            let (group_prefixes, group_pixel_bits) = write_literal_prefixes(&mut grouped, histogram);
+            prefixes.push(group_prefixes);
+            pixel_bits += group_pixel_bits;
+        }
+        let grouped_bytes = (grouped.bit_len() + pixel_bits).div_ceil(8);
+        if grouped_bytes < plain_bytes {
+            emit_tokens_meta(&mut grouped, model.tokens(), model.pixels, cache_bits, model.width, &prefixes, &plan);
+            return grouped.into_bytes();
+        }
+    }
+    emit_tokens(&mut plain, model.tokens(), model.pixels, cache_bits, model.width, &plain_prefixes);
+    plain.into_bytes()
+}
+
+fn write_literal_prefixes(writer: &mut BitWriter, histogram: &Histogram) -> ([Prefix; 5], u64) {
+    let channels = [histogram.green(), histogram.red(), histogram.blue(), histogram.alpha(), histogram.dist()];
+    let prefixes = channels.map(Prefix::from_histogram);
+    let mut bits = 0;
+    for (counts, prefix) in channels.into_iter().zip(&prefixes) {
+        write_huffman_code(writer, &prefix.lengths);
+        bits += counts.iter().zip(&prefix.codes)
+            .map(|(&count, &(_, length))| u64::from(count) * u64::from(length))
+            .sum::<u64>();
+    }
+    (prefixes, bits)
 }
 
 /// Serialize a level-0 VP8L payload: the 5-byte header (carrying the ORIGINAL
