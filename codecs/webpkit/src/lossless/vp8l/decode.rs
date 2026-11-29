@@ -437,6 +437,12 @@ fn read_huffman_codes(
         (vec![Some(0usize)], 1usize, None)
     };
 
+    #[cfg(test)]
+    let dump = allow_recursion && std::env::var_os("WEBPKIT_DUMP").is_some();
+    #[cfg(test)]
+    if dump {
+        println!("map and prelude {} bits", br.bit_position());
+    }
     let cache_codes = if color_cache_bits > 0 {
         1usize << color_cache_bits
     } else {
@@ -448,6 +454,8 @@ fn read_huffman_codes(
     // exact, but store only the referenced groups into their remapped slot.
     let mut groups: Vec<Option<HuffmanGroup>> = (0..num_used).map(|_| None).collect();
     for slot in &mapping {
+        #[cfg(test)]
+        let start = br.bit_position();
         let group = HuffmanGroup {
             green: read_huffman_code(br, green_alphabet).ok_or(Error::InvalidBitstream {
                 codec: Codec::Lossless,
@@ -465,6 +473,10 @@ fn read_huffman_codes(
                 codec: Codec::Lossless,
             })?,
         };
+        #[cfg(test)]
+        if dump {
+            println!("group table {} bits", br.bit_position() - start);
+        }
         if let &Some(new) = slot {
             groups[new] = Some(group);
         }
