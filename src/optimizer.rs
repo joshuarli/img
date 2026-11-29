@@ -365,13 +365,15 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
         && std::thread::available_parallelism().is_ok_and(|n| n.get() > 1)
         && local_delta_entropy_bits(&image.samples(), image.pixels.descriptor().channels()) < 2.2;
     std::thread::scope(|scope| {
-    let mut background_lossless = overlap_lossless.then(|| {
-        scope.spawn(|| {
+    let mut background_lossless = if overlap_lossless {
+        std::thread::Builder::new().spawn_scoped(scope, || {
             let started = Instant::now();
             let result = image.encode_cancellable(Format::Webp, EncodingMode::Lossless, request.effort, cancelled);
             (result, started.elapsed().as_secs_f64() * 1000.0)
-        })
-    });
+        }).ok()
+    } else {
+        None
+    };
     'eval: while evaluations.len() < cap {
         if cancelled.is_cancelled() { return Err(Error::new(ErrorKind::Invalid,"processing cancelled")); }
         let mut repack_attempt = false;

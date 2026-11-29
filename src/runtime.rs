@@ -300,7 +300,16 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     // The fast reference is taken only when it fits without waiting; otherwise
     // the bit-identical compact reference lets the job start sooner.
     let obtainable=budget.free_now().saturating_add(reserved.bytes());
-    let (reservation,scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
+    let (mut reservation,scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
+    if std::env::var_os("IMG_TRIAL_OVERLAP_LOSSLESS").is_some()
+        && args.command == Command::Optimize
+        && args.effort == still::Effort::Fast
+        && matches!(args.fidelity, optimizer::Fidelity::Score(_))
+        && header.format == Format::Webp
+        && inferred == Format::Webp
+    {
+        reservation = reservation.saturating_add(webp_working_reservation(&header, bytes.len()));
+    }
     reserved.grow(reservation.max(bytes.len() as u64)).map_err(admission_failure(reservation))?;
     drop(admission);
     let operation=if args.command==Command::Convert {Operation::Convert(inferred)} else {Operation::Optimize(if args.auto {FormatSelection::Auto} else if args.format.is_some()||args.output.is_some() {FormatSelection::Exact(inferred)} else {FormatSelection::Source})};
