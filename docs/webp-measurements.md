@@ -678,7 +678,8 @@ and median peak RSS ratio was 1.001 (0.999–1.003). dwebp verified
 the 31,944-byte trial files against the same source as the
 31,508-byte baseline files. All 15 admitted native pairs
 across the three fixtures improved wall time. Level 6 preserved
-the existing bytes and exact RGBA on all three fixtures.
+the existing bytes and exact RGBA on all three fixtures. Level 9
+also preserved their existing bytes and exact RGBA.
 
 ### Compress nested lossless grids with short copies
 
@@ -738,7 +739,8 @@ is finer than the existing candidates. Photopea level 9 fell to
 recovered exact RGBA. The chosen stream uses 20 groups and an
 8-bit cache on the 1,800-block grid. Its pixel payload differs
 from cwebp's by 616 bits. The trial did not measure wall or RSS
-for the larger clustering job.
+for the larger clustering job. Replacing the fine-grid shot's
+cache with zero fell back to the 30,728-byte cap-eight winner.
 
 ### Bound the palette eligibility scan
 
@@ -755,6 +757,33 @@ ratio was 1.003 (0.935–1.097). The alpha-logo medians for both
 metrics rounded to 1.000, with each range crossing baseline.
 The smaller palette scratch did not produce a measured
 whole-process improvement on these two inputs.
+
+### Screen a single transform without optimal parsing
+
+At `323e8b8`, bypass the transform sweep. Run the existing literal,
+greedy LZ77, short-copy and meta-Huffman searches once on raw pixels,
+on the sorted palette when eligible, on subtract-green, or on the
+predictor residual at tile bits 4. This is a diagnostic with the
+representation picked per fixture after the rate screen.
+
+On macOS ARM64, run the direct prepared RGBA PAM encoder and
+`cwebp -z 1 -exact -mt` on the same PAMs, writing the WebP inside
+the timed interval. Five alternating pairs per fixture passed the
+load gate. All outputs matched their preflight hashes, and dwebp
+independently reproduced the source PAM.
+
+| Fixture | Representation | Trial / cwebp bytes | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Gradient | Predictor, bits 4 | 12,998 / 13,442 | 1.139 | 1.125–1.147 | 1.660 |
+| Alpha logo | Raw | 24,722 / 24,624 | 7.309 | 7.279–7.348 | 1.564 |
+| Photopea UI | Subtract-green | 34,046 / 35,856 | 6.416 | 6.277–6.715 | 1.675 |
+
+The alpha logo retained the same size as the full search.
+This establishes a cheaper search with competitive sizes on the
+gradient and Photopea. It still needs an automatic representation
+choice, reductions in the single-family costs, and broader parity
+qualification. The PAM measurements exclude PNG decoding and do
+not share the earlier CLI timing boundary.
 
 ### Bitmask indexing for optimal-parse costs
 
