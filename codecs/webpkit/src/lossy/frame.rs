@@ -222,7 +222,7 @@ pub(crate) fn encode_frame_tuned(
     effort: Effort,
     tuning: FrameTuning,
 ) -> Vec<u8> {
-    encode_frame_impl(rgba, width, height, base_q, effort, tuning).0
+    encode_frame_passes::<false>(rgba, width, height, base_q, effort, tuning).0
 }
 
 /// The frame's per-macroblock skip-coding decision (libwebp `CalcSkipProba`):
@@ -267,8 +267,22 @@ struct MbPlan {
     segment: u8,
 }
 
-/// The encode core, additionally returning the reconstructed [`Planes`] so tests
-/// can assert self-consistency against the decoder's reconstruction.
+#[cfg(test)]
+fn encode_frame_impl(
+    rgba: &[u8],
+    width: usize,
+    height: usize,
+    base_q: i32,
+    effort: Effort,
+    tuning: FrameTuning,
+) -> (Vec<u8>, Planes) {
+    let (payload, planes) =
+        encode_frame_passes::<true>(rgba, width, height, base_q, effort, tuning);
+    (payload, planes.expect("requested reconstruction"))
+}
+
+/// Encode the payload, optionally retaining reconstructed [`Planes`] for
+/// decoder parity tests.
 ///
 /// Drives up to `tuning.passes` entropy-refinement passes (libwebp's `StatLoop`).
 /// The first pass plans the frame against the default coefficient probabilities and
@@ -278,14 +292,14 @@ struct MbPlan {
 /// `Fast` has no proba stage and runs exactly one pass, so `passes` is inert there
 /// (and the whole tier stays byte-identical). The smallest payload across the passes
 /// is returned, so a multi-pass encode is never larger than the single-pass floor.
-fn encode_frame_impl(
+fn encode_frame_passes<const RECONSTRUCT: bool>(
     rgba: &[u8],
     width: usize,
     height: usize,
     base_q: i32,
     effort: Effort,
     tuning: FrameTuning,
-) -> (Vec<u8>, Planes) {
+) -> (Vec<u8>, Option<Planes>) {
     // Only the proba-optimizing tiers refine; Fast has no table to iterate.
     let passes = if effort.optimize_probas() {
         usize::from(tuning.passes.max(1))
@@ -295,13 +309,13 @@ fn encode_frame_impl(
     // Pass 1 plans against the defaults (the byte-identical floor). Its optimized
     // table (`next`) becomes the cost model the next pass's trellis charges against.
     let (mut best_payload, mut best_planes, mut next) =
-        encode_one_pass(rgba, width, height, base_q, effort, tuning, &COEFFS_PROBA_0);
+        encode_one_pass::<RECONSTRUCT>(rgba, width, height, base_q, effort, tuning, &COEFFS_PROBA_0);
     for _ in 1..passes {
         // No optimized table (a Fast tier that never runs multi-pass) → nothing to
         // refine against; stop.
         let Some(cost) = next else { break };
         let (payload, planes, n) =
-            encode_one_pass(rgba, width, height, base_q, effort, tuning, &cost);
+            encode_one_pass::<RECONSTRUCT>(rgba, width, height, base_q, effort, tuning, &cost);
         // Keep the smallest payload (ties resolve to the earlier pass), so pass 1 is
         // the floor a refinement can only match or beat.
         if payload.len() < best_payload.len() {
@@ -313,10 +327,10 @@ fn encode_frame_impl(
     (best_payload, best_planes)
 }
 
-/// One encode pass: plan, choose the filter, emit the partitions against `cost` (the
-/// trellis cost model), and deblock. Returns the raw `VP8 ` payload, the reconstructed
-/// (filtered) [`Planes`], and — for a proba-optimizing tier — the optimized
-/// coefficient-probability table the next pass should plan against.
+/// One encode pass: plan, choose the filter, and emit the partitions against
+/// `cost` (the trellis cost model). Return the VP8 payload, any requested filtered
+/// reconstruction, and the optimized coefficient-probability table when the
+/// effort tier computes one.
 ///
 /// Pass 1 ([`plan_frame`]) predicts (searching intra modes when
 /// `effort.search_modes`, else fixing `DC_PRED`), transforms, quantizes and
@@ -337,7 +351,7 @@ fn encode_frame_impl(
 /// `effort.apply_filter` is set, the reconstructed [`Planes`] are deblocked in place
 /// by the frame-final in-loop filter before they are returned — with the exact
 /// per-macroblock strengths the decoder re-derives from the emitted filter header.
-fn encode_one_pass(
+fn encode_one_pass<const RECONSTRUCT: bool>(
     rgba: &[u8],
     width: usize,
     height: usize,
@@ -345,7 +359,7 @@ fn encode_one_pass(
     effort: Effort,
     tuning: FrameTuning,
     cost: &CoeffProbas,
-) -> (Vec<u8>, Planes, Option<CoeffProbas>) {
+) -> (Vec<u8>, Option<Planes>, Option<CoeffProbas>) {
     let gates = SearchGates {
         search_modes: effort.search_modes(),
         uses_i4x4: effort.uses_i4x4(),
@@ -354,7 +368,7 @@ fn encode_one_pass(
     };
     let FramePlan {
         plans: mb_plans,
-        mut planes,
+        planes,
         mb_w,
         mb_h,
         mut seg_params,
@@ -370,6 +384,7 @@ fn encode_one_pass(
         tuning,
         cost,
     );
+    let mut reconstruction = RECONSTRUCT.then_some(planes);
     let skip = resolve_skip(&mb_plans, mb_w * mb_h, effort.consider_skip());
     // The in-loop filter is a frame-final post-process: it never feeds prediction,
     // quantization or token emission, so the token stream (and its byte size) is
@@ -422,15 +437,17 @@ fn encode_one_pass(
     // Deblock the reconstruction with the exact per-macroblock strengths the
     // decoder re-derives from the emitted header, so decode-of-output stays
     // byte-identical to these returned planes (a no-op when the filter is off).
-    apply_loop_filter(
-        &mut planes,
-        &mb_plans,
-        mb_w,
-        mb_h,
-        &filter,
-        skip.use_skip,
-        seg_params,
-    );
+    if let Some(planes) = &mut reconstruction {
+        apply_loop_filter(
+            planes,
+            &mb_plans,
+            mb_w,
+            mb_h,
+            &filter,
+            skip.use_skip,
+            seg_params,
+        );
+    }
 
     let fps = u32::try_from(part0_bytes.len()).unwrap_or(0);
     let header = frame_header_bytes(
@@ -443,7 +460,7 @@ fn encode_one_pass(
     payload.extend_from_slice(&header);
     payload.extend_from_slice(&part0_bytes);
     payload.extend_from_slice(&token_bytes);
-    (payload, planes, next)
+    (payload, reconstruction, next)
 }
 
 /// Decide whether the frame codes per-macroblock skip and, if so, the skip
@@ -3163,6 +3180,7 @@ mod tests {
         tuning: FrameTuning,
     ) {
         let (payload, enc) = encode_frame_impl(rgba, w, h, base_q, effort, tuning);
+        assert_eq!(payload, super::encode_frame_tuned(rgba, w, h, base_q, effort, tuning));
         let (dec, dw, dh) = decode::reconstruct_to_planes(&payload).unwrap();
         let ctx = format!(
             "q{base_q} {effort:?} sns{} seg{} f{} sharp{}",

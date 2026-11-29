@@ -1245,11 +1245,51 @@ RSS ratios of 0.895, 0.596 and 0.946, respectively. Photopea's
 wall range was 1.142–1.584. Two attempted pairs failed the
 host-load gate.
 
+On Linux ARM64 under OrbStack, repeat the direct PAM test on
+CPUs 0–3 with BusyBox time. Five pairs per fixture and thread
+mode produced byte-identical trial files to macOS. All three
+met the direct wall, RSS and byte targets in both modes.
+Default-thread wall and peak RSS ratios were 0.245/0.960
+for the gradient, 0.345/0.671 for the alpha logo and
+0.741/0.922 for Photopea. With one thread they were
+0.415/0.963, 0.365/0.671 and 0.822/0.915 respectively.
+
+For the macOS Photopea PNG run, enable img's verbose and
+JSON diagnostics and cwebp's `-v`. Across five admitted
+pairs the output hashes matched the normal CLI capture.
+Img's median process wall was 42.3 ms, with 10.2 ms timed
+around its encode call and 25.2 ms in the admitted job
+outside that call. Cwebp's median process wall was 37.7 ms
+and its reported input read and encode medians were 19
+and 14 ms. The tools time different internal boundaries.
+
 On native x86-64, repeat the six-order direct PAM capture
 on CPUs 0–3. All three files remained identical to the
 selector's output. Photopea's default-thread median wall
 and peak RSS ratios against cwebp were 0.952 and 0.897.
 The wall range of 0.905–1.046 still crosses 1.00.
+
+In a second native capture, compare the same concurrent-stream
+build with a clustering variant. Heapify the initial pairs in
+one pass and skip reinserting unchanged deltas or nonnegative
+deltas once the group count is within the limit. The nine
+focused clustering tests passed, including the comparison
+with the reference planner. All three files stayed identical.
+Photopea's wall ratio against concurrent streams was 1.009
+(0.946–1.051). Against cwebp, the concurrent-stream build ran
+at 0.931 (0.897–0.992) and the heap variant ran at 0.935
+(0.907–0.958). Keep the existing heap.
+
+With one thread for both tools, the concurrent-stream build's
+native median wall ratios against cwebp were 1.016, 0.568 and
+1.076 for the gradient, alpha logo and Photopea. The gradient
+range was 0.999–1.040 and Photopea's was 1.047–1.112. A
+separate trial used the high bit of each byte to isolate
+borrows during packed residual subtraction. All files stayed
+identical. Six native single-thread pairs lowered gradient
+wall to 0.971× (0.949–0.976) of the concurrent-stream build.
+It ran at 0.991× (0.963–1.001) cwebp wall. Photopea's
+trial-to-baseline range crossed 1.00.
 
 ### Reuse histogram entropy totals across group comparisons
 
@@ -1380,6 +1420,33 @@ On an Apple M1 Max, five admitted paired rounds of the Fast lossless WebP workfl
 To reproduce, build the dist binaries from `48dc91f` and from that revision with `residual_magnitude` in `codecs/webpkit/src/lossless/transform/cross_color.rs` evaluating `u32::from(i8::from_ne_bytes([byte]).unsigned_abs())` for its input byte. Run `benchmarks/codecs/workflow.py` in Fast lossless WebP mode on `coffee.png`, `large.png`, `grass.png`, `camera.png`, `chelsea.png`, `mm-logo-alpha.png` and `photopea-ui.png` under `benchmarks/corpus` with both binaries, five kept rounds and one Rayon thread.
 
 ## Current direct lossy size sweep
+
+### Skip final reconstruction in payload-only encodes
+
+Encode the VP8 payload from the planned macroblocks and drop
+the working YUV planes before partition emission. The
+reconstruction checks retain the planes and apply the filter
+described in the encoded frame. The 56 focused frame tests
+passed, including production payload equality with the
+reconstructed path and the decoder reconstruction checks.
+
+On macOS ARM64, compare the normal CLI Balanced quality 90
+path at default threads. Five alternating pairs per fixture
+produced identical WebP files and identical independent
+dwebp outputs. The ratios compare the payload-only build
+with its original CLI build.
+
+| Fixture | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | ---: | ---: | ---: |
+| Coffee | 0.944 | 0.925–1.074 | 1.004 |
+| Gradient | 0.908 | 0.889–0.922 | 1.000 |
+| Alpha logo | 0.990 | 0.962–0.999 | 1.011 |
+| Photopea UI | 0.965 | 0.922–1.044 | 1.002 |
+
+The gradient's wall time fell by 9.2%. The peak RSS changes
+were small in this capture.
+
+### Matched-score quality sweep
 
 On the seven campaign inputs, img Balanced and cwebp 1.6.0 at methods 4 and 6 each produced a verified score at every quality from 0 through 100 in steps of five. All 441 outputs were byte-identical between the single-thread and default-thread configurations. Eleven of 21 input and target-score pairs had adjacent qualities that bracketed the score in all three tools. Across those pairs, the interpolated img byte ratios ranged from 0.962× to 1.295× against method 4 and from 0.993× to 1.295× against method 6. On `large.png` at score 80, the interpolated estimates were 21,068 bytes for img and 16,274 for both methods. This sweep established size and score. Wall and RSS require the paired replay of the bracketing encodes.
 
