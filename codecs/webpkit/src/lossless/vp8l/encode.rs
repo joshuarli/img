@@ -2321,9 +2321,9 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                     && let Ok(margin) = margin.parse::<i64>()
                     && plan.group_histograms.len() <= 48
                 {
-                    while merge_group_by_encoded_cost(&mut plan, margin) {
-                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
-                    }
+                    emit_exact_merges(&mut plan, margin, |plan| {
+                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, plan));
+                    });
                 }
                 if let Ok(iterations) = std::env::var("WEBP_GROUPED_REPARSE")
                     && let Ok(iterations) = iterations.parse::<u8>()
@@ -2366,9 +2366,9 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                         }
                         let merge_bits = std::env::var("WEBP_REPARSE_MERGE_BITS").ok()
                             .and_then(|value| value.parse::<i64>().ok()).unwrap_or(256);
-                        while merge_group_by_encoded_cost(&mut next, merge_bits) {
-                            keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
-                        }
+                        emit_exact_merges(&mut next, merge_bits, |plan| {
+                            keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, plan));
+                        });
                         plan = next;
                     }
                 }
@@ -3351,8 +3351,13 @@ fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
         }
     }
     let Some((_, left, right)) = best else { return false };
-    let removed = histograms.remove(right);
-    histograms[left].add_assign(&removed);
+    merge_groups(plan, left, right);
+    true
+}
+
+fn merge_groups(plan: &mut MetaPlan, left: usize, right: usize) {
+    let removed = plan.group_histograms.remove(right);
+    plan.group_histograms[left].add_assign(&removed);
     for id in &mut plan.groups {
         if usize::from(*id) == right {
             *id = left as u16;
@@ -3360,7 +3365,58 @@ fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
             *id -= 1;
         }
     }
-    true
+}
+
+fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&MetaPlan)) {
+    if std::env::var_os("WEBP_REUSE_EXACT_GROUP_COSTS").is_none() {
+        while merge_group_by_encoded_cost(plan, margin) {
+            emit(plan);
+        }
+        return;
+    }
+    let count = plan.group_histograms.len();
+    if count <= 2 {
+        return;
+    }
+    let mut sizes: Vec<_> = plan.group_histograms.iter().map(group_code_bits).collect();
+    let mut deltas = vec![vec![0i64; count]; count];
+    let delta = |plan: &MetaPlan, sizes: &[u64], left: usize, right: usize| {
+        let mut combined = plan.group_histograms[left].clone();
+        combined.add_assign(&plan.group_histograms[right]);
+        group_code_bits(&combined) as i64 - (sizes[left] + sizes[right]) as i64
+    };
+    for (left, row) in deltas.iter_mut().enumerate() {
+        for (right, value) in row.iter_mut().enumerate().skip(left + 1) {
+            *value = delta(plan, &sizes, left, right);
+        }
+    }
+    while deltas.len() > 2 {
+        let mut best = None;
+        for (left, row) in deltas.iter().enumerate() {
+            for (right, &cost) in row.iter().enumerate().skip(left + 1) {
+                if cost < margin && best.is_none_or(|(score, _, _)| cost < score) {
+                    best = Some((cost, left, right));
+                }
+            }
+        }
+        let Some((_, left, right)) = best else { break };
+        merge_groups(plan, left, right);
+        emit(plan);
+        deltas.remove(right);
+        sizes.remove(right);
+        sizes[left] = group_code_bits(&plan.group_histograms[left]);
+        for row in &mut deltas {
+            row.remove(right);
+        }
+        for other in 0..deltas.len() {
+            if other == left {
+                continue;
+            }
+            let low = left.min(other);
+            let high = left.max(other);
+            deltas[low][high] = delta(plan, &sizes, low, high);
+        }
+    }
 }
 
 /// Emit one Huffman group per cluster (all five channel codes, in group-id order,
