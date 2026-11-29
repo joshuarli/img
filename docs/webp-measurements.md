@@ -635,8 +635,12 @@ output was 4,358 bytes. Both recovered the source RGBA.
 
 The native alpha logo kept the baseline's 24,722-byte output
 and exact RGBA. Five admitted pairs gave a median wall ratio of
-0.842 (0.780–0.933) and a median peak RSS ratio of 1.000. The
-Linux Photopea timing check remains open.
+0.842 (0.780–0.933) and a median peak RSS ratio of 1.000. Photopea
+grew from 31,508 to 31,944 bytes and stayed within its cwebp size
+bound. Its five admitted pairs gave a median wall ratio of 0.781
+(0.704–0.842) and a median peak RSS ratio of 1.000. dwebp recovered
+the source RGBA from both builds. All 15 native pairs reduced wall
+time. The gradient's peak RSS and the deeper timing checks remain open.
 
 ### Compress nested lossless grids with short copies
 
