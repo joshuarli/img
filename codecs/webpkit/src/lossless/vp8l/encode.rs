@@ -233,7 +233,10 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
     if copied * 10 < pixels.len() * 9 {
         return None;
     }
-    let encode = |parses: &[Vec<Token>; 4], summaries: &[AlphaCopyCache; 4], pixels: &[u32], working_width, plans: &[TransformPlan]| {
+    let mask = std::env::var("WEBP_ALPHA_PARSER_MASK").ok()
+        .and_then(|value| value.parse::<u8>().ok())
+        .unwrap_or(15);
+    let encode = |parses: &[Vec<Token>], summaries: &[AlphaCopyCache], pixels: &[u32], working_width, plans: &[TransformPlan]| {
         let one = |tokens: &[Token], summary: &AlphaCopyCache| {
             let model = RefModel::for_alpha(tokens, pixels, working_width, summary);
             let (cache_bits, histogram) = best_cache_bits(&model);
@@ -249,8 +252,8 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
         }
         best
     };
-    let mut parses = alpha_copy_parses(run_tokens, pixels, width);
-    let summaries = core::array::from_fn(|index| AlphaCopyCache::new(&parses[index], pixels, width));
+    let mut parses = select_alpha_parses(run_tokens, pixels, width, mask);
+    let summaries: Vec<_> = parses.iter().map(|tokens| AlphaCopyCache::new(tokens, pixels, width)).collect();
     let mut best = encode(&parses, &summaries, pixels, width, &[]);
     {
         let palette = palette::forward_alpha(pixels, width);
@@ -264,18 +267,13 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
             encode(&parses, &summaries, &palette.bundled, working_width, &[plan])
         } else {
             let bundled = &palette.bundled;
-            let palette_parses = alpha_copy_parses(parse_rle(bundled, working_width), bundled, working_width);
-            let palette_summaries = core::array::from_fn(|index| {
-                AlphaCopyCache::new(&palette_parses[index], bundled, working_width)
-            });
+            let palette_parses = select_alpha_parses(parse_rle(bundled, working_width), bundled, working_width, mask);
+            let palette_summaries: Vec<_> = palette_parses.iter()
+                .map(|tokens| AlphaCopyCache::new(tokens, bundled, working_width)).collect();
             encode(&palette_parses, &palette_summaries, bundled, working_width, &[plan])
         };
         keep_smaller(&mut best, candidate);
     }
-    let mut transformed = pixels.to_vec();
-    subtract_green::forward(&mut transformed);
-    replace_alpha_literals(&mut parses, &transformed);
-    keep_smaller(&mut best, encode(&parses, &summaries, &transformed, width, &[TransformPlan::SubtractGreen]));
     Some(best)
 }
 
@@ -284,7 +282,20 @@ fn alpha_copy_parses(run_tokens: Vec<Token>, pixels: &[u32], width: u32) -> [Vec
     [run_tokens, adjacent, extended, lazy]
 }
 
-fn replace_alpha_literals(parses: &mut [Vec<Token>; 4], pixels: &[u32]) {
+fn select_alpha_parses(run_tokens: Vec<Token>, pixels: &[u32], width: u32, mask: u8) -> Vec<Vec<Token>> {
+    let mut parses = Vec::with_capacity(4);
+    if mask & 1 != 0 {
+        parses.push(run_tokens);
+    }
+    for (index, mode) in [2, 3, 5].into_iter().enumerate() {
+        if mask & (2 << index) != 0 {
+            parses.push(super::backref::parse_near(pixels, width, mode));
+        }
+    }
+    parses
+}
+
+fn replace_alpha_literals(parses: &mut [Vec<Token>], pixels: &[u32]) {
     for tokens in parses {
         let mut pos = 0;
         for token in tokens {
