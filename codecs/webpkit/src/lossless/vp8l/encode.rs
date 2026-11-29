@@ -2181,6 +2181,9 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if photo_trial_enabled(width, height, argb) {
+        return encode_photo_trial_at(level, width, height, argb);
+    }
     if level == 1 && let Ok(setting) = std::env::var("WEBP_PHOTO_COMPOSITION") {
         let mut fields = setting.split('-');
         let predictor_bits = fields.next().unwrap().parse::<u32>().unwrap();
@@ -2261,6 +2264,82 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             best
         }
     }
+}
+
+fn photo_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
+    if std::env::var_os("WEBP_EXPERIMENTAL_PHOTO_ROUTE").is_none()
+        || argb.len() < DEEP_CHAIN_MIN_PIXELS || width < 2 || height < 2
+    {
+        return false;
+    }
+    let (w, h) = (width as usize, height as usize);
+    let (tw, th) = (96.min(w - 1), 16.min(h - 1));
+    let mut repeated = 0;
+    let mut varying = 0;
+    let mut steep = 0;
+    for by in 0..3 {
+        let y0 = 1 + by * (h - th - 1) / 2;
+        for bx in 0..3 {
+            let x0 = 1 + bx * (w - tw - 1) / 2;
+            for y in y0..y0 + th {
+                for x in x0..x0 + tw {
+                    let i = y * w + x;
+                    let pixel = argb[i];
+                    if pixel >> 24 != 255 {
+                        return false;
+                    }
+                    repeated += usize::from(pixel == argb[i - 1] || pixel == argb[i - w]);
+                    let green = (pixel >> 8) as u8;
+                    let left = (argb[i - 1] >> 8) as u8;
+                    let delta = green.abs_diff(left);
+                    varying += usize::from(delta > 1);
+                    steep += usize::from(delta >= 16);
+                }
+            }
+        }
+    }
+    let sampled = 9 * tw * th;
+    repeated * 2 < sampled && varying * 4 >= sampled && steep * 4 < sampled
+        && argb.iter().all(|pixel| pixel >> 24 == 255)
+}
+
+fn encode_photo_trial_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    let mut stream = encode_photo_trial(width, height, argb);
+    if level > 1 {
+        let breadth = schedule_for(level, u64::from(width) * u64::from(height));
+        keep_smaller(&mut stream, encode_best_breadth(level, breadth, width, height, argb));
+    }
+    stream
+}
+
+fn encode_photo_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    const PREDICTOR_BITS: u32 = 4;
+    const CROSS_COLOR_BITS: u32 = 5;
+    const PREDICTOR_MASK: u16 = (1 << 1) | (1 << 11) | (1 << 12);
+    let mut subtract_green_pixels = argb.to_vec();
+    subtract_green::forward(&mut subtract_green_pixels);
+    let (residuals, predictor_tiles) = predictor::forward_with_modes(
+        &subtract_green_pixels, width, height, PREDICTOR_BITS, 14, PREDICTOR_MASK,
+    );
+    drop(subtract_green_pixels);
+    let (stored, cross_color_tiles) = cross_color::forward_photo_search(
+        &residuals, width, height, CROSS_COLOR_BITS, 64,
+    );
+    drop(residuals);
+    let plans = [
+        TransformPlan::SubtractGreen,
+        TransformPlan::Predictor { bits: PREDICTOR_BITS, tile_data: predictor_tiles },
+        TransformPlan::CrossColor { bits: CROSS_COLOR_BITS, tile_data: cross_color_tiles },
+    ];
+    let sample: Vec<_> = stored.chunks(8192)
+        .flat_map(|chunk| chunk[..chunk.len().min(2048)].iter().copied())
+        .collect();
+    let (cache_bits, _) = best_cache_bits(&RefModel::literals(&sample, width));
+    let model = RefModel::literals(&stored, width);
+    let histogram = model.histogram(cache_bits);
+    let mut stream = emit_stream(width, height, false, &plans, cache_bits, &model, &histogram);
+    meta_shot(&mut stream, width, height, false, &plans, cache_bits, &model, false, &stored, width, height);
+    stream
 }
 
 #[derive(Clone, Copy)]
