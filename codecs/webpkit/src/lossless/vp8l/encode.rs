@@ -2193,7 +2193,11 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             subtract_green::forward(source.to_mut());
             plans.push(TransformPlan::SubtractGreen);
         }
-        let (predictor_pixels, predictor_tiles) = predictor::forward(&source, width, height, predictor_bits);
+        let (predictor_pixels, predictor_tiles) = if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_FINALISTS") {
+            predictor::forward_shortlist(&source, width, height, predictor_bits, value.parse().unwrap())
+        } else {
+            predictor::forward(&source, width, height, predictor_bits)
+        };
         drop(source);
         plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
         let (stored, cross_tiles) = if quick {
@@ -2220,6 +2224,13 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
         };
         let (cache_bits, histogram) = if let Ok(bits) = std::env::var("WEBP_PHOTO_CACHE") {
             let bits = bits.parse::<u32>().unwrap();
+            (bits, model.histogram(bits))
+        } else if let Ok(value) = std::env::var("WEBP_PHOTO_CACHE_SAMPLE") {
+            let stride = value.parse::<usize>().unwrap();
+            let sample: Vec<_> = stored.chunks(stride)
+                .flat_map(|chunk| chunk[..chunk.len().min(2048)].iter().copied())
+                .collect();
+            let (bits, _) = best_cache_bits(&RefModel::literals(&sample, width));
             (bits, model.histogram(bits))
         } else {
             best_cache_bits(&model)

@@ -154,6 +154,7 @@ struct EntropyScratch {
     /// `(value, left, top_left, top, top_right)`. Gathered once per tile so all
     /// 14 modes reuse the same neighbor loads instead of re-reading `argb`.
     neighbors: Vec<(u32, u32, u32, u32, u32)>,
+    sample_neighbors: Vec<(u32, u32, u32, u32, u32)>,
 }
 
 impl EntropyScratch {
@@ -163,6 +164,7 @@ impl EntropyScratch {
             touched: core::array::from_fn(|_| Vec::new()),
             used_counts: Vec::new(),
             neighbors: Vec::new(),
+            sample_neighbors: Vec::new(),
         }
     }
 }
@@ -174,10 +176,11 @@ fn select_tile_modes(
     bits: u32,
     tiles_per_row: usize,
     tile_data: &mut [u32],
+    finalists: usize,
 ) {
     let select_row = |scratch: &mut EntropyScratch, (ty, modes): (usize, &mut [u32])| {
         for (tx, mode) in modes.iter_mut().enumerate() {
-            *mode = best_mode(argb, width, height, bits, tx, ty, scratch) << 8;
+            *mode = pick_mode(argb, width, height, bits, tx, ty, scratch, finalists) << 8;
         }
     };
     #[cfg(feature = "rayon")]
@@ -270,6 +273,7 @@ fn accumulate_mode<const MODE: u32>(scratch: &mut EntropyScratch) {
 /// only touches, then resets, the histogram bins it actually hit. The four
 /// neighbors are the same for every mode at a given pixel, so they are gathered
 /// once into `scratch.neighbors` and reused across all 14 modes.
+#[cfg(test)]
 fn best_mode(
     argb: &[u32],
     width: usize,
@@ -278,6 +282,19 @@ fn best_mode(
     tx: usize,
     ty: usize,
     scratch: &mut EntropyScratch,
+) -> u32 {
+    pick_mode(argb, width, height, bits, tx, ty, scratch, ACCUMULATE_MODES.len())
+}
+
+fn pick_mode(
+    argb: &[u32],
+    width: usize,
+    height: usize,
+    bits: u32,
+    tx: usize,
+    ty: usize,
+    scratch: &mut EntropyScratch,
+    finalists: usize,
 ) -> u32 {
     let tile = 1usize << bits;
     let x0 = (tx << bits).max(1);
@@ -303,31 +320,34 @@ fn best_mode(
             ));
         }
     }
+    let mut keep = [true; ACCUMULATE_MODES.len()];
+    if finalists < keep.len() {
+        scratch.sample_neighbors.clear();
+        let tile_width = x1.saturating_sub(x0);
+        if tile_width != 0 {
+            for row in scratch.neighbors.chunks(tile_width).step_by(2) {
+                scratch.sample_neighbors.extend(row.iter().step_by(2).copied());
+            }
+        }
+        core::mem::swap(&mut scratch.neighbors, &mut scratch.sample_neighbors);
+        let sample_count = scratch.neighbors.len() as u64;
+        let mut rank = core::array::from_fn::<_, {ACCUMULATE_MODES.len()}, _>(|mode| {
+            (mode_cost(scratch, sample_count, ACCUMULATE_MODES[mode]), mode)
+        });
+        core::mem::swap(&mut scratch.neighbors, &mut scratch.sample_neighbors);
+        rank.sort_unstable();
+        keep.fill(false);
+        for &(_, mode) in &rank[..finalists] {
+            keep[mode] = true;
+        }
+    }
     let mut best = 0u32;
     let mut best_cost = u64::MAX;
     for (mode, accumulate) in ACCUMULATE_MODES.into_iter().enumerate() {
-        work!(PredictorModeEval);
-        // Accumulate the per-channel residual-byte histogram over the interior,
-        // recording each first-touched bin so the reset stays O(used).
-        accumulate(scratch);
-        // Finalize the Shannon cost per channel, then reset only touched bins.
-        let mut cost = 0u64;
-        for c in 0..4 {
-            scratch.used_counts.clear();
-            let n = scratch.touched[c].len();
-            for k in 0..n {
-                let byte = scratch.touched[c][k];
-                scratch
-                    .used_counts
-                    .push(scratch.counts[c][usize::from(byte)]);
-            }
-            cost += shannon_bits(total, &scratch.used_counts);
-            for k in 0..n {
-                let byte = scratch.touched[c][k];
-                scratch.counts[c][usize::from(byte)] = 0;
-            }
-            scratch.touched[c].clear();
+        if !keep[mode] {
+            continue;
         }
+        let cost = mode_cost(scratch, total, accumulate);
         if cost == 0 {
             return mode as u32;
         }
@@ -339,8 +359,38 @@ fn best_mode(
     best
 }
 
+fn mode_cost(scratch: &mut EntropyScratch, total: u64, accumulate: fn(&mut EntropyScratch)) -> u64 {
+    work!(PredictorModeEval);
+    accumulate(scratch);
+    // Finalize the Shannon cost per channel, then reset only touched bins.
+    let mut cost = 0u64;
+    for c in 0..4 {
+        scratch.used_counts.clear();
+        let n = scratch.touched[c].len();
+        for k in 0..n {
+            let byte = scratch.touched[c][k];
+            scratch
+                .used_counts
+                .push(scratch.counts[c][usize::from(byte)]);
+        }
+        cost += shannon_bits(total, &scratch.used_counts);
+        for k in 0..n {
+            let byte = scratch.touched[c][k];
+            scratch.counts[c][usize::from(byte)] = 0;
+        }
+        scratch.touched[c].clear();
+    }
+    cost
+}
+
 #[must_use]
 pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<u32>, Vec<u32>) {
+    forward_shortlist(argb, width, height, bits, ACCUMULATE_MODES.len())
+}
+
+pub(crate) fn forward_shortlist(
+    argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
+) -> (Vec<u32>, Vec<u32>) {
     let tiles_per_row = subsample_size(width, bits) as usize;
     let tiles_per_col = subsample_size(height, bits) as usize;
     let mut tile_data = vec![0u32; tiles_per_row * tiles_per_col];
@@ -354,7 +404,7 @@ pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<
     // Select every tile's mode first: residual formation below re-reads it from
     // `tile_data` through the same index math the decoder uses. One scratch,
     // reused across every tile, keeps mode scoring allocation-free.
-    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data);
+    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists);
 
     // Row 0: origin against black (mode 0), then left (mode 1).
     residual[0] = sub_pixels(argb[0], ARGB_BLACK);
