@@ -21,6 +21,8 @@
 //! the orchestration seam that ties them together — the layering the umbrella
 //! crate mirrors on decode (core-shell un-filter + `crate::lossless::decode_alpha`).
 
+use alloc::borrow::Cow;
+
 use crate::alpha::{self, AlphaCompression, AlphaFilter};
 use crate::lossy::tuning::{AlphaFilterMode, AlphaMethod};
 
@@ -78,11 +80,16 @@ pub(crate) fn compress_alpha(
     tuning: AlphaTuning,
 ) -> Vec<u8> {
     let (w, h) = (width as usize, height as usize);
-    let mut plane = plane.to_vec();
-    quantize_levels(&mut plane, levels_for_quality(tuning.quality));
+    let mut plane = Cow::Borrowed(plane);
+    if tuning.quality < 100 {
+        quantize_levels(plane.to_mut(), levels_for_quality(tuning.quality));
+    }
     let mut best: Option<Vec<u8>> = None;
     for filter in filter_candidates(tuning.filter, &plane, w, h) {
-        let filtered = alpha::filter_plane(filter, &plane, w, h);
+        let filtered = match filter {
+            AlphaFilter::None => Cow::Borrowed(plane.as_ref()),
+            filter => Cow::Owned(alpha::filter_plane(filter, &plane, w, h)),
+        };
         if matches!(tuning.method, AlphaMethod::Compressed) {
             // method 1: the filtered plane as a headerless (green-lane) VP8L stream.
             let lossless = crate::lossless::encode_alpha(&filtered, width, height);
@@ -92,10 +99,9 @@ pub(crate) fn compress_alpha(
             );
         }
         // method 0: the filtered plane stored raw.
-        consider(
-            &mut best,
-            assemble(AlphaCompression::None, filter, &filtered),
-        );
+        if best.as_ref().is_none_or(|candidate| filtered.len() < candidate.len() - 1) {
+            best = Some(assemble(AlphaCompression::None, filter, &filtered));
+        }
     }
     // width*height >= 1 guarantees at least one candidate (`None`/raw always fits).
     best.unwrap_or_else(|| assemble(AlphaCompression::None, AlphaFilter::None, &plane))
@@ -122,7 +128,13 @@ fn estimate_filter(plane: &[u8], w: usize, h: usize) -> AlphaFilter {
     let mut best_cost = u64::MAX;
     for &filter in &FILTERS {
         let filtered = alpha::filter_plane(filter, plane, w, h);
-        let cost: u64 = filtered.iter().map(|&d| u64::from(d.min(255 - d))).sum();
+        let cost = if plane.len() >= 1 << 20 {
+            crate::lossless::estimate_alpha_short_copies(
+                &filtered, u32::try_from(w).expect("alpha width comes from WebP dimensions"),
+            )
+        } else {
+            filtered.iter().map(|&d| u64::from(d.min(255 - d))).sum()
+        };
         if cost < best_cost {
             best_cost = cost;
             best = filter;

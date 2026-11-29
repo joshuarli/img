@@ -136,6 +136,79 @@ pub(crate) fn parse_rle(pixels: &[u32], width: u32) -> Vec<Token> {
     tokens
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum RowMatch {
+    Lookahead,
+    Extended,
+}
+
+pub(crate) fn parse_near(pixels: &[u32], width: u32, search: RowMatch) -> Vec<Token> {
+    let width = width as usize;
+    let distances = [1, width];
+    let at = |i: usize| {
+        let cap = (pixels.len() - i).min(MAX_COPY_LENGTH as usize);
+        let mut best = (0, 1);
+        let mut starts = 0u8;
+        for (index, d) in distances.into_iter().enumerate() {
+            if best.0 == cap {
+                break;
+            }
+            if (1..=i.min(WINDOW_SIZE as usize)).contains(&d) && pixels[i - d] == pixels[i] {
+                starts |= 1 << index;
+                if pixels[i - d + best.0] == pixels[i + best.0] {
+                    let len = match_length(pixels, i - d, i, cap);
+                    if len > best.0 {
+                        best = (len, d);
+                    }
+                }
+            }
+        }
+        if matches!(search, RowMatch::Extended) {
+            for d in [2 * width, 3 * width] {
+                if best.0 == cap {
+                    break;
+                }
+                if (1..=i.min(WINDOW_SIZE as usize)).contains(&d)
+                    && pixels[i - d + best.0] == pixels[i + best.0]
+                {
+                    let len = match_length(pixels, i - d, i, cap);
+                    if len > best.0 {
+                        best = (len, d);
+                    }
+                }
+            }
+        }
+        (best, starts)
+    };
+    let mut tokens = Vec::new();
+    let mut i = 0;
+    while i < pixels.len() {
+        let ((len, dist), starts) = at(i);
+        let defer = matches!(search, RowMatch::Lookahead) && len >= MIN_MATCH as usize && {
+            let next = i + 1;
+            let cap = (pixels.len() - next).min(MAX_COPY_LENGTH as usize);
+            let threshold = len + 1;
+            threshold < cap
+                && distances.into_iter().enumerate().any(|(index, d)| {
+                    // A nonempty uncapped match at i loses one pixel at i+1.
+                    // A capped one already prevents the strict improvement.
+                    starts & (1 << index) == 0
+                        && (1..=next.min(WINDOW_SIZE as usize)).contains(&d)
+                        && pixels[next - d + threshold] == pixels[next + threshold]
+                        && match_length(pixels, next - d, next, cap) > threshold
+                })
+        };
+        if len >= MIN_MATCH as usize && !defer {
+            tokens.push(Token::Copy { length: len as u32, distance: dist as u32 });
+            i += len;
+        } else {
+            tokens.push(Token::Literal(pixels[i]));
+            i += 1;
+        }
+    }
+    tokens
+}
+
 /// The greedy one-step-lazy match loop of [`parse`], factored out so the same code
 /// serves both the standalone [`parse`] (which builds its own chain) and
 /// [`parse_lz77`] (which returns the chain for reuse). Given a prebuilt `chain`,
@@ -183,14 +256,25 @@ fn parse_with_chain(pixels: &[u32], chain: &HashChain) -> Vec<Token> {
 /// Cache lookups see the same slot contents as the decoder at each literal. A literal
 /// whose color already sits in its cache slot becomes a [`Resolved::Cache`]
 /// (a fresh zero slot legitimately matches a black pixel).
+#[cfg(test)]
 pub(crate) fn resolve(
     tokens: &[Token],
     pixels: &[u32],
     cache_bits: u32,
     width: u32,
+    sink: impl FnMut(usize, Resolved),
+) {
+    resolve_iter(tokens.iter().copied(), pixels, cache_bits, width, sink);
+}
+
+pub(crate) fn resolve_iter(
+    tokens: impl Iterator<Item = Token>,
+    pixels: &[u32],
+    cache_bits: u32,
+    width: u32,
     mut sink: impl FnMut(usize, Resolved),
 ) {
-    work!(ResolveWalk, tokens.len() as u64);
+    work!(ResolveWalk, tokens.size_hint().0 as u64);
     let mut cache = (cache_bits > 0).then(|| {
         work!(ColorCacheAlloc);
         ColorCache::new(cache_bits)
@@ -199,7 +283,7 @@ pub(crate) fn resolve(
     // map is built once instead of rescanning the 120-entry table per copy.
     let plane_map = PlaneCodeMap::new(width);
     let mut pos = 0usize;
-    for &token in tokens {
+    for token in tokens {
         match token {
             Token::Literal(argb) => {
                 let unit = cache.as_mut().map_or(Resolved::Literal(argb), |cache| {

@@ -57,7 +57,6 @@ impl BitWriter {
     }
 
     /// Total bits appended so far: flushed bytes plus the pending partial byte.
-    #[cfg(test)]
     pub(crate) fn bit_len(&self) -> u64 {
         self.bytes.len() as u64 * 8 + u64::from(self.nbits)
     }
