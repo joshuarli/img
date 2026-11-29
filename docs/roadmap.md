@@ -13,9 +13,10 @@ while preserving size and effort monotonicity. The PAM decode path
 now borrows packed samples. The native decoder trial closes some
 VP8 wall-time gaps and still has per-fixture wall and RSS gaps. An
 experimental lossy encoder meets the logo's method 4 gates at score
-80 with default threads on macOS ARM64 and Linux x86-64. The native
-single-thread wall gap remains open, and the smallest tested logo
-above score 80 is 2.1% larger than method 6. [Measurements](webp-measurements.md#reopened-qualification-set) [Lossy logo trial](webp-measurements.md#overlap-lossy-color-and-alpha-encoding) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
+80 with default threads on macOS ARM64 and Linux x86-64. Reducing
+its alpha search also closed the logo's single-thread wall gap on
+native Linux. The smallest tested logo above score 80 is 2.1% larger
+than method 6. [Measurements](webp-measurements.md#reopened-qualification-set) [Lossy logo trial](webp-measurements.md#reduce-the-serial-alpha-search) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
 
 ## Performance policy — 2026-11-28
 

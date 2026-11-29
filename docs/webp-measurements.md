@@ -1120,6 +1120,32 @@ and each candidate file matched its macOS trial byte for byte.
 | Alpha logo | 0.380 | 0.376–0.458 | 0.670 |
 | Photopea UI | 0.787 | 0.776–0.894 | 0.916 |
 
+### Check neighboring effort levels in the fast selector
+
+Apply the equal-neighbor selector to `1c204d9` and replay
+the 13 prepared development PAMs on macOS ARM64. For each
+source, compare current L1, trial L0/L1/L2, and pinned
+`cwebp -z 1 -exact -mt`. Independent dwebp reproduced the
+source samples in all 65 output files, including hidden RGB.
+The shortcut changed L1 on the gradient, alpha logo and
+Photopea. Its logo file was 24,348 bytes while L2 wrote
+24,722 bytes. The shortcut left ten L1 files unchanged.
+Texture-18 and both unscaled development alpha synthetics
+still exceeded cwebp's size.
+
+For the three changed fixtures, compare the shortcut
+with the ordinary L0 search at L1 and retain it as a
+candidate from L2 upward. The observed L0/L1/L2 sizes were
+14,294/12,998/4,358 for the gradient, 28,440/24,348/24,348
+for the logo, and 32,782/32,782/31,508 for Photopea. All
+nine outputs decoded exactly with dwebp. Keeping the
+ordinary L0 work at L1 restores monotonicity in these
+cases and adds a full encode search to the shortcut. In
+five admitted macOS pairs per fixture and thread mode,
+the default-thread wall ratios against cwebp were 1.969
+for the gradient, 48.667 for the logo and 37.290 for
+Photopea. This version leaves the L1 wall gap open.
+
 ### Reduce the cost of scoring predictor tiles
 
 Profile the automatic selector in an isolated Linux x86-64
@@ -1791,6 +1817,51 @@ also apply to the macOS result.
 
 The experimental source is preserved locally at
 `3704119` on `campaign/webp-alpha-overlap`.
+
+### Reduce the serial alpha search
+
+Compare chunked pixel matching, duplicate-parse removal
+and merged cache updates across consecutive copies. In
+separate ten-pair Linux x86-64 captures with one CPU and
+one Rayon thread, all trials preserved the quality-55
+logo file. Their median wall ratios versus the overlapping
+prototype, run with one thread, were 1.060, 1.016 and
+1.008. Keep the existing matching and cache walks.
+
+Remove subtract-green from the short-copy alpha path and
+retain raw and indexed alpha. Ten one-thread quality-55
+logo pairs gave a wall ratio of 0.867 (0.859–0.874). The
+full files matched across eight transparent inputs at
+qualities 55 and 90, and dwebp confirmed exact source
+alpha. A one-parser screen found that the run and
+previous-row parser with one-pixel lookahead reproduced
+the existing alpha payload on all eight at quality 55.
+Run just that parser for the raw and indexed candidates.
+Ten further pairs gave a wall ratio of 0.859
+(0.825–0.895) against the trial that removed only
+subtract-green, with identical logo files.
+
+Replay the score-80 brackets with one CPU and one Rayon
+thread. All six rounds were admitted, all bracket hashes
+matched the previous captures, and independent dwebp
+verified exact alpha. The trial's median interpolated
+wall was 0.185 s.
+
+| Reference | Trial / reference bytes | Wall ratio | Wall range | Peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Method 4 | 63,909 / 64,141 | 0.921 | 0.912–0.944 | 0.525 |
+| Method 6 | 63,909 / 61,072 | 0.096 | 0.095–0.098 | 0.444 |
+
+With default threads on CPUs 0–3, six more rounds
+reproduced the same files. Matched-score median wall was
+0.075 s. The wall ratios were 0.620 (0.598–0.639) against
+method 4 and 0.042 (0.041–0.043) against method 6. Peak RSS
+ratios were 0.596 and 0.516. The reduced parser also
+reproduced all 16 quality-55 and quality-90 files from
+the eight-input alpha screen. The 941 release tests with
+Rayon and the decoder oracle and the alloc-only check
+passed. The experimental source is preserved locally
+at `a58a2e2` on `campaign/webp-alpha-serial`.
 
 ### Refine the logo rate sweep
 
