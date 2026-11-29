@@ -13,8 +13,9 @@ winner on both systems.
 
 Photopea's one-pass lossless trial with parallel match discovery
 is 18 bytes larger than cwebp. Its paired wall ratio of 1.003
-leaves latency parity unresolved. The Huffman tie-order screen
-narrows the size gap to 12 bytes. [Photopea measurements](webp-measurements.md#build-the-shared-match-list-in-parallel)
+leaves latency parity unresolved. Alternate Huffman headers
+narrow the size gap to two bytes with a paired wall ratio of
+1.100 after removing repeated match and prefix work. [Photopea measurements](webp-measurements.md#reprice-alternate-headers-only-during-emission)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores

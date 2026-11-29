@@ -908,6 +908,53 @@ of them all literals, grew the final file to 28,844 bytes
 when combined with reversed ties. The reversed-tie rate
 screen was untimed.
 
+#### Reprice alternate headers only during emission
+
+Keep the existing costs for remapping and group merge decisions.
+When writing the stream, compare the ordinary prefix tree with
+the reversed-tie tree. Compare the usual code-length token plan
+with one repriced from a seed of literal code lengths. Set the
+unseen code-length symbol price to five bits in that second
+seed. Use one grouped pass, six bits of neighbor adjustment,
+parallel match discovery, and cached exact merge costs.
+
+Five admitted macOS ARM64 rounds verified all outputs in dwebp.
+The alternate headers wrote 28,794 bytes versus cwebp's 28,792.
+Median wall was 0.942 s versus 0.835 s, with a paired ratio of
+1.133 (range 1.129–1.139). Median peak RSS was 89.5 MiB versus
+160.0 MiB, with a paired ratio of 0.560 (range 0.548–0.567).
+The 28,810-byte img control took a median 0.826 s in the same
+rounds. Trying additional trimmed zero tails did not reduce
+the file further.
+
+Read the packed matches directly while pricing copies instead
+of expanding each list into a temporary distance-length vector.
+Five more admitted rounds preserved the same 28,794 bytes.
+The paired wall ratio against the expanded-list control was
+0.978 (range 0.952–0.994). Against cwebp, the wall ratio was
+1.127 (range 1.120–1.130) and the peak RSS ratio was 0.550
+(range 0.546–0.555).
+
+Skip costing alternate Huffman lengths that equal the current
+best assignment. The packed parser with this change preserved
+all 28,794 bytes in five admitted rounds. Its paired wall
+ratios were 0.967 against the pre-packed header build (range
+0.938–0.971) and 1.100 against cwebp (range 1.094–1.102).
+
+Memoizing already-written headers by code lengths, capped at
+512 entries per image, preserved the file in default-thread
+and single-thread exact checks. In five admitted default-thread
+rounds it took 1.177 s against 1.202 s for its same-build
+control and 0.846 s for cwebp. The control itself was slower
+than in the earlier header comparison. Keep this memo out of
+the candidate and investigate the emitter's added work separately.
+
+Replacing the sparse suffix minima table with a circular
+segment tree passed the wraparound minima test and preserved
+the 28,810-byte control in every timed run. It raised paired
+wall time to 1.482× (range 1.480–1.486) across five admitted
+rounds. Keep the sparse table for this search.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct
