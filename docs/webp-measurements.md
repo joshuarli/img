@@ -317,6 +317,22 @@ For large, `match_hop` fell from 2.812 billion to 1.460 billion and
 Optimal parse counts stayed fixed and all three L6 controls reproduced
 their counters and bytes.
 
+A follow-up at `7bf2993` capped the large-stream walk at 128 hops
+at every effort level. Native Linux x86-64 encoded the prepared VP8L
+sources for the gradient, alpha logo, and Photopea UI at levels 1, 6,
+and 9. The same `-z N -exact -mt` cwebp encodes served as references.
+All 18 files independently decoded to the source RGBA. The candidate
+sizes were nonincreasing by effort on all three fixtures.
+
+| Fixture | L6 trial / cwebp bytes | L9 trial / cwebp bytes |
+| --- | ---: | ---: |
+| large | 8,080 / 6,124 | 7,784 / 4,668 |
+| mm-logo-alpha | 24,722 / 25,886 | 24,572 / 23,696 |
+| photopea-ui | 31,944 / 30,052 | 31,682 / 28,792 |
+
+The fixed 128-hop cap missed the deeper-rate gates. The encoder
+keeps the 256-hop cap for large streams.
+
 ### Reuse the lossless match chain
 
 Large lossless streams re-key the greedy parser's previous-position
@@ -621,6 +637,27 @@ paired medians. The single-thread and default-thread runs rejected
 | One | VP8L | 0.919–1.979× | 0.899–1.047× |
 | Default | VP8 | 2.091–3.505× | 1.148–1.488× |
 | Default | VP8L | 0.917–2.004× | 0.899–1.037× |
+
+### Linux ARM64 decode baseline
+
+Use the same five VP8 and five VP8L fixtures in the Alpine ARM64
+guest on the Apple M1 Max. Pin the processes to guest CPUs 0–3.
+Build the same PAM harness at `7bf2993` and run dwebp 1.6.0.
+Measure with `/usr/bin/time -f` as a fresh process so the Python
+runner's memory stays outside short samples. Retain nine admitted
+pairs per fixture in each thread mode. All 360 timed outputs matched
+the independent PAM preflight, and no rounds were discarded.
+
+| Threads | Codec | Img / dwebp wall | Img / dwebp peak RSS |
+| --- | --- | ---: | ---: |
+| One | VP8 | 1.234–2.059× | 1.165–1.456× |
+| One | VP8L | 0.532–1.488× | 0.896–1.071× |
+| Default | VP8 | 1.184–1.672× | 1.157–1.440× |
+| Default | VP8L | 0.525–1.496× | 0.897–1.077× |
+
+The ranges show per-fixture paired medians. VP8 still exceeds both
+limits on all five fixtures. VP8L has remaining regressions in both
+thread modes.
 
 ### Borrow decoded samples for PAM output
 
