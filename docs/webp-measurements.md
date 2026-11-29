@@ -366,6 +366,85 @@ x86-64 CPUs 0–3, the median peak RSS ratios were 0.904× for large and
 0.902× for the alpha logo. Both matched the baseline WebP bytes and
 independently decoded RGBA. These runs supply no wall measurements.
 
+### Skip failed guards in consecutive match runs
+
+Two trials at `309f175` preserve the optimal match search's
+candidate order, distances and logical hop budget. The first
+packs the length of a consecutive chain run into spare index
+bits. When the current guard fails, it scans up to 15 adjacent
+guard samples and resumes at the nearest hit. The second also
+stores counts of adjacent equal samples and jumps across a run
+of failed guards without scanning its samples.
+
+The short-scan trial kept five default-thread pairs per fixture
+on macOS ARM64 and Linux x86-64 CPUs 0–3. macOS used Fast lossless
+via the CLI. Linux used the prepared RGBA inputs and encoded at
+explicit level 1. All 60 timed outputs matched their baselines
+byte for byte. Independent dwebp decoding matched the source
+RGBA. The wall ratios below are paired medians.
+
+| Fixture | Short scan / baseline on macOS | Short scan / baseline on Linux x86-64 |
+| --- | ---: | ---: |
+| large | 1.069× | 1.070× |
+| mm-logo-alpha | 0.853× | 0.925× |
+| photopea-ui | 0.821× | 0.788× |
+
+Peak RSS stayed within 1% of baseline in those cells. The
+longer-jump trial reproduced the gradient's bytes across five
+macOS pairs and took 1.137× the baseline wall time. The gradient
+regressions keep both skip variants out of the encoder.
+
+### Key repeated pixels by run length
+
+At `309f175`, change the large-stream optimal hash chain to key
+runs of four or more repeated pixels by color and forward run
+length, capped at 4,096. Keep the four-pixel hash for other
+positions. Check the immediately preceding pixel separately so
+a flat run can still use a distance-one copy. All effort levels
+use the same key policy for streams of at least 1 Mi pixels.
+
+On native Linux x86-64 CPUs 0–3, decode the prepared VP8L inputs
+to RGBA8 PAM, encode them with explicit Webpkit effort levels,
+and encode the same inputs with `cwebp -z N -exact -mt`.
+Independent dwebp decoding reproduced the source RGBA in all 22
+outputs. This size check collected no timings.
+
+| Fixture | Level | Trial bytes | cwebp bytes |
+| --- | ---: | ---: | ---: |
+| large | 1 | 3,790 | 13,442 |
+| large | 6 | 3,790 | 6,124 |
+| large | 9 | 3,742 | 4,668 |
+| mm-logo-alpha | 1 | 24,344 | 24,624 |
+| mm-logo-alpha | 6 | 24,344 | 25,886 |
+| mm-logo-alpha | 9 | 23,848 | 23,696 |
+| photopea-ui | 1 | 30,532 | 35,856 |
+| photopea-ui | 6 | 30,532 | 30,052 |
+| photopea-ui | 9 | 30,186 | 28,792 |
+| photo-01 | 1 | 6,833,190 | 7,113,156 |
+| coffee | 1 | 346,116 | 355,726 |
+
+The trial met the level-1 size bound on all five fixtures. On
+the three fixtures tested at all levels, size stayed flat or
+fell with effort. The logo still missed the level-9 size bound,
+and Photopea missed it at levels 6 and 9.
+
+A fresh single-thread work-count comparison on the level-1
+gradient reduced `match_compare` from 9,277,816,156 to
+5,499,552,220. `match_hop` fell from 2,811,784,115 to
+2,746,286,334. Both runs made 16,777,216 optimal DP steps.
+The baseline wrote 4,358 bytes and the trial wrote 3,790.
+
+Five admitted default-thread level-1 gradient pairs on each
+host reproduced those sizes with exact decoded samples. Native
+Linux x86-64 used the direct PAM harness on CPUs 0–3. macOS used
+the Fast lossless CLI. Median trial-to-baseline wall ratios were
+1.039× on Linux and 1.049× on macOS. The paired ranges were
+0.995–1.048× and 1.042–1.054×, respectively. Peak RSS was
+approximately unchanged. The macOS measurement used a fresh
+Cargo target and the executable reported by Cargo. An earlier
+run reused the jump trial's executable and was discarded.
+The run-keyed trial stays isolated.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
