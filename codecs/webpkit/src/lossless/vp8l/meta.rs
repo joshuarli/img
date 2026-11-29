@@ -219,12 +219,17 @@ fn greedy_cluster(
     let mut active_count = n;
     // Upper-triangular pairwise merge deltas (delta = merged - sep; negative saves).
     let mut delta: Vec<i64> = vec![0; n * n];
+    let mut candidates = Vec::with_capacity(n * (n - 1) / 2);
     for i in 0..n {
         for j in (i + 1)..n {
-            delta[i * n + j] = merge_delta(&hist[i], &hist[j], est[i], est[j]);
+            let d = merge_delta(&hist[i], &hist[j], est[i], est[j]);
+            delta[i * n + j] = d;
+            if d < 0 || n > MAX_GROUPS {
+                candidates.push(Reverse((d, i as u16, j as u16)));
+            }
         }
     }
-    // Lazy-deletion min-heap over every active pair's `(delta, i, j)` (i < j). The
+    // Lazy-deletion min-heap over each eligible pair's `(delta, i, j)` (i < j). The
     // heap orders by `(delta, i, j)` ascending — exactly the full-triangle scan's
     // lexicographic tie-break — so its smallest CURRENT entry is the very pair the
     // reference merges. A merge only pushes the O(n) recomputed column-`a` pairs;
@@ -232,16 +237,11 @@ fn greedy_cluster(
     // skipped on pop. The whole clustering is thus O(n^2 log n) rather than the
     // per-merge full-row rescan the naive cached-minima form degrades to. Indices
     // are `u16` (n <= 256) to keep each O(n^2) entry at 16 bytes, not 24.
-    let mut heap: BinaryHeap<Reverse<(i64, u16, u16)>> = BinaryHeap::with_capacity(n * n / 2);
-    for i in 0..n {
-        for j in (i + 1)..n {
-            heap.push(Reverse((delta[i * n + j], i as u16, j as u16)));
-        }
-    }
+    let mut heap = BinaryHeap::from(candidates);
 
     loop {
         // Pop the lexicographically smallest CURRENT pair, discarding stale entries
-        // (a retired endpoint, or a delta a later merge overwrote). Every active
+        // (a retired endpoint, or a delta a later merge overwrote). Every eligible
         // pair still carries an entry with its live delta, so the first entry that
         // validates is the true `(delta, i, j)` minimum.
         let best = loop {
@@ -275,8 +275,13 @@ fn greedy_cluster(
             }
             let (lo, hi) = if a < j { (a, j) } else { (j, a) };
             let merged_delta = merge_delta(&hist[lo], &hist[hi], est[lo], est[hi]);
-            delta[lo * n + hi] = merged_delta;
-            heap.push(Reverse((merged_delta, lo as u16, hi as u16)));
+            let previous = &mut delta[lo * n + hi];
+            if merged_delta != *previous {
+                *previous = merged_delta;
+                if merged_delta < 0 || active_count > MAX_GROUPS {
+                    heap.push(Reverse((merged_delta, lo as u16, hi as u16)));
+                }
+            }
         }
     }
 
