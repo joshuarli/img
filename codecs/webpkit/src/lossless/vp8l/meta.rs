@@ -193,6 +193,14 @@ fn greedy_cluster(
     bits: u32,
     entropy_xsize: u32,
 ) -> Option<MetaPlan> {
+    let header_margin = if block_histograms
+        .first()
+        .is_some_and(|histogram| histogram.green().len() > ALPHABET_SIZE[0] + 256)
+    {
+        512
+    } else {
+        0
+    };
     let num_blocks = block_histograms.len();
     // Seed one cluster per NON-EMPTY block (a block is empty iff its green channel
     // is all zero — every unit type increments some green bin). `blocks[i]`
@@ -258,7 +266,7 @@ fn greedy_cluster(
         let Some((d, a, b)) = best else { break };
         // Stop once no merge helps AND we are within the group cap; otherwise force
         // the least-harmful merge until the cap is met.
-        if d >= 0 && active_count <= MAX_GROUPS {
+        if d >= header_margin && active_count <= MAX_GROUPS {
             break;
         }
         // Merge b into a (a < b). split_at_mut avoids the aliasing borrow.
