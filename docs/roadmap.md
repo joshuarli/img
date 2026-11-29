@@ -2,17 +2,17 @@
 
 ## Status
 
-WebP parity is the active performance campaign. The native x86-64
-gradient trial verifies all 26 score-95 optimize inputs at 4 GiB,
-completes 0.727 images/s versus cwebp's 0.489 and writes fewer bytes
-in aggregate. Peak RSS and five VP8L size gaps remain open. Chelsea
-meets its size target in an isolated replay. The Linux ARM64 batch
+WebP parity is the active performance campaign. The latest native x86-64
+trial verifies all 26 score-95 optimize inputs at 4 GiB, completes
+0.721 images/s versus cwebp's 0.497 and writes fewer bytes in aggregate.
+Peak RSS and four VP8L size gaps remain open. The Linux ARM64 batch
 pilot still trails the reference. [Batch measurements](webp-measurements.md#combine-the-contextual-candidates)
 
 Direct trials meet some lossless effort targets for the large photo,
 camera, texture and gradient. The fine-grid lossy logo trial beats
-the passing method 6 file's size and macOS peak RSS. Its matched
-score-80 size and wall gates remain open. Decode still has per-fixture
+the near-matched method 6 file on bytes, wall time and peak RSS on
+macOS. Its fixed score-80 size projection still trails by 20 bytes.
+Decode still has per-fixture
 wall and RSS gaps. [Lossless measurements](webp-measurements.md#direct-lossless-against-cwebp) [Lossy measurements](webp-measurements.md#reallocate-the-logos-chroma-quantization) [Decode measurements](webp-measurements.md#native-libwebp-decoder-trial)
 
 ## Performance policy — 2026-11-28

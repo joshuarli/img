@@ -751,6 +751,15 @@ smallest file used optimal copies, an 8-bit cache and a
 512-bit merge allowance. Its 31,454 bytes exceeded the
 existing fine-grid result.
 
+On the unbinned 5-bit grid with the 8-bit cache, rebuild
+the prefixes for each candidate group merge and price
+the serialized headers and symbol counts. Keep the
+smallest actual file. The result changed from 30,050 to
+29,968 bytes. Reassign blocks against those prefix
+lengths before merging to reach 29,966 bytes. Pinned
+dwebp recovered exact RGBA. The cwebp size gap remains
+1,174 bytes and this rate screen has no timing evidence.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct
@@ -2049,7 +2058,20 @@ All files matched the preflight hashes and preserved
 exact alpha. Median peak RSS ratios were 0.716
 (range 0.707–0.722) with one thread and 0.793
 (range 0.788–0.807) with default threads. Host load
-prevented a wall-time measurement for this trial.
+prevented wall timing in that run.
+
+Repeat the near-matched score pair on macOS with the
+host gate. Keep five pairs per thread mode and discard
+one busy one-thread pair. All files reproduce the
+independently decoded preflight hashes and exact alpha.
+
+| Threads | Trial median wall | Method 6 median wall | Paired wall ratio (range) | Paired peak RSS ratio (range) |
+| --- | ---: | ---: | --- | --- |
+| One | 0.253 s | 4.480 s | 0.0564 (0.0561–0.0578) | 0.715 (0.708–0.718) |
+| Default | 0.086 s | 4.205 s | 0.0207 (0.0183–0.0565) | 0.785 (0.692–0.797) |
+
+The trial scores 80.150 against method 6's 80.167. The
+fixed score-80 size projection remains a separate gate.
 
 ### Combine the lossy and lossless trials
 
@@ -2756,6 +2778,35 @@ gradient was the only changed winner.
 The paired wall ratio was 0.678 (range 0.661–0.697).
 The median peak RSS ratio was 1.013 (range 1.010–1.023).
 Five individual size gaps and the batch RSS gate remain.
+
+Repeat the native batch with the finer Chelsea route.
+Five pairs verified all 260 results and reproduced the
+winning files in every round. One attempt overlapped
+another build and was discarded. Chelsea was the only
+changed winner and reproduced 159,616 bytes at score
+100. The four remaining VP8L-source size gaps are the
+alpha logo, Photopea UI and the two alpha synthetics.
+
+| Encoder | Successful throughput | Total bytes | Maximum peak RSS |
+| --- | ---: | ---: | ---: |
+| img with the finer Chelsea route | 0.721 images/s | 8,553,208 | 1,215 MiB |
+| Frozen cwebp search | 0.497 images/s | 8,618,810 | 1,233 MiB |
+
+The paired wall ratio was 0.692 (range 0.680–0.694).
+The median paired peak RSS ratio was 1.013 (range
+0.986–1.022), leaving the batch RSS gate open.
+
+### Try compact scoring on large WebPs
+
+Keep the 4 GiB admission budget and existing WebP job
+reservations. Use the compact score reference for explicit
+WebP jobs of at least 4 Mi pixels. Run the prepared score-95 batch on
+macOS ARM64 with two workers. In one diagnostic pair,
+peak RSS was 1,348 MiB with the fast reference and
+866 MiB with the compact reference. All 26 files and
+reported score values matched exactly. The diagnostic
+pair measures memory only. The throughput effect needs
+the gated reference comparison.
 
 ## Lossless search removals
 
