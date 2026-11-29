@@ -1131,6 +1131,7 @@ struct CrossColorCache {
     map: std::sync::Mutex<CrossColorMap>,
     #[cfg(not(feature = "std"))]
     map: core::cell::RefCell<CrossColorMap>,
+    estimates_done: bool,
 }
 
 const CROSS_COLOR_CACHE_MAX_PIXELS: usize = 1 << 26;
@@ -1157,7 +1158,7 @@ impl CrossColorCache {
         let map = std::sync::Mutex::new(alloc::collections::BTreeMap::new());
         #[cfg(not(feature = "std"))]
         let map = core::cell::RefCell::new(alloc::collections::BTreeMap::new());
-        Some(Self { map })
+        Some(Self { map, estimates_done: false })
     }
 
     fn forward(
@@ -1170,34 +1171,29 @@ impl CrossColorCache {
         height: u32,
     ) -> (Vec<u32>, Vec<u32>) {
         let key = (kind, a, bits);
-        #[cfg(feature = "std")]
         {
-            {
-                let map = self
-                    .map
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                if let Some(hit) = map.get(&key) {
-                    return (hit.0.clone(), hit.1.clone());
-                }
-            }
-            let out = cross_color::forward(input, width, height, bits);
-            self.map
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .insert(key, (out.0.clone(), out.1.clone()));
-            out
-        }
-        #[cfg(not(feature = "std"))]
-        {
+            #[cfg(feature = "std")]
+            let mut map = self.map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            #[cfg(not(feature = "std"))]
             let mut map = self.map.borrow_mut();
-            if let Some(hit) = map.get(&key) {
-                return (hit.0.clone(), hit.1.clone());
+            let cached = if self.estimates_done {
+                map.remove(&key)
+            } else {
+                map.get(&key).cloned()
+            };
+            if let Some(cached) = cached {
+                return cached;
             }
-            let out = cross_color::forward(input, width, height, bits);
-            map.insert(key, (out.0.clone(), out.1.clone()));
-            out
         }
+        let out = cross_color::forward(input, width, height, bits);
+        if !self.estimates_done {
+            #[cfg(feature = "std")]
+            let mut map = self.map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            #[cfg(not(feature = "std"))]
+            let mut map = self.map.borrow_mut();
+            map.insert(key, (out.0.clone(), out.1.clone()));
+        }
+        out
     }
 }
 
@@ -1864,7 +1860,7 @@ fn evaluate_best_tasks(
     // Serial: `reduce_task_minima` drives the lazy map, so each family's streams
     // are produced, folded to one, and dropped before the next family runs.
     let planes = PlaneCache::build(breadth, width, height, argb);
-    let cc = CrossColorCache::new(&tasks, argb.len());
+    let mut cc = CrossColorCache::new(&tasks, argb.len());
     let pixels = argb.len();
     // The cheap coarse-forward pass only pays when some distinct breadth's
     // provisional cap can actually prune; the coverage scores ride the same
@@ -1900,6 +1896,9 @@ fn evaluate_best_tasks(
         })
         .unzip();
     let (keep, spec_masks) = final_keep(&tasks, level, pixels, &cheap, &spec_ests, &spec_covs);
+    if let Some(cache) = &mut cc {
+        cache.estimates_done = true;
+    }
     reduce_task_minima(
         tasks
             .into_iter()
@@ -1967,7 +1966,7 @@ fn evaluate_best_tasks(
             // candidate); `collect` keeps task order, so the fold below resolves
             // ties identically to serial.
             let planes = PlaneCache::build(breadth, width, height, argb);
-            let cc = CrossColorCache::new(&tasks, argb.len());
+            let mut cc = CrossColorCache::new(&tasks, argb.len());
             let pixels = argb.len();
             // The cheap coarse-forward pass only pays when some distinct
             // breadth's provisional cap can actually prune; the coverage
@@ -2013,6 +2012,9 @@ fn evaluate_best_tasks(
                 .unzip();
             let (keep, spec_masks) =
                 final_keep(&tasks, level, pixels, &cheap, &spec_ests, &spec_covs);
+            if let Some(cache) = &mut cc {
+                cache.estimates_done = true;
+            }
             tasks
                 .into_par_iter()
                 .zip(keep)
