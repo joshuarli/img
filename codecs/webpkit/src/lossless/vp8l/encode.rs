@@ -41,7 +41,7 @@ use crate::lossless::huffman::serialize::{serialized_bits, write_huffman_code};
 use crate::lossless::lz77::{PlaneCodeMap, prefix_encode};
 use crate::lossless::prelude::*;
 use crate::lossless::transform::{cross_color, palette, predictor, subtract_green};
-use crate::lossless::vp8l::backref::{Resolved, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve};
+use crate::lossless::vp8l::backref::{Resolved, RowMatch, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve};
 use crate::lossless::vp8l::meta::{self, MetaPlan};
 use crate::lossless::work::work;
 
@@ -242,7 +242,7 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
         );
         stream
     };
-    let mut tokens = super::backref::parse_alpha_rows(pixels, width);
+    let mut tokens = super::backref::parse_near(pixels, width, RowMatch::Lookahead);
     let summary = AlphaCopyCache::new(&tokens, pixels, width);
     let mut best = encode(&tokens, &summary, pixels, width, &[]);
     {
@@ -257,7 +257,7 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
             encode(&tokens, &summary, &palette.bundled, working_width, &[plan])
         } else {
             let bundled = &palette.bundled;
-            let palette_tokens = super::backref::parse_alpha_rows(bundled, working_width);
+            let palette_tokens = super::backref::parse_near(bundled, working_width, RowMatch::Lookahead);
             let palette_summary = AlphaCopyCache::new(&palette_tokens, bundled, working_width);
             encode(&palette_tokens, &palette_summary, bundled, working_width, &[plan])
         };
@@ -2179,8 +2179,163 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    let shortcut = (argb.len() >= DEEP_CHAIN_MIN_PIXELS)
+        .then(|| encode_sampled_family(width, height, argb))
+        .flatten();
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
-    encode_best_breadth(level, breadth, width, height, argb)
+    match shortcut {
+        Some(shortcut) if level <= 1 => shortcut,
+        shortcut => {
+            let mut best = encode_best_breadth(level, breadth, width, height, argb);
+            if let Some(shortcut) = shortcut {
+                keep_smaller(&mut best, shortcut);
+            }
+            best
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum SampleFamily {
+    Raw,
+    SubtractGreen,
+    Predictor,
+}
+
+#[derive(Clone, Copy)]
+enum SampleParser {
+    Greedy,
+    RowLookahead,
+    ExtendedRows,
+}
+
+fn encode_sample_tokens<const PREVIEW: bool>(
+    parser: SampleParser,
+    width: u32,
+    height: u32,
+    alpha: bool,
+    plans: &[TransformPlan],
+    working_width: u32,
+    pixels: &[u32],
+) -> Vec<u8> {
+    let tokens = match parser {
+        SampleParser::Greedy => parse_lz77(pixels).0,
+        SampleParser::RowLookahead => super::backref::parse_near(pixels, working_width, RowMatch::Lookahead),
+        SampleParser::ExtendedRows => super::backref::parse_near(pixels, working_width, RowMatch::Extended),
+    };
+    let model = RefModel::new(&tokens, pixels, working_width);
+    if PREVIEW {
+        let hist = model.histogram(0);
+        return emit_stream(width, height, alpha, plans, 0, &model, &hist);
+    }
+    let grouped = |stream: &mut Vec<u8>, cache_bits| {
+        meta_shot(
+            stream, width, height, alpha, plans, cache_bits, &model, false,
+            pixels, working_width, pixels.len() as u32 / working_width,
+        );
+    };
+    #[cfg(feature = "rayon")]
+    if let Some(cache_bits) = match parser {
+        SampleParser::Greedy => None,
+        SampleParser::RowLookahead => Some(7),
+        SampleParser::ExtendedRows => Some(11),
+    } {
+        let (mut plain, group) = rayon::join(
+            || {
+                let histogram = model.histogram(cache_bits);
+                emit_stream(width, height, alpha, plans, cache_bits, &model, &histogram)
+            },
+            || {
+                let mut candidate = Vec::new();
+                grouped(&mut candidate, cache_bits);
+                candidate
+            },
+        );
+        if !group.is_empty() {
+            keep_smaller(&mut plain, group);
+        }
+        return plain;
+    }
+    let (cache_bits, histogram) = match parser {
+        SampleParser::Greedy => best_cache_bits(&model),
+        SampleParser::RowLookahead => (7, model.histogram(7)),
+        SampleParser::ExtendedRows => (11, model.histogram(11)),
+    };
+    let mut stream = emit_stream(width, height, alpha, plans, cache_bits, &model, &histogram);
+    grouped(&mut stream, cache_bits);
+    stream
+}
+
+fn encode_sample_family<const PREVIEW: bool>(
+    family: SampleFamily,
+    parser: SampleParser,
+    width: u32,
+    height: u32,
+    argb: &[u32],
+) -> Vec<u8> {
+    let alpha = argb.iter().any(|&pixel| pixel >> 24 != 0xff);
+    let encode = |plans: &[TransformPlan], working_width, pixels: &[u32]| {
+        encode_sample_tokens::<PREVIEW>(parser, width, height, alpha, plans, working_width, pixels)
+    };
+    match family {
+        SampleFamily::Raw => encode(&[], width, argb),
+        SampleFamily::SubtractGreen => {
+            let mut pixels = argb.to_vec();
+            subtract_green::forward(&mut pixels);
+            encode(&[TransformPlan::SubtractGreen], width, &pixels)
+        },
+        SampleFamily::Predictor => {
+            let (residual, tile_data) = predictor::forward(argb, width, height, 4);
+            encode(&[TransformPlan::Predictor { bits: 4, tile_data }], width, &residual)
+        },
+    }
+}
+
+fn encode_sampled_family(width: u32, height: u32, argb: &[u32]) -> Option<Vec<u8>> {
+    let w = width as usize;
+    let h = height as usize;
+    let tile_width = w.min(96);
+    let tile_height = h.min(16);
+    let sample_height = 9 * tile_height;
+    let mut sample = Vec::with_capacity(tile_width * sample_height);
+    let mut neighboring = 0;
+    for block_y in 0..3 {
+        let y = block_y * (h - tile_height) / 2;
+        for block_x in 0..3 {
+            let x = block_x * (w - tile_width) / 2;
+            for dy in 0..tile_height {
+                let start = (y + dy) * w + x;
+                let row = &argb[start..start + tile_width];
+                for (dx, &pixel) in row.iter().enumerate() {
+                    let pos = start + dx;
+                    if (dx > 0 && argb[pos - 1] == pixel)
+                        || (dy > 0 && argb[pos - w] == pixel)
+                    {
+                        neighboring += 1;
+                    }
+                }
+                sample.extend_from_slice(row);
+            }
+        }
+    }
+    if neighboring * 100 >= sample.len() * 92 {
+        let (family, parser) = if palette::forward(&sample, tile_width as u32).is_some() {
+            (SampleFamily::Raw, SampleParser::RowLookahead)
+        } else {
+            (SampleFamily::SubtractGreen, SampleParser::ExtendedRows)
+        };
+        return Some(encode_sample_family::<false>(family, parser, width, height, argb));
+    }
+
+    let predictor = encode_sample_family::<true>(
+        SampleFamily::Predictor, SampleParser::Greedy,
+        tile_width as u32, sample_height as u32, &sample,
+    );
+    (predictor.len() <= sample.len() / 4).then(|| {
+        encode_sample_family::<false>(
+            SampleFamily::Predictor, SampleParser::Greedy, width, height, argb,
+        )
+    })
 }
 
 /// [`encode_best_at`] for an AUTO-resolved level. AUTO's size cap tops out at
@@ -2234,7 +2389,7 @@ pub(crate) fn encode_best(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
 
 /// Replace `best` with `candidate` when the candidate is strictly smaller.
 fn keep_smaller(best: &mut Vec<u8>, candidate: Vec<u8>) {
-    if candidate.len() < best.len() {
+    if best.is_empty() || candidate.len() < best.len() {
         *best = candidate;
     }
 }
@@ -2459,6 +2614,13 @@ impl<'a> RefModel<'a> {
 /// back lets [`emit_coded_pixels`] skip re-accumulating the same bins — pinned by
 /// `best_cache_bits_histogram_matches_fresh`.
 fn best_cache_bits(model: &RefModel<'_>) -> (u32, Histogram) {
+    best_cache_bits_at(model, 1..=MAX_CACHE_BITS)
+}
+
+fn best_cache_bits_at(
+    model: &RefModel<'_>,
+    sizes: impl Iterator<Item = u32>,
+) -> (u32, Histogram) {
     // Reuse one max-size scratch histogram + cache across all MAX_CACHE_BITS + 1
     // candidates instead of allocating a fresh pair per size (a fresh-per-size pass
     // would do ~12 heap allocations per model, times three models, times two tiers,
@@ -2478,7 +2640,7 @@ fn best_cache_bits(model: &RefModel<'_>) -> (u32, Histogram) {
     // (`ALPHABET_SIZE[0] + (1 << bits)`, or `ALPHABET_SIZE[0]` for no cache): the
     // bins past it are always zero, so this equals a fresh per-size histogram.
     let mut best_hist = hist.snapshot_truncated(ALPHABET_SIZE[0]);
-    for bits in 1..=MAX_CACHE_BITS {
+    for bits in sizes {
         work!(CacheBitsBuild);
         hist.reset();
         cache.reset(bits);
@@ -3894,7 +4056,7 @@ mod proptests {
     use crate::effort::MAX_LEVEL;
     use crate::lossless::constants::{ALPHABET_SIZE, MAX_CACHE_BITS, MAX_CHAIN_OPTIMAL};
     use crate::lossless::histogram::Histogram;
-    use crate::lossless::vp8l::backref::{Resolved, Token, parse, resolve};
+    use crate::lossless::vp8l::backref::{Resolved, RowMatch, Token, parse, resolve};
     use crate::lossless::vp8l::decode::decode;
     use crate::lossless::vp8l::meta;
     use proptest::prelude::*;
@@ -4190,7 +4352,7 @@ mod proptests {
         ) {
             let raw: Vec<_> = seeded_pixels(seed, width as usize * height, colors)
                 .iter().map(|&pixel| pixel << 8).collect();
-            let mut tokens = crate::lossless::vp8l::backref::parse_alpha_rows(&raw, width);
+            let mut tokens = crate::lossless::vp8l::backref::parse_near(&raw, width, super::RowMatch::Lookahead);
             let summary = super::AlphaCopyCache::new(&tokens, &raw, width);
             let transformed: Vec<_> = raw.iter().map(|&pixel| 0x0000_ff00 - pixel).collect();
             super::replace_alpha_literals(&mut tokens, &transformed);

@@ -136,8 +136,15 @@ pub(crate) fn parse_rle(pixels: &[u32], width: u32) -> Vec<Token> {
     tokens
 }
 
-pub(crate) fn parse_alpha_rows(pixels: &[u32], width: u32) -> Vec<Token> {
-    let distances = [1, width as usize];
+#[derive(Clone, Copy)]
+pub(crate) enum RowMatch {
+    Lookahead,
+    Extended,
+}
+
+pub(crate) fn parse_near(pixels: &[u32], width: u32, search: RowMatch) -> Vec<Token> {
+    let width = width as usize;
+    let distances = [1, width];
     let at = |i: usize| {
         let cap = (pixels.len() - i).min(MAX_COPY_LENGTH as usize);
         let mut best = (0, 1);
@@ -156,13 +163,28 @@ pub(crate) fn parse_alpha_rows(pixels: &[u32], width: u32) -> Vec<Token> {
                 }
             }
         }
+        if matches!(search, RowMatch::Extended) {
+            for d in [2 * width, 3 * width] {
+                if best.0 == cap {
+                    break;
+                }
+                if (1..=i.min(WINDOW_SIZE as usize)).contains(&d)
+                    && pixels[i - d + best.0] == pixels[i + best.0]
+                {
+                    let len = match_length(pixels, i - d, i, cap);
+                    if len > best.0 {
+                        best = (len, d);
+                    }
+                }
+            }
+        }
         (best, starts)
     };
     let mut tokens = Vec::new();
     let mut i = 0;
     while i < pixels.len() {
         let ((len, dist), starts) = at(i);
-        let defer = len >= MIN_MATCH as usize && {
+        let defer = matches!(search, RowMatch::Lookahead) && len >= MIN_MATCH as usize && {
             let next = i + 1;
             let cap = (pixels.len() - next).min(MAX_COPY_LENGTH as usize);
             let threshold = len + 1;
