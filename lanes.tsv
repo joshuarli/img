@@ -1,0 +1,164 @@
+path	base	staged	snapshot	branch
+.work/wt/bench-base-ca30d348ca53	ca30d348ca53adc4c539352e5398cac60b3a3331		ca30d348ca53adc4c539352e5398cac60b3a3331	
+.work/wt/webp-alpha-borrow-plane	9eb6c4f0fa0e295cf3d3652164547c80fb461e26		77578335735910aa75afe132f7913d6eca01c992	
+.work/wt/webp-alpha-borrow-plane-menu	9eb6c4f0fa0e295cf3d3652164547c80fb461e26		ef4542c6ea89a05d78ec6ea2e3b16c9a6917258f	
+.work/wt/webp-alpha-byte-estimate	55ffab819cd2f9def3c052878ce5032889179b77		855326b6a32e04219501910479ba849cbd2abb42	
+.work/wt/webp-alpha-cache-widths	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		c8ae2b925a5b59c72eda188fff80a5082e04317f	
+.work/wt/webp-alpha-chunk-match	370411967491a5d2b79662f55c098a2724e26d1f		60516deafd65339aa47c81da6090cd34fb474170	
+.work/wt/webp-alpha-copy-cache	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		14bf14691a429bef31e415c25d616077662c13e3	
+.work/wt/webp-alpha-copy-runs	370411967491a5d2b79662f55c098a2724e26d1f		e8cff70e5e333d9074ddfda0163916014ec6fd70	
+.work/wt/webp-alpha-exact-merge	9ad3a0e8df343d0c65fdc4a7b584bd448572f80a		6c797d5e6cb0a93bbc98901610165cafef76c6b2	refs/heads/campaign/webp-alpha-exact-merge
+.work/wt/webp-alpha-filter-estimate	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		17997efdc490a6450dcb95128fc6b393c077a85d	
+.work/wt/webp-alpha-frequency-palette	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		ed59be8c377fc8683059cd09e530f757d19fc41a	
+.work/wt/webp-alpha-lazy-only	a58a2e2c935cc4b9c143b774a3af16d6181a9143		a58a2e2c935cc4b9c143b774a3af16d6181a9143	refs/heads/campaign/webp-alpha-serial
+.work/wt/webp-alpha-longer-neighbors	9ad3a0e8df343d0c65fdc4a7b584bd448572f80a		9ad3a0e8df343d0c65fdc4a7b584bd448572f80a	refs/heads/campaign/webp-alpha-fine-huffman
+.work/wt/webp-alpha-no-subtract-green	370411967491a5d2b79662f55c098a2724e26d1f		c34cca6d389f55ec0f4d0965bea8ba5d034a4920	
+.work/wt/webp-alpha-palette	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		8e8dfd05f07376360fef0462a354032121bf1bf6	
+.work/wt/webp-alpha-palette-index	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		a3854c0acfa61c7dc32a3c144813e7ae2195cb22	
+.work/wt/webp-alpha-palette-route	2927c01f899e6ba839c5cabc0978f04fadc2efb7		2927c01f899e6ba839c5cabc0978f04fadc2efb7	refs/heads/campaign/webp-alpha-palette-route
+.work/wt/webp-alpha-parser-mask	370411967491a5d2b79662f55c098a2724e26d1f		5c045d2199e854aa93e59e57d6aad7eaa50c8b7a	
+.work/wt/webp-alpha-parser-menu	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		79a574e666e4db640b1a5280ebe9c720e1d94a7c	
+.work/wt/webp-alpha-reuse-summary	55ffab819cd2f9def3c052878ce5032889179b77		8a8f0568fa1b8a2f17d1b7211372efce4fc5ca13	
+.work/wt/webp-alpha-shared-copies	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		4026c2a433877eaa9e33020aa9716be977b56229	
+.work/wt/webp-alpha-short-copy	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		9a2b3069b629f8830bebcdbed5f9ceb3f80fedae	
+.work/wt/webp-alpha-unique-parses	370411967491a5d2b79662f55c098a2724e26d1f		06442b9b3a47fd37b48e8b0287c21282bd68e04b	
+.work/wt/webp-alpha-vp8-parallel	370411967491a5d2b79662f55c098a2724e26d1f		370411967491a5d2b79662f55c098a2724e26d1f	refs/heads/campaign/webp-alpha-overlap
+.work/wt/webp-alpha-webpkit	60076432d74654b8453aa71e2402c2263a1da222		8c2f9bdda52b36e2d84ac08ff3c99dae99c3831d	
+.work/wt/webp-auto-photo-trial	c07db84b371e945fabed1991d32db68efc268f3a		c07db84b371e945fabed1991d32db68efc268f3a	refs/heads/campaign/webp-auto-photo-route
+.work/wt/webp-batch-reference	201f068cb154da0263445c27264c89882575ae08	cfddacc8f68fb74e899ffdae24bed068e1f3a570	0bc51909c6cc0d027f64ae969603f6b898afbc87	
+.work/wt/webp-binned-arm64	43e87be34679e641b06abcfa7e097032efb0d54c		43e87be34679e641b06abcfa7e097032efb0d54c	
+.work/wt/webp-binned-huffman	56c08bc8bd4b6fb98848077f7ee2f8153c4349ec		56c08bc8bd4b6fb98848077f7ee2f8153c4349ec	refs/heads/campaign/webp-binned-huffman
+.work/wt/webp-borrow-entropy	7bf2993e31cb238d34d24dc7ab31023a0f3b84e6		68627b69642b3ccf3d1ee545f6441917276d1a16	
+.work/wt/webp-borrow-literals	b1a676af7545dee939a16204888bd4f79aca56c4		f2a20b2e0830a5ee9e0738ed45560fbaa8fd1ccb	
+.work/wt/webp-borrow-rgb	f97d2e7d34b1008cb707948eec593e462e31a279		b8ca9e7fe45dd2482e7f29bbaa95ec53989f71e2	
+.work/wt/webp-borrow-rgba	a4d6883ebac61e1e038282750f87a4b41a9f1785		b96cca0c7163d45ddedc021f9728a2d0cfce87a5	
+.work/wt/webp-cache-copy-tail	611e41ffc545e6d3e93ac4ee29e43fbaad2630c8		611e41ffc545e6d3e93ac4ee29e43fbaad2630c8	
+.work/wt/webp-cache-whole-period	ee1e62774f1e67d89f43297a61cc53bc876bf2e0		8c72b8c570427e0c9387d2104db0cd8562aba5ee	
+.work/wt/webp-chain-ceiling	05228391660cbd36e68ffe645ffea3d07554ebf3		29d8549866cd5e4c7e86cd9d88a302eece5f43ab	
+.work/wt/webp-combined-prototype	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		fbe6eddab1227fb6087bcc715bdd8f487eeebaf5	refs/heads/campaign/webp-combined
+.work/wt/webp-compact-parse-storage	e998e0c456bbdd977c100550a8eb93755de1565c		e998e0c456bbdd977c100550a8eb93755de1565c	refs/heads/campaign/webp-compact-parse-storage
+.work/wt/webp-compact-reference	d862156c6eb298a003d7d1d78a7c145c8a725fcf		d862156c6eb298a003d7d1d78a7c145c8a725fcf	refs/heads/campaign/webp-compact-reference
+.work/wt/webp-compact-run-scan	0080eb79f8072ea2ffef659369401532b73d3f8b		0080eb79f8072ea2ffef659369401532b73d3f8b	refs/heads/campaign/webp-compact-run-scan
+.work/wt/webp-cross-color-drain	63648b4d5874aa3141cfdf051ede067997ae2b97		1150086a5635f5d7f746a3ad98fad762d516599c	
+.work/wt/webp-deep-context-predictor	6df075af6de1bd648c74526b7931466df7093840		6df075af6de1bd648c74526b7931466df7093840	refs/heads/campaign/webp-deep-context-predictor
+.work/wt/webp-dp-cost-ring	fb67c951f472881f8d1c283e5071b78016f8cbfc		a55d60929798dfa412a9cb1f256c3bed218b1178	
+.work/wt/webp-dual-chain-cap	8848816214f3fb4e7e8e5fd0bc86e132a42502a5		eafc455353a4fc1d9487c5ae943d1492c1b9a972	
+.work/wt/webp-entropy-map-labels	facb56c158713615aeb1250765d3a7f1c9617c6b		facb56c158713615aeb1250765d3a7f1c9617c6b	refs/heads/campaign/webp-entropy-map-labels
+.work/wt/webp-exact-copy-prices	ed6e51bb1e2ae5fc93a317747adb9486ca9d8da3		ed6e51bb1e2ae5fc93a317747adb9486ca9d8da3	refs/heads/campaign/webp-exact-copy-prices
+.work/wt/webp-exact-group-merge	d2c603852eaddfc7d7798dd28c82eb9ca37644fa		d2c603852eaddfc7d7798dd28c82eb9ca37644fa	refs/heads/campaign/webp-exact-group-merge
+.work/wt/webp-exact-stream-size	cb68b2b6a47cc1297dd8ebc52210d50d250f6253		329f89ca25de7f0c8c8fc99a6ff24e47917df032	
+.work/wt/webp-gradient-route	e07e3fcfd5c82c2608624d7dfd62b0f1dc5b6522		e07e3fcfd5c82c2608624d7dfd62b0f1dc5b6522	refs/heads/campaign/webp-gradient-route
+.work/wt/webp-gray-predictor	0888acb7aeb22c111e6c469ad5022061ee6d52c7		b8ef4b4a998caec7e9abd4228386f50d087ec307	
+.work/wt/webp-group-emission-bound	0759aba6f0a48c082d7bb0c59a0f821aedd69996		0759aba6f0a48c082d7bb0c59a0f821aedd69996	refs/heads/campaign/webp-group-emission-bound
+.work/wt/webp-group-table-cost	4fef53759a6dd32a6a0bb2389cedcf6fb352b8f8		4fef53759a6dd32a6a0bb2389cedcf6fb352b8f8	refs/heads/campaign/webp-group-table-cost
+.work/wt/webp-grouped-reparse	9754d56878d977a0914ff0f355baa3ccb9074f71		9754d56878d977a0914ff0f355baa3ccb9074f71	refs/heads/campaign/webp-grouped-reparse
+.work/wt/webp-histogram-overlap	ee1e62774f1e67d89f43297a61cc53bc876bf2e0		3cab18178525ec73d6ff0401139149bb431cc54c	
+.work/wt/webp-interval-envelope	98b2081bf33a9add56a4338a88506aa5346f39c5		98b2081bf33a9add56a4338a88506aa5346f39c5	refs/heads/campaign/webp-interval-envelope
+.work/wt/webp-l1-current	1c204d9ac86d620ae6fbd465dacb2bed1d055ce1	7473b2611635d8a493f8cec860e56019de1e5ec0	7473b2611635d8a493f8cec860e56019de1e5ec0	
+.work/wt/webp-l1-medium-selector	fc9ab599550c71827a14af80b0d6aaa8ff30ecb7		53e6eabff76f631e3cdb95f4c148b659994601a3	
+.work/wt/webp-l1-monotone	1c204d9ac86d620ae6fbd465dacb2bed1d055ce1		1c1d703c6ee9a6c524e6b4914f9458da223f9a14	
+.work/wt/webp-l1-neighborhood-current	1c204d9ac86d620ae6fbd465dacb2bed1d055ce1	a63d1e0d8b8aebb067c636f21a349f0ce95b9ec0	a63d1e0d8b8aebb067c636f21a349f0ce95b9ec0	
+.work/wt/webp-l1-shared-floor	ac5e003b4a52d44eedfb70894fab4c96410f5620		ac5e003b4a52d44eedfb70894fab4c96410f5620	refs/heads/campaign/webp-l1-shared-floor
+.work/wt/webp-l1-shared-parallel	3a97ea80a8f2500f15e9399ee83dc021946bddf7		3a97ea80a8f2500f15e9399ee83dc021946bddf7	refs/heads/campaign/webp-l1-parallel-floor
+.work/wt/webp-l1-transform-prune	60076432d74654b8453aa71e2402c2263a1da222		5d914d08153e33bcc4cb37805756106149c402e5	
+.work/wt/webp-large-coverage-band	309f175aa1b716c44255cf954e42422f3df9e807		d4af75f05c0ddcee9128c397891ad374bd4b7475	
+.work/wt/webp-libwebp-decode	00b27166aed8fd75965e4861143c6481ead99074		ccb9fc17561e3eea2e77bdbaa50678a8b72c0ab3	
+.work/wt/webp-lossless-logo-rate	e6d80a52b11d99ebe329ca34f66d8deb9dc1707a		eac2048ba1fa6d8ab153d753d69ea5887fad97e8	refs/heads/campaign/webp-lossless-logo-rate
+.work/wt/webp-lossless-photo-composition	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		67d9f3879c0a3ef6d39188da1aa9df34f65f4ff6	
+.work/wt/webp-lossy-alpha-qualify	55ffab819cd2f9def3c052878ce5032889179b77		1543548665b407366792b87b788b34178550a253	
+.work/wt/webp-lossy-chroma-quant	84d50d259a43e1d91cec8cac84b6094fa5f5dc32		84d50d259a43e1d91cec8cac84b6094fa5f5dc32	refs/heads/campaign/webp-lossy-chroma-quant
+.work/wt/webp-lossy-payload-only	a8309276b568b8dba08f978dd8b7dbfef275c581		c48a8c8f3db2ed48dfd1da48375769403192a730	
+.work/wt/webp-lossy-raster-sort	a8309276b568b8dba08f978dd8b7dbfef275c581		5163eb61ea693ee651b710a04d87c43acaac7d61	
+.work/wt/webp-masked-cost-window	c73e519abc2d4af376e0180fb511f927ee261243		c73e519abc2d4af376e0180fb511f927ee261243	refs/heads/campaign/webp-masked-cost-window
+.work/wt/webp-match-run-jump	309f175aa1b716c44255cf954e42422f3df9e807		361c817db9315dc3d49f07cf5f914dd3ec132d69	
+.work/wt/webp-match-run-skip	309f175aa1b716c44255cf954e42422f3df9e807		be00e4e15681cd9a47b516608ed4149187afcd1d	
+.work/wt/webp-meta-budget	7f8a95e11675708c840dbfd8d349385c67bab7f1		7f8a95e11675708c840dbfd8d349385c67bab7f1	refs/heads/campaign/webp-meta-budget
+.work/wt/webp-meta-fine-no-cache	d057437a1ee411f06a30fb8d5e5d9fdc74c19396		a6d223a43e74a07e8e136e470c6e0c8ffef21b40	
+.work/wt/webp-meta-finer-cache	a41585dd5c11f76345310b3478f03e1c68bdc5a4		d1bc94da5c7b55b63c582dac15f86061b96a75fa	
+.work/wt/webp-meta-group-margin	a41585dd5c11f76345310b3478f03e1c68bdc5a4		60dd8e182ed305a5c4a47a7eab5695cdcede9531	
+.work/wt/webp-meta-no-cache	94d25cd83445b3691be32e5649a5612ee297fe6c		65748fe3b6d7960461ebddd9e553359eca0de9f9	
+.work/wt/webp-meta-small-cache	a41585dd5c11f76345310b3478f03e1c68bdc5a4		1bd62c75a7398f55fa6eb939ea0aa7be7f24a8ab	
+.work/wt/webp-mixed-lossless-trial	e6d80a52b11d99ebe329ca34f66d8deb9dc1707a		e6d80a52b11d99ebe329ca34f66d8deb9dc1707a	refs/heads/campaign/webp-mixed-lossless-trial
+.work/wt/webp-native-cross-color	da8503776364118e34b54d0b46382fa1d0eff015		da8503776364118e34b54d0b46382fa1d0eff015	refs/heads/campaign/webp-native-cross-color
+.work/wt/webp-native-photo-modes	1b9d89568c98ba0bc615a6da73fca74147703514		1b9d89568c98ba0bc615a6da73fca74147703514	refs/heads/campaign/webp-native-photo-modes
+.work/wt/webp-near-cache-whole-period	ee1e62774f1e67d89f43297a61cc53bc876bf2e0		f40129d16bebc27faf10021514e8ad05c1dd77f9	
+.work/wt/webp-near-cluster-heap	d4e564238ce3c16b56f2aca103f5b87b8d6af0b0		ef6aa70dcb23fbf1b16ffce27211c8faec35dfb6	
+.work/wt/webp-near-copy-capped	3f928041eae095aee4644c90a0ab89f78ebc398a		0d84b14cefe0cd62e84bce0a3c3a05c5bff75c25	
+.work/wt/webp-near-copy-odd-cache	3f928041eae095aee4644c90a0ab89f78ebc398a		fb4da0957fec884bfca226ebc8c9055ebb21a6dd	
+.work/wt/webp-near-copy-search	3f928041eae095aee4644c90a0ab89f78ebc398a		dbee785d65b8ccaf5d024e727fce9f046df0acd6	
+.work/wt/webp-near-copy-two-cache	3f928041eae095aee4644c90a0ab89f78ebc398a		05bef66d75624b66e36deaaa421d4ae0e12d6388	
+.work/wt/webp-near-histogram-overlap	ee1e62774f1e67d89f43297a61cc53bc876bf2e0		41ce4d4fba4331299ee80b7110575134a2070f0b	
+.work/wt/webp-near-one-extra-row	bfd666a7e625121d16c200269f87e10b9057e9ff		ec17637ba5122bdb37288d0c7cc0eae355510408	
+.work/wt/webp-near-parallel-streams	a8309276b568b8dba08f978dd8b7dbfef275c581		e3c002ca15e72b8db28790011c2dd164466ee70e	
+.work/wt/webp-near-single-cache	bfd666a7e625121d16c200269f87e10b9057e9ff		6319acb9f3ad7cd264a8ce42d6ff8e9be8eb825a	
+.work/wt/webp-neighborhood-one-row	b277ae316b741894c8498de13df694661ebe1284		82b0d390e4cb81385fb096402c2300bc7c857681	
+.work/wt/webp-neighborhood-rgb	eef86103f5ef3fae12869d94f98d3b59396fdab1		d09627cc442c90ae173754845e8649d9f076ce23	
+.work/wt/webp-neighborhood-selector	bfd666a7e625121d16c200269f87e10b9057e9ff		c1dda1dcd678ee6e7175999df0c20e9533c24229	
+.work/wt/webp-nested-rle	7b7c7e8a8b845d6063c4693f1f4d5fc0335e5ee9		a07e1aa04af64df68b7e5886abc1aec3c60bcad6	
+.work/wt/webp-opaque-sample-check	eef86103f5ef3fae12869d94f98d3b59396fdab1		0f37c8fc724be2dbfd571922efa77f4fbd38cbe5	
+.work/wt/webp-opaque-sample-standalone	a8309276b568b8dba08f978dd8b7dbfef275c581		42dcb43bedc36320c26895e4a0ead1770d39764a	
+.work/wt/webp-optional-cache-symbol	f3f8f456014a1e40fa0e888feb615bd62276372c		f3f8f456014a1e40fa0e888feb615bd62276372c	refs/heads/campaign/webp-optional-cache-symbol
+.work/wt/webp-pack-dp-choice	500436d5c3de7a23f1d917f3fe5349cfcbde62cb		f4ec74f1a438cab0f8f69568c28fef45d1f34404	
+.work/wt/webp-pack-dp-choice-allocation	34691d2bfc541afc980b80403912323b33b77b6a		76a133bc085fe1ea70f4dc094e032a2415664499	
+.work/wt/webp-packed-rgb	eef86103f5ef3fae12869d94f98d3b59396fdab1		6ebcf9a3d487ec10bffac5cb3a00a9f1636fac67	
+.work/wt/webp-packed-subtract	581eb119d79054a768c7d26a84ed7dec6b1ae919		5cbcf4d5a762423459b527550a0ec87f16ee8761	
+.work/wt/webp-palette-bounded	a41585dd5c11f76345310b3478f03e1c68bdc5a4		162dd5f0e205c3572e76937df905bc5ff8b36ebf	
+.work/wt/webp-parallel-header-trial	d8014019ed6e1d7b4ade48381511725a9b875228		d8014019ed6e1d7b4ade48381511725a9b875228	refs/heads/campaign/webp-parallel-header-trial
+.work/wt/webp-parallel-match-lists	64532407dbb7d5fce21bf2c69d37271f9cf775f0		64532407dbb7d5fce21bf2c69d37271f9cf775f0	refs/heads/campaign/webp-parallel-match-lists
+.work/wt/webp-photo-borrowed-tokens	6fc68a4f8dd72efa9260e54e760b86ec0ec1141e		6fc68a4f8dd72efa9260e54e760b86ec0ec1141e	refs/heads/campaign/webp-photo-borrowed
+.work/wt/webp-photo-greedy-stream	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		f435e7db560a56782d808ade26ef3bc595b79241	
+.work/wt/webp-photo-phase-cost	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		868294eadd752e3d30e063359a164079d43581f5	
+.work/wt/webp-photo-predictor-shortlist	a317cb7461dd06a3f45e628debe62d88c4649a59		a317cb7461dd06a3f45e628debe62d88c4649a59	refs/heads/campaign/webp-photo-predictor-shortlist
+.work/wt/webp-photo-sampled-cache	74329025e54ac8fae86f27bac3c978aa0f516629		74329025e54ac8fae86f27bac3c978aa0f516629	refs/heads/campaign/webp-photo-sampled-cache
+.work/wt/webp-photo-token-search	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		f34d9bfe8c80da037aee5a257a3a35e46246bfe6	
+.work/wt/webp-photopea-alloc-trial	b1eacb891d998b50123da460f874109a3d10ca17		b1eacb891d998b50123da460f874109a3d10ca17	refs/heads/campaign/webp-photopea-alloc-trial
+.work/wt/webp-photopea-cli-stages	581eb119d79054a768c7d26a84ed7dec6b1ae919		60f1558bac1c8fc21953a46e95ca868442cf146d	
+.work/wt/webp-photopea-distance-prefixes	325fde4884778121b2dfb8e2934c2f2271b24b7b		325fde4884778121b2dfb8e2934c2f2271b24b7b	refs/heads/campaign/webp-photopea-distance-prefixes
+.work/wt/webp-photopea-full-prefix	19fab45a9d7becc3dec9d0b8844255915f38d255		19fab45a9d7becc3dec9d0b8844255915f38d255	refs/heads/campaign/webp-photopea-full-prefix
+.work/wt/webp-photopea-hop-screen	48cd40ca9dbd6f614a45507a3acaf9af36733009		48cd40ca9dbd6f614a45507a3acaf9af36733009	refs/heads/campaign/webp-photopea-hop-screen
+.work/wt/webp-photopea-huffman-price	1b751467d972bea10b0b65364a77a4bfc5b3df4d		1b751467d972bea10b0b65364a77a4bfc5b3df4d	refs/heads/campaign/webp-photopea-huffman-price
+.work/wt/webp-photopea-long-guard	ddb306d25ce4af2207c0434a845d56743b4ff546		ddb306d25ce4af2207c0434a845d56743b4ff546	refs/heads/campaign/webp-photopea-long-guard
+.work/wt/webp-predictor-entropy-sweep	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		d4764fcc4f0138c47d72a60a4fb8078715ab3171	
+.work/wt/webp-predictor-kernel	eef86103f5ef3fae12869d94f98d3b59396fdab1		3e730dc83a89f0e36670206d170d4361c9a027f9	
+.work/wt/webp-predictor-parallel	eef86103f5ef3fae12869d94f98d3b59396fdab1		f197b4923863aa0b925d2b369d3a82dcdd225794	
+.work/wt/webp-predictor-residual-spans	fbe6eddab1227fb6087bcc715bdd8f487eeebaf5		6c03366a21cfeade9e536edff0ac44ea506f82a1	
+.work/wt/webp-predictor-run	eef86103f5ef3fae12869d94f98d3b59396fdab1		0972a9bc70c27bab8f5522da9888133c80c8b9ff	
+.work/wt/webp-predictor-standalone	eef86103f5ef3fae12869d94f98d3b59396fdab1		7cc70d41aebaef90e7da7ca750052dc1eb4dd978	
+.work/wt/webp-predictor-zero	eef86103f5ef3fae12869d94f98d3b59396fdab1		0fad14c435a5977d83cc0a99e51d5642e5d7e943	
+.work/wt/webp-price-literal-streams	38a51959d093f6d9adb7860541bbec18c9796740		38a51959d093f6d9adb7860541bbec18c9796740	refs/heads/campaign/webp-price-literal-streams
+.work/wt/webp-priced-header	6211cfbf58461cc9ee08d10cd792cba63db812c8		90a7ca27462eaf9e228cb8719dcc5f4c6d1644ae	refs/heads/campaign/webp-priced-header
+.work/wt/webp-release-score-reference	0bc43cd71166ba9e82a7c667380a9ffa6c513359		933879179b58989ae39c20257cbe08b91c02db74	
+.work/wt/webp-reused-group-costs	2391166eeb4378f22b1561d69b9150ff12f351af		2391166eeb4378f22b1561d69b9150ff12f351af	refs/heads/campaign/webp-reused-group-costs
+.work/wt/webp-reused-lossless-matches	48da556717533aae1842b45f62a0a5e1a6422b9c		48da556717533aae1842b45f62a0a5e1a6422b9c	refs/heads/campaign/webp-reused-lossless-matches
+.work/wt/webp-rle-cache-sweep	26e65da5ae7269a034a11095b1b667a7ce5d0afa		f0ebb9190277b5085501520e0c0311582ee5082e	
+.work/wt/webp-rle-group-margin	26e65da5ae7269a034a11095b1b667a7ce5d0afa		d44006baabd3c0c519540f7403f6e376b8cbb53b	
+.work/wt/webp-run-keyed-matches	309f175aa1b716c44255cf954e42422f3df9e807		cdcdd6ecbbba4e5261118b28b69f5244dc50d19f	
+.work/wt/webp-sampled-cache-refine	ed753706d3019e61cc9a4e3388426d6432479361		e82d4bc0d749c9d868af8ef3b14393fb10bc6a4a	
+.work/wt/webp-sampled-family	26e65da5ae7269a034a11095b1b667a7ce5d0afa		c5eed851312d1d92aed2ff85a98d6d3efb330714	
+.work/wt/webp-sampled-gated	26e65da5ae7269a034a11095b1b667a7ce5d0afa		4e4a3bf24e23940a77d8866febc20a197044b0ed	
+.work/wt/webp-sampled-lite	3f928041eae095aee4644c90a0ab89f78ebc398a		1d39e219667547a3d77273652efc587522c31ae0	
+.work/wt/webp-sampled-near-density	3f928041eae095aee4644c90a0ab89f78ebc398a		35c2f95cdf8e195270d3ae2199ebd186c2267231	
+.work/wt/webp-sampled-near-parser	3f928041eae095aee4644c90a0ab89f78ebc398a		22794531ff1fe6a8b3e632a8057585573b754a5c	
+.work/wt/webp-sampled-palette-parser	e12a4714bd040bf4faf72c8b93b91caf894041a4		8016864c06f787ba184efc3f53b4d22865c33c5a	
+.work/wt/webp-sampled-parser	e12a4714bd040bf4faf72c8b93b91caf894041a4		4d31331e4753a165a7313903ca3510bc24c04ae4	
+.work/wt/webp-sampled-stable	26e65da5ae7269a034a11095b1b667a7ce5d0afa		fc6be323ee525baf56e1f24e5ab99099710b7105	
+.work/wt/webp-shared-floor-parse	cb68b2b6a47cc1297dd8ebc52210d50d250f6253		7907ee9e9e680fa5e7b98f2a5a346f3b20b16705	
+.work/wt/webp-short-coverage	7b7c7e8a8b845d6063c4693f1f4d5fc0335e5ee9		40b47d4fc36207957606b1d18a1c9e363579ac2f	
+.work/wt/webp-single-copy-tail	26e65da5ae7269a034a11095b1b667a7ce5d0afa		4d7e1ee62f06d2d75488e6e949e835fe205b08a2	
+.work/wt/webp-single-family-screen	323e8b839ce8c39d70be376c74d44a23e4001105		8bdb8d19dc8d62e3c05974d2f3e4dc9b5c775d3c	
+.work/wt/webp-single-greedy-only	26e65da5ae7269a034a11095b1b667a7ce5d0afa		e5a9de0c68fb691366e98045886d0bf1645ca31e	
+.work/wt/webp-single-no-literal	26e65da5ae7269a034a11095b1b667a7ce5d0afa		a22d03449db58de192a25bce802b97eb47a63c6d	
+.work/wt/webp-single-rle-only	26e65da5ae7269a034a11095b1b667a7ce5d0afa		6785a56bc779a9c1dd6aaf28134712114ffd9961	
+.work/wt/webp-smooth-context	909725093d4f1f8173e7aa63aeff7f888eb6aaeb		909725093d4f1f8173e7aa63aeff7f888eb6aaeb	refs/heads/campaign/webp-smooth-context
+.work/wt/webp-smooth-context-app	cf8d27ee0acc249decdbb0d6c204aa7461fabf9d		cb81c165ae4fe20f19442d5e623f099def9c0f82	
+.work/wt/webp-subtract-green-copy	eef86103f5ef3fae12869d94f98d3b59396fdab1		b2fe887c278dda7253b8c1dbd7025505c58247a3	
+.work/wt/webp-task-attribution	60076432d74654b8453aa71e2402c2263a1da222		1376c322941e143425d811939f50628b91ad2a9d	
+.work/wt/webp-texture-sampled-context	0888acb7aeb22c111e6c469ad5022061ee6d52c7		02d85216db49aef41f5120a64cbb0633e1b49036	refs/heads/campaign/webp-texture-context
+.work/wt/webp-texture-structure	a317cb7461dd06a3f45e628debe62d88c4649a59		762a4f00b5905017e3aee828f4a86d7b1bf0cf0a	
+.work/wt/webp-uniform-chain-cap	7bf2993e31cb238d34d24dc7ab31023a0f3b84e6		58fdd3499454b708813d6c1785e4974a4a079376	
+.work/wt/webp-vertical-alpha-route	a15e1356ef49975b1bdd68566fd5242f0403026b		a15e1356ef49975b1bdd68566fd5242f0403026b	refs/heads/campaign/webp-vertical-alpha-route
+.work/wt/webp-vp8-flat-predictions	9eb6c4f0fa0e295cf3d3652164547c80fb461e26		5039150fac98c89a264e8c18b042a9aad9e746a5	
+.work/wt/webp-vp8-i4-in-place	9eb6c4f0fa0e295cf3d3652164547c80fb461e26		cf8c6173a79b0a17e982e78cd2b28036d0d99e94	
+.work/wt/webp-vp8-texture-reuse	9eb6c4f0fa0e295cf3d3652164547c80fb461e26		e9fae4f3d8077428997203cc08936ac65427e68a	
+.work/wt/webp-vp8-uniform-modes	9eb6c4f0fa0e295cf3d3652164547c80fb461e26		cbe951f72569407772cd7d1c8dff15599e4000e3	
+.work/wt/webp-x86-block-match	e12a4714bd040bf4faf72c8b93b91caf894041a4		7f07c97105e20c256c7032bbd7a05fd6fa524171	
