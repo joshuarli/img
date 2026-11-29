@@ -2186,21 +2186,33 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
         let predictor_bits = fields.next().unwrap().parse::<u32>().unwrap();
         let cross_bits = fields.next().unwrap().parse::<u32>().unwrap();
         let use_sg = fields.next() == Some("sg");
-        let quick = fields.next() == Some("quick");
+        let cross_search = fields.next();
         let mut plans = Vec::new();
         let mut source = alloc::borrow::Cow::Borrowed(argb);
         if use_sg {
             subtract_green::forward(source.to_mut());
             plans.push(TransformPlan::SubtractGreen);
         }
-        let (predictor_pixels, predictor_tiles) = if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_FINALISTS") {
-            predictor::forward_shortlist(&source, width, height, predictor_bits, value.parse().unwrap())
-        } else {
-            predictor::forward(&source, width, height, predictor_bits)
+        let (predictor_pixels, predictor_tiles) = {
+            let source = source;
+            if predictor_bits == 0 {
+                (source.into_owned(), Vec::new())
+            } else if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_FINALISTS") {
+                predictor::forward_shortlist(&source, width, height, predictor_bits, value.parse().unwrap())
+            } else {
+                predictor::forward(&source, width, height, predictor_bits)
+            }
         };
-        drop(source);
-        plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
-        let (stored, cross_tiles) = if quick {
+        if predictor_bits != 0 {
+            plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
+        }
+        let (stored, cross_tiles) = if cross_bits == 0 {
+            (predictor_pixels.clone(), Vec::new())
+        } else if cross_search == Some("context") {
+            let step = std::env::var("WEBP_PHOTO_CONTEXT_STEP").ok()
+                .map_or(1, |value| value.parse().unwrap());
+            cross_color::forward_contextual(&predictor_pixels, width, height, cross_bits, step)
+        } else if cross_search == Some("quick") {
             let sample_step = std::env::var("WEBP_PHOTO_SAMPLE")
                 .ok()
                 .and_then(|value| value.parse::<usize>().ok())
@@ -2211,11 +2223,17 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             cross_color::forward(&predictor_pixels, width, height, cross_bits)
         };
         drop(predictor_pixels);
-        plans.push(TransformPlan::CrossColor { bits: cross_bits, tile_data: cross_tiles });
+        if cross_bits != 0 {
+            plans.push(TransformPlan::CrossColor { bits: cross_bits, tile_data: cross_tiles });
+        }
         let alpha = argb.iter().any(|&pixel| pixel >> 24 != 255);
         let tokens = match std::env::var("WEBP_PHOTO_PARSE").as_deref() {
             Ok("literal") => None,
             Ok("rle") => Some(parse_rle(&stored, width)),
+            Ok("optimal") => {
+                let (greedy, chain) = parse_lz77(&stored);
+                Some(parse_optimal(&stored, width, &greedy, &chain, MAX_CHAIN_OPTIMAL))
+            },
             _ => Some(parse_lz77(&stored).0),
         };
         let model = match &tokens {
@@ -2236,7 +2254,14 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             best_cache_bits(&model)
         };
         let mut stream = emit_stream(width, height, alpha, &plans, cache_bits, &model, &histogram);
-        meta_shot(&mut stream, width, height, alpha, &plans, cache_bits, &model, false, &stored, width, height);
+        if let Ok(value) = std::env::var("WEBP_PHOTO_META_BITS") {
+            let bits = value.parse().unwrap();
+            if bits != 0 && let Some(plan) = meta::plan_at_bits(model.tokens(), &stored, width, height, cache_bits, bits) {
+                keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+            }
+        } else {
+            meta_shot(&mut stream, width, height, alpha, &plans, cache_bits, &model, false, &stored, width, height);
+        }
         return stream;
     }
     let shortcut = (argb.len() >= DEEP_CHAIN_MIN_PIXELS)

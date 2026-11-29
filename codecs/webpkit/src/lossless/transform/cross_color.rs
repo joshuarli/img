@@ -923,3 +923,113 @@ mod tests {
         );
     }
 }
+
+pub(crate) fn forward_contextual(
+    pixels: &[u32],
+    width: u32,
+    height: u32,
+    bits: u32,
+    sample_step: usize,
+) -> (Vec<u32>, Vec<u32>) {
+    let cols = subsample_size(width, bits) as usize;
+    let rows = subsample_size(height, bits) as usize;
+    let mut tiles = vec![0u32; cols * rows];
+    let mut stored = vec![0u32; pixels.len()];
+    let mut context = [[0u32; 256]; 2];
+    let mut tile = Vec::new();
+    for ty in 0..rows {
+        for tx in 0..cols {
+            let x = tx << bits;
+            let y = ty << bits;
+            let w = (width as usize - x).min(1 << bits);
+            let h = (height as usize - y).min(1 << bits);
+            tile.clear();
+            for y in y..y + h {
+                let offset = y * width as usize + x;
+                tile.extend(pixels[offset..offset + w].iter().map(|p| p.to_le_bytes()));
+            }
+            let i = ty * cols + tx;
+            let left = if tx > 0 { tiles[i - 1].to_le_bytes() } else { [0; 4] };
+            let above = if ty > 0 { tiles[i - cols].to_le_bytes() } else { [0; 4] };
+            let color_cost = |channel, a: i8, b: i8| {
+                let mut counts = [0u32; 256];
+                for row in tile.chunks(w).step_by(sample_step) {
+                    for &[blue, green, red, _] in row.iter().step_by(sample_step) {
+                        let delta = color_transform_delta(a, green as i8);
+                        let value = if channel == 0 {
+                            low_u8(i32::from(red) - delta)
+                        } else {
+                            low_u8(i32::from(blue) - delta - color_transform_delta(b, red as i8))
+                        };
+                        counts[usize::from(value)] += (sample_step * sample_step) as u32;
+                    }
+                }
+                let axis_penalty = |axis: usize, n: i8| {
+                    let n = n as u8;
+                    3 * i64::from((n != 0) as u8 + (n != left[axis]) as u8 + (n != above[axis]) as u8)
+                };
+                let penalty = if channel == 0 { axis_penalty(0, a) } else { axis_penalty(1, a) + axis_penalty(2, b) };
+                residual_cost(&counts, &context[channel]) + (penalty << 16)
+            };
+            let mut r = 0i8;
+            let mut red_cost = color_cost(0, r, 0);
+            for step in [32i8, 16, 8, 4, 2] {
+                let start = r;
+                for candidate in [start.wrapping_sub(step), start.wrapping_add(step)] {
+                    let cost = color_cost(0, candidate, 0);
+                    if cost < red_cost {
+                        (r, red_cost) = (candidate, cost);
+                    }
+                }
+            }
+            let (mut a, mut b) = (0i8, 0i8);
+            let mut blue_cost = color_cost(1, a, b);
+            for step in [16i8, 16, 8, 4] {
+                let (start_a, start_b) = (a, b);
+                for pair in [
+                    (start_a.wrapping_sub(step), start_b), (start_a.wrapping_add(step), start_b),
+                    (start_a, start_b.wrapping_sub(step)), (start_a, start_b.wrapping_add(step)),
+                    (start_a.wrapping_sub(step), start_b.wrapping_sub(step)),
+                    (start_a.wrapping_sub(step), start_b.wrapping_add(step)),
+                    (start_a.wrapping_add(step), start_b.wrapping_sub(step)),
+                    (start_a.wrapping_add(step), start_b.wrapping_add(step)),
+                ] {
+                    let cost = color_cost(1, pair.0, pair.1);
+                    if cost < blue_cost {
+                        (a, b, blue_cost) = (pair.0, pair.1, cost);
+                    }
+                }
+            }
+            for (offset, &[blue, green, red, alpha]) in tile.iter().enumerate() {
+                let sr = low_u8(i32::from(red) - color_transform_delta(r, green as i8));
+                let sb = low_u8(i32::from(blue) - color_transform_delta(a, green as i8)
+                    - color_transform_delta(b, red as i8));
+                context[0][usize::from(sr)] += 1;
+                context[1][usize::from(sb)] += 1;
+                let index = (y + offset / w) * width as usize + x + offset % w;
+                stored[index] = u32::from_le_bytes([sb, green, sr, alpha]);
+            }
+            tiles[i] = u32::from_le_bytes([r as u8, a as u8, b as u8, 0]);
+        }
+    }
+    (stored, tiles)
+}
+
+fn residual_cost(tile: &[u32; 256], context: &[u32; 256]) -> i64 {
+    use crate::lossless::histogram::fixed_log2;
+    let weighted = |x| if x == 0 { 0 } else { (x * fixed_log2(x)) as i64 };
+    let mut cost = -i64::from(tile[0]) * 19_661;
+    let mut bias = 15_729;
+    for delta in 1..16 {
+        cost -= bias * i64::from(tile[delta] + tile[256 - delta]);
+        bias = bias * 3 / 5;
+    }
+    for (&n, &global) in tile.iter().zip(context) {
+        if n != 0 {
+            let n = u64::from(n);
+            let global = u64::from(global);
+            cost -= weighted(n) + weighted(n + global) - weighted(global);
+        }
+    }
+    cost
+}
