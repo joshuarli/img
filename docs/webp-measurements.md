@@ -742,6 +742,15 @@ from cwebp's by 616 bits. The trial did not measure wall or RSS
 for the larger clustering job. Replacing the fine-grid shot's
 cache with zero fell back to the 30,728-byte cap-eight winner.
 
+In an untimed direct replay of the prepared Photopea PAM,
+seed the 5-bit grid with eight entropy bins per channel.
+Use subtract-green, greedy or optimal copies, cache bits 6
+or 8 and merge allowances of 0, 128, 512 and 2,048 bits.
+All 16 outputs recovered exact RGBA under dwebp. The
+smallest file used optimal copies, an 8-bit cache and a
+512-bit merge allowance. Its 31,454 bytes exceeded the
+existing fine-grid result.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct
@@ -2030,8 +2039,17 @@ alpha in all 34 files.
 The smallest passing trial was 52 bytes smaller than
 the passing method 6 reference. Within the fixed
 −6/−4 tuning, interpolation at score 80 gives 60,902
-bytes, 20 above the method 6 estimate. Timing and
-peak RSS of this finer grid remain open.
+bytes, 20 above the method 6 estimate.
+
+For the fine-grid trial at quality 60 and DC/AC −7/−4,
+run five alternating peak-RSS pairs per thread mode on
+macOS ARM64. The kept trial and method 6 files wrote
+61,006 and 61,054 bytes at scores 80.150 and 80.167.
+All files matched the preflight hashes and preserved
+exact alpha. Median peak RSS ratios were 0.716
+(range 0.707–0.722) with one thread and 0.793
+(range 0.788–0.807) with default threads. Host load
+prevented a wall-time measurement for this trial.
 
 ### Combine the lossy and lossless trials
 
@@ -2678,9 +2696,13 @@ Retune Chelsea's direct contextual candidate with
 tiles, 3-bit Huffman tiles, eight clustering bins,
 three cache bits and a predictor neighbor bonus of 10.
 The 153,338-byte result recovered exact RGBA under
-dwebp. It leaves 84 bytes of headroom after the same
-6,278-byte metadata overhead. The combined workflow
-still needs to verify that candidate.
+dwebp. Select this tuning for opaque moderate-color
+inputs where fewer than one in twelve sampled green
+edges have a delta of at least 16. An isolated macOS
+score-95 Fast optimize run published 159,616 bytes
+at score 100, 84 bytes below the reference winner.
+Pinned dwebp recovered exact RGBA, and ICC and XMP
+payloads matched the original byte for byte.
 
 ### Fix the gradient predictor and vary the copy parser
 
@@ -2717,8 +2739,23 @@ probe retained the 2,836-byte stream. Both decoded exactly.
 An isolated native x86-64 score-95 optimize replay on
 the prepared gradient published the same 2,836 bytes.
 The independent verifier confirmed exact RGBA and score
-100. A mixed-batch replay measures its effect on throughput
-and memory.
+100.
+
+Run the same native two-worker, 4 GiB comparison on all
+26 prepared sources. The capture kept five alternating
+pairs and discarded an overlapping build. The verifier
+accepted 39 distinct files covering all 260 results.
+Every output reproduced its hash across rounds. The
+gradient was the only changed winner.
+
+| Encoder | Successful throughput | Total bytes | Maximum peak RSS |
+| --- | ---: | ---: | ---: |
+| img with the gradient route | 0.727 images/s | 8,553,498 | 1,215 MiB |
+| Frozen cwebp search | 0.489 images/s | 8,618,810 | 1,203 MiB |
+
+The paired wall ratio was 0.678 (range 0.661–0.697).
+The median peak RSS ratio was 1.013 (range 1.010–1.023).
+Five individual size gaps and the batch RSS gate remain.
 
 ## Lossless search removals
 
