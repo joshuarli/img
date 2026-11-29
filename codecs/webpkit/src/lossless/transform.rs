@@ -22,21 +22,13 @@ pub(crate) const fn add_pixels(a: u32, b: u32) -> u32 {
 /// each 8-bit lane subtracted mod 256. Used by palette color-map deltas and
 /// predictor residual formation.
 ///
-/// Implemented as an independent per-byte `wrapping_sub` rather than the
-/// split-mask SWAR of [`add_pixels`]: a subtraction *borrow* propagates upward
-/// across the zeroed guard byte into the next lane (a green underflow would
-/// corrupt alpha), so the two-lane mask trick is not reversible here. Operating
-/// on each byte in isolation makes this the provably exact inverse.
+/// Set each lane's high bit before subtracting the low seven bits so the
+/// subtraction cannot borrow from an adjacent byte.
 #[must_use]
 pub(crate) const fn sub_pixels(a: u32, b: u32) -> u32 {
-    let [a0, a1, a2, a3] = a.to_le_bytes();
-    let [b0, b1, b2, b3] = b.to_le_bytes();
-    u32::from_le_bytes([
-        a0.wrapping_sub(b0),
-        a1.wrapping_sub(b1),
-        a2.wrapping_sub(b2),
-        a3.wrapping_sub(b3),
-    ])
+    let high = 0x8080_8080;
+    let difference = (a | high) - (b & !high);
+    difference ^ ((a ^ b ^ high) & high)
 }
 
 #[cfg(test)]

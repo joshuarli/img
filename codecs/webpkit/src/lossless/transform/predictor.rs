@@ -167,6 +167,86 @@ impl EntropyScratch {
     }
 }
 
+fn select_tile_modes(
+    argb: &[u32],
+    width: usize,
+    height: usize,
+    bits: u32,
+    tiles_per_row: usize,
+    tile_data: &mut [u32],
+) {
+    let select_row = |scratch: &mut EntropyScratch, (ty, modes): (usize, &mut [u32])| {
+        for (tx, mode) in modes.iter_mut().enumerate() {
+            *mode = best_mode(argb, width, height, bits, tx, ty, scratch) << 8;
+        }
+    };
+    #[cfg(feature = "rayon")]
+    if argb.len() >= 1 << 20 {
+        use rayon::prelude::*;
+        tile_data
+            .par_chunks_mut(tiles_per_row)
+            .with_min_len(4)
+            .enumerate()
+            .for_each_init(EntropyScratch::new, select_row);
+        return;
+    }
+    let mut scratch = EntropyScratch::new();
+    for row in tile_data.chunks_mut(tiles_per_row).enumerate() {
+        select_row(&mut scratch, row);
+    }
+}
+
+const ACCUMULATE_MODES: [fn(&mut EntropyScratch); 14] = [
+    accumulate_mode::<0>,
+    accumulate_mode::<1>,
+    accumulate_mode::<2>,
+    accumulate_mode::<3>,
+    accumulate_mode::<4>,
+    accumulate_mode::<5>,
+    accumulate_mode::<6>,
+    accumulate_mode::<7>,
+    accumulate_mode::<8>,
+    accumulate_mode::<9>,
+    accumulate_mode::<10>,
+    accumulate_mode::<11>,
+    accumulate_mode::<12>,
+    accumulate_mode::<13>,
+];
+
+fn count_run(
+    counts: &mut [[u32; 256]; 4],
+    touched: &mut [Vec<u8>; 4],
+    residual: u32,
+    len: u32,
+) {
+    for (c, byte) in residual.to_le_bytes().into_iter().enumerate() {
+        let idx = usize::from(byte);
+        if counts[c][idx] == 0 {
+            touched[c].push(byte);
+        }
+        counts[c][idx] += len;
+    }
+}
+
+fn accumulate_mode<const MODE: u32>(scratch: &mut EntropyScratch) {
+    let mut previous = 0;
+    let mut len = 0;
+    for &(cur, left, top_left, top, top_right) in &scratch.neighbors {
+        let residual = sub_pixels(cur, predict(MODE, left, top_left, top, top_right));
+        if residual != previous {
+            if len != 0 {
+                count_run(&mut scratch.counts, &mut scratch.touched, previous, len);
+            }
+            previous = residual;
+            len = 0;
+        }
+        len += 1;
+    }
+    if len != 0 {
+        count_run(&mut scratch.counts, &mut scratch.touched, previous, len);
+    }
+}
+
 /// Pick the min-cost mode for the tile at `(tx, ty)`, scoring only the
 /// interior pixels (`x >= 1 && y >= 1`) it actually governs — border pixels
 /// use fixed modes 0/1/2 and are excluded, exactly as [`reconstruct_row`]
@@ -225,20 +305,11 @@ fn best_mode(
     }
     let mut best = 0u32;
     let mut best_cost = u64::MAX;
-    for mode in 0..=13u32 {
+    for (mode, accumulate) in ACCUMULATE_MODES.into_iter().enumerate() {
         work!(PredictorModeEval);
         // Accumulate the per-channel residual-byte histogram over the interior,
         // recording each first-touched bin so the reset stays O(used).
-        for &(cur, left, top_left, top, top_right) in &scratch.neighbors {
-            let residual = sub_pixels(cur, predict(mode, left, top_left, top, top_right));
-            for (c, &byte) in residual.to_le_bytes().iter().enumerate() {
-                let idx = usize::from(byte);
-                if scratch.counts[c][idx] == 0 {
-                    scratch.touched[c].push(byte);
-                }
-                scratch.counts[c][idx] += 1;
-            }
-        }
+        accumulate(scratch);
         // Finalize the Shannon cost per channel, then reset only touched bins.
         let mut cost = 0u64;
         for c in 0..4 {
@@ -257,9 +328,12 @@ fn best_mode(
             }
             scratch.touched[c].clear();
         }
+        if cost == 0 {
+            return mode as u32;
+        }
         if cost < best_cost {
             best_cost = cost;
-            best = mode;
+            best = mode as u32;
         }
     }
     best
@@ -280,13 +354,7 @@ pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<
     // Select every tile's mode first: residual formation below re-reads it from
     // `tile_data` through the same index math the decoder uses. One scratch,
     // reused across every tile, keeps mode scoring allocation-free.
-    let mut scratch = EntropyScratch::new();
-    for ty in 0..tiles_per_col {
-        for tx in 0..tiles_per_row {
-            let mode = best_mode(argb, width, height, bits, tx, ty, &mut scratch);
-            tile_data[ty * tiles_per_row + tx] = (mode & 0x0f) << 8;
-        }
-    }
+    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data);
 
     // Row 0: origin against black (mode 0), then left (mode 1).
     residual[0] = sub_pixels(argb[0], ARGB_BLACK);
@@ -315,6 +383,7 @@ pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<
 /// Dispatch a prediction mode to its neighbor combination. Modes 0, 14 and 15
 /// fall back to opaque black, matching libwebp's default arm.
 #[must_use]
+#[inline(always)]
 fn predict(mode: u32, left: u32, tl: u32, t: u32, tr: u32) -> u32 {
     match mode {
         1 => left,
