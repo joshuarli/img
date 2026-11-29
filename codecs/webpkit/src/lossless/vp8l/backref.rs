@@ -1140,7 +1140,9 @@ fn parse_costed<'a>(
         // the reads yields the identical values a full `cost[0..=n]` array would.
         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
         let mut cost = vec![0u64; ring];
-        let mut minima = intervals.then(|| SuffixMinima::new(n));
+        let mut minima = intervals.then(|| {
+            (SuffixMinima::new(n), plane_map.dense_prefix_symbols(n.saturating_sub(1) as u32))
+        });
         let mut choice = vec![Choice::LITERAL; n];
         let mut cands: Vec<(u32, u32)> = Vec::new();
         // Carries each position's per-distance match lengths to the next (`i - 1`)
@@ -1163,7 +1165,7 @@ fn parse_costed<'a>(
                 memo.advance();
                 MatchCandidates::Expanded(cands.iter())
             };
-            if let Some(table) = &minima {
+            if let Some((table, distance_prefixes)) = &minima {
                 let mut complete = (u64::MAX, 0);
                 let mut low = MIN_MATCH;
                 let mut high = MIN_MATCH;
@@ -1190,7 +1192,10 @@ fn parse_costed<'a>(
                     } else {
                         complete
                     };
-                    let (dist_symbol, dist_bits, _) = prefix_encode(plane_map.plane_code(dist));
+                    let dist_symbol = distance_prefixes
+                        .get(dist as usize)
+                        .map_or_else(|| prefix_encode(plane_map.plane_code(dist)).0, |&s| u32::from(s));
+                    let dist_bits = (dist_symbol >> 1).saturating_sub(1);
                     let distance_price = cost_model.dist[dist_symbol as usize]
                         + (u64::from(dist_bits) << COST_FRAC_BITS);
                     let c = optimum.0.saturating_add(distance_price);
@@ -1212,7 +1217,7 @@ fn parse_costed<'a>(
                 }
             }
             cost[i % ring] = best;
-            if let Some(table) = &mut minima {
+            if let Some((table, _)) = &mut minima {
                 table.insert(i, best, n);
             }
             choice[i] = best_choice;

@@ -136,6 +136,23 @@ impl PlaneCodeMap {
         Self { entries }
     }
 
+    pub(crate) fn dense_prefix_symbols(&self, max_distance: u32) -> alloc::vec::Vec<u8> {
+        let limit = self.entries[CODE_TO_PLANE_CODES - 1].0.min(max_distance);
+        let offset = u32::try_from(CODE_TO_PLANE_CODES).expect("VP8L plane code count fits u32");
+        let mut symbols: alloc::vec::Vec<_> = (0..=limit)
+            .map(|distance| {
+                u8::try_from(prefix_encode(distance + offset).0)
+                    .expect("VP8L distance symbols fit u8")
+            })
+            .collect();
+        for &(distance, code) in self.entries.iter().rev() {
+            if let Some(symbol) = symbols.get_mut(distance as usize) {
+                *symbol = u8::try_from(prefix_encode(code).0).expect("VP8L distance symbols fit u8");
+            }
+        }
+        symbols
+    }
+
     /// The distance `plane_code` for `dist` — identical to
     /// [`distance_to_plane_code`] for the same `xsize`.
     #[expect(
@@ -270,6 +287,21 @@ mod tests {
                     distance_to_plane_code(xsize, dist),
                     "mismatch at xsize={xsize} dist={dist}"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn dense_prefix_symbols_match_plane_codes() {
+        for width in [1, 7, 320, 16_384] {
+            let map = PlaneCodeMap::new(width);
+            for max_distance in [3, WINDOW_SIZE] {
+                let symbols = map.dense_prefix_symbols(max_distance);
+                for (dist, &symbol) in (0u32..).zip(&symbols).skip(1) {
+                    let (expected, bits, _) = prefix_encode(map.plane_code(dist));
+                    assert_eq!(u32::from(symbol), expected, "width {width}, distance {dist}");
+                    assert_eq!((u32::from(symbol) >> 1).saturating_sub(1), bits);
+                }
             }
         }
     }
