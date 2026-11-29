@@ -235,3 +235,19 @@ Timed outputs must match their own preflight hashes. Compare parity
 only where the preflight outputs have the same dimensions and samples.
 The record retains mismatches, including the maximum sample delta and
 whether alpha is exact.
+
+The native Linux x86-64 memory capture used CPUs 0–3 on the Ryzen 9
+9950X. Both tools decoded VP8 and VP8L made from coffee, grass, large,
+mm-logo-alpha and photopea-ui. All 120 fresh-process runs had
+byte-identical output within each pair. The table shows the range of
+per-fixture img-to-dwebp median RSS ratios from three pairs per fixture
+and thread mode. The capture contains no wall results.
+
+| Threads | VP8 peak RSS | VP8L peak RSS |
+| --- | ---: | ---: |
+| One | 1.161–1.554× | 0.899–1.081× |
+| Default | 1.156–1.534× | 0.908–1.049× |
+
+VP8 exceeded the reference's peak RSS on all five inputs in both
+modes. The default-thread large VP8 run used 13.62 MiB versus 9.73 MiB.
+The img measurements include the packed-sample copy.
