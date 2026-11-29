@@ -1805,7 +1805,7 @@ fn final_keep(
             })
             .collect();
         let mut keep_b = select_from_estimates(&set, &ests_b, wide_b);
-        if wide_b {
+        if wide_b || pixels >= DEEP_CHAIN_MIN_PIXELS {
             let scores: Vec<Option<u64>> = set
                 .iter()
                 .zip(&keep_b)
@@ -1874,6 +1874,7 @@ fn evaluate_best_tasks(
         && breadth_task_sets(level, pixels as u64)
             .iter()
             .any(|set| provisional_prunes(set));
+    let need_coverage = need_cheap || pixels >= DEEP_CHAIN_MIN_PIXELS;
     let cheap: Vec<Option<u64>> = if need_cheap {
         tasks
             .iter()
@@ -1890,13 +1891,13 @@ fn evaluate_best_tasks(
             if !p {
                 return None;
             }
-            estimate_specs_scored(*t, width, height, argb, planes.as_ref(), cc.as_ref(), need_cheap)
+            estimate_specs_scored(*t, width, height, argb, planes.as_ref(), cc.as_ref(), need_coverage)
         })
         .collect();
     let (spec_ests, spec_covs): (SpecScores, SpecScores) = spec_pairs
         .into_iter()
         .map(|o| match o {
-            Some((ents, covs)) => (Some(ents), need_cheap.then_some(covs)),
+            Some((ents, covs)) => (Some(ents), need_coverage.then_some(covs)),
             None => (None, None),
         })
         .unzip();
@@ -1978,6 +1979,7 @@ fn evaluate_best_tasks(
                 && breadth_task_sets(level, pixels as u64)
                     .iter()
                     .any(|set| provisional_prunes(set));
+            let need_coverage = need_cheap || pixels >= DEEP_CHAIN_MIN_PIXELS;
             let cheap: Vec<Option<u64>> = if need_cheap {
                 tasks
                     .par_iter()
@@ -2001,14 +2003,14 @@ fn evaluate_best_tasks(
                         argb,
                         planes.as_ref(),
                         cc.as_ref(),
-                        need_cheap,
+                        need_coverage,
                     )
                 })
                 .collect();
             let (spec_ests, spec_covs): (SpecScores, SpecScores) = spec_pairs
                 .into_iter()
                 .map(|o| match o {
-                    Some((ents, covs)) => (Some(ents), need_cheap.then_some(covs)),
+                    Some((ents, covs)) => (Some(ents), need_coverage.then_some(covs)),
                     None => (None, None),
                 })
                 .unzip();
@@ -3259,6 +3261,31 @@ mod tests {
             !keep[tasks.len() - 1],
             "the (cap + 1)-th near-tie is pruned"
         );
+    }
+
+    #[test]
+    fn narrow_coverage_prunes_large_cross_color_task() {
+        use super::{BestTask, DEEP_CHAIN_MIN_PIXELS, build_best_tasks, final_keep, schedule_for};
+
+        let level = 1;
+        let pixels = DEEP_CHAIN_MIN_PIXELS;
+        let tasks = build_best_tasks(schedule_for(level, pixels as u64));
+        let estimates: Vec<_> = tasks.iter().map(|task| match task {
+            BestTask::Floor | BestTask::Palette => None,
+            _ => Some(vec![100]),
+        }).collect();
+        let coverage: Vec<_> = tasks.iter().map(|task| match task {
+            BestTask::Floor | BestTask::Palette => None,
+            BestTask::CrossColor(_) => Some(vec![120]),
+            _ => Some(vec![100]),
+        }).collect();
+        let (smaller, _) = final_keep(&tasks, level, pixels - 1, &[], &estimates, &coverage);
+        let (large, _) = final_keep(&tasks, level, pixels, &[], &estimates, &coverage);
+
+        for (task, (small_kept, large_kept)) in tasks.iter().zip(smaller.into_iter().zip(large)) {
+            assert!(small_kept, "{task:?}");
+            assert_eq!(large_kept, !matches!(task, BestTask::CrossColor(_)), "{task:?}");
+        }
     }
 
     #[cfg(feature = "rayon")]
