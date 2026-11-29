@@ -86,6 +86,25 @@ pub(crate) fn plan_at_bits(
     cache_bits: u32,
     bits: u32,
 ) -> Option<MetaPlan> {
+    let bins = std::env::var("WEBP_PHOTO_GROUP_BINS").ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|&bins| (2..=8).contains(&bins));
+    let penalty = std::env::var("WEBP_PHOTO_GROUP_PENALTY").ok()
+        .and_then(|value| value.parse::<i64>().ok())
+        .unwrap_or(0);
+    plan_with_bins(tokens, pixels, width, ysize, cache_bits, bits, bins, penalty)
+}
+
+pub(crate) fn plan_with_bins(
+    tokens: impl Iterator<Item = Token>,
+    pixels: &[u32],
+    width: u32,
+    ysize: u32,
+    cache_bits: u32,
+    bits: u32,
+    bins: Option<usize>,
+    merge_penalty: i64,
+) -> Option<MetaPlan> {
     let entropy_xsize = subsample_size(width, bits);
     let entropy_ysize = subsample_size(ysize, bits);
     let num_blocks = (entropy_xsize * entropy_ysize) as usize;
@@ -108,7 +127,7 @@ pub(crate) fn plan_at_bits(
         green_alphabet,
         num_blocks,
     );
-    greedy_cluster(block_histograms, bits, entropy_xsize)
+    cluster_with_bins(block_histograms, bits, entropy_xsize, bins, merge_penalty)
 }
 
 /// The finest precision whose block grid stays within [`MAX_ENTROPY_BLOCKS`], or
@@ -188,26 +207,31 @@ fn build_block_histograms(
     reason = "cluster count `n <= num_blocks <= MAX_ENTROPY_BLOCKS` (256), so both the \
               dense group ids and the `i`/`j` heap indices fit `u16` value-preservingly"
 )]
+#[cfg(test)]
 fn greedy_cluster(
     block_histograms: Vec<Histogram>,
     bits: u32,
     entropy_xsize: u32,
 ) -> Option<MetaPlan> {
+    cluster_with_bins(block_histograms, bits, entropy_xsize, None, 0)
+}
+
+fn cluster_with_bins(
+    block_histograms: Vec<Histogram>,
+    bits: u32,
+    entropy_xsize: u32,
+    bins: Option<usize>,
+    merge_penalty: i64,
+) -> Option<MetaPlan> {
     let num_blocks = block_histograms.len();
     let (src_block, blocks): (Vec<_>, Vec<_>) = block_histograms.into_iter().enumerate()
         .filter(|(_, histogram)| histogram.green().iter().any(|&count| count != 0))
         .unzip();
-    let bins = std::env::var("WEBP_PHOTO_GROUP_BINS").ok()
-        .and_then(|value| value.parse::<usize>().ok())
-        .filter(|&bins| (2..=8).contains(&bins));
     let mut hist = if let Some(bins) = bins {
         binned_clusters(&blocks, bins)
     } else {
         blocks.iter().cloned().map(ClusterHistogram::new).collect()
     };
-    let merge_penalty = std::env::var("WEBP_PHOTO_GROUP_PENALTY").ok()
-        .and_then(|value| value.parse::<i64>().ok())
-        .unwrap_or(0);
     let n = hist.len();
     if n <= 1 {
         return None;

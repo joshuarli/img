@@ -148,6 +148,7 @@ pub(crate) fn reconstruct_row_into(
 /// zero per-mode/per-tile heap work — every buffer is cleared and reused.
 struct EntropyScratch {
     green_only: bool,
+    allowed_modes: u16,
     counts: [[u32; 256]; 4],
     touched: [Vec<u8>; 4],
     used_counts: Vec<u32>,
@@ -162,6 +163,7 @@ impl EntropyScratch {
     fn new() -> Self {
         Self {
             green_only: false,
+            allowed_modes: 0x3fff,
             counts: [[0u32; 256]; 4],
             touched: core::array::from_fn(|_| Vec::new()),
             used_counts: Vec::new(),
@@ -180,9 +182,11 @@ fn select_tile_modes(
     tile_data: &mut [u32],
     finalists: usize,
     green_only: bool,
+    allowed_modes: u16,
 ) {
     let select_row = |scratch: &mut EntropyScratch, (ty, modes): (usize, &mut [u32])| {
         scratch.green_only = green_only;
+        scratch.allowed_modes = allowed_modes;
         for (tx, mode) in modes.iter_mut().enumerate() {
             *mode = pick_mode(argb, width, height, bits, tx, ty, scratch, finalists) << 8;
         }
@@ -339,7 +343,7 @@ fn pick_mode(
     let mut best = 0u32;
     let mut best_cost = u64::MAX;
     for (mode, accumulate) in ACCUMULATE_MODES.into_iter().enumerate() {
-        if !keep[mode] {
+        if !keep[mode] || scratch.allowed_modes & (1 << mode) == 0 {
             continue;
         }
         let cost = mode_cost(scratch, total, accumulate);
@@ -397,14 +401,11 @@ fn select_contextual_modes(
     cols: usize,
     tile_data: &mut [u32],
     neighbor_bonus: i64,
+    allowed_modes: u16,
 ) {
     use crate::lossless::histogram::fixed_log2;
 
     let weighted = |n: u64| if n == 0 { 0 } else { (n * fixed_log2(n)) as i64 };
-    let allowed_modes = std::env::var("WEBP_PHOTO_CONTEXT_MODE_MASK").ok()
-        .and_then(|value| value.parse::<u16>().ok())
-        .filter(|&mask| mask & 0x3fff != 0)
-        .unwrap_or(0x3fff);
     let mut context = [[0u32; 256]; 4];
     let mut scratch = EntropyScratch::new();
     for i in 0..tile_data.len() {
@@ -495,6 +496,19 @@ pub(crate) fn forward_with_context(
     argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
     green_only: bool, neighbor_bonus: Option<i64>,
 ) -> (Vec<u32>, Vec<u32>) {
+    let allowed = std::env::var("WEBP_PHOTO_CONTEXT_MODE_MASK").ok()
+        .and_then(|value| value.parse::<u16>().ok())
+        .filter(|&mask| mask & 0x3fff != 0)
+        .unwrap_or(0x3fff);
+    forward_with_selection(
+        argb, width, height, bits, finalists, green_only, neighbor_bonus, allowed,
+    )
+}
+
+pub(crate) fn forward_with_selection(
+    argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
+    green_only: bool, neighbor_bonus: Option<i64>, allowed_modes: u16,
+) -> (Vec<u32>, Vec<u32>) {
     let tiles_per_row = subsample_size(width, bits) as usize;
     let tiles_per_col = subsample_size(height, bits) as usize;
     let mut tile_data = vec![0u32; tiles_per_row * tiles_per_col];
@@ -509,9 +523,9 @@ pub(crate) fn forward_with_context(
     // `tile_data` through the same index math the decoder uses. One scratch,
     // reused across every tile, keeps mode scoring allocation-free.
     if let Some(bonus) = neighbor_bonus {
-        select_contextual_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, bonus << 16);
+        select_contextual_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, bonus << 16, allowed_modes);
     } else {
-        select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists, green_only);
+        select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists, green_only, allowed_modes);
     }
 
     // Row 0: origin against black (mode 0), then left (mode 1).
