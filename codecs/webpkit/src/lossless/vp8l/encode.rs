@@ -2197,6 +2197,12 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             let source = source;
             if predictor_bits == 0 {
                 (source.into_owned(), Vec::new())
+            } else if let Ok(value) = std::env::var("WEBP_PHOTO_GREEN_ONLY")
+                && source.iter().all(|&pixel| pixel & 0xffff_00ff == 0xff00_0000)
+            {
+                predictor::forward_channels(
+                    &source, width, height, predictor_bits, value.parse().unwrap(), true,
+                )
             } else if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_FINALISTS") {
                 predictor::forward_shortlist(&source, width, height, predictor_bits, value.parse().unwrap())
             } else {
@@ -2207,7 +2213,7 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
         }
         let (stored, cross_tiles) = if cross_bits == 0 {
-            (predictor_pixels.clone(), Vec::new())
+            (predictor_pixels, Vec::new())
         } else if cross_search == Some("context") {
             let step = std::env::var("WEBP_PHOTO_CONTEXT_STEP").ok()
                 .map_or(1, |value| value.parse().unwrap());
@@ -2222,7 +2228,6 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
         } else {
             cross_color::forward(&predictor_pixels, width, height, cross_bits)
         };
-        drop(predictor_pixels);
         if cross_bits != 0 {
             plans.push(TransformPlan::CrossColor { bits: cross_bits, tile_data: cross_tiles });
         }
