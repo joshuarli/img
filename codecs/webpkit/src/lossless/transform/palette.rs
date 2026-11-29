@@ -137,17 +137,16 @@ pub(crate) fn forward(argb: &[u32], width: u32) -> Option<Palette> {
 
 pub(crate) fn forward_alpha(argb: &[u32], width: u32) -> Palette {
     let green = |pixel: u32| ((pixel >> 8) & 255) as usize;
-    let mut used = [false; 256];
+    let mut counts = [0u32; 256];
     for &pixel in argb {
-        used[green(pixel)] = true;
+        counts[green(pixel)] += 1;
     }
-    let mut colors = Vec::new();
+    let mut samples: Vec<_> = (0u32..256).filter(|&sample| counts[sample as usize] != 0).collect();
+    samples.sort_unstable_by_key(|&sample| (core::cmp::Reverse(counts[sample as usize]), sample));
+    let colors: Vec<_> = samples.iter().map(|&sample| sample << 8).collect();
     let mut indices = [0u32; 256];
-    for (sample, present) in (0u32..256).zip(used) {
-        if present {
-            indices[sample as usize] = u32::try_from(colors.len()).expect("at most 256 alpha values");
-            colors.push(sample << 8);
-        }
+    for (index, sample) in (0u32..).zip(samples) {
+        indices[sample as usize] = index;
     }
     bundle_indices(argb, width, &colors, |pixel| indices[green(pixel)])
 }
