@@ -3297,19 +3297,22 @@ fn remap_by_prefix_cost_with_neighbors(
 }
 
 fn group_code_bits(group: &Histogram) -> u64 {
-    [group.green(), group.red(), group.blue(), group.alpha(), group.dist()]
-        .into_iter()
-        .map(|counts| {
-            let lengths = best_code_lengths(counts);
-            let header = serialized_bits(&lengths);
-            if lengths.iter().filter(|&&length| length != 0).take(2).count() <= 1 {
-                return header;
-            }
-            header + lengths.iter().zip(counts)
-                .map(|(&length, &count)| u64::from(length) * u64::from(count))
-                .sum::<u64>()
-        })
-        .sum()
+    let (header, tokens) = group_code_parts(group);
+    (header + tokens) as u64
+}
+
+fn group_code_parts(group: &Histogram) -> (i64, i64) {
+    let (mut headers, mut tokens) = (0, 0);
+    for counts in [group.green(), group.red(), group.blue(), group.alpha(), group.dist()] {
+        let lengths = best_code_lengths(counts);
+        headers += serialized_bits(&lengths) as i64;
+        if lengths.iter().filter(|&&length| length != 0).take(2).count() > 1 {
+            tokens += lengths.iter().zip(counts)
+                .map(|(&length, &count)| i64::from(length) * i64::from(count))
+                .sum::<i64>();
+        }
+    }
+    (headers, tokens)
 }
 
 fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
@@ -3317,15 +3320,22 @@ fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
     if histograms.len() <= 2 {
         return false;
     }
-    let sizes: Vec<_> = histograms.iter().map(group_code_bits).collect();
+    let sizes: Vec<_> = histograms.iter().map(group_code_parts).collect();
+    let header_weight = std::env::var("WEBP_GROUP_HEADER_WEIGHT").ok()
+        .and_then(|value| value.parse::<i64>().ok()).unwrap_or(100).clamp(0, 400);
     let mut best = None;
     for (left, a) in histograms.iter().enumerate() {
         for (right, b) in histograms.iter().enumerate().skip(left + 1) {
             let mut merged = a.clone();
             merged.add_assign(b);
-            let delta = group_code_bits(&merged) as i64 - (sizes[left] + sizes[right]) as i64;
-            if delta < margin && best.as_ref().is_none_or(|&(score, _, _)| delta < score) {
-                best = Some((delta, left, right));
+            let (headers, tokens) = group_code_parts(&merged);
+            let header_delta = headers - sizes[left].0 - sizes[right].0;
+            let token_delta = tokens - sizes[left].1 - sizes[right].1;
+            let rank = header_delta * header_weight + token_delta * 100;
+            if rank < margin.saturating_mul(100)
+                && best.as_ref().is_none_or(|&(score, _, _)| rank < score)
+            {
+                best = Some((rank, left, right));
             }
         }
     }
