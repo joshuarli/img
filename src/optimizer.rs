@@ -247,7 +247,7 @@ fn local_delta_entropy_bits(samples: &[u8], bytes_per_pixel: usize) -> f64 {
 fn lossless_unlikely_to_win(image: &StillImage, cancelled: &crate::cancellation::Cancellation, incumbent: usize) -> bool {
     if image.bit_depth() != 8 { return false; }
     let bytes_per_pixel = if image.is_grayscale() { if image.has_alpha() { 2 } else { 1 } } else if image.has_alpha() { 4 } else { 3 };
-    if local_delta_entropy_bits(&image.samples(), bytes_per_pixel) < 3.5 { return false; }
+    if local_delta_entropy_bits(&image.sample_bytes(), bytes_per_pixel) < 3.5 { return false; }
     crate::still::webp::probe(image, cancelled).is_ok_and(|p| p.len().saturating_mul(3) > incumbent.saturating_mul(5))
 }
 fn warnings(image: &StillImage, format: Format, policy: MetadataPolicy) -> Vec<String> {
@@ -373,7 +373,7 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
         let fast_floor_probe = deferred_lossless && request.effort == Effort::Fast && incumbent.is_some()
             && image.bit_depth() == 8 && {
                 let bpp = if image.is_grayscale() { if image.has_alpha() { 2 } else { 1 } } else if image.has_alpha() { 4 } else { 3 };
-                local_delta_entropy_bits(&image.samples(), bpp) >= 2.2
+                local_delta_entropy_bits(&image.sample_bytes(), bpp) >= 2.2
             };
         let mut probe_ms = None;
         let mut probe_bytes;
