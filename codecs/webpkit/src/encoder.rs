@@ -158,6 +158,17 @@ impl Encoder<Lossless> {
         crate::lossless::encode(image, &self.config())
     }
 
+    /// Encode tightly packed opaque RGB8 using the configured metadata.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::PixelBufferMismatch`] if `rgb` does not contain exactly three
+    /// bytes per pixel in row-major RGB order.
+    #[cfg(feature = "alloc")]
+    pub fn encode_rgb8(&self, dims: Dimensions, rgb: &[u8]) -> Result<Vec<u8>> {
+        crate::lossless::encode_rgb8(dims, rgb, &self.config())
+    }
+
     /// Encode `image` and write the bytes to `writer` (metadata preserved).
     ///
     /// # Errors

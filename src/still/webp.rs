@@ -106,17 +106,23 @@ fn encode_with_effort(image: &StillImage, mode: EncodingMode, effort: webpkit::E
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
     let (width, height) = image.dimensions();
-    let samples = rgba(image);
+    let opaque_rgb_lossless = matches!(mode, EncodingMode::Lossless)
+        && !image.is_grayscale() && !image.has_alpha();
+    let samples = if opaque_rgb_lossless { image.sample_bytes() } else { rgba(image) };
     let dims = webpkit::Dimensions::new(width, height)
         .map_err(|_| Error::new(ErrorKind::Limit, "WebP dimensions are outside 1..=16384"))?;
-    let reference = webpkit::ImageRef::new(dims, webpkit::PixelLayout::Rgba8, &samples)
-        .map_err(|e| Error::new(ErrorKind::Invalid, e.to_string()))?;
+    let rgba_ref = || webpkit::ImageRef::new(dims, webpkit::PixelLayout::Rgba8, &samples)
+        .map_err(|e| Error::new(ErrorKind::Invalid, e.to_string()));
     let metadata = webkit_metadata(image);
     let result = match mode {
-        EncodingMode::Lossless => webpkit::Encoder::lossless()
-            .effort(effort)
-            .metadata(metadata)
-            .encode_ref(reference),
+        EncodingMode::Lossless => {
+            let encoder = webpkit::Encoder::lossless().effort(effort).metadata(metadata);
+            if opaque_rgb_lossless {
+                encoder.encode_rgb8(dims, &samples)
+            } else {
+                encoder.encode_ref(rgba_ref()?)
+            }
+        },
         EncodingMode::Quality(quality) => {
             let encoder = webpkit::Encoder::lossy()
                 .effort(effort)
@@ -130,7 +136,7 @@ fn encode_with_effort(image: &StillImage, mode: EncodingMode, effort: webpkit::E
             } else {
                 encoder
             };
-            encoder.metadata(metadata).encode_ref(reference)
+            encoder.metadata(metadata).encode_ref(rgba_ref()?)
         },
     };
     let bytes = result.map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))?;

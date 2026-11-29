@@ -245,8 +245,21 @@ pub fn decode_reader<R: std::io::Read>(reader: R) -> Result<Image> {
               encoder options can fail without a breaking signature change"
 )]
 pub fn encode(image: ImageRef<'_>, config: &EncoderConfig) -> Result<Vec<u8>> {
-    let mut argb = image::unpack_pixels(image.layout(), image.as_bytes());
-    let dims = image.dimensions();
+    let argb = image::unpack_pixels(image.layout(), image.as_bytes());
+    Ok(encode_argb(image.dimensions(), argb, config))
+}
+
+pub(crate) fn encode_rgb8(dims: Dimensions, rgb: &[u8], config: &EncoderConfig) -> Result<Vec<u8>> {
+    if rgb.len() as u64 != dims.pixel_count() * 3 {
+        return Err(Error::PixelBufferMismatch);
+    }
+    let argb = rgb.as_chunks::<3>().0.iter()
+        .map(|&[r, g, b]| u32::from_be_bytes([255, r, g, b]))
+        .collect();
+    Ok(encode_argb(dims, argb, config))
+}
+
+fn encode_argb(dims: Dimensions, mut argb: Vec<u32>, config: &EncoderConfig) -> Vec<u8> {
     // Near-lossless is an encode-side ARGB filter applied before the transform
     // search; the resulting pixels are still coded exactly, so alpha-used is read
     // from the (possibly quantized) pixels the encoder actually emits.
@@ -255,12 +268,7 @@ pub fn encode(image: ImageRef<'_>, config: &EncoderConfig) -> Result<Vec<u8>> {
     }
     let has_alpha = image::argb_has_alpha(&argb);
     let payload = encoder::encode_payload(config.effort, dims.width(), dims.height(), &argb);
-    Ok(container::writer::wrap(
-        &payload,
-        dims,
-        &config.metadata,
-        has_alpha,
-    ))
+    container::writer::wrap(&payload, dims, &config.metadata, has_alpha)
 }
 
 /// Encode an [`Image`] into a complete WebP VP8L file.
@@ -346,6 +354,22 @@ mod tests {
         MetadataPolicy, PixelLayout, decode, decode_alpha, decode_alpha_with, decode_rgba,
         decode_with, encode, encode_alpha, encode_image,
     };
+
+    #[test]
+    fn packed_rgb8_uses_the_same_lossless_encoding_as_rgba8() {
+        let dims = Dimensions::new(2, 2).unwrap();
+        let rgb = [2, 5, 8, 13, 21, 34, 55, 89, 144, 233, 38, 15];
+        let rgba = [2, 5, 8, 255, 13, 21, 34, 255, 55, 89, 144, 255, 233, 38, 15, 255];
+        let expanded = ImageRef::new(dims, PixelLayout::Rgba8, &rgba).unwrap();
+        let encoder = crate::Encoder::lossless()
+            .effort(Effort::level(6))
+            .metadata(Metadata::none().with_xmp(Some(b"<xmp/>".to_vec())));
+        assert_eq!(
+            encoder.encode_rgb8(dims, &rgb).unwrap(),
+            encoder.encode_ref(expanded).unwrap(),
+        );
+        assert_eq!(encoder.encode_rgb8(dims, &rgb[..11]), Err(Error::PixelBufferMismatch));
+    }
 
     /// Encode RGBA bytes and assert an exact RGBA round-trip.
     fn round_trip(width: u32, height: u32, rgba: &[u8]) {
