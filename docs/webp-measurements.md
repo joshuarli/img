@@ -1109,7 +1109,7 @@ from the prepared PAM screen.
 The same revision also met the direct level 1 targets on
 Linux ARM64 under OrbStack. Build for
 `aarch64-unknown-linux-musl` and run both tools in the same
-guest on CPUs 0–3, with default threads and GNU time's
+guest on CPUs 0–3, with default threads and BusyBox time's
 peak RSS measurement. Each fixture retained five alternating
 pairs. Independent Linux ARM64 dwebp recovered the source,
 and each candidate file matched its macOS trial byte for byte.
