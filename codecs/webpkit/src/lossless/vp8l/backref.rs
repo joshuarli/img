@@ -1099,6 +1099,10 @@ impl SuffixMinima {
         }
     }
 
+    fn full_interval_minimum(&self, first: usize, extra_bits: u32) -> (u64, usize) {
+        self.0[first & (INTERVAL_RING - 1)][extra_bits as usize]
+    }
+
     fn minimum(&self, first: usize, last: usize) -> (u64, usize) {
         let level = (last - first + 1).ilog2() as usize;
         self.0[first & (INTERVAL_RING - 1)][level]
@@ -1163,10 +1167,11 @@ fn parse_costed<'a>(
                 let mut complete = (u64::MAX, 0);
                 let mut low = MIN_MATCH;
                 let mut high = MIN_MATCH;
+                let mut extra_bits = 0;
                 let mut length_price = cost_model.green[NUM_LITERAL_CODES + (MIN_MATCH - 1) as usize];
                 for (dist, len) in candidates {
                     while high <= len {
-                        let (suffix, next) = table.minimum(i + low as usize, i + high as usize);
+                        let (suffix, next) = table.full_interval_minimum(i + low as usize, extra_bits);
                         complete = complete.min((length_price.saturating_add(suffix), next));
                         low = high + 1;
                         if low > MAX_COPY_LENGTH {
@@ -1174,6 +1179,7 @@ fn parse_costed<'a>(
                             break;
                         }
                         let (symbol, bits, _) = prefix_encode(low);
+                        extra_bits = bits;
                         high = low + (1 << bits) - 1;
                         length_price = cost_model.green[NUM_LITERAL_CODES + symbol as usize]
                             + (u64::from(bits) << COST_FRAC_BITS);
@@ -1246,6 +1252,46 @@ mod tests {
     use crate::lossless::constants::{DEEP_CHAIN_MIN_PIXELS, MAX_CHAIN_OPTIMAL};
     use crate::lossless::color_cache::ColorCache;
     use proptest::prelude::*;
+
+    #[test]
+    fn suffix_minima_matches_scan_after_ring_wrap() {
+        use super::{INTERVAL_RING, SuffixMinima};
+
+        let end = 2 * INTERVAL_RING + 33;
+        let mut costs: Vec<u64> = (0..end)
+            .map(|i| {
+                if i % 31 < 4 {
+                    u64::MAX
+                } else {
+                    (i / INTERVAL_RING * 64 + i * 17 % 37) as u64
+                }
+            })
+            .collect();
+        costs.push(0);
+        let mut table = SuffixMinima::new(end);
+        for i in (0..end).rev() {
+            table.insert(i, costs[i], end);
+            if i % 47 != 0 && i % INTERVAL_RING < INTERVAL_RING - 16 {
+                continue;
+            }
+            for offset in [0, 1, 9, 255, 1023, 2049] {
+                let first = (i + offset).min(end);
+                for width in [1, 2, 3, 5, 31, 64, 257, 1023, 2047] {
+                    let last = (first + width - 1).min(end);
+                    let expected = (first..=last).map(|p| (costs[p], p)).min().unwrap();
+                    assert_eq!(table.minimum(first, last), expected, "{first}..={last}");
+                    let length = last - first + 1;
+                    if length.is_power_of_two() {
+                        assert_eq!(
+                            table.full_interval_minimum(first, length.ilog2()),
+                            expected,
+                            "{first}..={last}"
+                        );
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn consecutive_guard_scan_preserves_capped_candidates() {
