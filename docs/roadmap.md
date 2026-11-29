@@ -14,8 +14,10 @@ winner in those batch captures.
 The combined content-selected trial matches or improves
 every winner size in the 26-input Fast optimize batch.
 On macOS ARM64 it also meets the wall, successful throughput
-and peak RSS targets with default codec threads. Linux and
-single-thread qualification remain open.
+and peak RSS targets with default codec threads. The Linux
+ARM64 guest reproduced all winner sizes and exceeded the
+reference's peak RSS. The physical-host timing check,
+native x86-64 and single-thread qualification remain open.
 [Combined trial](webp-measurements.md#combine-the-content-selected-routes)
 
 The long guard trial matches cwebp's 28,792-byte file size

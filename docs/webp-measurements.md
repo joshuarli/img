@@ -1550,6 +1550,14 @@ winner sizes. Img completed 0.688 images/s versus
 The Linux ARM64 and native x86-64 artifact stores
 reproduced the same set of 39 SHA-256 hashes.
 
+The Linux ARM64 guest kept five default-thread pairs
+at the same 4 GiB budget and verified all 260 timed
+outputs. The physical host's final load check failed,
+so the wall and throughput gate remains open. Peak
+RSS was 1,212 MiB for img and 1,188 MiB for cwebp.
+The paired peak RSS ratio was 1.020 (0.971–1.021).
+Every winner size reproduced the macOS capture.
+
 #### Refresh the native low-effort Photopea baseline
 
 Run `ddb306d` at ordinary lossless level 1 with the
