@@ -991,6 +991,51 @@ alpha-logo samples. Photopea's `merge_delta` accounted for 9.7%.
 These are samples for attribution. The wall comparison above
 uses the uninstrumented builds.
 
+### Lower the cost of selecting a short-copy parser
+
+A preview with zero cache and one Huffman group retained the
+gradient and logo choices, but the earlier one-bit-per-pixel
+cutoff sent Photopea back to the broad search. Trying the
+lookahead and extended-row candidates in that cheap preview
+still left Photopea outside the cutoff. The one-bit version's
+macOS median wall exceeded the cwebp reference by over 120×
+on that input.
+
+At two bits per preview pixel, the 8-megapixel photograph's
+17,264-byte preview still exceeds the 3,456-byte limit. Its
+6,833,190-byte production output was preserved byte for byte on
+Linux x86-64. The three smaller-preview cases kept five direct
+PAM pairs each.
+
+| Fixture | Trial / cwebp bytes | Median wall ratio | Median peak RSS ratio |
+| --- | ---: | ---: | ---: |
+| Gradient | 12,998 / 13,442 | 1.498 | 0.940 |
+| Alpha logo | 24,348 / 24,624 | 0.998 | 0.667 |
+| Photopea UI | 34,046 / 35,856 | 2.860 | 1.104 |
+
+The native logo wall range, 0.981–1.026, crosses parity.
+Photopea still selects greedy parsing in this preview,
+leaving the faster fixed extended-row path unused.
+
+### Reuse histogram entropy totals across group comparisons
+
+At `ee1e627`, keep each channel's total, support size and
+fixed-point sum of count times log-count. When comparing two
+groups with little symbol overlap, add the cached sums and
+correct only the shared bins. Retain the existing full
+cost calculation for more heavily overlapping supports.
+Recompute the cached state after each actual merge.
+
+The focused macOS Rayon lossless suite passed 377 tests and
+the alloc-only check passed. In five native x86-64 direct
+pairs per fixture, the histogram change in the two-cache
+short-copy build preserved both WebP files byte for byte.
+The alpha logo's paired wall ratio was 0.976 (0.963–0.998)
+and Photopea's was 0.951 (0.920–0.979). Median peak RSS
+ratios were 0.993 and 0.994 respectively. These ratios compare
+the exact same parser and cache schedule before and after
+the histogram change.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
