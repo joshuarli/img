@@ -2100,6 +2100,24 @@ cwebp, so use five for the wall-time trial. dwebp
 recovered exact RGBA in all 16 tests with three, five,
 seven or 14 finalists.
 
+Interleave the five-finalist build, the exhaustive
+build with the same sampled cache selection, and
+cwebp. Keep five rounds and check the file hashes
+against the independently decoded preflight outputs.
+With one thread on photo-01, the five-finalist wall
+ratio was 0.887 against the exhaustive build and 0.961
+against cwebp. The range against cwebp was 0.955–0.963.
+The paired median peak RSS ratio against cwebp was
+0.614. With default threads the same build ran at
+0.629 cwebp wall (0.628–0.638) and 0.611 peak RSS,
+writing the same bytes as in one-thread mode.
+Photo-01 meets all three macOS L1 gates in both
+thread modes in this trial.
+
+In one-thread mode, coffee, camera and texture wall
+ratios against cwebp were 1.770, 1.694 and 1.829.
+Their peak RSS ratios were 1.069, 1.202 and 1.121.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.

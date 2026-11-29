@@ -9,8 +9,8 @@ total output bytes. All 26 prepared sources pass the untimed score-95
 check at 4 GiB on Linux x86-64, with eight VP8L size gaps. Complete
 the full-matrix timing and RSS checks. The two-input Linux ARM64 pilot
 still trails the reference. A lossless photo trial meets the macOS
-default-thread L1 gates on the large photo. One-thread time and
-smaller inputs still have gaps. Reduce lossless matching and parse
+L1 gates on the large photo in both thread modes. Smaller inputs
+still have gaps. Reduce lossless matching and parse
 costs while preserving size and effort monotonicity. The PAM decode path
 now borrows packed samples. The native decoder trial closes some
 VP8 wall-time gaps and still has per-fixture wall and RSS gaps. An
