@@ -1095,6 +1095,116 @@ with `perf record -e cycles:u -F 199 --call-graph fp`.
 samples, concentrated in match-list construction. The
 profiled build reproduced the exact file.
 
+#### Skip consecutive failed guards and screen the hop limit
+
+At `0080eb7`, pack a four-bit run hint into each chain link.
+When a match guard fails, inspect consecutive predecessors
+in a slice. Bound the scan by the distance window and the
+remaining hop budget to preserve the candidate list and
+search order. All 35 back-reference tests passed on macOS
+ARM64 and native x86-64. Five
+admitted rotating comparisons on native x86-64 at the
+original 256-hop limit preserved the 28,794-byte stream.
+Paired wall ratios against the compact parser were 0.896
+(0.893–0.898) at default threads and 0.768 (0.759–0.778) at
+one thread. Paired peak RSS ratios were 0.997 (0.994–1.000)
+and 0.986 (0.975–1.007).
+
+At `48cd40c`, vary the hop limit in both the seed and
+grouped parsers. Every tested limit below 256 increased
+the file size. A limit of 257 gives 28,792 bytes, matching
+cwebp. The smallest tested limit yielding 28,772 bytes was
+279. A 512-hop trial reached 28,638 bytes. The rate screen
+verified exact RGBA in dwebp.
+
+For the direct replay, encode
+`benchmarks/corpus/validation/photopea-ui.png` with cwebp
+1.6.0 `-z 6 -exact -metadata all` and decode it with dwebp
+`-pam`. Pass the RGBA8 samples to
+`Encoder::lossless().effort(Effort::level(1)).encode_ref(input)`
+from the dist build with the `rayon` feature. Set the
+following configuration on the
+trial encoder. Use cwebp 1.6.0 `-z 9 -exact`, adding
+`-mt` for the default-thread reference. Set
+`RAYON_NUM_THREADS=1` on the trial for the single-thread
+comparison. Pin Linux to CPUs 0–3. [Trial source][hop-screen]
+
+```sh
+export WEBP_ENTROPY_MAP_LABELS=reverse WEBP_OPTIONAL_CACHE_SYMBOL=1
+export WEBP_GROUPED_PREFIX_PRICE=1 WEBP_GROUPED_LITERAL_WEIGHT=74
+export WEBP_PARSE_ENTROPY_MAP=1 WEBP_REPRICE_HEADERS=1 WEBP_PHOTO_COMPOSITION=0-0-sg
+export WEBP_PHOTO_PARSE=optimal-quad WEBP_PHOTO_META_BITS=5 WEBP_PHOTO_CACHE=7
+export WEBP_EXACT_GROUP_REMAP=1 WEBP_EXACT_GROUP_MERGE=256 WEBP_COPY_INTERVALS=both
+export WEBP_REUSE_MATCHES=1 WEBP_REUSE_SEED_MATCHES=1 WEBP_REUSE_EXACT_GROUP_COSTS=1
+export WEBP_PARALLEL_MATCH_LISTS=1 WEBP_GROUPED_REPARSE=1 WEBP_GROUP_NEIGHBOR=6
+export WEBP_HEADER_EXTRA_SEED=1 WEBP_HUFFMAN_REVERSE_TIES_EMIT=1 WEBP_HEADER_EXTRA_PRICE=5
+export WEBP_FINAL_HEADERS_ONLY=1 WEBP_GROUP_EMISSION_BOUND=1
+export WEBP_PHOTO_CHAIN_CAP=257 WEBP_MATCH_CHUNK_MULTIPLIER=1
+```
+
+Five admitted pairs per row reproduced independently
+verified exact streams. The ARM64 Linux guest ran in Alpine
+on an M1 Max. Its first single-thread capture failed the
+physical post-run check. The two-configuration retry passed
+both physical gates. Ratios are img divided by cwebp.
+
+| Host and threads | Paired wall ratio | Paired peak RSS ratio |
+| --- | ---: | ---: |
+| macOS ARM64 default | 0.873 (0.868–0.888) | 0.459 (0.453–0.469) |
+| macOS ARM64 single | 0.631 (0.622–0.639) | 0.863 (0.846–0.870) |
+| Linux ARM64 default | 0.952 (0.912–0.969) | 0.483 (0.482–0.483) |
+| Linux ARM64 single | 0.638 (0.563–0.645) | 0.899 (0.899–0.899) |
+| Linux x86-64 default | 1.353 (1.349–1.380) | 0.543 (0.537–0.544) |
+| Linux x86-64 single | 0.965 (0.945–0.969) | 0.913 (0.898–0.922) |
+
+The 279-hop trial also beats cwebp on wall time and peak
+RSS in both macOS modes. Its native single-thread wall
+range crosses 1.000 (0.989–1.003). Doubling or quadrupling
+match-list chunks kept exactly the same 257-hop file.
+Native default-thread wall medians remained within 0.003
+of the original grain's ratio.
+
+Five further admitted native rounds varied Rayon from one
+to four threads while keeping cwebp at `-mt`. Every encode
+reproduced the 28,792-byte exact file. The trial medians at
+one, two, three and four threads were 780, 672, 666 and
+615 ms. The reference median was 451 ms. The four-thread
+paired ratio was 1.362 (1.337–1.382).
+
+A separate native `perf record -e cycles:u -F 199 --call-graph fp`
+capture of five default-thread encodes at 257 hops reproduced
+the timed file hash. Of 678 leaf samples, 18.8% landed in
+`parse_optimal_with_matches`, 18.6% in
+`encode_at_with_existing_search`, 17.8% in
+`HashChain::find_candidates` and 12.7% in the Huffman
+code-length planner. The remaining wall gap spans multiple
+stages.
+
+#### Replay the scored workflow at 257 hops
+
+Build img at `48cd40c` with `--profile dist --features build-binary`
+and use the same trial configuration. Run `benchmarks/codecs/batch.py`
+in `webp95` mode with the prepared 30,052-byte Photopea VP8L
+as the only input, the frozen in-process cwebp search, one
+worker and a 4 GiB admission budget. On macOS ARM64, five
+admitted pairs published 28,792 bytes at score 100 for both
+tools. Exact dwebp verification of the two distinct outputs
+covered all ten timed files. The img output matched the
+direct 257-hop stream byte for byte.
+
+| Tool | Median wall | Maximum peak RSS |
+| --- | ---: | ---: |
+| img Fast optimize | 1.578 s | 134 MiB |
+| Frozen cwebp search | 1.531 s | 253 MiB |
+
+Paired peak RSS was 0.540 (0.531–0.546). Paired wall was
+1.030 (1.015–1.038), which leaves workflow wall open under
+the campaign's 1.00 limit. The trial still requires std.
+Its alloc-only check failed on std references elsewhere
+in the trial stack.
+
+[hop-screen]: https://github.com/joshuarli/img/tree/48cd40ca9dbd6f614a45507a3acaf9af36733009
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct

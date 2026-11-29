@@ -11,14 +11,14 @@ peaks at 703 MiB versus 1,189 MiB. Photopea is the sole larger
 winner on both systems.
 [Native batch measurements](webp-measurements.md#run-the-alpha-batch-on-native-x86-64) [ARM64 batch measurements](webp-measurements.md#run-the-alpha-batch-on-linux-arm64)
 
-Photopea's trial publishes 28,794 bytes at score 100 in the
-Fast optimize workflow, two bytes above cwebp. The compact
-direct trial meets peak RSS in both thread modes on all three
-hosts. It meets wall time in both macOS modes and at one thread
-on Linux ARM64. Wall remains open on native x86-64 and
-default-thread Linux ARM64. The winner-only workflow build
-takes 1.104× cwebp's wall time on macOS.
-[Direct parser measurements](webp-measurements.md#compact-the-lossless-parsers-working-storage) [Workflow measurements](webp-measurements.md#measure-the-published-photopea-workflow)
+The 257-hop direct Photopea trial matches cwebp's exact
+28,792-byte file size and cuts peak RSS in all six host and
+thread combinations. It beats cwebp's wall time in five of
+those six. Default-thread native x86-64 still takes 1.353×
+cwebp's wall time. The macOS Fast optimize replay matches
+28,792 bytes at score 100 and uses 0.540× the reference
+peak RSS. Its wall ratio remains open at 1.030.
+[Direct parser measurements](webp-measurements.md#skip-consecutive-failed-guards-and-screen-the-hop-limit) [Workflow measurements](webp-measurements.md#replay-the-scored-workflow-at-257-hops)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores
