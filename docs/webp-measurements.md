@@ -6,7 +6,7 @@ The 2026-11-15 matched-score capture deepened the optimal-parse chain walk to 25
 
 The 2026-11-18 lossless comparison recorded camera L9 at 124,614 bytes versus cwebp -z9 at 123,720, coffee L9 at 340,156 versus 336,030, and mm-logo-alpha L1 at 24,720 versus 23,696. These cases do not bound the corpus.
 
-In the newest capture containing both tools, five-run serial workflow medians were coffee minimum 80: 1.040 s versus 0.309 s, grass minimum 95: 1.430 s versus 0.393 s, and gravel minimum 90: 1.382 s versus 0.364 s. Achieved scores were respectively 80.42 versus 85.82, 95.22 versus 95.73, and 90.10 versus 94.19. See [timed capture](../benchmarks/results/timed-fast-defer.json). Later img-only runs cannot be compared because host drift was measured.
+In the earlier shared workflow capture, five-run serial medians for img and cwebp were 1.040 s and 0.309 s on coffee at minimum 80, 1.430 s and 0.393 s on grass at minimum 95, and 1.382 s and 0.364 s on gravel at minimum 90. The achieved scores were 80.42 and 85.82, 95.22 and 95.73, and 90.10 and 94.19, respectively. Host drift ruled out comparison with the img-only runs that followed. [Timed capture](../benchmarks/results/timed-fast-defer.json)
 
 Several searches were rejected on the measured configurations: a trellis inner-loop micro-hoist was slower in all five paired rounds; an all-literal meta-Huffman shot saved 38 bytes on coins L6 while costing 5–11% wall on other inputs; transform-spec hashing found 20 distinct pixel streams among 20 mm-logo-alpha specs. These results do not rule out other changes.
 
@@ -37,7 +37,7 @@ Use `img convert --format webp --quality Q --effort balanced` and `cwebp -q Q -m
 
 ### Matched direct lossy timing on Linux
 
-On native Linux musl x86-64 (Ryzen 9 9950X, CPU affinity to four physical cores), 11 of 21 input and target pairs bracketed the target in all three tools. Those brackets retained five interleaved rounds per fixture in both thread configurations. All timed files matched the hashes of the scored sweep files. There were 141 rejected or deferred single-thread attempts and two default-thread attempts.
+On native Linux musl x86-64 (Ryzen 9 9950X, CPU affinity to four physical cores), 11 of 21 input and target pairs bracketed the target in all three tools. Those brackets retained five interleaved rounds per fixture in both thread configurations. All timed files matched the hashes of the scored sweep files. There were 141 rejected or deferred single-thread attempts and two default-thread attempts. The direct lossy binary predates the W3 change to lossless sub-images.
 
 | Threads | cwebp method | img / cwebp wall | img / cwebp peak RSS | img / cwebp bytes |
 | --- | ---: | ---: | ---: | ---: |
@@ -87,3 +87,41 @@ The direct L6 current-to-cwebp byte ratio was 0.956× [0.861, 1.019].
 L9 retained five paired rounds per fixture with no load or build discards. All three variants ran on chelsea, grass and large. Literal-only, the fastest at L1 and L6, ran on all seven. At L9, literal-only wall was 0.989× [0.983, 0.993] and peak RSS was 0.994× [0.988, 0.999] against the prior encoder. Across all 21 fixture-level pairs, the largest increases were 0.14% wall, 1.69% peak RSS and 0.212% bytes. Every fixture retained nonincreasing output bytes from L1 to L6 to L9.
 
 The adopted encoder writes literal tokens for sub-images. The main-image parse and cross-entropy cluster reassignment stay in use. Native Linux passed 925 release library tests, 374 lossless tests with 4,096 property cases, 932 Rayon and oracle tests, the alloc-only check, and 37 codec, boundary and optimizer tests. Independent dwebp decoding verified exact RGBA8 for every named lossless output.
+
+## Direct lossless against cwebp
+
+On the Apple M1 Max, the selected encoder and cwebp 1.6.0 each retained five rounds per fixture and level in both modes. The default mode exposed ten cores to Rayon and passed `-mt` to cwebp. All 210 default-mode outputs matched the corresponding single-thread hashes from the independent exact-decode proof. At default threads, host load deferred or discarded zero attempts at L1, seven at L6, and 29 at L9.
+
+| Threads | Level | img / cwebp wall | img / cwebp peak RSS | img / cwebp bytes |
+| --- | ---: | ---: | ---: | ---: |
+| One | 1 | 109.466 [64.722, 198.756] | 5.114 [4.693, 5.664] | 0.824 [0.600, 0.985] |
+| One | 6 | 135.191 [56.764, 334.348] | 4.639 [3.618, 5.774] | 0.956 [0.861, 1.019] |
+| One | 9 | 12.875 [5.055, 32.092] | 6.151 [3.152, 12.524] | 0.998 [0.940, 1.041] |
+| Default | 1 | 22.320 [13.335, 39.962] | 12.479 [12.054, 12.935] | 0.824 [0.600, 0.985] |
+| Default | 6 | 22.009 [9.557, 52.824] | 12.148 [9.030, 15.366] | 0.956 [0.861, 1.019] |
+| Default | 9 | 3.556 [1.428, 8.531] | 7.743 [5.266, 11.489] | 0.998 [0.940, 1.041] |
+
+Ratios are geometric means of per-fixture paired medians, with 95% bootstrap intervals over the seven fixtures. Default threads reduced the aggregate wall gap and widened the peak RSS gap. At L9 the aggregate output size was close to cwebp, with different results across fixtures. For example, large used 0.853× the bytes and photopea-ui used 1.082×.
+
+### Reproduce the comparison
+
+Use `b92e0d1` and cwebp/dwebp 1.6.0. Use the `dist` profile for img and its Webpkit dependency. Run `coffee.png` and `grass.png` from `benchmarks/corpus`, `large.png` from `benchmarks/corpus/generated`, and `camera.png`, `chelsea.png`, `mm-logo-alpha.png` and `photopea-ui.png` from `benchmarks/corpus/validation`.
+
+For each PNG, decode with `StillImage`, expand the 8-bit samples to RGBA without applying the ICC profile, and construct `ImageRef` with `PixelLayout::Rgba8`. Encode once using `Encoder::lossless().effort(Effort::level(level)).metadata(Metadata::none()).encode_ref(input)` and write its bytes. For cwebp use `cwebp -z LEVEL -exact INPUT -o OUTPUT`. Run both at levels 1, 6 and 9. Use one Rayon thread without `-mt` for the single-thread mode. For default threading, unset `RAYON_NUM_THREADS` and add `-mt` for cwebp. Decode with `dwebp -pam` and check dimensions and all four sample channels against the source PNG expanded to RGBA8, including hidden RGB.
+
+Measure wall from child launch through exit, including PNG input preparation and output writing. On macOS take each child's maximum resident set from `wait4`. Alternate tool order over five admitted rounds for each fixture and level. Gate before and after each pair and discard pairs that overlap builds. Match each timed encode to the hash of its independently decoded output. Use the median of paired img/cwebp ratios per fixture, then take the geometric mean over the seven fixtures at each level. Bootstrap intervals resample fixtures.
+
+## Scored workflow reproduction
+
+In a disposable worktree at `b92e0d1`, build img with `cargo build --locked --profile dist --features build-binary` and the harness with `cargo build --locked --profile dist --all-features --example benchmark`. Put cwebp 1.6.0 on `PATH`. From the worktree, run one capture per fixture and thread mode so an interrupted round does not invalidate the other fixtures.
+
+```sh
+IMG_BENCH_BIN="$PWD/target/dist/img" IMG_BENCH_TOOLS=img,cwebp \
+  IMG_BENCH_FIXTURES=coffee.png IMG_BENCH_PEAK_CHILD_RSS=1 \
+  IMG_BENCH_OUTPUT_PREFIX=coffee-single- IMG_RESULTS_NAME=coffee-single.json \
+  target/dist/examples/benchmark run
+```
+
+Use the seven direct-comparison inputs. Set `IMG_BENCH_CORPUS=validation` for camera, chelsea, mm-logo-alpha and photopea-ui. For the default mode, set `IMG_BENCH_DEFAULT_THREADS=1` and use a distinct result name and prefix. Gate before and after each capture and discard overlaps with builds. Run `make benchmark-verify` in the worktree containing the saved records and their output files.
+
+The harness runs five interleaved repetitions at score floors 80, 90 and 95. img uses the Fast workflow with a ten-candidate cap. cwebp searches method 4 at qualities 0, 25, 50, 75, 95 and 100 with exact hidden RGB and alpha quality 100. Compare only jointly completed cells and record achieved scores as well as requested floors. The wall includes reference preparation, encoder launches, readback, decode and score. Peak child RSS is the largest peak among encoder launches within that fixture and target, with separate launches for the cwebp qualities.

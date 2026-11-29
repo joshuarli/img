@@ -68,13 +68,13 @@ every production dependency is permissively licensed (MIT, Apache-2.0, Zlib,
 BSD-2/3-Clause, ISC, Unicode-3.0, CC0-1.0 or a permissive dual license; the one
 `license-file` entry, `quantizr`, is verbatim MIT). The AVIF container reader is
 implemented in-tree. Binary distributions carry no AGPL, GPL or MPL obligations.
-No commercial codec license is assumed. The WebP backend is experimental pending
-the parity campaign below; see
-[license provenance](docs/PROVENANCE.md) and the
-license files.
+No commercial codec license is assumed. See [license provenance](docs/PROVENANCE.md)
+and the license files.
 
-## Permissive WebP replacement campaign
+## Permissive WebP encoder
 
-An isolated snapshot of the MIT/Apache-2.0 [Webpkit](https://github.com/P4suta/webpkit) codec lives in [`codecs/webpkit/`](codecs/webpkit/) and is wired in as the WebP encoder through a path dependency, replacing zenwebp. The executable unattended correctness/performance campaign is [`docs/roadmap.md#campaign-webp-hillclimb`](docs/roadmap.md#campaign-webp-hillclimb) and its exact import provenance is [`docs/WEBP-IMPORT.md`](docs/WEBP-IMPORT.md). The backend is experimental: the pinned snapshot shows photographic size regressions in [BENCHMARKS.md](BENCHMARKS.md), and the campaign gates govern any claim of parity.
+img uses a vendored snapshot of the MIT/Apache-2.0 Webpkit codec in `codecs/webpkit/`. [Import provenance](docs/WEBP-IMPORT.md)
+
+The WebP backend is experimental. In the seven-fixture campaign, img was competitive with cwebp on lossless output size and had substantial gaps in wall time and peak memory. The direct lossy and scored workflow comparisons depend on the requested fidelity and encoder settings. [WebP campaign results](BENCHMARKS.md#webp-campaign-results)
 
 The non-WebP codec campaign status, selected upstream implementations and their measured results against the Zen codecs are in [`docs/CODECS.md`](docs/CODECS.md); vendored sources are recorded in [`docs/VENDOR.md`](docs/VENDOR.md).

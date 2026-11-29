@@ -116,12 +116,19 @@ in-process loops instead (`.work/bench/loops/target-*/release/score-loop` and
 Peak RSS per case is in every workflow and batch result; keep profiled runs separate
 from timed ones.
 
-## Current WebP interpretation — 2026-11-15 review
+## WebP campaign results
 
-The current campaign, gate table and next tasks are in
-[docs/roadmap.md#campaign-webp-hillclimb](docs/roadmap.md#campaign-webp-hillclimb), reviewed at `6141369`.
-The dated sections below retain evidence from their own revisions; their old
-priority lists and blocker conclusions are historical.
+The campaign compared img at seven named inputs with cwebp 1.6.0 using three workloads. The direct lossy comparison matches interpolated SSIMULACRA2 scores, direct lossless checks exact RGBA including hidden RGB, and the scored workflow compares outputs that pass the same requested score floor. Five interleaved rounds per case passed the load gates. [Inputs, settings and reproduction](docs/webp-measurements.md)
+
+- **Direct lossy.** On native Linux x86-64 with four physical cores available, 11 of 21 input and target-score pairs had a bracket in all three configurations. At default threads, img Balanced used 1.18× the wall, 2.94× the peak RSS and 1.09× the bytes of cwebp method 6. At one thread the wall ratio was 2.32×. Against method 4 the wall ratios were 3.02× and 5.76×, respectively. [Direct lossy table](docs/webp-measurements.md#matched-direct-lossy-timing-on-linux)
+- **Direct lossless.** On the M1 Max at default threads, img used 0.824×, 0.956× and 0.998× the bytes of cwebp at L1, L6 and L9. The corresponding wall ratios were 22.32×, 22.01× and 3.56× and the peak RSS ratios were 12.48×, 12.15× and 7.74×. The single-thread wall gaps were larger at all three levels. [Direct lossless table](docs/webp-measurements.md#direct-lossless-against-cwebp)
+
+The selected lossless encoder writes sub-images as literals. Across all seven fixtures the change improved aggregate wall by 1.2% at L1, 2.2% at L6 and 1.1% at L9. The largest output increase was 0.212%, with exact decoding and monotone size across effort levels. [Selection evidence](docs/webp-measurements.md#literal-only-sub-images-meet-the-removal-gates)
+
+## WebP interpretation — 2026-11-15 review
+
+This review covers `6141369`. Its findings and the dated sections below apply
+to the configurations and revisions tested.
 
 - [The withdrawn capture](benchmarks/results/untimed-withdrawn-2026-11-15.json)
   records smaller outputs in 33/33 shared completed cells, **11 distinct images
@@ -129,7 +136,7 @@ priority lists and blocker conclusions are historical.
   this establishes that workflow result, not an equal-quality codec frontier.
   The completing photo set is coffee plus grayscale grass/gravel. The cwebp
   comparison uses a coarse lossy-only grid, not its full lossless/lossy frontier.
-- [The latest full timed capture](benchmarks/results/timed-neon-2026-11-15.json)
+- [The full timed capture reviewed here](benchmarks/results/timed-neon-2026-11-15.json)
   is at `3969a55`, before `c3c1abe` changed encoder search and output bytes.
   It has 1,190 records / 505 completed and five serial rounds. Its `elapsedMs`
   includes startup, reference preparation, search, readback, decode and scoring;
@@ -143,7 +150,7 @@ priority lists and blocker conclusions are historical.
   does not prove sample identity. Existing independent WebP tests remain useful;
   archive replay is not a fresh photographic encode matrix at current HEAD.
 
-**WebP qualification is incomplete.** Selection equivalence, representative
+At the time of the review, selection equivalence, representative
 held-out frontiers, current-source timing/resource evidence and native platform
 proofs remain open. The existing 1.25 lossless-probe ratio is an empirical
 heuristic, not a proof that the skipped candidate cannot win; repairing this

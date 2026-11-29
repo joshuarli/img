@@ -26,7 +26,7 @@ Optimize wall time (including successful batch throughput) and encoded output si
 - Recoverable: none; every deleted path is rebuildable from the pins and recipes above. Scratch recipes and q1-q6 run records are on the pushed orphan `archive/img-scratch`; no credentials were stored there.
 - Parked `experiment/webp-match-chunks`: unfinished and predates the NEON match kernel; retry only if profiling still identifies match comparison as a wall-time hotspot. Parked `perf/dav1d-decode` is superseded by the production dav1d integration: separate-process qualification resolved the earlier symbol collision and matched all 31 fixtures; use [the integrated recipe](codecs/dav1d-integration.md). Remote-only experiment branches hold no local work.
 - Archived progress: candidate `35d45c8` already measured combined compact/scoring throughput at 1.96–2.01× a variant with neither change, and completed an allocator A/B; [the measurements](CODECS.md#archived-integration-checkpoint--2026-11-22) record their scope and replay limits.
-- C7 and the selected AVIF bottleneck trial are complete. The codec stretch targets remain in their campaign section. Finish W4 with the selected WebP encoder's default-thread lossless and scored workflow comparison, then publish and verify W5.
+- C7 and the selected AVIF bottleneck trial are complete. The codec stretch targets remain in their campaign section. W4's direct lossy and exact lossless comparisons are complete in both thread modes. Finish the scored workflow comparison, then publish and verify W5. [WebP measurements](webp-measurements.md)
 
 ## Sequence
 
