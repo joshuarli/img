@@ -981,6 +981,74 @@ Run `img optimize --score 95 --effort fast -j 1` on
 28,794-byte file from the 30,052-byte input at score 100.
 Independent dwebp decoding reproduced exact RGBA.
 
+#### Measure the published Photopea workflow
+
+Run the same trial with the exact group merge cache enabled
+on macOS ARM64 with the frozen in-process cwebp search, one
+worker and a 4 GiB admission budget. Both
+tools completed all five admitted pairs. The two retained
+files passed the exact RGBA check and covered all ten timed
+outputs. Use a regular copy of the input for this comparison.
+
+| Tool | Median wall | Maximum peak RSS | Output bytes |
+| --- | ---: | ---: | ---: |
+| img Fast optimize | 1.676 s | 135 MiB | 28,794 |
+| Frozen cwebp search | 1.521 s | 251 MiB | 28,792 |
+
+The paired wall ratio was 1.104 (range 1.095–1.122) and the
+paired peak RSS ratio was 0.537 (range 0.534–0.538).
+The earlier cache-off run had the same file and a paired
+wall ratio of 1.271 (range 1.267–1.293).
+
+#### Repeat the direct trial on native x86-64
+
+Use CPUs 0–3 on the native Linux host and the same prepared
+RGBA PAM. Run the winner-only img configuration with the
+exact group merge cache in both thread modes. Compare with
+pinned cwebp 1.6.0 at `-z 9 -exact`. Add
+`-mt` at default threads and set `RAYON_NUM_THREADS=1` for the
+img single-thread comparison.
+
+Five admitted pairs in each mode reproduced the macOS file
+hashes and exact RGBA. The img and cwebp files were 28,794 and
+28,792 bytes in both modes. The paired ratios are img / cwebp.
+
+| Threads | Wall ratio and range | Peak RSS ratio and range |
+| --- | ---: | ---: |
+| Default | 1.675 (1.659–1.691) | 0.713 (0.702–0.718) |
+| Single | 1.344 (1.339–1.355) | 1.191 (1.169–1.204) |
+
+The earlier cache-off runs wrote the same files. Their paired
+wall ratios were 2.350 at default threads and 1.699 at one
+thread.
+
+#### Rank merged candidates using their exact sizes
+
+Reuse the summed Huffman group cost from each exact merge and
+add the copy extra bits plus the written prelude, including
+the entropy map. Round up to the payload byte length and keep
+the original ordering on ties. Emit pixel tokens only when
+the selected merged candidate is finalized. The size check
+agreed with serialization for all 15 merged candidates on
+macOS ARM64 and native Linux x86-64.
+
+Five admitted pairs per row preserved the exact 28,794-byte
+img file and the 28,792-byte cwebp file. Linux used CPUs 0–3.
+One default-thread Linux attempt overlapped a build.
+
+| Host and threads | Wall vs same-build control | Wall vs cwebp | Peak RSS vs cwebp |
+| --- | ---: | ---: | ---: |
+| macOS ARM64 default | 0.944 (0.942–0.947) | 0.945 (0.943–0.971) | 0.562 (0.558–0.572) |
+| Linux x86-64 default | 0.947 (0.922–0.959) | 1.591 (1.575–1.678) | 0.713 (0.711–0.717) |
+| Linux x86-64 single | 0.954 (0.951–0.989) | 1.308 (1.280–1.322) | 1.182 (1.178–1.202) |
+
+The table shows medians and ranges of paired ratios. The
+macOS default-thread median wall was 0.802 s versus 0.834 s
+for cwebp. The earlier score-95 workflow measurements use
+the winner-only build. Trying a different color-cache size
+for the finalist or excluding individual code-length repeat
+symbols did not close the size gap.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct

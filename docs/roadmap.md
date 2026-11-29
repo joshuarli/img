@@ -12,10 +12,13 @@ winner on both systems.
 [Native batch measurements](webp-measurements.md#run-the-alpha-batch-on-native-x86-64) [ARM64 batch measurements](webp-measurements.md#run-the-alpha-batch-on-linux-arm64)
 
 Photopea's trial publishes 28,794 bytes at score 100 in the
-Fast optimize workflow, two bytes above cwebp. Re-emitting
-alternate Huffman headers only on the winner brings the
-paired direct wall ratio to 1.005 on macOS ARM64.
-[Photopea measurements](webp-measurements.md#re-emit-only-the-winning-grouped-stream)
+Fast optimize workflow, two bytes above cwebp. Ranking merges
+by exact size brings the paired direct wall ratio to 0.945 on
+macOS ARM64 and 1.591 with default threads on native x86-64.
+Single-thread x86-64 still exceeds cwebp's wall time and peak
+RSS. The winner-only workflow build takes 1.104× cwebp's wall
+time on macOS.
+[Photopea direct measurements](webp-measurements.md#rank-merged-candidates-using-their-exact-sizes) [Workflow measurements](webp-measurements.md#measure-the-published-photopea-workflow)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores
