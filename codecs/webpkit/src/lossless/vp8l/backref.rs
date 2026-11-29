@@ -250,6 +250,7 @@ const HASH_MUL_HI: u32 = 0xc6a4_a793;
 /// earlier position whose pixel pair hashes the same as position `i`.
 pub(crate) struct HashChain {
     prev: Vec<u32>,
+    run_keyed: bool,
 }
 
 impl HashChain {
@@ -278,17 +279,32 @@ impl HashChain {
     }
 
     fn build_with(pixels: &[u32], quad: bool) -> Self {
-        let mut chain = Self { prev: vec![NONE; pixels.len()] };
+        let mut chain = Self { prev: vec![NONE; pixels.len()], run_keyed: false };
         chain.rebuild(pixels, quad);
         chain
     }
 
     fn rebuild(&mut self, pixels: &[u32], quad: bool) {
+        self.run_keyed = quad;
         let hash_bits = effective_hash_bits(pixels.len());
         let mut head = vec![NONE; 1usize << hash_bits];
+        let mut run_end = 0;
         for (i, slot) in self.prev.iter_mut().enumerate() {
             let h = if quad {
-                quad_hash(pixels, i, hash_bits)
+                if i == run_end {
+                    run_end = i + 1;
+                    while pixels.get(run_end) == Some(&pixels[i]) {
+                        run_end += 1;
+                    }
+                }
+                let run = run_end - i;
+                if run >= MIN_MATCH as usize {
+                    let key = pixels[i].wrapping_mul(HASH_MUL_LO)
+                        ^ (run.min(MAX_COPY_LENGTH as usize) as u32).wrapping_mul(HASH_MUL_HI);
+                    (key >> (32 - hash_bits)) as usize
+                } else {
+                    quad_hash(pixels, i, hash_bits)
+                }
             } else {
                 pair_hash(pixels, i, hash_bits)
             };
@@ -378,6 +394,17 @@ impl HashChain {
         // strict improvement — see `find`. `best_len` starts at 0, so `pixels[i]`.
         let mut guard = pixels[i];
         let mut candidate = self.prev[i];
+        if self.run_keyed && i > 0 && candidate != (i - 1) as u32 && pixels[i] == pixels[i - 1] {
+            let len = length_at(memo, pixels, i - 1, i, max_len, 1);
+            if len >= MIN_MATCH as usize {
+                out.push((1, len as u32));
+            }
+            if len == max_len {
+                return;
+            }
+            best_len = len;
+            guard = pixels[i + len];
+        }
         let mut hops = 0u32;
         while candidate != NONE && candidate as usize >= window_min && hops < chain_cap {
             work!(MatchHop);
@@ -1177,6 +1204,17 @@ mod tests {
         assert_ne!(super::quad_hash(&pixels, 0, 18), super::quad_hash(&pixels, 4, 18));
         assert_eq!(super::pair_hash(&pixels, 0, 18), super::pair_hash(&pixels, 4, 18));
         assert_eq!(super::pair_hash(&pixels, 0, 18), super::pair_hash(&pixels, 8, 18));
+    }
+
+    #[test]
+    fn run_keyed_search_keeps_the_adjacent_match() {
+        let pixels = vec![7u32; 200];
+        let chain = super::HashChain::build_quad(&pixels);
+        assert_ne!(chain.prev[150], 149);
+        let mut out = Vec::new();
+        let mut memo = super::ShiftMemo::default();
+        chain.find_candidates(&pixels, 150, &mut out, &mut memo, MAX_CHAIN_OPTIMAL);
+        assert_eq!(out, [(1, 50)]);
     }
 
     #[test]
