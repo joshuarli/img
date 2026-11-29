@@ -1506,6 +1506,37 @@ routes with the Photopea trial before repeating the
 full batch under a single configuration.
 [Admission fallback source][overlap-fallback-trial]
 
+#### Combine the content-selected routes
+
+At [`066da68`][combined-route-trial], bring the earlier
+photo, contextual, gradient and alpha routes into the
+overlap trial. Use the [257-hop settings](#skip-consecutive-failed-guards-and-screen-the-hop-limit)
+and enable the following options.
+
+```sh
+export WEBP_EXPERIMENTAL_PHOTO_ROUTE=1 WEBP_EXPERIMENTAL_CONTEXT_ROUTE=1
+export WEBP_EXPERIMENTAL_GRADIENT_ROUTE=1 WEBP_EXPERIMENTAL_ALPHA_PALETTE_ROUTE=1
+export WEBP_EXPERIMENTAL_ALPHA_VERTICAL_ROUTE=1 WEBP_PHOTO_CONTENT_GATE=1
+export IMG_TRIAL_OVERLAP_LOSSLESS=1 IMG_MEMORY_BUDGET=4294967296
+```
+
+The grouped level-1 search samples horizontal and vertical
+pixel equality on large images. It applies when at least
+seven eighths of the horizontal comparisons match and
+that fraction exceeds the vertical fraction by at least
+one eighth. The encoder also checks that all pixels are
+opaque. The selector test covers horizontal runs, vertical
+runs, flat fields and transparent pixels. The alloc-only
+build passed.
+
+In the untimed macOS ARM64 screen, run Fast optimize at
+score 95 with two workers. All 26 source hashes matched
+the frozen reference capture, and all 26 outputs passed
+the independent verifier. Img matched 14 winner sizes and
+improved 12, totaling 8,548,970 bytes versus 8,618,810.
+Photopea was exact at 28,792 bytes. Grass VP8L passed
+at score 95.217, and the other 25 winners scored 100.
+
 #### Refresh the native low-effort Photopea baseline
 
 Run `ddb306d` at ordinary lossless level 1 with the
@@ -1566,6 +1597,7 @@ decodes. The configured `std` encoder reproduced the
 [huffman-price-trial]: https://github.com/joshuarli/img/tree/1b751467d972bea10b0b65364a77a4bfc5b3df4d
 [overlap-trial]: https://github.com/joshuarli/img/tree/380f1a07ba9ab6cfedceeecb4dbe07ed6e93e330
 [overlap-fallback-trial]: https://github.com/joshuarli/img/tree/b62722f851801b61afba929cc100e6e3ed40869a
+[combined-route-trial]: https://github.com/joshuarli/img/tree/066da68385d517e2bc276f450671c449db0a94cf
 
 ### Bound the palette eligibility scan
 
