@@ -486,8 +486,17 @@ run discarded 18 for host load or overlapping builds.
 | Linux x86-64 | Photopea UI | 1.027 | 0.941–1.189 | 1.000 | 0.999–1.001 |
 
 Peak RSS fell for the gradient and alpha logo. The Linux alpha logo was
-faster in every admitted pair. The trial stays isolated pending a
-repeatable wall-time result for Photopea UI and deeper-effort rate checks.
+faster in every admitted pair. The single-thread alpha-logo run removed
+three of eight full DP passes (37,779,152 to 23,611,970 steps). Photopea UI
+had identical match-hop, match-comparison and DP-step counts, so the
+coverage calculation did not remove any VP8L matching or parse work on
+that fixture.
+
+At level 6, Linux x86-64 trial outputs for the gradient, alpha logo and
+Photopea UI also matched the baseline bytes and decoded pixels exactly.
+Photopea UI still exceeded `cwebp -z 6 -exact` by 1,456 bytes. The
+threshold test passed in serial and Rayon builds. Keep the trial
+isolated while the Photopea wall result and level 9 rate remain open.
 
 ### Borrow the literal-only candidate pixels
 
