@@ -551,10 +551,41 @@ trial over baseline.
 | macOS ARM64 | Alpha logo | 0.995 | 0.992–0.999 | 0.999 |
 | macOS ARM64 | Photopea UI | 1.050 | 0.943–1.077 | 1.004 |
 | Linux x86-64 | Gradient | 0.986 | 0.965–1.011 | 1.000 |
+| Linux x86-64 | Alpha logo | 0.929 | 0.907–1.081 | 1.001 |
 
 Sharing the floor walk did not produce a material improvement on
 the macOS development cases or the Linux gradient. The macOS
-Photopea wall range crossed baseline.
+Photopea and Linux alpha-logo wall ranges crossed baseline. The
+Linux Photopea run was stopped after repeated build-overlap and
+host-load rejections so the host could screen the next candidate.
+
+### Size single-group candidates before writing tokens
+
+At `cb68b2b`, serialize the VP8L and Huffman headers and compute
+the exact remaining bits from the symbol counts, emitted prefix
+lengths and accumulated copy extras. Round up to whole bytes
+before comparing candidates. Emit only the smallest of the initial
+literal and greedy candidates, with the original order breaking
+ties. Later single-group candidates skip token emission when
+they cannot replace either winner. The meta-Huffman search
+keeps its original candidate order.
+
+The focused Rayon suite passed 112 tests, including a property
+checking predicted lengths and bytes against direct emission.
+The alloc-only check passed. macOS ARM64 CLI Fast lossless had
+five admitted alternating pairs on each fixture. All 30 timed
+streams were byte-identical to the baseline and to the independently
+decoded preflights. Two attempted pairs failed the load gate.
+
+| Fixture | Median wall | Wall range | Median peak RSS |
+| --- | ---: | ---: | ---: |
+| Gradient | 0.988 | 0.964–1.019 | 1.007 |
+| Alpha logo | 0.983 | 0.969–0.989 | 1.000 |
+| Photopea UI | 0.986 | 0.981–0.995 | 1.001 |
+
+The alpha logo and Photopea were slightly faster in every admitted
+pair. The gradient wall range crossed baseline and its peak RSS
+rose by less than 1% at the paired median. Native timing is open.
 
 ### Bitmask indexing for optimal-parse costs
 
