@@ -707,6 +707,31 @@ header shrank by 10,548 bits while the pixel payload grew by
 7,164 bits. Its 1,936-byte gap to cwebp remains open. These
 are untimed rate screens.
 
+With the 8-bit cap in place, add a 5-bit grid for the subtract-green
+family at deep effort when the grid has at most 2,048 blocks and
+is finer than the existing candidates. Photopea level 9 fell to
+30,050 bytes, 1,102 below baseline and 1,258 above cwebp. dwebp
+recovered exact RGBA. The chosen stream uses 20 groups and an
+8-bit cache on the 1,800-block grid. Its pixel payload differs
+from cwebp's by 616 bits. The trial did not measure wall or RSS
+for the larger clustering job.
+
+### Bound the palette eligibility scan
+
+At `a41585d`, use a sorted set that stops at the 257th distinct
+ARGB value and skips consecutive duplicates. The emitted palette
+retains the same sorted order. The candidate no longer needs an
+image-sized sort buffer to reject an ineligible image.
+
+The focused Rayon lossless suite passed 376 tests, and alloc-only
+compiled. Five macOS ARM64 CLI Fast pairs per fixture preserved
+baseline bytes and independently decoded RGBA. The 8-megapixel
+`photo-01` wall ratio was 0.996 (0.973–1.009) and its peak RSS
+ratio was 1.003 (0.935–1.097). The alpha-logo medians for both
+metrics rounded to 1.000, with each range crossing baseline.
+The smaller palette scratch did not produce a measured
+whole-process improvement on these two inputs.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
