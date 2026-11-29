@@ -82,6 +82,7 @@ pub(crate) struct SegmentParams {
 pub(crate) struct HeaderParams<'a> {
     /// Base quantizer index (`0..=127`).
     pub(crate) base_q: i32,
+    pub(crate) chroma: crate::lossy::quant::ChromaDeltas,
     /// The chosen loop-filter parameters (`level == 0` when filtering is off).
     pub(crate) filter: &'a FilterHeader,
     /// The macroblock-segmentation header, or `None` for a single-segment frame.
@@ -169,10 +170,13 @@ pub(crate) fn write_control_header(
     // Partition count: 2^0 = 1 token partition (no size table follows).
     enc.put_literal(2, 0);
 
-    // Quantizer: base index, then five absent DC/AC deltas.
+    // Quantizer: base index, three luma deltas, then chroma DC and AC.
     enc.put_literal(7, clamped_u32(header.base_q, 127));
-    for _ in 0..5 {
-        enc.put_flag(false);
+    for delta in [0, 0, 0, header.chroma.dc, header.chroma.ac] {
+        enc.put_flag(delta != 0);
+        if delta != 0 {
+            enc.put_signed(4, delta);
+        }
     }
 
     // refresh_entropy_probs: read and ignored on a key frame.
@@ -218,6 +222,7 @@ mod tests {
     fn params(base_q: i32, filter: &FilterHeader) -> HeaderParams<'_> {
         HeaderParams {
             base_q,
+            chroma: Default::default(),
             filter,
             segments: None,
         }
@@ -283,6 +288,29 @@ mod tests {
     }
 
     #[test]
+    fn control_header_transmits_chroma_deltas() {
+        use crate::lossy::quant::{ChromaDeltas, Quantizer};
+
+        let chroma = ChromaDeltas { dc: -8, ac: 13 };
+        let filter = FilterHeader::default();
+        for base_q in [0, 64, 127] {
+            let mut enc = BoolEncoder::new();
+            let header = HeaderParams { chroma, ..params(base_q, &filter) };
+            let no_updates = CoeffUpdateFlags::default();
+            write_control_header(&mut enc, header, &COEFFS_PROBA_0, &no_updates, false, 0);
+            let bytes = enc.finish();
+            let mut frame = Frame::test_frame(1, 1);
+            let mut br = BoolDecoder::new(&bytes);
+            frame.parse_headers(&mut br);
+            frame.parse_partitions(&mut br, &[]).unwrap();
+            frame.parse_quant(&mut br);
+
+            let quant = Quantizer::build(base_q, false, chroma);
+            assert_eq!(frame.dqm[0].uv, [quant.uv.dc.q, quant.uv.ac.q]);
+        }
+    }
+
+    #[test]
     fn control_header_transmits_distinct_base_quantizers() {
         // A different base_q must decode to different dequant factors, proving the
         // 7-bit field is really carried (not a constant).
@@ -326,6 +354,7 @@ mod tests {
         let mut enc = BoolEncoder::new();
         let header = HeaderParams {
             base_q,
+            chroma: Default::default(),
             filter: &filter,
             segments: Some(seg),
         };

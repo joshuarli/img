@@ -89,6 +89,12 @@ pub(crate) struct Quantizer {
     pub(crate) uv: QPair,
 }
 
+#[derive(Clone, Copy, Default)]
+pub(crate) struct ChromaDeltas {
+    pub(crate) dc: i32,
+    pub(crate) ac: i32,
+}
+
 impl Quantizer {
     /// Build the per-plane quantizers for base index `base_q` (`0..=127`), with
     /// every DC/AC delta zero (the MVP single-segment case). Mirrors
@@ -96,21 +102,18 @@ impl Quantizer {
     /// max((AC[q]*101581)>>16, 8)]`, `uv = [DC[clip_uv(q)], AC[q]]`.
     #[must_use]
     pub(crate) fn new(base_q: i32) -> Self {
-        Self::build(base_q, false)
+        Self::build(base_q, false, ChromaDeltas::default())
     }
 
     /// Like [`new`](Self::new), but with the luma per-frequency sharpening bias
     /// (`kFreqSharpening`) baked into `y1.sharpen`. `y2`/`uv` are never sharpened.
     #[must_use]
-    pub(crate) fn freq_sharpened(base_q: i32) -> Self {
-        Self::build(base_q, true)
-    }
-
-    fn build(base_q: i32, freq_sharpen: bool) -> Self {
+    pub(crate) fn build(base_q: i32, freq_sharpen: bool, chroma: ChromaDeltas) -> Self {
         let q = clip_q(base_q);
         let dc = i32::from(DC_TABLE[q as usize]);
         let ac = i32::from(AC_TABLE[q as usize]);
-        let uv_dc = i32::from(DC_TABLE[clip_uv(base_q) as usize]);
+        let uv_dc = i32::from(DC_TABLE[clip_uv(base_q + chroma.dc) as usize]);
+        let uv_ac = i32::from(AC_TABLE[clip_q(base_q + chroma.ac) as usize]);
         // Per-frequency luma AC sharpening: `(kFreqSharpening[j] * ac_step) >> SHARPEN_BITS`
         // in natural order. `kFreqSharpening[0] == 0`, so DC is never biased. Zero when off,
         // which makes the whole quantizer byte-identical to the pre-`freq_sharpen` path.
@@ -133,7 +136,7 @@ impl Quantizer {
             },
             uv: QPair {
                 dc: QFactor::new(uv_dc),
-                ac: QFactor::new(ac),
+                ac: QFactor::new(uv_ac),
                 sharpen: [0; 16],
             },
         }

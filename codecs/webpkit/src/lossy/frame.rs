@@ -166,6 +166,7 @@ pub(crate) struct FrameTuning {
     /// `kFreqSharpening`) before quantization. `false` (the default) applies no bias and
     /// keeps every output byte; when on it biases high-frequency luma AC to survive.
     pub(crate) freq_sharpen: bool,
+    pub(crate) chroma: crate::lossy::quant::ChromaDeltas,
     /// Number of entropy-refinement passes (`1..=10`; libwebp's `StatLoop`). `1` (the
     /// default) is the single-pass, byte-identical encode; a higher count re-plans the
     /// frame against the previous pass's optimized coefficient probabilities, so the
@@ -190,6 +191,7 @@ impl FrameTuning {
         sharp_yuv: false,
         smooth_segments: false,
         freq_sharpen: false,
+        chroma: crate::lossy::quant::ChromaDeltas { dc: 0, ac: 0 },
         passes: 1,
     };
 }
@@ -300,6 +302,23 @@ fn encode_frame_passes<const RECONSTRUCT: bool>(
     effort: Effort,
     tuning: FrameTuning,
 ) -> (Vec<u8>, Option<Planes>) {
+    #[cfg(feature = "std")]
+    let tuning = {
+        let delta = |name, default| {
+            std::env::var(name)
+                .ok()
+                .and_then(|value| value.parse::<i32>().ok())
+                .unwrap_or(default)
+                .clamp(-15, 15)
+        };
+        FrameTuning {
+            chroma: crate::lossy::quant::ChromaDeltas {
+                dc: delta("WEBP_LOSSY_UV_DC", tuning.chroma.dc),
+                ac: delta("WEBP_LOSSY_UV_AC", tuning.chroma.ac),
+            },
+            ..tuning
+        }
+    };
     // Only the proba-optimizing tiers refine; Fast has no table to iterate.
     let passes = if effort.optimize_probas() {
         usize::from(tuning.passes.max(1))
@@ -411,6 +430,7 @@ fn encode_one_pass<const RECONSTRUCT: bool>(
     }
     let header = HeaderParams {
         base_q,
+        chroma: tuning.chroma,
         filter: &filter,
         segments: seg_params,
     };
@@ -893,13 +913,7 @@ fn plan_frame(
     // opt-in `freq_sharpen` knob swaps in the sharpened quantizer (a luma high-frequency
     // bias); off (the default) it is `Quantizer::new`, so every byte is unchanged.
     let seg = plan_segmentation(&src, base_q, uses_segments, tuning);
-    let quants = seg.base_q.map(|q| {
-        if tuning.freq_sharpen {
-            Quantizer::freq_sharpened(q)
-        } else {
-            Quantizer::new(q)
-        }
-    });
+    let quants = seg.base_q.map(|q| Quantizer::build(q, tuning.freq_sharpen, tuning.chroma));
 
     let mut planes = Planes::new(mb_w, mb_h);
     // One rate memo per pass: `value_rate` is a pure function of the (fixed)
@@ -3325,6 +3339,7 @@ mod tests {
             ..base
         });
         tunings.push(FrameTuning {
+            chroma: crate::lossy::quant::ChromaDeltas { dc: -8, ac: 13 },
             sns_strength: 100,
             segments: 4,
             filter_strength: 100,
@@ -3335,6 +3350,7 @@ mod tests {
             passes: 1,
         });
         tunings.push(FrameTuning {
+            chroma: Default::default(),
             sns_strength: 80,
             segments: 3,
             filter_strength: 30,
@@ -3672,6 +3688,7 @@ mod tests {
         let skip = super::resolve_skip(&mb_plans, mb_w * mb_h, true);
         let filter = super::choose_filter(base_q, true, 60, 0);
         let header = super::HeaderParams {
+            chroma: Default::default(),
             base_q,
             filter: &filter,
             segments: seg,
@@ -3971,6 +3988,7 @@ mod tests {
         let skip = super::resolve_skip(&mb_plans, mb_w * mb_h, true);
         let filter = super::choose_filter(base_q, true, 60, 0);
         let header = super::HeaderParams {
+            chroma: Default::default(),
             base_q,
             filter: &filter,
             segments: seg,
@@ -4227,6 +4245,7 @@ mod tests {
         let skip = super::resolve_skip(&mb_plans, mb_w * mb_h, true);
         let filter = super::choose_filter(base_q, true, 60, 0);
         let header = super::HeaderParams {
+            chroma: Default::default(),
             base_q,
             filter: &filter,
             segments: seg,
@@ -4652,6 +4671,7 @@ horizontal best 171 91b074ccc6e6f73f";
         let skip = super::resolve_skip(&mb_plans, mb_w * mb_h, true);
         let filter = super::choose_filter(40, true, 60, 0);
         let header = super::HeaderParams {
+            chroma: Default::default(),
             base_q: 40,
             filter: &filter,
             segments: seg,

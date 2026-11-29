@@ -508,6 +508,7 @@ fn clear_hidden_rgb(argb: &[u32]) -> alloc::borrow::Cow<'_, [u32]> {
 /// do not cross this one.
 const fn frame_tuning(tuning: LossyTuning) -> frame::FrameTuning {
     frame::FrameTuning {
+        chroma: super::quant::ChromaDeltas { dc: 0, ac: 0 },
         sns_strength: tuning.sns_strength(),
         segments: tuning.segments(),
         filter_strength: tuning.filter_strength(),
