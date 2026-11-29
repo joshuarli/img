@@ -785,6 +785,80 @@ choice, reductions in the single-family costs, and broader parity
 qualification. The PAM measurements exclude PNG decoding and do
 not share the earlier CLI timing boundary.
 
+On Linux x86-64 CPUs 0–3, all three selected files matched the
+macOS bytes. Five admitted direct PAM pairs per fixture gave
+median wall/RSS ratios of 2.574/1.369 for the gradient,
+7.363/1.649 for the alpha logo and 8.447/1.619 for Photopea.
+
+### Skip repeated cache writes in an overlapping copy
+
+At `10ce252`, encoder histogram and emission walks insert only the
+final copy period into the color cache. Each earlier color recurs in
+that period and only the last write to a slot can affect the next
+lookup. Non-overlapping copies still insert their entire span.
+A regression test compares the resulting cache against a full replay
+for all cache sizes, including distances with collisions.
+
+Five admitted macOS ARM64 CLI Fast pairs per fixture preserved
+the baseline files byte for byte and decoded exactly with dwebp.
+Two attempted pairs failed the load gate.
+
+| Fixture | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | ---: | ---: | ---: |
+| Gradient | 0.990 | 0.895–0.995 | 1.003 |
+| Alpha logo | 0.990 | 0.875–0.994 | 1.001 |
+| Photopea UI | 0.980 | 0.870–1.044 | 1.001 |
+
+The separate direct PAM single-family screen with the same cache
+change recorded paired wall medians of 0.957, 0.928 and 0.901,
+with identical output bytes on the three fixtures. The focused
+lossless suite passed 377 tests with Rayon on macOS, and 380 with
+Rayon and oracle on Linux x86-64. The alloc-only check passed.
+
+### Omit the all-literal contender in the single-family trial
+
+Starting with the preceding single-family diagnostic and copy
+optimization, start from the greedy candidate and retain the
+short-copy and meta-Huffman contenders. There is no independent
+all-literal search in this trial. Keep the per-fixture choices
+from the single-family screen. All 30 timed macOS ARM64 files
+matched their preflights and decoded to the original PAM.
+
+| Fixture | Trial / cwebp bytes | Median wall ratio vs. cwebp | Wall range | Median peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 12,998 / 13,442 | 0.752 | 0.750–0.757 | 1.092 |
+| Alpha logo | 24,722 / 24,624 | 1.910 | 1.874–1.949 | 0.791 |
+| Photopea UI | 34,046 / 35,856 | 2.412 | 2.339–2.483 | 1.055 |
+
+An untimed Linux x86-64 split retained only the greedy or only
+the distance-one/previous-row parser for each selected representation.
+All six files decoded exactly.
+
+| Fixture | Greedy only | Short copies only | cwebp |
+| --- | ---: | ---: | ---: |
+| Gradient | 12,998 | 249,568 | 13,442 |
+| Alpha logo | 37,014 | 24,722 | 24,624 |
+| Photopea UI | 34,046 | 35,964 | 35,856 |
+
+### Select a family from small image samples
+
+At `26e65da`, for level 1 images at or above 1 Mi pixels, rank raw,
+subtract-green, predictor and palette streams on a preview made
+from nine evenly spaced 96 by 16 tiles. Encode only the best
+eligible family from the full input, using the fast trial above.
+On Linux x86-64 the screen decoded all 39 files across img,
+trial and cwebp to their exact input PAMs. Nine small cases kept
+identical img bytes. The four larger trial outputs were 12,998
+for the gradient, 24,842 for the alpha logo, 34,046 for Photopea
+and 8,059,552 for the 8-megapixel photograph. The latter exceeds
+cwebp's 7,113,156.
+
+A follow-up declined the fast route when the preview exceeded
+one bit per pixel. The photograph fell back to its existing
+6,833,190-byte file, byte for byte. The other three sizes stayed
+as measured above. The logo's preview preferred subtract-green
+by 10 bytes even though the complete raw stream is smaller.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
