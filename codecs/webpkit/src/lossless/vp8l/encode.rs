@@ -2317,9 +2317,14 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                 {
                     let (_, chain) = parse_lz77(&stored);
                     let chain = chain.for_optimal(&stored);
+                    let matches = if iterations > 1 && std::env::var_os("WEBP_REUSE_MATCHES").is_some() {
+                        super::backref::MatchCache::build(&chain, &stored, MAX_CHAIN_OPTIMAL)
+                    } else {
+                        None
+                    };
                     for _ in 0..iterations {
                         let tokens = super::backref::parse_grouped(
-                            &stored, width, &chain, MAX_CHAIN_OPTIMAL, cache_bits, &plan,
+                            &stored, width, &chain, MAX_CHAIN_OPTIMAL, cache_bits, &plan, matches.as_ref(),
                         );
                         let reparsed = RefModel::new(&tokens, &stored, width);
                         let mut next = if std::env::var_os("WEBP_REUSE_GROUP_MAP").is_some() {

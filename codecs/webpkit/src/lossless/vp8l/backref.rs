@@ -788,7 +788,7 @@ pub(crate) fn parse_optimal(
     let histogram =
         crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
     let model = CostModel::from_histogram(&histogram);
-    parse_costed(pixels, width, chain, chain_cap, interval_search("all"), |_| &model, |i, cost| {
+    parse_costed(pixels, width, chain, chain_cap, interval_search("all"), None, |_| &model, |i, cost| {
         (cost.literal_cost(pixels[i]), false)
     })
 }
@@ -800,6 +800,7 @@ pub(super) fn parse_grouped(
     chain_cap: u32,
     cache_bits: u32,
     plan: &super::meta::MetaPlan,
+    matches: Option<&MatchCache>,
 ) -> Vec<Token> {
     #[cfg(feature = "std")]
     let prefix_price = std::env::var_os("WEBP_GROUPED_PREFIX_PRICE").is_some();
@@ -844,7 +845,7 @@ pub(super) fn parse_grouped(
     let optional_cache = std::env::var_os("WEBP_OPTIONAL_CACHE_SYMBOL").is_some();
     #[cfg(not(feature = "std"))]
     let optional_cache = false;
-    parse_costed(pixels, width, chain, chain_cap, interval_search("grouped"), |i| {
+    parse_costed(pixels, width, chain, chain_cap, interval_search("grouped"), matches, |i| {
         let (x, y) = (i % width as usize, i / width as usize);
         let block = (y >> plan.bits) * plan.entropy_xsize as usize + (x >> plan.bits);
         &models[usize::from(plan.groups[block])]
@@ -862,6 +863,56 @@ pub(super) fn parse_grouped(
             _ => (literal, false),
         }
     })
+}
+
+pub(super) struct MatchCache {
+    offsets: Vec<u32>,
+    matches: Vec<u32>,
+}
+
+impl MatchCache {
+    pub(super) fn build(chain: &HashChain, pixels: &[u32], chain_cap: u32) -> Option<Self> {
+        const BYTES: usize = 64 << 20;
+        const DIST_BITS: u32 = 20;
+        const _: () = assert!(WINDOW_SIZE < 1 << DIST_BITS && MAX_COPY_LENGTH == 1 << (u32::BITS - DIST_BITS));
+        let offsets_len = pixels.len() + 1;
+        let limit = (BYTES / core::mem::size_of::<u32>()).checked_sub(offsets_len)?;
+        let mut offsets = Vec::with_capacity(offsets_len);
+        let mut matches = Vec::new();
+        let mut memo = ShiftMemo::default();
+        let mut row = Vec::new();
+        offsets.push(0);
+        for position in (0..pixels.len()).rev() {
+            chain.find_candidates(pixels, position, &mut row, &mut memo, chain_cap);
+            if matches.len() + row.len() > limit {
+                return None;
+            }
+            if matches.capacity() < matches.len() + row.len() {
+                let next = (matches.capacity() * 2).max(1024)
+                    .max(matches.len() + row.len()).min(limit);
+                matches.reserve_exact(next - matches.len());
+            }
+            matches.extend(row.iter().map(|&(distance, length)| {
+                ((length - 1) << DIST_BITS) | distance
+            }));
+            offsets.push(matches.len() as u32);
+            memo.advance();
+        }
+        #[cfg(feature = "std")]
+        if std::env::var_os("WEBP_MATCH_CACHE_TRACE").is_some() {
+            eprintln!("match cache: {} positions, {} candidates, {} bytes reserved",
+                      pixels.len(), matches.len(),
+                      (offsets.capacity() + matches.capacity()) * core::mem::size_of::<u32>());
+        }
+        Some(Self { offsets, matches })
+    }
+
+    fn fill(&self, position: usize, row: &mut Vec<(u32, u32)>) {
+        let reverse = self.offsets.len() - 2 - position;
+        row.clear();
+        row.extend(self.matches[self.offsets[reverse] as usize..self.offsets[reverse + 1] as usize]
+            .iter().map(|&packed| (packed & ((1 << 20) - 1), (packed >> 20) + 1)));
+    }
 }
 
 fn interval_search(mode: &str) -> bool {
@@ -913,6 +964,7 @@ fn parse_costed<'a>(
     chain: &HashChain,
     chain_cap: u32,
     intervals: bool,
+    matches: Option<&MatchCache>,
     model_at: impl Fn(usize) -> &'a CostModel,
     literal_at: impl Fn(usize, &CostModel) -> (u64, bool),
 ) -> Vec<Token> {
@@ -951,7 +1003,11 @@ fn parse_costed<'a>(
             let (literal_cost, raw) = literal_at(i, cost_model);
             let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
             let mut best_choice = if raw { Choice::RawLiteral } else { Choice::Literal };
-            chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
+            if let Some(matches) = matches {
+                matches.fill(i, &mut cands);
+            } else {
+                chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
+            }
             if let Some(table) = &minima {
                 let mut complete = (u64::MAX, 0);
                 let mut low = MIN_MATCH;
