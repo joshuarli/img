@@ -18,15 +18,21 @@ six host and thread combinations for Photopea at the
 default-thread confirmation is 0.988× wall, with individual
 pairs above and below 1.00. The Huffman-price follow-up
 reaches 0.935× wall in that native direct comparison.
-The Fast optimize replay meets
-all three targets on macOS and native x86-64. Linux ARM64
-matches size and fidelity and still takes 1.044× wall.
+The opt-in overlap and compact scoring trial meets the
+Photopea Fast optimize targets on all three hosts.
+It preserves all ten evaluations and writes 28,792 bytes
+at score 100. It takes 0.609×, 0.794× and 0.716× reference
+wall time on macOS ARM64, Linux ARM64 and native x86-64.
+Default use still needs a serial fallback at tight budgets
+and full multi-image qualification.
 The alloc-only follow-up compiles and reproduces exact streams.
-[Direct measurements](webp-measurements.md#skip-longer-runs-of-failed-match-guards) [Workflow measurements](webp-measurements.md#replay-the-long-guard-trial-in-fast-optimize) [Huffman price measurements](webp-measurements.md#reuse-the-selected-huffman-price) [Alloc-only checks](webp-measurements.md#restore-alloc-only-compilation)
+[Direct measurements](webp-measurements.md#skip-longer-runs-of-failed-match-guards) [Workflow measurements](webp-measurements.md#overlap-the-deferred-exact-encode) [Huffman price measurements](webp-measurements.md#reuse-the-selected-huffman-price) [Alloc-only checks](webp-measurements.md#restore-alloc-only-compilation)
 
 Ordinary lossless level 1 matches the native default-thread
 targets on Photopea. Its single-thread wall median remains
-above cwebp. [Low-effort measurements](webp-measurements.md#refresh-the-native-low-effort-photopea-baseline)
+above cwebp. The native level 6 baseline trails on bytes,
+wall and peak RSS in both thread modes.
+[Low-effort measurements](webp-measurements.md#refresh-the-native-low-effort-photopea-baseline) [Medium-effort measurements](webp-measurements.md#establish-the-native-medium-effort-photopea-gap)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores

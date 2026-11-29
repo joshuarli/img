@@ -1412,6 +1412,62 @@ and 1.040× wall (1.001–1.181) against the frozen reference.
 Peak RSS was 0.678 (0.678–0.679) versus the reference.
 [Huffman price trial][huffman-price-trial]
 
+#### Overlap the deferred exact encode
+
+At `18c55e8`, opt in with `IMG_TRIAL_OVERLAP_LOSSLESS=1`.
+For Fast scored WebP with an identity incumbent and
+sampled entropy below the existing lossless probe's
+threshold, start the exact encode before the lossy
+search. Join it at the existing deferred position.
+The ten scored evaluations retain the same settings,
+scores, sizes and verdicts, and both winners are
+28,792 bytes at score 100 with exact RGBA.
+
+Run the same binary with overlap enabled and disabled,
+alongside the frozen in-process cwebp search. Rotate all
+six tool orders with one image worker and a 4 GiB
+admission budget. Pin Linux to CPUs 0–3. On Linux ARM64,
+six admitted rounds gave 0.691× wall (0.677–0.763)
+against the serial build and 0.724× (0.696–0.779)
+against the frozen reference. Paired peak RSS was
+0.921× (0.917–0.930) versus the reference.
+
+At `77f0015`, the CLI charges a second WebP working
+reservation before starting either encoder. If the
+worker cannot start, the exact encode runs at its
+original position. At an 800 MiB cap, the serial run
+published the winner and the overlap run rejected the
+1,461,489,864-byte reservation before encoding. At a
+1,700,000,000-byte cap with two workers and two copies of
+the input, the trial published both exact winners. That
+cap fits one combined reservation at a time.
+
+Using the fast score reference with overlap reached
+178 MiB peak RSS on native x86-64, versus 174 MiB for
+cwebp. At `380f1a0`, select the existing compact scorer
+when overlap is requested. Both builds kept the same
+ten scores, sizes, settings and verdicts. Each row
+below uses six admitted rounds at the same 4 GiB cap.
+
+| Host | Paired wall vs serial | Paired wall vs cwebp | Paired peak RSS vs cwebp |
+| --- | ---: | ---: | ---: |
+| macOS ARM64 | 0.702 (0.595–0.709) | 0.609 (0.603–0.617) | 0.547 (0.542–0.560) |
+| Linux ARM64 | 0.762 (0.744–0.804) | 0.794 (0.775–0.802) | 0.637 (0.632–0.647) |
+| Linux x86-64 | 0.792 (0.720–0.813) | 0.716 (0.661–0.752) | 0.716 (0.704–0.724) |
+
+An untimed macOS two-worker check on the gradient and
+alpha logo preserved all 20 candidate scores, sizes,
+settings and verdicts. Both modes kept the original
+WebPs at score 100. On native x86-64, all 40 tests in
+`benchmark_verify`, `codec_boundary`, `optimizer` and
+`webp_codec` passed with all features and the default
+serial setting.
+
+The trial remains opt-in. Default use needs a serial
+fallback when the extra reservation cannot fit and
+qualification on the full multi-image batch.
+[Workflow trial source][overlap-trial]
+
 #### Refresh the native low-effort Photopea baseline
 
 Run `ddb306d` at ordinary lossless level 1 with the
@@ -1442,6 +1498,17 @@ pairs per mode gave 1.012× wall against the original
 emitter in both modes. The ranges were 0.914–1.022 at
 default threads and 0.956–1.061 at one thread.
 
+#### Establish the native medium-effort Photopea gap
+
+Repeat the ordinary `ddb306d` direct run at lossless level
+6 against cwebp 1.6.0 `-z 6 -exact`. Five admitted pairs
+per mode recovered exact RGBA. Img produced 31,508 bytes
+and cwebp produced 30,052. On native x86-64 with default
+threads the median walls were 9.346 s and 27.9 ms, with
+median peak RSS of 405 MiB and 42 MiB. At one thread they
+were 27.428 s and 27.3 ms, with 304 MiB and 42 MiB peak
+RSS. This point needs a substantially cheaper search.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
@@ -1459,6 +1526,7 @@ decodes. The configured `std` encoder reproduced the
 [long-guard-trial]: https://github.com/joshuarli/img/tree/ddb306d25ce4af2207c0434a845d56743b4ff546
 [alloc-trial]: https://github.com/joshuarli/img/tree/b1eacb891d998b50123da460f874109a3d10ca17
 [huffman-price-trial]: https://github.com/joshuarli/img/tree/1b751467d972bea10b0b65364a77a4bfc5b3df4d
+[overlap-trial]: https://github.com/joshuarli/img/tree/380f1a07ba9ab6cfedceeecb4dbe07ed6e93e330
 
 ### Bound the palette eligibility scan
 
