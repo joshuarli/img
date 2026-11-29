@@ -209,3 +209,29 @@ IMG_BENCH_BIN="$PWD/target/dist/img" IMG_BENCH_TOOLS=img,cwebp \
 Use the seven direct-comparison inputs. Set `IMG_BENCH_CORPUS=validation` for camera, chelsea, mm-logo-alpha and photopea-ui. For the default mode, set `IMG_BENCH_DEFAULT_THREADS=1` and use a distinct result name and prefix. Gate before and after each capture and discard overlaps with builds. Run `make benchmark-verify` in the worktree containing the saved records and their output files.
 
 The harness runs five interleaved repetitions at score floors 80, 90 and 95. img uses the Fast workflow with a ten-candidate cap. cwebp searches method 4 at qualities 0, 25, 50, 75, 95 and 100 with exact hidden RGB and alpha quality 100. Compare only jointly completed cells and record achieved scores as well as requested floors. The wall includes reference preparation, encoder launches, readback, decode and score. Peak child RSS is the largest peak among encoder launches within that fixture and target, with separate launches for the cwebp qualities.
+
+## Still decode against dwebp
+
+Build the img harness with `cargo build --locked --profile dist --features
+build-binary --example webp-decode`. Prepare VP8 with pinned cwebp 1.6.0
+using `-m 4 -q 75 -exact -alpha_q 100` and VP8L with `-z 6 -exact`.
+Use the same encoded inputs for both decoders. Record their hashes.
+
+```sh
+python3 benchmarks/codecs/webp-decode.py target/dist/examples/webp-decode \
+  /path/to/pinned/dwebp single .work/tmp/webp-decode-single.json \
+  .work/tmp/webp-fixtures/*.webp
+```
+
+Use Python 3.10 or later. Repeat with `default` and a distinct results
+path. Record the selected CPU set alongside captures that use affinity.
+Both sides read the
+source file and write packed RGBA8 PAM through a fresh process. The img
+harness uses `StillImage::decode` and the public packed-sample copy. The
+reference uses `dwebp -pam` and adds `-mt` in the default mode. Wall
+includes startup, output writing and the peak RSS launcher. Each fixture
+keeps nine alternating pairs after the load and build overlap gates.
+Timed outputs must match their own preflight hashes. Compare parity
+only where the preflight outputs have the same dimensions and samples.
+The record retains mismatches, including the maximum sample delta and
+whether alpha is exact.
