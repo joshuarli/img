@@ -34,17 +34,26 @@ pub(crate) struct Reserved<'a> {
     bytes: u64,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum ReservationError {
+    Limit(u64),
+    Cancelled,
+}
+
 impl Reserved<'_> {
     pub(crate) fn bytes(&self) -> u64 {
         self.bytes
     }
 
-    pub(crate) fn grow(&mut self, total: u64) -> Result<(), u64> {
+    pub(crate) fn grow(&mut self, total: u64) -> Result<(), ReservationError> {
+        if self.budget.cancelled.load(Ordering::Relaxed) {
+            return Err(ReservationError::Cancelled);
+        }
         if total <= self.bytes {
             return Ok(());
         }
         if total > self.budget.total {
-            return Err(self.budget.total);
+            return Err(ReservationError::Limit(self.budget.total));
         }
         let additional = self.budget.reserve(total - self.bytes)?;
         self.bytes += additional.bytes;
@@ -72,16 +81,19 @@ impl MemoryBudget {
         *self.free.lock().unwrap_or_else(|error| error.into_inner())
     }
 
-    pub(crate) fn reserve(&self, bytes: u64) -> Result<Reserved<'_>, u64> {
+    pub(crate) fn reserve(&self, bytes: u64) -> Result<Reserved<'_>, ReservationError> {
         if bytes > self.total {
-            return Err(self.total);
+            return Err(ReservationError::Limit(self.total));
         }
         let mut free = self.free.lock().unwrap_or_else(|error| error.into_inner());
         while *free < bytes && !self.cancelled.load(Ordering::Relaxed) {
             free = self.released.wait_timeout(free, Duration::from_millis(50))
                 .unwrap_or_else(|error| error.into_inner()).0;
         }
-        *free = free.saturating_sub(bytes);
+        if self.cancelled.load(Ordering::Relaxed) {
+            return Err(ReservationError::Cancelled);
+        }
+        *free -= bytes;
         Ok(Reserved { budget: self, bytes })
     }
 }

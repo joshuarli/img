@@ -1,10 +1,9 @@
-use std::{collections::{BTreeMap,BTreeSet},ffi::OsString,fs,io,os::unix::fs::MetadataExt,path::{Path,PathBuf},sync::{Condvar,Mutex,OnceLock,atomic::{AtomicBool,AtomicI32,AtomicUsize,Ordering}},time::{Duration,Instant}};
+use std::{collections::{BTreeMap,BTreeSet},ffi::OsString,fs,io,os::unix::fs::MetadataExt,path::{Path,PathBuf},sync::{Condvar,Mutex,OnceLock,atomic::{AtomicBool,AtomicUsize,Ordering}},time::{Duration,Instant}};
 use img::{cancellation::Cancellation,optimizer::{self,FormatSelection,Operation,Request},perceptual::ReferenceMemory,publication::{self,Destination,ReplacementSource,Source},still::{self,Format}};
 use serde_json::{Value,json};
-use crate::admission::{MemoryBudget, memory_limit, webp_working_reservation};
+use crate::admission::{MemoryBudget, ReservationError, memory_limit, webp_working_reservation};
 use crate::cli::{Arguments,Command};
-static CANCELLED:AtomicBool=AtomicBool::new(false);
-static SIGNAL:AtomicI32=AtomicI32::new(0);
+use crate::signals::{CANCELLED, Signals, reraise_if_cancelled};
 const MAX_FILES:usize=100_000;
 static IN_PLACE_DIRECTORIES:OnceLock<(Mutex<BTreeSet<(u64,u64)>>,Condvar)>=OnceLock::new();
 struct InPlaceDirectory((u64,u64));
@@ -284,10 +283,15 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     let admission=budget.admission();
     let mut source=open(job,args.in_place)?;
     let declared=source.as_ref().and_then(|s|s.source().metadata().ok()).map_or(0,|m|m.len()).min(still::MAX_INPUT_BYTES);
-    let limit=|reservation:u64|move |total|Failure::new(&job.input,None,"input.limit",format!("image working reservation {reservation} exceeds memory budget {total}"),3);
-    let mut reserved=budget.reserve(declared).map_err(limit(declared))?;
+    let admission_failure = |reservation: u64| move |error| match error {
+        ReservationError::Limit(total) => Failure::new(&job.input, None, "input.limit",
+            format!("image working reservation {reservation} exceeds memory budget {total}"), 3),
+        ReservationError::Cancelled => Failure::new(&job.input, None, "input.cancelled",
+            "cancelled while waiting for memory", 3),
+    };
+    let mut reserved=budget.reserve(declared).map_err(admission_failure(declared))?;
     let bytes=read_bytes(job,source.as_mut())?;
-    reserved.grow(bytes.len() as u64).map_err(limit(bytes.len() as u64))?;
+    reserved.grow(bytes.len() as u64).map_err(admission_failure(bytes.len() as u64))?;
     let header=still::describe(&bytes).map_err(|e|Failure::new(&job.input,None,"input.decode",e,3))?;
     if args.command==Command::Inspect {
         return Ok(Completed {input:job.input.clone(),output:None,status:"inspected",value:json!({"input":job.input.to_str(),"output":null,"format":header.format.extension(),"inputBytes":bytes.len(),"outputBytes":null,"score":null,"elapsedMs":start.elapsed().as_secs_f64()*1000.0,"status":"inspected","warnings":[],"image":details(&header)})});
@@ -297,7 +301,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     // the bit-identical compact reference lets the job start sooner.
     let obtainable=budget.free_now().saturating_add(reserved.bytes());
     let (reservation,scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
-    reserved.grow(reservation.max(bytes.len() as u64)).map_err(limit(reservation))?;
+    reserved.grow(reservation.max(bytes.len() as u64)).map_err(admission_failure(reservation))?;
     drop(admission);
     let operation=if args.command==Command::Convert {Operation::Convert(inferred)} else {Operation::Optimize(if args.auto {FormatSelection::Auto} else if args.format.is_some()||args.output.is_some() {FormatSelection::Exact(inferred)} else {FormatSelection::Source})};
     let cancellation=Cancellation::from_static(&CANCELLED);
@@ -349,7 +353,7 @@ mod tests {
     #[test]
     fn memory_budget_admits_within_total_and_waits_for_release() {
         let budget=MemoryBudget::new(100,&CANCELLED);
-        assert_eq!(budget.reserve(101).err(),Some(100));
+        assert_eq!(budget.reserve(101).err(),Some(ReservationError::Limit(100)));
         let held=budget.reserve(70).unwrap();
         let (sent,received)=std::sync::mpsc::sync_channel(1);
         std::thread::scope(|scope| {
@@ -358,42 +362,62 @@ mod tests {
             drop(held);
             received.recv_timeout(Duration::from_secs(3)).unwrap();
         });
-        assert_eq!(*budget.free.lock().unwrap(),100);
+        assert_eq!(budget.free_now(),100);
     }
     #[test]
     fn growing_a_reservation_waits_for_release_and_returns_everything() {
         let budget=MemoryBudget::new(100,&CANCELLED);
         let held=budget.reserve(70).unwrap();
         let mut input=budget.reserve(20).unwrap();
-        assert_eq!(input.grow(101).err(),Some(100));
+        assert_eq!(input.grow(101).err(),Some(ReservationError::Limit(100)));
         let (sent,received)=std::sync::mpsc::sync_channel(1);
         std::thread::scope(|scope| {
-            scope.spawn(move || {input.grow(60).unwrap();assert_eq!(input.bytes,60);sent.send(()).unwrap();});
+            scope.spawn(move || {input.grow(60).unwrap();assert_eq!(input.bytes(),60);sent.send(()).unwrap();});
             assert!(received.recv_timeout(Duration::from_millis(200)).is_err());
-            assert_eq!(*budget.free.lock().unwrap(),10);
+            assert_eq!(budget.free_now(),10);
             drop(held);
             received.recv_timeout(Duration::from_secs(3)).unwrap();
         });
-        assert_eq!(*budget.free.lock().unwrap(),100);
+        assert_eq!(budget.free_now(),100);
     }
 
     #[test]
     fn a_reservation_at_the_exact_total_is_admitted_and_not_a_growth_is_free() {
         let budget=MemoryBudget::new(100,&CANCELLED);
         let exact=budget.reserve(100).unwrap();
-        assert_eq!(exact.bytes,100);
+        assert_eq!(exact.bytes(),100);
         assert_eq!(budget.free_now(),0);
         let mut small=budget.reserve(0).unwrap();
-        assert_eq!(small.bytes,0);
-        assert_eq!(*budget.free.lock().unwrap(),0,"a zero reservation takes nothing");
+        assert_eq!(small.bytes(),0);
+        assert_eq!(budget.free_now(),0,"a zero reservation takes nothing");
         assert_eq!(small.grow(0),Ok(()),"a no-op growth does not wait");
-        assert_eq!(*budget.free.lock().unwrap(),0);
+        assert_eq!(budget.free_now(),0);
         drop(exact);
         assert_eq!(budget.free_now(),100);
         small.grow(100).unwrap();
-        assert_eq!(small.bytes,100);
+        assert_eq!(small.bytes(),100);
         drop(small);
         assert_eq!(budget.free_now(),100);
+    }
+
+    #[test]
+    fn cancelled_waiter_does_not_consume_or_release_memory() {
+        static STOP: AtomicBool = AtomicBool::new(false);
+        let budget = MemoryBudget::new(100, &STOP);
+        let held = budget.reserve(100).unwrap();
+        let (sent, received) = std::sync::mpsc::sync_channel(1);
+        std::thread::scope(|scope| {
+            scope.spawn(|| sent.send(budget.reserve(1).err()).unwrap());
+            assert!(received.recv_timeout(Duration::from_millis(100)).is_err());
+            STOP.store(true, Ordering::Relaxed);
+            assert_eq!(
+                received.recv_timeout(Duration::from_secs(3)).unwrap(),
+                Some(ReservationError::Cancelled),
+            );
+        });
+        assert_eq!(budget.free_now(), 0);
+        drop(held);
+        assert_eq!(budget.free_now(), 100);
     }
 
     #[test]
@@ -513,52 +537,6 @@ pub(crate) fn run(args:Arguments)->u8 {
         let completed=slots.into_iter().enumerate().map(|(i,r)|r.unwrap_or_else(||Err(Failure::new(&jobs[i].input,None,if CANCELLED.load(Ordering::Relaxed) {"input.cancelled"} else {"output.worker"},"work was not admitted",if CANCELLED.load(Ordering::Relaxed) {3} else {4})))).collect();
         report(&args,completed)
     })();
-    let signal=SIGNAL.load(Ordering::Relaxed);if signal!=0 {reraise(signal);}
+    reraise_if_cancelled();
     result
-}
-#[cfg(target_os="macos")]
-unsafe fn errno()->*mut libc::c_int { // SAFETY: this thread's errno accessor has no arguments or retained pointers.
-    unsafe {libc::__error()}
-}
-#[cfg(target_os="linux")]
-unsafe fn errno()->*mut libc::c_int { // SAFETY: this thread's errno accessor has no arguments or retained pointers.
-    unsafe {libc::__errno_location()}
-}
-extern "C" fn graceful(signal:libc::c_int) {
-    // SAFETY: errno is thread-local; the handler performs only lock-free atomic stores.
-    unsafe {let pointer=errno();let saved=*pointer;let _=SIGNAL.compare_exchange(0,signal,Ordering::Relaxed,Ordering::Relaxed);CANCELLED.store(true,Ordering::Relaxed);*pointer=saved;}
-}
-extern "C" fn fatal(signal:libc::c_int) {
-    // SAFETY: sigaction, sigemptyset, getpid and kill are async-signal-safe; all pointers refer to local C data.
-    unsafe {let pointer=errno();let saved=*pointer;let mut action:libc::sigaction=std::mem::zeroed();libc::sigemptyset(&mut action.sa_mask);action.sa_sigaction=libc::SIG_DFL;libc::sigaction(signal,&action,std::ptr::null_mut());libc::kill(libc::getpid(),signal);*pointer=saved;}
-}
-fn reraise(signal:i32)->! {
-    // SAFETY: restore default and unblock this signal after all workers have joined and temporary files dropped.
-    unsafe {libc::signal(signal,libc::SIG_DFL);let mut set:libc::sigset_t=std::mem::zeroed();libc::sigemptyset(&mut set);libc::sigaddset(&mut set,signal);libc::sigprocmask(libc::SIG_UNBLOCK,&set,std::ptr::null_mut());libc::raise(signal);libc::_exit(128+signal);}
-}
-struct Signals {old:Vec<(i32,libc::sigaction)>,mask:libc::sigset_t}
-impl Signals {
-    fn install()->io::Result<Self> {
-        // SAFETY: initialized C signal sets and actions are passed to checked OS calls, with no retained pointers.
-        unsafe {
-            let mut mask:libc::sigset_t=std::mem::zeroed();
-            if libc::sigprocmask(libc::SIG_SETMASK,std::ptr::null(),&mut mask)<0 {return Err(io::Error::last_os_error());}
-            let mut guard=Self {old:vec![],mask};let mut set:libc::sigset_t=std::mem::zeroed();libc::sigemptyset(&mut set);
-            for signal in [libc::SIGINT,libc::SIGTERM,libc::SIGHUP,libc::SIGQUIT,libc::SIGABRT,libc::SIGILL,libc::SIGTRAP,libc::SIGSEGV,libc::SIGBUS,libc::SIGFPE] {
-                let mut action:libc::sigaction=std::mem::zeroed();libc::sigemptyset(&mut action.sa_mask);
-                let is_graceful=matches!(signal,libc::SIGINT|libc::SIGTERM|libc::SIGHUP|libc::SIGQUIT);
-                action.sa_sigaction=if is_graceful {graceful as *const () as usize} else {fatal as *const () as usize};
-                action.sa_flags=if is_graceful {0} else {libc::SA_RESETHAND};
-                let mut old=std::mem::zeroed();if libc::sigaction(signal,&action,&mut old)<0 {return Err(io::Error::last_os_error());}
-                guard.old.push((signal,old));libc::sigaddset(&mut set,signal);
-            }
-            if libc::sigprocmask(libc::SIG_UNBLOCK,&set,std::ptr::null_mut())<0 {return Err(io::Error::last_os_error());}
-            Ok(guard)
-        }
-    }
-}
-impl Drop for Signals {
-    fn drop(&mut self) { // SAFETY: saved actions and mask came from this process; all worker owners have ended.
-        unsafe {for (signal,action) in &self.old {libc::sigaction(*signal,action,std::ptr::null_mut());}libc::sigprocmask(libc::SIG_SETMASK,&self.mask,std::ptr::null_mut());}
-    }
 }
