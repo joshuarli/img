@@ -1187,6 +1187,10 @@ impl SuffixMinima {
         (self.costs[index][level], first + usize::from(self.offsets[index][level]))
     }
 
+    fn cost_at(&self, position: usize) -> u64 {
+        self.costs[position & (INTERVAL_RING - 1)][0]
+    }
+
     fn minimum(&self, first: usize, last: usize) -> (u64, usize) {
         let level = (last - first + 1).ilog2() as usize;
         let left = first & (INTERVAL_RING - 1);
@@ -1223,7 +1227,8 @@ fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
     let choice = {
         let plane_map = PlaneCodeMap::new(width);
 
-        // `cost[p]` = minimal Q16 cost to code `pixels[p..]`, with `cost[n] = 0`.
+        // Outside the interval search, `cost[p]` holds the minimal Q16 cost to
+        // code `pixels[p..]`, with `cost[n] = 0`.
         // Computing `cost[i]` reads only `cost[i + 1 ..= i + max_len]` and
         // `max_len <= MAX_COPY_LENGTH`, so at most `MAX_COPY_LENGTH + 1` values are
         // ever live at once. Storing them in a ring of that span (indexed `p % ring`)
@@ -1232,7 +1237,7 @@ fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
         // which is outside the read span and therefore dead, so overwriting it after
         // the reads yields the identical values a full `cost[0..=n]` array would.
         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
-        let mut cost = vec![0u64; ring];
+        let mut cost = if intervals { Vec::new() } else { vec![0u64; ring] };
         let mut minima = intervals.then(|| {
             (SuffixMinima::new(n), plane_map.dense_prefix_symbols(n.saturating_sub(1) as u32))
         });
@@ -1251,7 +1256,14 @@ fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
             // tiebreak keeps ties -> literal, matching the greedy floor).
             let cost_model = model_at(i);
             let (literal_cost, raw) = literal_at(i, cost_model);
-            let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
+            let suffix_cost = |position| {
+                if let Some((table, _)) = &minima {
+                    table.cost_at(position)
+                } else {
+                    cost[position % ring]
+                }
+            };
+            let mut best = literal_cost.saturating_add(suffix_cost(i + 1));
             let mut best_choice = if raw { Choice::RAW_LITERAL } else { Choice::LITERAL };
             let fixed_length = if STRIDE_FLAT_RUNS {
                 flat_tail = if pixels.get(i + 1) == Some(&pixels[i]) {
@@ -1267,7 +1279,7 @@ fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
             let candidates = if let Some(len) = fixed_length {
                 let (symbol, bits, _) = prefix_encode(len);
                 let c = cost_model.copy_cost(symbol, bits, near_symbol, near_bits)
-                    .saturating_add(cost[(i + len as usize) % ring]);
+                    .saturating_add(suffix_cost(i + len as usize));
                 if c < best {
                     best = c;
                     best_choice = Choice::copy(len, 1);
@@ -1332,9 +1344,10 @@ fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
                     }
                 }
             }
-            cost[i % ring] = best;
             if let Some((table, _)) = &mut minima {
                 table.insert(i, best, n);
+            } else {
+                cost[i % ring] = best;
             }
             choice[i] = best_choice;
         }
@@ -1397,6 +1410,7 @@ mod tests {
             }
             for offset in [0, 1, 9, 255, 1023, 2049] {
                 let first = (i + offset).min(end);
+                assert_eq!(table.cost_at(first), costs[first]);
                 for width in [1, 2, 3, 5, 31, 64, 257, 1023, 2047] {
                     let last = (first + width - 1).min(end);
                     let expected = (first..=last).map(|p| (costs[p], p)).min().unwrap();
