@@ -106,32 +106,35 @@ fn encode_with_effort(image: &StillImage, mode: EncodingMode, effort: webpkit::E
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
     let (width, height) = image.dimensions();
-    let samples = rgba(image);
     let dims = webpkit::Dimensions::new(width, height)
         .map_err(|_| Error::new(ErrorKind::Limit, "WebP dimensions are outside 1..=16384"))?;
-    let reference = webpkit::ImageRef::new(dims, webpkit::PixelLayout::Rgba8, &samples)
-        .map_err(|e| Error::new(ErrorKind::Invalid, e.to_string()))?;
     let metadata = webkit_metadata(image);
-    let result = match mode {
-        EncodingMode::Lossless => webpkit::Encoder::lossless()
+    let result = if mode == EncodingMode::Lossless && !image.is_grayscale() && !image.has_alpha() {
+        webpkit::Encoder::lossless()
             .effort(effort)
             .metadata(metadata)
-            .encode_ref(reference),
-        EncodingMode::Quality(quality) => {
-            let encoder = webpkit::Encoder::lossy()
+            .encode_rgb_ref(dims, &image.sample_bytes())
+    } else {
+        let samples = rgba(image);
+        let reference = webpkit::ImageRef::new(dims, webpkit::PixelLayout::Rgba8, &samples)
+            .map_err(|e| Error::new(ErrorKind::Invalid, e.to_string()))?;
+        match mode {
+            EncodingMode::Lossless => webpkit::Encoder::lossless()
                 .effort(effort)
-                .quality((quality.value().round() as u8).clamp(0, 100));
-            // Fast effort bounds the lossless ALPH filter search to one estimated
-            // predictor: the exhaustive four-filter trial re-encodes the whole
-            // alpha plane per filter, which dominates lossy encode time on large
-            // transparent inputs. Balanced and Best keep the exhaustive default.
-            let encoder = if fast_alpha {
-                encoder.tuning(webpkit::LossyTuning::new().with_alpha_filter(webpkit::AlphaFilterMode::Fast))
-            } else {
-                encoder
-            };
-            encoder.metadata(metadata).encode_ref(reference)
-        },
+                .metadata(metadata)
+                .encode_ref(reference),
+            EncodingMode::Quality(quality) => {
+                let encoder = webpkit::Encoder::lossy()
+                    .effort(effort)
+                    .quality((quality.value().round() as u8).clamp(0, 100));
+                let encoder = if fast_alpha {
+                    encoder.tuning(webpkit::LossyTuning::new().with_alpha_filter(webpkit::AlphaFilterMode::Fast))
+                } else {
+                    encoder
+                };
+                encoder.metadata(metadata).encode_ref(reference)
+            },
+        }
     };
     let bytes = result.map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))?;
     super::limits().check_output_size(bytes.len() as u64).map_err(|e| Error::caused(ErrorKind::Limit, e))?;

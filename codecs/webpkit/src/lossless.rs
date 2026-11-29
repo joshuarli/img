@@ -245,8 +245,11 @@ pub fn decode_reader<R: std::io::Read>(reader: R) -> Result<Image> {
               encoder options can fail without a breaking signature change"
 )]
 pub fn encode(image: ImageRef<'_>, config: &EncoderConfig) -> Result<Vec<u8>> {
-    let mut argb = image::unpack_pixels(image.layout(), image.as_bytes());
-    let dims = image.dimensions();
+    let argb = image::unpack_pixels(image.layout(), image.as_bytes());
+    Ok(encode_argb(image.dimensions(), argb, config))
+}
+
+pub(crate) fn encode_argb(dims: Dimensions, mut argb: Vec<u32>, config: &EncoderConfig) -> Vec<u8> {
     // Near-lossless is an encode-side ARGB filter applied before the transform
     // search; the resulting pixels are still coded exactly, so alpha-used is read
     // from the (possibly quantized) pixels the encoder actually emits.
@@ -255,12 +258,12 @@ pub fn encode(image: ImageRef<'_>, config: &EncoderConfig) -> Result<Vec<u8>> {
     }
     let has_alpha = image::argb_has_alpha(&argb);
     let payload = encoder::encode_payload(config.effort, dims.width(), dims.height(), &argb);
-    Ok(container::writer::wrap(
+    container::writer::wrap(
         &payload,
         dims,
         &config.metadata,
         has_alpha,
-    ))
+    )
 }
 
 /// Encode an [`Image`] into a complete WebP VP8L file.
@@ -402,6 +405,25 @@ mod tests {
             ImageRef::new(dims, PixelLayout::Rgba8, &[0u8; 15]).unwrap_err(),
             Error::PixelBufferMismatch
         );
+    }
+
+    #[test]
+    fn packed_rgb_matches_opaque_rgba() {
+        let dims = Dimensions::new(2, 1).unwrap();
+        let rgb = [1, 2, 3, 4, 5, 6];
+        let rgba = [1, 2, 3, 255, 4, 5, 6, 255];
+        let image = ImageRef::new(dims, PixelLayout::Rgba8, &rgba).unwrap();
+        let encoder = crate::Encoder::lossless()
+            .metadata(Metadata::none().with_xmp(vec![b'<', b'x', b'>']));
+        let file = encoder.encode_rgb_ref(dims, &rgb).unwrap();
+        assert_eq!(file, encoder.encode_ref(image).unwrap());
+        assert_eq!(decode(&file).unwrap().as_bytes(), rgba);
+        for invalid in [&rgb[..5], &[0; 7]] {
+            assert_eq!(
+                encoder.encode_rgb_ref(dims, invalid).unwrap_err(),
+                Error::PixelBufferMismatch
+            );
+        }
     }
 
     #[test]

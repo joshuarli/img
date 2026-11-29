@@ -257,6 +257,9 @@ fn best_mode(
             }
             scratch.touched[c].clear();
         }
+        if cost == 0 {
+            return mode;
+        }
         if cost < best_cost {
             best_cost = cost;
             best = mode;
