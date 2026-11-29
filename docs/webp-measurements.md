@@ -49,6 +49,26 @@ an RGBA buffer instead changed the lossy results. The direct input
 path can support same-process peak RSS measurement once the remaining
 input, metadata and publication cases are covered. [libwebp WebP input path](https://github.com/webmproject/libwebp/blob/v1.6.0/imageio/webpdec.c#L132-L223)
 
+The generated ICC-bearing input also reproduced all nine CLI outputs
+after the in-process reference copied the sidecar with WebPMux. Run
+the same score filter and identity fallback as the external reference
+and publish its winner through `img::publication::Destination::New`.
+This keeps the whole search and its output write in one process.
+
+The native x86-64 pilot used one thread on CPUs 0–3. Five admitted
+pairs per cell reproduced all 60 previous output hashes, with one
+discard for an overlapping build. The ratios compare `b92e0d1` img
+with the in-process reference. Peak RSS covers the full process.
+
+| Fixture | Score floor | Wall | Full peak RSS | Output bytes |
+| --- | ---: | ---: | ---: | ---: |
+| ui-text-21 VP8 | 80 | 1.432× | 0.595× | 1.011× |
+| ui-text-21 VP8 | 90 | 1.503× | 0.593× | 1.000× |
+| ui-text-21 VP8 | 95 | 1.457× | 0.592× | 1.000× |
+| coffee VP8L | 80 | 0.333× | 0.887× | 0.616× |
+| coffee VP8L | 90 | 2.748× | 2.123× | 1.009× |
+| coffee VP8L | 95 | 2.670× | 2.116× | 1.009× |
+
 The official Linux ARM64 libwebp 1.6.0 tools ran in the Alpine ARM64
 guest. The three `-z 1 -exact` reference encodes of coffee, large and
 mm-logo-alpha produced matching sizes and decoded RGBA bytes on Linux
@@ -211,6 +231,30 @@ coffee L6 and large, photopea-ui and mm-logo-alpha L1 preserved the
 same output SHA-256 on each fixture. Paired wall medians ranged
 from 0.996× to 1.053× with every fixture's range crossing 1.00.
 The experiment stayed outside production.
+
+### Compact optimal-parse decisions
+
+Store each backward-parse decision in one 32-bit word. The VP8L window
+fits in 20 bits and the copy length minus one fits in the remaining
+12. A zero decision encodes a literal because valid copy distances
+start at one. The new test checks the minimum and maximum values.
+
+On native Linux x86-64, three alternating pairs on CPUs 0–3 produced
+byte-identical streams in both builds. Independent dwebp decoded the
+exact source samples. Median paired peak RSS was 0.801× on large L1,
+0.805× on mm-logo-alpha L1, 0.810× on photopea-ui L1 and 0.994× on
+coffee L6. The alloc-only check passed, as did 933 Rayon and oracle
+tests and 33 focused parser tests with 4,096 property cases.
+
+The same change raised median default-thread peak RSS on the M1 Max
+to 1.097× on large L1, 1.113× on mm-logo-alpha L1 and 1.108× on
+photopea-ui L1. All outputs were identical and wall medians stayed
+within 1.1% of the baseline. The Photopea RSS increase reproduced at
+one and four threads. A Rust allocator counter at four threads saw
+the peak of live requested bytes fall from 279.5 to 226.8 MiB, while
+OS peak RSS rose from 303.4 to 330.0 MiB. The counter measures requested
+allocation sizes and the OS measures resident pages. The candidate
+stays isolated.
 
 ### Combined transforms at large-image L1
 
