@@ -8,14 +8,16 @@ fixed-budget batch trails cwebp in successful throughput, peak RSS, and
 total output bytes. All 26 prepared sources pass the untimed score-95
 check at 4 GiB on Linux x86-64, with eight VP8L size gaps. Complete
 the full-matrix timing and RSS checks. The two-input Linux ARM64 pilot
-still trails the reference. Reduce lossless matching and parse costs
-while preserving size and effort monotonicity. The PAM decode path
+still trails the reference. A lossless photo trial meets the macOS
+default-thread L1 gates on the large photo. One-thread time and
+smaller inputs still have gaps. Reduce lossless matching and parse
+costs while preserving size and effort monotonicity. The PAM decode path
 now borrows packed samples. The native decoder trial closes some
 VP8 wall-time gaps and still has per-fixture wall and RSS gaps. An
 experimental lossy encoder meets the logo's method 4 gates at score
 80 in both thread modes on macOS ARM64, Linux ARM64 and native
 Linux x86-64. The smallest tested logo above score 80 is 2.1%
-larger than method 6. [Measurements](webp-measurements.md#reopened-qualification-set) [Lossy logo trial](webp-measurements.md#reduce-the-serial-alpha-search) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
+larger than method 6. [Measurements](webp-measurements.md#reopened-qualification-set) [Lossless photo trial](webp-measurements.md#try-a-photo-stream-without-backreferences) [Lossy logo trial](webp-measurements.md#reduce-the-serial-alpha-search) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
 
 ## Performance policy — 2026-11-28
 

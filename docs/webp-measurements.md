@@ -1983,8 +1983,96 @@ alpha screen with exact source alpha under dwebp. It also
 reproduced the nine previously verified L0, L1 and L2
 files for the gradient, logo and Photopea. All 941 release
 library tests with Rayon and the decoder oracle passed,
-as did the alloc-only build. The timing tables above
+as did the alloc-only build. The Linux x86-64 dist CLI
+also passed all 37 tests in `webp_codec`, `codec_boundary`
+and `optimizer`. The preceding timing tables
 measure the separate trial builds.
+
+Replay the logo brackets with the combined build on
+native Linux x86-64. Pin the one-thread run to CPU 0
+and the default-thread run to CPUs 0–3. Both kept six
+rounds and reproduced the earlier hashes and exact alpha.
+The combined build's estimated size is still 63,909 bytes
+at score 80 against 64,141 for method 4 and 61,072 for
+method 6 at the original brackets.
+
+| Threads | Median wall | Method 4 wall ratio | Method 4 wall range | Method 4 RSS ratio | Method 6 wall ratio | Method 6 RSS ratio |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One | 0.185 s | 0.956 | 0.941–0.970 | 0.525 | 0.101 | 0.441 |
+| Default | 0.075 s | 0.625 | 0.621–0.635 | 0.600 | 0.043 | 0.519 |
+
+Run the combined lossless encoder on the three shared-floor
+fixtures. All L0/L1/L2 streams match the separate build.
+At L1, five pairs per fixture and thread mode matched their
+preflight hashes and dwebp recovered exact RGBA from both
+encoders. The runs were pinned to CPUs 0–3.
+
+| Fixture | One-thread wall ratio | Default-thread wall ratio | Default-thread wall range | Default-thread RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 1.015 | 0.573 | 0.567–0.582 | 0.934 |
+| Alpha logo | 0.642 | 0.523 | 0.508–0.534 | 0.669 |
+| Photopea UI | 1.187 | 1.023 | 0.925–1.105 | 0.906 |
+
+The logo keeps its L1 gates in both thread modes and the
+gradient keeps them with default threads. The one-thread
+gradient wall range was 1.009–1.025. Photopea's wall gate
+remains open in both modes.
+
+Sorting the alpha palette by descending frequency kept
+exact alpha on eight macOS inputs at quality 55. It saved
+six bytes on generated seed 900, added two on seed 901
+and added 14 on the logo. The best tested score-80 logo
+from the reordered palette wrote 62,350 bytes at score
+80.080. The combined build keeps its sorted alpha palette.
+
+### Try a photo stream without backreferences
+
+On macOS ARM64, compare a narrow L1 search with libwebp
+1.6.0 `cwebp -z 1 -exact` on the frozen RGBA PAM inputs.
+Apply subtract-green, the spatial predictor on 16-pixel
+tiles and cross-color on 32-pixel tiles. For the cross-color
+multipliers, use a coarse sweep followed by one coordinate
+descent pass that examines every tile pixel. Emit only
+literal and color-cache symbols. Choose the cache size
+with the existing histogram estimator and keep the smaller
+of the plain and grouped Huffman streams.
+
+Each fixture and thread mode kept five paired rounds.
+Use `RAYON_NUM_THREADS=1` for the one-thread trial and
+`-mt` for cwebp in the default-thread trial. Both tools
+reproduced their preflight hashes in every round. Independent
+dwebp decoded each file to the exact source RGBA. Ratios
+are trial over cwebp. Wall reports the median of paired ratios
+and RSS compares the medians of whole-process peaks.
+
+| Fixture | Trial bytes | cwebp bytes | One wall | Default wall | One RSS | Default RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| photo-01 | 6,843,858 | 7,113,156 | 1.264 | 0.823 | 0.964 | 0.965 |
+| coffee | 350,584 | 355,726 | 2.053 | 2.052 | 1.337 | 1.343 |
+| camera | 132,246 | 137,196 | 2.011 | 2.055 | 1.481 | 1.473 |
+| texture-18 | 276,182 | 256,428 | 2.244 | 2.228 | 1.243 | 1.240 |
+
+The photo's paired wall ratios ranged from 1.249 to 1.280
+with one thread and 0.820 to 0.833 with default threads.
+This stream closes the three direct L1 gates for that image
+in default mode on macOS. Trying only every second row and
+column during cross-color multiplier selection raised the
+photo to 7,135,822 bytes. A greedy backreference parse
+was also larger on tested photo and camera settings.
+Keep the every-pixel sweep for this trial. Texture needs a
+different search candidate, and one-thread wall and the
+small photos' wall and RSS gates remain open.
+
+Borrow the transformed pixels for the literal stream
+through cache estimation, block histograms and emission.
+This avoids allocating a token for each pixel. Interleave
+the borrowed and materialized versions with cwebp for
+five rounds per fixture and thread mode. The two versions
+produce identical files. On the large photo, borrowing
+reduced peak RSS from 243 MiB to 152 MiB in the one-thread
+run. With default threads, the borrowed stream's paired
+wall and RSS ratios against cwebp were 0.815 and 0.603.
+Its one-thread wall ratio against cwebp was 1.246.
 
 ## Lossless search removals
 
