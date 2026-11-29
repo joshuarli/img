@@ -15,6 +15,10 @@ Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores
 and files. [Compact scoring check](webp-measurements.md#enable-compact-scoring-on-the-fast-cli-path)
 
+The fixed-top alpha port on `campaign/webp-vertical-alpha-production`
+reproduces the smaller streams. Revisit it when the encoder can
+avoid the added full parse. [Alpha route measurements](webp-measurements.md#port-the-vertical-route-to-the-current-encoder)
+
 Direct trials meet some lossless effort targets for the large photo,
 camera, texture and gradient. The fine-grid lossy logo trial beats
 the near-matched method 6 file on bytes, wall time and peak RSS on

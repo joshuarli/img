@@ -2943,6 +2943,43 @@ exact decoded RGBA for both.
 | synthetic-04 | 4,576 | 3,184 | 4,308 |
 | synthetic-12 | 2,872 | 2,756 | 2,762 |
 
+#### Port the vertical route to the current encoder
+
+Apply fixed-top prediction as an additional candidate in
+`encode_best_breadth`. Use the normal optimal copy parser,
+a four-bit cache, and both the single-group stream and
+`meta::plan_at_bits` with 64-pixel tiles. Try the candidate
+on images of 65,536–262,144 pixels. At least three quarters
+of sampled pixels must be nonopaque, at least three quarters
+must have vertical deltas within three in all lanes, and fewer
+than one in sixteen may be identical to the top pixel.
+
+The two synthetic fixtures reproduced 3,184 and 2,756
+bytes at levels 0, 1, 2, 6 and 9, with exact RGBA in
+dwebp. The fixed-top predictor round-trip test passed.
+On macOS ARM64, run the current and trial encoders at
+level 1 and cwebp 1.6.0 with `-z 1 -exact -mt`, using
+the same RGBA PAMs and default threads. Five admitted
+rounds decoded exactly. One round failed the post-run
+load check.
+
+| Input | Current img bytes / median wall | Trial img bytes / median wall | cwebp bytes / median wall |
+| --- | ---: | ---: | ---: |
+| synthetic-04 | 4,802 / 121 ms | 3,184 / 165 ms | 4,686 / 19 ms |
+| synthetic-12 | 3,074 / 107 ms | 2,756 / 140 ms | 2,890 / 17 ms |
+
+The paired trial-to-current wall ratios were 1.366
+(range 0.839–1.383) and 1.308 (1.301–1.316).
+Paired peak RSS medians were 1.000 and 0.992.
+The port remains experimental while its added work
+exceeds the wall target.
+
+Replacing the optimal tokens with the same greedy LZ77
+parse used to seed the search wrote 3,312 and 2,800 bytes
+at level 1. The run parser wrote 4,622 and 3,074 bytes.
+All four files decoded exactly. Neither cheaper parser
+matched the best size on both fixtures.
+
 ### Use a finer palette grid on the lossless logo
 
 Try a palette on large images whose sampled pixels
