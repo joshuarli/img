@@ -656,6 +656,11 @@ CPUs 0–3, the combined trial's median wall ratio was 0.814
 The two trials were measured in separate runs against the same
 img baseline. Broader timing and deeper byte checks are open.
 
+The native alpha logo also kept the baseline's 24,722-byte output
+and exact RGBA. Five admitted pairs gave median wall and peak RSS
+ratios of 0.724 (0.717–0.769) and 0.876 (0.852–0.878). The logo's
+98-byte level 1 gap to cwebp remains open.
+
 ### Compress nested lossless grids with short copies
 
 At `7b7c7e8`, compare the literal stream with a distance-one and
