@@ -642,6 +642,20 @@ bound. Its five admitted pairs gave a median wall ratio of 0.781
 the source RGBA from both builds. All 15 native pairs reduced wall
 time. The gradient's peak RSS and the deeper timing checks remain open.
 
+### Combine the shorter walk with large-image transform pruning
+
+At `7b7c7e8`, combine the shared shallow/deep walks with the
+existing 15% match-coverage band on narrow large-image families.
+Keep the lower-effort families through the existing union.
+
+In five admitted Linux x86-64 direct level 1 gradient pairs on
+CPUs 0–3, the combined trial's median wall ratio was 0.814
+(0.787–0.820) and its median peak RSS ratio was 1.001
+(0.936–1.002). The combined trial kept the shorter walk's
+8,080-byte output and dwebp recovered the exact source RGBA.
+The two trials were measured in separate runs against the same
+img baseline. Broader timing and deeper byte checks are open.
+
 ### Compress nested lossless grids with short copies
 
 At `7b7c7e8`, compare the literal stream with a distance-one and
