@@ -196,6 +196,10 @@ impl Histogram {
         &self.dist
     }
 
+    pub(crate) const fn extra_bits(&self) -> u64 {
+        self.extra_bits
+    }
+
     /// Element-wise accumulate `other` into `self`. Both must share the same green
     /// alphabet length (same `cache_bits`).
     pub(crate) fn add_assign(&mut self, other: &Self) {

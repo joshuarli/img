@@ -526,6 +526,14 @@ fn meta_shot(
     working_width: u32,
     ysize: u32,
 ) {
+    let mut consider = |plan: &MetaPlan| {
+        let limit = (!best.is_empty()).then_some(best.len() as u64);
+        if let Some(stream) = emit_meta_candidate(
+            header_width, header_height, alpha_used, plans, cache_bits, model, plan, limit,
+        ) {
+            *best = stream;
+        }
+    };
     let mut candidates = meta::bits_candidates(working_width, ysize, finer);
     let base_len = meta::bits_candidates(working_width, ysize, false).len();
     debug_assert!(candidates.len() == base_len || candidates.len() == base_len + 1);
@@ -534,18 +542,7 @@ fn meta_shot(
         if let Some(plan) =
             meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, finer_bits)
         {
-            keep_smaller(
-                best,
-                emit_stream_meta(
-                    header_width,
-                    header_height,
-                    alpha_used,
-                    plans,
-                    cache_bits,
-                    model,
-                    &plan,
-                ),
-            );
+            consider(&plan);
         }
     }
     let mut candidates = candidates.into_iter();
@@ -555,18 +552,7 @@ fn meta_shot(
     else {
         return;
     };
-    keep_smaller(
-        best,
-        emit_stream_meta(
-            header_width,
-            header_height,
-            alpha_used,
-            plans,
-            cache_bits,
-            model,
-            &plan,
-        ),
-    );
+    consider(&plan);
     // Coarser grids pay only when the fine grid's statistics already collapsed
     // into few groups — then a bigger block shrinks the entropy image without
     // losing the split. Photos keep many groups and skip the extra emits.
@@ -578,18 +564,7 @@ fn meta_shot(
         if let Some(plan) =
             meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, bits)
         {
-            keep_smaller(
-                best,
-                emit_stream_meta(
-                    header_width,
-                    header_height,
-                    alpha_used,
-                    plans,
-                    cache_bits,
-                    model,
-                    &plan,
-                ),
-            );
+            consider(&plan);
         }
     }
 }
@@ -2337,6 +2312,7 @@ fn emit_stream(
 /// meta bit = 1, the 3-bit precision, the entropy sub-image, and one Huffman group
 /// per cluster. The single-group [`emit_stream`] is untouched, so Balanced/Fast
 /// bytes are unaffected.
+#[cfg(test)]
 fn emit_stream_meta(
     header_width: u32,
     header_height: u32,
@@ -2346,53 +2322,58 @@ fn emit_stream_meta(
     model: &RefModel<'_>,
     plan: &MetaPlan,
 ) -> Vec<u8> {
+    emit_meta_candidate(
+        header_width, header_height, alpha_used, plans, cache_bits, model, plan, None,
+    ).unwrap()
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the grouped candidate uses the plane geometry, transforms and cache from its token model"
+)]
+fn emit_meta_candidate(
+    header_width: u32,
+    header_height: u32,
+    alpha_used: bool,
+    plans: &[TransformPlan],
+    cache_bits: u32,
+    model: &RefModel<'_>,
+    plan: &MetaPlan,
+    exclusive_limit: Option<u64>,
+) -> Option<Vec<u8>> {
     let mut bw = BitWriter::new();
     write_header(&mut bw, header_width, header_height, alpha_used);
     write_transforms(&mut bw, plans, header_width, header_height);
     write_color_cache(&mut bw, cache_bits);
-    bw.write_bits(1, 1); // meta-Huffman present
-    bw.write_bits(plan.bits - MIN_TRANSFORM_BITS, NUM_TRANSFORM_BITS); // inverse of read_bits(3)+2
+    bw.write_bits(1, 1);
+    bw.write_bits(plan.bits - MIN_TRANSFORM_BITS, NUM_TRANSFORM_BITS);
     let entropy_pixels: Vec<u32> = plan.groups.iter().map(|&g| u32::from(g) << 8).collect();
     emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
-    emit_coded_pixels_meta(&mut bw, cache_bits, model, plan);
-    bw.into_bytes()
-}
 
-/// Emit one Huffman group per cluster (all five channel codes, in group-id order,
-/// exactly as the decoder reads them) followed by the group-selected pixel tokens.
-fn emit_coded_pixels_meta(
-    bw: &mut BitWriter,
-    cache_bits: u32,
-    model: &RefModel<'_>,
-    plan: &MetaPlan,
-) {
-    let prefix_sets: Vec<[Prefix; 5]> = plan
-        .group_histograms
-        .iter()
-        .map(|h| {
-            [
-                Prefix::from_histogram(h.green()),
-                Prefix::from_histogram(h.red()),
-                Prefix::from_histogram(h.blue()),
-                Prefix::from_histogram(h.alpha()),
-                Prefix::from_histogram(h.dist()),
-            ]
-        })
-        .collect();
-    for set in &prefix_sets {
-        for prefix in set {
-            write_huffman_code(bw, &prefix.lengths);
+    let mut prefix_sets = Vec::with_capacity(plan.group_histograms.len());
+    let mut pixel_bits = 0;
+    for histogram in &plan.group_histograms {
+        let channels = [histogram.green(), histogram.red(), histogram.blue(), histogram.alpha(), histogram.dist()];
+        let prefixes = channels.map(Prefix::from_histogram);
+        for (counts, prefix) in channels.into_iter().zip(&prefixes) {
+            write_huffman_code(&mut bw, &prefix.lengths);
+            pixel_bits += counts.iter().zip(&prefix.codes)
+                .map(|(&count, &(_, length))| u64::from(count) * u64::from(length))
+                .sum::<u64>();
         }
+        pixel_bits += histogram.extra_bits();
+        prefix_sets.push(prefixes);
+    }
+
+    let bits = bw.bit_len() + pixel_bits;
+    if exclusive_limit.is_some_and(|limit| bits.div_ceil(8) >= limit) {
+        return None;
     }
     emit_tokens_meta(
-        bw,
-        model.tokens,
-        model.pixels,
-        cache_bits,
-        model.width,
-        &prefix_sets,
-        plan,
+        &mut bw, model.tokens, model.pixels, cache_bits, model.width, &prefix_sets, plan,
     );
+    debug_assert_eq!(bw.bit_len(), bits);
+    Some(bw.into_bytes())
 }
 
 /// Emit every token's bits, selecting the group's prefix set by the unit's
@@ -3530,7 +3511,7 @@ mod tests {
         // cache scores a guaranteed hit on the second pixel of every pair. Encoded via
         // the meta path with that cache, an exact round-trip catches the wrong cache
         // symbol on every run, at any case count.
-        use crate::lossless::vp8l::backref::{Resolved, resolve};
+        use crate::lossless::vp8l::backref::{Resolved, Token, resolve};
         let (w, h) = (256u32, 256u32);
         let top = [
             argb(255, 10, 20, 30),
@@ -3580,6 +3561,33 @@ mod tests {
         let decoded = decode(&bytes).expect("meta cache stream must decode");
         assert_eq!((decoded.width, decoded.height), (w, h));
         assert_eq!(decoded.argb.as_slice(), pixels.as_slice());
+
+        let encode_with_limit = |model, plan, limit| {
+            super::emit_meta_candidate(w, h, false, &[], cache_bits, model, plan, Some(limit))
+        };
+        let size = bytes.len() as u64;
+        assert!(encode_with_limit(&model, &plan, size).is_none());
+        assert_eq!(encode_with_limit(&model, &plan, size + 1).unwrap(), bytes);
+
+        let mut copy_tokens = Vec::new();
+        let mut pos = 0;
+        while pos < pixels.len() {
+            if (pos % w as usize) % 32 == 8 {
+                copy_tokens.push(Token::Copy { length: 6, distance: 8 });
+                pos += 6;
+            } else {
+                copy_tokens.push(Token::Literal(pixels[pos]));
+                pos += 1;
+            }
+        }
+        let copy_plan = meta::plan(&copy_tokens, &pixels, w, h, cache_bits)
+            .expect("the copy stream must plan multiple groups");
+        assert!(copy_plan.group_histograms.iter().any(|hist| hist.extra_bits() > 0));
+        let copy_model = RefModel::new(&copy_tokens, &pixels, w);
+        let copy_bytes = emit_stream_meta(w, h, false, &[], cache_bits, &copy_model, &copy_plan);
+        let size = copy_bytes.len() as u64;
+        assert!(encode_with_limit(&copy_model, &copy_plan, size).is_none());
+        assert_eq!(encode_with_limit(&copy_model, &copy_plan, size + 1).unwrap(), copy_bytes);
     }
 
     #[test]
