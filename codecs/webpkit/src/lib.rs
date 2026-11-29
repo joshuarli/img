@@ -2114,3 +2114,5 @@ mod tests {
         );
     }
 }
+
+pub use lossless::vp8l::decode::texture_stream_info;

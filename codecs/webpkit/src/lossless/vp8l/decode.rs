@@ -1245,3 +1245,36 @@ mod tests {
         }
     }
 }
+
+pub fn texture_stream_info(payload: &[u8]) -> Result<()> {
+    let mut bits = BitReader::new(payload);
+    let ((width, height, _), parsed) = parse_top_level(&mut bits)?;
+    let head = bits.bit_position();
+    println!("{width}x{height}, header {head} bits, cache {}, groups {}, group bits {:?}", parsed.cache_bits, parsed.groups.len(), parsed.entropy.as_ref().map(|e| e.bits));
+    for transform in &parsed.transforms {
+        match transform {
+            Transform::SubtractGreen => println!("subtract green"),
+            Transform::Predictor { bits, data, .. } => {
+                let mut modes = [0; 16];
+                for &pixel in data { modes[((pixel >> 8) & 0xf) as usize] += 1; }
+                println!("predictor {bits}, modes {modes:?}");
+            },
+            Transform::CrossColor { bits, data, .. } => println!("cross color {bits}, nonzero {}/{}", data.iter().filter(|&&p| p & 0xffffff != 0).count(), data.len()),
+            Transform::ColorIndexing { bits, palette, .. } => println!("palette {bits}, entries {}", palette.len()),
+        }
+    }
+    let mut state = PixelCore::new(parsed.working_width, parsed.total, parsed.cache_bits, parsed.groups, parsed.entropy);
+    let (mut copies, mut copy_pixels, mut copy_bits) = (0, 0, 0);
+    while state.pos < state.total {
+        let start = state.pos;
+        let before = bits.bit_position();
+        if !decode_one(&mut bits, &mut state)? { return Err(Error::Truncated); }
+        if state.pos - start > 1 {
+            copies += 1;
+            copy_pixels += state.pos - start;
+            copy_bits += bits.bit_position() - before;
+        }
+    }
+    println!("{copy_pixels}/{} pixels in {copies} copies using {copy_bits} bits, {} data bits overall", state.total, bits.bit_position() - head);
+    Ok(())
+}
