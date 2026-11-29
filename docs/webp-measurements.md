@@ -1598,6 +1598,39 @@ cwebp. Its remaining payload is 6,341 bits shorter. Screen
 smaller caches and fewer groups on a single parse before
 expanding the medium-effort transform search.
 
+On the same native x86-64 PAM, a rate screen tried
+subtract-green with greedy, RLE and short-chain optimal
+parsing. The best greedy and RLE candidates were 33,626
+and 36,204 bytes. With the interval search, caps of
+2, 3, 4 and 8 yielded 30,134, 29,978, 29,742 and 29,594
+bytes. Pinned dwebp recovered exact RGBA for each output.
+
+For the 29,594-byte trial at `ddb306d`, use the direct
+level-1 composition entry point with these settings.
+
+```sh
+export WEBP_PHOTO_COMPOSITION=0-0-sg WEBP_PHOTO_PARSE=optimal-quad
+export WEBP_PHOTO_META_BITS=5 WEBP_PHOTO_CACHE=7 WEBP_PHOTO_CHAIN_CAP=8
+export WEBP_ENTROPY_MAP_LABELS=reverse WEBP_PARSE_ENTROPY_MAP=1 WEBP_COPY_INTERVALS=both
+```
+
+Six admitted rotating comparisons per thread mode timed
+encoder launches on CPUs 0–3, including input and output.
+The reference was cwebp 1.6.0 `-z 6 -exact`, with `-mt`
+for default threading. Both modes reproduced the verified
+streams. The trial's paired wall ratio was 4.227
+(4.044–4.242) at default threads and 4.094 (3.968–4.195)
+at one thread. Paired peak RSS ratios were 0.873 and
+0.866. Repricing the headers saved 18 bytes in the same
+runs. No trial here reaches the wall target.
+
+A separate 20-encode native profile of the eight-hop
+trial reproduced its bytes. Of 2,234 user-space cycle
+samples, the optimal parse accounted for 47.2% of leaf
+samples, match search 16.1%, and suffix minimum insertion
+14.8%. The length-prefix loop is the next target for
+this smaller search.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
