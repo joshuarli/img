@@ -1,5 +1,9 @@
 # Buildlib adoption: release packaging
 
+Release packaging and its tests read the buildlib wheel version and SHA-256
+from `bootstrap/python.lock`. The version and wheel below describe the initial
+BLD-3 migration.
+
 This is the BLD-3 record for `img`. It covers `scripts/package-release.py`; it does not
 change the release workflow, the published archive names, the archive bytes, the
 `SHA256SUMS` format or any public Make target.

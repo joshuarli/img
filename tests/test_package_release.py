@@ -12,7 +12,6 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / 'scripts' / 'package-release.py'
 SHIM = ROOT / 'bootstrap' / 'buildlib-run'
-PINNED_WHEEL = 'aaee620f0478544b1d32075b44de48e69bbcbd8b974d5f599d037494d59f4b4a'
 BINARIES = (
     'img-aarch64-apple-darwin',
     'img-aarch64-unknown-linux-musl-static',
@@ -84,12 +83,14 @@ def package(dist, env):
 
 class PinnedWheelTests(unittest.TestCase):
     def test_bootstrap_imports_the_pinned_wheel(self):
-        record = json.loads(buildlib_probe(
+        record = json.loads(module_probe(
             'import json, buildlib; from importlib.metadata import version; '
-            'print(json.dumps({"file": buildlib.__file__, "version": version("laputa-buildlib")}))'
+            'pin_version, pin_digest = module.pinned_buildlib_wheel(); '
+            'print(json.dumps({"file": buildlib.__file__, "version": version("laputa-buildlib"), '
+            '"pin_version": pin_version, "pin_digest": pin_digest}))'
         ).splitlines()[-1])
-        self.assertEqual(record['version'], '0.2.0')
-        self.assertIn(f'/{PINNED_WHEEL}/buildlib.whl/buildlib/__init__.py', record['file'])
+        self.assertEqual(record['version'], record['pin_version'])
+        self.assertIn(f'/{record["pin_digest"]}/buildlib.whl/buildlib/__init__.py', record['file'])
 
     def test_release_targets_match_buildlib_triples(self):
         triples = json.loads(buildlib_probe(
@@ -117,7 +118,7 @@ class PinnedWheelTests(unittest.TestCase):
     def test_pin_guard_rejects_another_installed_version(self):
         completed = subprocess.run(
             ['sh', str(SHIM), '--', '-c', LOAD_MODULE + (
-                'module.version = lambda name: "0.1.0"\n'
+                'module.version = lambda name: "0.0.0"\n'
                 'module.require_pinned_buildlib()'
             )],
             capture_output=True,
@@ -125,7 +126,7 @@ class PinnedWheelTests(unittest.TestCase):
             check=False,
         )
         self.assertNotEqual(completed.returncode, 0)
-        self.assertIn('laputa-buildlib 0.1.0 imported, expected 0.2.0', completed.stderr)
+        self.assertIn('laputa-buildlib 0.0.0 imported, expected ', completed.stderr)
 
 
 class PackageReleaseTest(unittest.TestCase):

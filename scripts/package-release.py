@@ -1,19 +1,7 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.15"
-# dependencies = [
-#     "laputa-buildlib==0.2.0",
-# ]
-#
-# [[tool.uv.index]]
-# name = "stuff"
-# url = "https://pypi.17166969.xyz/current/simple/"
-#
-# [tool.uv.sources]
-# laputa-buildlib = { index = "stuff" }
-# ///
 import importlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -21,7 +9,6 @@ from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILDLIB_VERSION = '0.2.0'
 BOOTSTRAPPED_ENV = 'PACKAGE_RELEASE_BOOTSTRAPPED'
 ARTIFACTS = {
     'img-aarch64-apple-darwin': 'img-aarch64-apple-darwin',
@@ -59,10 +46,25 @@ def ensure_buildlib() -> None:
     os.execv(str(shim), [str(shim), '--', str(Path(__file__).resolve()), *sys.argv[1:]])
 
 
+def pinned_buildlib_wheel() -> tuple[str, str]:
+    lock = ROOT / 'bootstrap' / 'python.lock'
+    records = (line.split() for line in lock.read_text(encoding='utf-8').splitlines())
+    wheels = [fields for fields in records if fields[:1] == ['wheel']]
+    if len(wheels) != 1 or len(wheels[0]) != 3:
+        raise SystemExit(f'{lock} must pin exactly one buildlib wheel')
+    _, url, digest = wheels[0]
+    filename = url.rsplit('/', 1)[-1]
+    match = re.fullmatch(r'laputa_buildlib-([^-]+)-py3-none-any\.whl', filename)
+    if match is None or not re.fullmatch(r'[0-9a-f]{64}', digest):
+        raise SystemExit(f'{lock} has an invalid buildlib wheel pin')
+    return match.group(1), digest
+
+
 def require_pinned_buildlib() -> None:
+    expected, _ = pinned_buildlib_wheel()
     found = version('laputa-buildlib')
-    if found != BUILDLIB_VERSION:
-        raise SystemExit(f'laputa-buildlib {found} imported, expected {BUILDLIB_VERSION}')
+    if found != expected:
+        raise SystemExit(f'laputa-buildlib {found} imported, expected {expected}')
 
 
 def require_release_targets() -> None:
