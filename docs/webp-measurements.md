@@ -1074,6 +1074,38 @@ This meets the three direct level 1 targets on these macOS
 fixtures. Other inputs, operating points, workflows and
 platforms still require qualification.
 
+The same selector preserved the 8-megapixel photograph's
+existing WebP bytes on Linux x86-64. Five direct PAM pairs
+per fixture on CPUs 0–3 reproduced the macOS sizes and exact
+RGBA. The alpha logo meets the three native targets. The
+gradient and Photopea still miss the native wall target.
+
+| Fixture | Native median wall ratio | Wall range | Native median peak RSS ratio |
+| --- | ---: | ---: | ---: |
+| Gradient | 1.482 | 1.469–1.533 | 0.933 |
+| Alpha logo | 0.618 | 0.611–0.626 | 0.665 |
+| Photopea UI | 1.061 | 1.039–1.111 | 0.910 |
+
+Within the automatic selector, compare one extra row with two
+in the same five native Photopea rounds using a rotating tool
+order. The one-extra-row file grew to 35,758 bytes from 35,626
+and both decoded exactly. Its paired wall ratio against the
+two-extra-row version was 1.008 (0.962–1.040). The direct
+cwebp wall gap remains open.
+
+On the normal macOS CLI, repeat from PNG with
+`img convert --format webp --lossless --effort fast` and
+`cwebp -z 1 -exact -mt`. All five admitted pairs per case
+preserved the direct trial's sizes and exact decoded pixels.
+Including PNG read and decode leaves different resource gaps
+from the prepared PAM screen.
+
+| Fixture | Median CLI wall ratio | Wall range | Median CLI peak RSS ratio |
+| --- | ---: | ---: | ---: |
+| Gradient | 0.689 | 0.688–0.702 | 1.076 |
+| Alpha logo | 0.588 | 0.582–0.666 | 0.599 |
+| Photopea UI | 1.320 | 1.282–1.441 | 0.955 |
+
 ### Reuse histogram entropy totals across group comparisons
 
 At `ee1e627`, keep each channel's total, support size and
