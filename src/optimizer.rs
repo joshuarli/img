@@ -293,7 +293,9 @@ pub fn process(bytes: &[u8], request: Request) -> Result<Outcome, Error> {
 pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::cancellation::Cancellation) -> Result<Outcome, Error> {
     if cancelled.is_cancelled() { return Err(Error::new(ErrorKind::Invalid,"processing cancelled")); }
     if matches!(request.fidelity, Fidelity::Lossless) && request.max_dimension.is_some() { return Err(Error::new(ErrorKind::Invalid, "lossless conflicts with resizing")); }
+    let source_start = Instant::now();
     let mut image = StillImage::decode_cancellable(bytes,cancelled)?;
+    eprintln!("stage.source_decode={:.3}", source_start.elapsed().as_secs_f64() * 1_000.0);
     let source_format = image.format();
     let (width,height)=image.dimensions();
     let source_eligible = request.max_dimension.is_none_or(|maximum|width.max(height)<=maximum.get())
@@ -435,10 +437,14 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
             Some(Ok(candidate_bytes)) => {
                 encoded_any=true; evaluation.bytes=Some(candidate_bytes.len());
                 let validated=(|| {
+                    let decode_start = Instant::now();
                     let candidate=StillImage::decode_cancellable(&candidate_bytes,cancelled)?;
+                    eprintln!("stage.candidate_decode={:.3}", decode_start.elapsed().as_secs_f64() * 1_000.0);
+                    let compare_start = Instant::now();
                     validate_metadata(&image,&candidate,format)?;
                     if matches!(request.fidelity,Fidelity::Lossless) {
                         if !samples_equal(&image,&candidate) { return Err(Error::new(ErrorKind::Score,"exact decoded samples differ")); }
+                        eprintln!("stage.exact_check={:.3}", compare_start.elapsed().as_secs_f64() * 1_000.0);
                         Ok(None)
                     } else if matches!(request.fidelity,Fidelity::Quality(_)) {
                         Ok(None)

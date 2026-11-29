@@ -292,7 +292,9 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     let mut reserved=budget.reserve(declared).map_err(admission_failure(declared))?;
     let bytes=read_bytes(job,source.as_mut())?;
     reserved.grow(bytes.len() as u64).map_err(admission_failure(bytes.len() as u64))?;
+    let describe_start = Instant::now();
     let header=still::describe(&bytes).map_err(|e|Failure::new(&job.input,None,"input.decode",e,3))?;
+    eprintln!("stage.describe={:.3}", describe_start.elapsed().as_secs_f64() * 1_000.0);
     if args.command==Command::Inspect {
         return Ok(Completed {input:job.input.clone(),output:None,status:"inspected",value:json!({"input":job.input.to_str(),"output":null,"format":header.format.extension(),"inputBytes":bytes.len(),"outputBytes":null,"score":null,"elapsedMs":start.elapsed().as_secs_f64()*1000.0,"status":"inspected","warnings":[],"image":details(&header)})});
     }
@@ -310,6 +312,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     let output=job.destinations.iter().find(|p|p.0==outcome.format).map(|p|p.1.clone()).ok_or_else(||Failure::new(&job.input,None,"output.plan","winner has no planned destination",4))?;
     if CANCELLED.load(Ordering::Relaxed) {return Err(Failure::new(&job.input,Some(&output),"input.cancelled","cancelled before publication",3));}
     if args.verbose {for evaluation in &outcome.evaluations {eprintln!("{}: {:?} quality={:?} sampling={:?} bytes={:?} score={:?} encodeMs={:.3} failure={:?}",job.input.display(),evaluation.format,evaluation.quality,evaluation.sampling,evaluation.bytes,evaluation.score,evaluation.encode_ms,evaluation.failure);}}
+    let publication_start = Instant::now();
     if output==Path::new("-") {stdout_bytes(&outcome.bytes,false).map_err(|e|Failure::new(&job.input,Some(&output),"output.io",e,4))?;}
     else if !(args.in_place && outcome.unchanged) {
         publication::create_parent(&output).map_err(|e|Failure::new(&job.input,Some(&output),"output.path",e,4))?;
@@ -317,6 +320,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
         let destination=if args.in_place {match &source {Some(InputSource::Replacement(source))=>Destination::Replace(source),_=>return Err(Failure::new(&job.input,Some(&output),"output.plan","stdin cannot be replaced",4))}} else {Destination::New(&output)};
         publication::publish_cancellable(&outcome.bytes,destination,timestamp,&cancellation).map_err(|e|Failure::new(&job.input,Some(&output),if e.committed() {"output.committed"} else {"output.publish"},e,4))?;
     }
+    eprintln!("stage.publication={:.3}", publication_start.elapsed().as_secs_f64() * 1_000.0);
     if args.verbose {eprintln!("{}: published {}",job.input.display(),output.display());}
     let status=if outcome.unchanged {"unchanged"} else {"written"};
     Ok(Completed {input:job.input.clone(),output:Some(output.clone()),status,value:json!({"input":job.input.to_str(),"output":output.to_str(),"format":outcome.format.extension(),"inputBytes":bytes.len(),"outputBytes":outcome.bytes.len(),"score":outcome.score,"elapsedMs":start.elapsed().as_secs_f64()*1000.0,"status":status,"warnings":outcome.warnings})})
