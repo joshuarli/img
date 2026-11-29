@@ -912,6 +912,48 @@ The gradient meets all three direct level 1 targets for this
 macOS configuration. The logo misses the rate gate and Photopea
 misses both resource gates. The selector remains experimental.
 
+The same selector preserved the 8-megapixel photograph's
+baseline file byte for byte on Linux x86-64. On CPUs 0–3,
+five admitted direct PAM pairs per fixture gave median
+wall/RSS ratios against cwebp of 1.726/0.934 for the gradient,
+1.330/0.670 for the alpha logo and 3.819/1.109 for Photopea.
+All three reproduced the macOS WebP sizes and exact pixels.
+
+### Extend the short-copy parser for the UI workloads
+
+At `3f92804`, screen short-copy variations on raw alpha-logo
+pixels and subtract-green Photopea pixels. Each starts from
+distance one and the previous row. Encode the resulting
+tokens with the existing cache and meta-Huffman machinery.
+Every stream decoded to the exact source RGBA.
+
+| Short-copy variation | Alpha logo bytes | Photopea UI bytes |
+| --- | ---: | ---: |
+| Prefer the previous row on ties | 24,630 | 35,964 |
+| Try diagonals only after both main distances miss | 26,106 | 36,092 |
+| Always consider diagonals | 26,016 | 36,056 |
+| Consider the previous two and three rows | 24,824 | 35,626 |
+| Consider distances two through four | 24,722 | 36,016 |
+| Defer when one pixel ahead gains more than one pixel of copy length | 24,348 | 35,906 |
+| `cwebp -z 1 -exact -mt` | 24,624 | 35,856 |
+
+Time the per-fixture row winners from the same PAM as cwebp.
+Each row summarizes five admitted alternating pairs, with
+the WebP write inside the timed interval. The two native
+outputs match the corresponding macOS sizes and all preflight
+outputs match the source through dwebp.
+
+| Host | Fixture | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | --- | ---: | ---: | ---: |
+| macOS ARM64 | Alpha logo | 0.900 | 0.891–0.916 | 0.535 |
+| macOS ARM64 | Photopea UI | 1.254 | 1.216–1.310 | 0.812 |
+| Linux x86-64 | Alpha logo | 1.263 | 1.082–1.292 | 0.668 |
+| Linux x86-64 | Photopea UI | 1.717 | 1.682–1.814 | 0.912 |
+
+These targeted parsers close both level 1 UI size and RSS gaps
+in this screen. Photopea wall and Linux logo wall remain open.
+The selection is fixed per fixture in this diagnostic.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
