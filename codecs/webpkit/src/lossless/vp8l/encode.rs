@@ -2064,6 +2064,35 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if argb.len() >= DEEP_CHAIN_MIN_PIXELS && level <= 3 {
+        let alpha_used = argb.iter().any(|&p| p >> 24 != 0xff);
+        let encode_one = |plans: &[TransformPlan], working_width, pixels: &[u32]| {
+            search_lz77_variant(
+                width, height, alpha_used, plans, working_width, pixels,
+                false, true, false, false, MAX_CHAIN,
+            ).1
+        };
+        match level {
+            1 => {
+                if let Some(spec) = palette_specs(width, argb).pop() {
+                    return encode_one(&spec.plans, spec.working_width, &spec.pixels);
+                }
+            },
+            2 => {
+                let mut pixels = argb.to_vec();
+                subtract_green::forward(&mut pixels);
+                return encode_one(&[TransformPlan::SubtractGreen], width, &pixels);
+            },
+            3 => {
+                let (residual, tile_data) = predictor::forward(argb, width, height, 4);
+                return encode_one(
+                    &[TransformPlan::Predictor { bits: 4, tile_data }], width, &residual,
+                );
+            },
+            _ => {},
+        }
+        return encode_one(&[], width, argb);
+    }
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
     encode_best_breadth(level, breadth, width, height, argb)
 }
@@ -2245,15 +2274,15 @@ impl<'a> RefModel<'a> {
                     }
                     pos += 1;
                 },
-                Token::Copy { length, .. } => {
+                Token::Copy { length, distance } => {
                     let cost = self.copies[next_copy];
                     next_copy += 1;
                     histogram.add_length(cost.length_symbol, cost.length_bits);
                     histogram.add_distance(cost.dist_symbol, cost.dist_bits);
                     if let Some(cache) = cache.as_deref_mut() {
-                        for pixel in &self.pixels[pos..pos + length as usize] {
-                            cache.insert(*pixel);
-                        }
+                        cache.insert_copy(
+                            &self.pixels[pos..pos + length as usize], distance as usize,
+                        );
                     }
                     pos += length as usize;
                 },

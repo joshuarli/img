@@ -180,8 +180,7 @@ fn parse_with_chain(pixels: &[u32], chain: &HashChain) -> Vec<Token> {
 /// (disabled when `0`) and resolving each unit to its bitstream symbols, driving
 /// `sink` once per emitted unit.
 ///
-/// Every produced pixel is inserted into the cache in output order — literals,
-/// each copied pixel, and cache hits — mirroring the decoder exactly. A literal
+/// Cache lookups see the same slot contents as the decoder at each literal. A literal
 /// whose color already sits in its cache slot becomes a [`Resolved::Cache`]
 /// (a fresh zero slot legitimately matches a black pixel).
 pub(crate) fn resolve(
@@ -230,9 +229,7 @@ pub(crate) fn resolve(
                     },
                 );
                 if let Some(cache) = cache.as_mut() {
-                    for pixel in &pixels[pos..pos + length as usize] {
-                        cache.insert(*pixel);
-                    }
+                    cache.insert_copy(&pixels[pos..pos + length as usize], distance as usize);
                 }
                 pos += length as usize;
             },
