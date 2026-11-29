@@ -492,11 +492,20 @@ had identical match-hop, match-comparison and DP-step counts, so the
 coverage calculation did not remove any VP8L matching or parse work on
 that fixture.
 
-At level 6, Linux x86-64 trial outputs for the gradient, alpha logo and
-Photopea UI also matched the baseline bytes and decoded pixels exactly.
-Photopea UI still exceeded `cwebp -z 6 -exact` by 1,456 bytes. The
-threshold test passed in serial and Rayon builds. Keep the trial
-isolated while the Photopea wall result and level 9 rate remain open.
+At levels 6 and 9, Linux x86-64 trial outputs for the gradient, alpha
+logo and Photopea UI also matched the baseline bytes and decoded
+pixels exactly. Sizes are whole WebP files.
+
+| Fixture | Level 6 img | `cwebp -z 6 -exact` | Level 9 img | `cwebp -z 9 -exact` |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 4,358 | 6,124 | 3,980 | 4,668 |
+| Alpha logo | 24,722 | 25,886 | 24,572 | 23,696 |
+| Photopea UI | 31,508 | 30,052 | 31,152 | 28,792 |
+
+The threshold test passed in serial and Rayon builds. Keep the trial
+isolated while Photopea's wall result remains unresolved. The deeper
+rate comparisons retain the baseline's open alpha-logo and Photopea
+size gaps.
 
 ### Borrow the literal-only candidate pixels
 
