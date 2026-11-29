@@ -1568,8 +1568,19 @@ bring that rule into the branch while retaining the existing
 overlap reservation. The overlap diagnostic with the revised
 binary peaked at 640 MiB. All 26 winners were byte-identical
 to both runs with the original binary and passed verification.
-Each diagnostic mode ran once. The revised batch still needs
-the full paired gate.
+Each diagnostic mode ran once.
+
+The revised Linux ARM64 default-thread batch retained
+five pairs with two image workers, guest CPUs 0–3 and
+the 4 GiB budget. Both physical-host load checks passed.
+The guest deferred three starts and discarded five pairs
+after its load check. All 260 timed outputs verified and
+reproduced the same 39 artifact hashes as the earlier macOS
+capture. Img matched or improved every winner size and
+completed 0.466 images/s versus 0.331. The paired median
+wall ratio was 0.725 (0.677–0.727) and the peak RSS ratio
+was 0.539 (0.493–0.539). Maximum peak RSS was 641 MiB
+versus 1,189 MiB. This row meets the batch targets.
 
 #### Refresh the native low-effort Photopea baseline
 

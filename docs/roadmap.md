@@ -2,23 +2,14 @@
 
 ## Status
 
-WebP parity is the active performance campaign. With compact
-scoring and the three alpha routes enabled, both Linux runs verify
-all 26 score-95 optimize inputs at 4 GiB. Native x86-64 completes
-0.710 images/s versus cwebp's 0.496 and peaks at 644 MiB versus
-1,237 MiB. Linux ARM64 completes 0.555 images/s versus 0.334 and
-peaks at 703 MiB versus 1,189 MiB. Photopea was the sole larger
-winner in those batch captures.
-[Native batch measurements](webp-measurements.md#run-the-alpha-batch-on-native-x86-64) [ARM64 batch measurements](webp-measurements.md#run-the-alpha-batch-on-linux-arm64)
-
-The combined content-selected trial matches or improves
-every winner size in the 26-input Fast optimize batch.
-On macOS ARM64 it also meets the wall, successful throughput
-and peak RSS targets with default codec threads. Restoring
-production compact scoring on the trial branch preserved
-all winner bytes and brought the Linux ARM64 diagnostic
-peak down to 640 MiB. Paired qualification of the revised
-configuration remains open.
+WebP parity is the active performance campaign. The combined
+content-selected trial with production compact scoring passed
+the Linux ARM64 default-thread Fast optimize batch. It matched or
+improved every winner size on 26 inputs at score 95 and 4 GiB,
+completed 0.466 images/s versus cwebp's 0.331 and peaked at
+641 MiB versus 1,189 MiB. The earlier combined build passed
+the macOS ARM64 default-thread batch. The revised build still
+needs qualification on macOS, native x86-64 and at one codec thread.
 [Combined trial](webp-measurements.md#combine-the-content-selected-routes)
 
 The long guard trial matches cwebp's 28,792-byte file size
