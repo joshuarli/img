@@ -118,14 +118,29 @@ fn required_png_color(image:&StillImage)->Vec<&[u8]> {
     }).map(Vec::as_slice).collect();
     facts.sort_by(|a,b|a[4..8].cmp(&b[4..8]));facts
 }
+
+fn opaque_rgba_matches_rgb(rgb: &[u8], rgba: &[u8]) -> bool {
+    rgb.as_chunks::<3>().0.iter().zip(rgba.as_chunks::<4>().0)
+        .all(|(&[r, g, b], &sample)| sample == [r, g, b, 255])
+}
+
 /// Exact expanded samples, precision, hidden RGB, orientation and required color facts.
 pub fn samples_equal(first: &StillImage, second: &StillImage) -> bool {
     first.dimensions() == second.dimensions() && first.bit_depth() == second.bit_depth()
         && first.metadata.orientation == second.metadata.orientation
         && first.metadata.icc_profile == second.metadata.icc_profile
         && required_png_color(first)==required_png_color(second)
-        && { let (a, b) = (first.sample_bytes(), second.sample_bytes());
-            if first.pixels.descriptor() == second.pixels.descriptor() { a == b } else { expanded(first, &a).eq(expanded(second, &b)) } }
+        && {
+            let (a, b) = (first.sample_bytes(), second.sample_bytes());
+            let rgb = crate::still::SampleLayout::Rgb8.descriptor();
+            let rgba = crate::still::SampleLayout::Rgba8.descriptor();
+            match (first.pixels.descriptor(), second.pixels.descriptor()) {
+                (first, second) if first == second => a == b,
+                (first, second) if first == rgb && second == rgba => opaque_rgba_matches_rgb(&a, &b),
+                (first, second) if first == rgba && second == rgb => opaque_rgba_matches_rgb(&b, &a),
+                _ => expanded(first, &a).eq(expanded(second, &b)),
+            }
+        }
 }
 fn compatible(image: &StillImage, format: Format, fidelity: Fidelity) -> bool {
     if image.bit_depth() > 8 { return format == Format::Png && matches!(fidelity, Fidelity::Lossless); }
