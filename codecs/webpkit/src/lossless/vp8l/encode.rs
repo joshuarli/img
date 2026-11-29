@@ -526,7 +526,29 @@ fn meta_shot(
     working_width: u32,
     ysize: u32,
 ) {
+    let cache_bits = if pixels.len() >= DEEP_CHAIN_MIN_PIXELS
+        && matches!(plans, [] | [TransformPlan::SubtractGreen] | [TransformPlan::ColorIndexing { .. }])
+    {
+        cache_bits.min(8)
+    } else {
+        cache_bits
+    };
     let mut candidates = meta::bits_candidates(working_width, ysize, finer);
+    let fine_bits = 5;
+    let fine_blocks = u64::from(subsample_size(working_width, fine_bits))
+        * u64::from(subsample_size(ysize, fine_bits));
+    if fine_blocks <= 2048
+        && finer
+        && matches!(plans, [TransformPlan::SubtractGreen])
+        && candidates.first().is_some_and(|&bits| bits > fine_bits)
+        && let Some(plan) =
+            meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, fine_bits)
+    {
+        keep_smaller(
+            best,
+            emit_stream_meta(header_width, header_height, alpha_used, plans, cache_bits, model, &plan),
+        );
+    }
     let base_len = meta::bits_candidates(working_width, ysize, false).len();
     debug_assert!(candidates.len() == base_len || candidates.len() == base_len + 1);
     if candidates.len() == base_len + 1 {
