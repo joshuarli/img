@@ -8,14 +8,12 @@ fixed-budget batch trails cwebp. The combined trial passes score 95
 on all 26 sources at 4 GiB on Linux x86-64 and reduces total bytes
 and peak RSS against cwebp in one measurement. Nine VP8L size gaps
 remain. Complete the gated batch and full-matrix timing and RSS
-checks. The two-input Linux ARM64 pilot
-still trails the reference. A lossless photo trial meets the macOS
-and Linux ARM64 L1 gates on the large photo in both thread modes.
-A parallel cross-color trial also meets the native x86-64 default
-thread gates on that photo. A separate trial meets the macOS L1
-gates on texture. One-thread x86-64 photo time and smaller input
-gates remain open. Reduce lossless matching and parse costs while
-preserving size and effort monotonicity. The PAM decode path now
+checks. The two-input Linux ARM64 pilot still trails the reference.
+A three-mode predictor trial meets the large photo's L1 gates on all
+three hosts in both thread modes. Separate trials meet the macOS L1
+gates on texture and camera. Other lossless inputs have open gates.
+Reduce lossless matching and parse costs while preserving size and
+effort monotonicity. The PAM decode path now
 borrows packed samples. The native decoder trial closes some
 VP8 wall-time gaps and still has per-fixture wall and RSS gaps. An
 experimental lossy encoder meets the logo's method 4 gates at score

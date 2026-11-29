@@ -2174,6 +2174,51 @@ wall gate remains open. In the macOS rate screen, a
 and made coffee larger than cwebp. Keep the coarser
 grid experimental pending broader coverage.
 
+### Restrict the large photo's predictor modes
+
+The reference photo stream's 64-pixel predictor grid
+uses only modes 1, 11 and 12. Test those three modes
+on 16-pixel tiles, and compare to modes 1 and 11 alone.
+Keep the 32-pixel cross-color tiles, the 64-unit
+multiplier grid, the sampled cache choice and the
+literal and color-cache stream. Every trial file
+independently decoded to exact RGBA.
+
+The three-mode stream wrote 6,795,296 bytes and the
+two-mode stream wrote 6,797,930. libwebp 1.6.0
+`cwebp -z 1 -exact` wrote 7,113,156. Each accepted
+cell below kept five paired rounds. All encodes
+matched their preflight hashes.
+
+| Host | Threads | Predictor modes | Wall ratio | Wall range | Peak RSS ratio |
+| --- | --- | --- | ---: | ---: | ---: |
+| macOS ARM64 | One | 1, 11, 12 | 0.531 | 0.529–0.538 | 0.605 |
+| macOS ARM64 | Default | 1, 11, 12 | 0.385 | 0.383–0.389 | 0.620 |
+| Linux ARM64 | One | 1, 11, 12 | 0.544 | 0.537–0.782 | 0.542 |
+| Linux ARM64 | Default | 1, 11, 12 | 0.423 | 0.418–0.430 | 0.544 |
+| Linux x86-64 | One | 1, 11, 12 | 0.860 | 0.834–0.865 | 0.535 |
+| Linux x86-64 | Default | 1, 11, 12 | 0.627 | 0.623–0.648 | 0.540 |
+| Linux x86-64 | One | 1, 11 | 0.789 | 0.784–0.790 | 0.535 |
+| Linux x86-64 | Default | 1, 11 | 0.605 | 0.604–0.620 | 0.539 |
+
+Linux ARM64 ran in the Alpine ARM64 benchmark container
+under OrbStack on CPU 0 and CPUs 0–3. The first session
+failed the physical host post-check. The table reports
+the second session, which passed both physical host
+checks and reproduced the native x86-64 output hashes.
+The same three-mode configuration meets all three
+photo-01 L1 gates on all three platforms in both modes.
+
+The macOS rate screen also tried 16-unit multiplier
+spacing and 16- or 32-pixel cross-color and predictor
+tiles on camera, coffee, Chelsea and grass. The best
+outputs for camera and Chelsea were 131,104 and
+158,874 bytes, below cwebp's 137,196 and 160,410. The
+best coffee and grass outputs were 368,852 and 217,486,
+above cwebp's 355,726 and 213,430. Use the three-mode
+result as a large-photo trial. A general selector
+needs evidence across image types.
+
 ### Measure the combined build at score 95
 
 On native Linux x86-64, run the combined dist CLI through
@@ -2256,6 +2301,34 @@ on the same guest tmpfs kept five pairs per thread mode.
 Peak RSS ratios were 0.533 and 0.537. Median wall ratios
 were 1.234 and 1.235, with ranges of 0.567–1.406 and
 0.450–1.375. The ARM64 Linux texture wall gates remain open.
+
+### Skip constant residual channels
+
+Camera's entire RGBA source is opaque grayscale.
+Subtract-green leaves only the green byte varying.
+Use 32-pixel predictor tiles, rank two modes for full
+scoring, omit cross-color and the color cache, and
+compare 32- and 64-pixel Huffman group grids. Scoring
+the green channel alone reproduced the full-channel
+files byte-for-byte across 24 camera configurations.
+Independent dwebp recovered exact RGBA from them all.
+
+The 64-pixel grid wrote 128,874 bytes against cwebp's
+137,196. Five paired macOS rounds per mode gave wall
+ratios of 0.517 and 0.518 for one and default threads.
+The paired ranges were 0.499–0.520 and 0.506–0.522.
+Both peak RSS ratios were 0.745. The generic scorer
+with the same grid gave wall ratios of 0.653 and 0.662
+with byte-identical streams. The 32-pixel grid wrote
+126,232 bytes and exceeded the reference's peak RSS.
+
+Coffee needs all three color channels. Use the same
+32-pixel predictor tiles and two modes for full scoring,
+sample contextual cross-color on 16-pixel tiles, and
+use 64-pixel Huffman groups. The result wrote 349,986
+bytes against cwebp's 355,726. The macOS one- and
+default-thread wall ratios were 1.338 and 1.328.
+Peak RSS ratios were 0.824 and 0.827.
 
 ## Lossless search removals
 
