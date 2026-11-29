@@ -1,0 +1,13 @@
+camera {'base1': 132368, 'trial0': 154642, 'trial1': 132368, 'trial2': 132368, 'cwebp1': 137196}
+chelsea {'base1': 155484, 'trial0': 169336, 'trial1': 155484, 'trial2': 155484, 'cwebp1': 160410}
+coffee {'base1': 346116, 'trial0': 386836, 'trial1': 346116, 'trial2': 346116, 'cwebp1': 355726}
+grass {'base1': 212100, 'trial0': 212580, 'trial1': 212100, 'trial2': 212100, 'cwebp1': 213430}
+large {'base1': 4358, 'trial0': 14294, 'trial1': 12998, 'trial2': 4358, 'cwebp1': 13442}
+mm-logo-alpha {'base1': 24722, 'trial0': 28440, 'trial1': 24348, 'trial2': 24722, 'cwebp1': 24624}
+photo-01 {'base1': 6833190, 'trial0': 7981128, 'trial1': 6833190, 'trial2': 6833190, 'cwebp1': 7113156}
+photopea-ui {'base1': 31508, 'trial0': 32782, 'trial1': 35626, 'trial2': 31508, 'cwebp1': 35856}
+synthetic-04 {'base1': 4802, 'trial0': 5154, 'trial1': 4802, 'trial2': 4618, 'cwebp1': 4686}
+synthetic-12 {'base1': 3074, 'trial0': 3308, 'trial1': 3074, 'trial2': 3074, 'cwebp1': 2890}
+texture-18 {'base1': 272594, 'trial0': 325654, 'trial1': 272594, 'trial2': 264866, 'cwebp1': 256428}
+ui-text-10 {'base1': 188, 'trial0': 188, 'trial1': 188, 'trial2': 188, 'cwebp1': 192}
+ui-text-21 {'base1': 526, 'trial0': 526, 'trial1': 526, 'trial2': 526, 'cwebp1': 532}

@@ -1,0 +1,11 @@
+   Compiling libdeflate-sys v1.26.1 (/probe/source/vendor/libdeflate-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/probe/source/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/probe/source/codecs/libavif-sys)
+   Compiling jpegli-sys v0.1.0 (/probe/source/codecs/jpegli-sys)
+   Compiling dav1d-sys v0.1.0 (/probe/source/codecs/dav1d-sys)
+   Compiling fast-ssim2 v0.9.1 (/probe/source/vendor/fast-ssim2)
+   Compiling libdeflater v1.26.1 (/probe/source/vendor/libdeflater)
+   Compiling oxipng v10.2.1 (/probe/source/vendor/oxipng)
+   Compiling webpkit v0.1.0 (/probe/source/codecs/webpkit)
+   Compiling img v0.14.0 (/probe/source)
+    Finished `dist` profile [optimized] target(s) in 1m 38s

@@ -1,0 +1,11 @@
+/Users/josh/d/img/.work/tmp/webp-parity/texture-structure/texture-18-0-5-5-context.webp
+448x256, header 40768 bits, cache 0, groups 92, group bits Some(5)
+subtract green
+cross color 5, nonzero 112/112
+0/114688 pixels in 0 copies using 0 bits, 1753881 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/texture-structure/texture-18-6-6-6-context.webp
+448x256, header 15722 bits, cache 0, groups 28, group bits Some(6)
+subtract green
+predictor 6, modes [28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+cross color 6, nonzero 28/28
+0/114688 pixels in 0 copies using 0 bits, 1976688 data bits overall

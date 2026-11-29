@@ -1,0 +1,132 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "img",
+        "mode": "single",
+        "wall": 1.421986191009637,
+        "rss": 57450496,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/probe/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.678721331001725,
+        "rss": 63881216,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6702392439474352,
+        "rss": 63942656,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "img",
+        "mode": "single",
+        "wall": 1.4057504830416292,
+        "rss": 57475072,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/probe/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      }
+    ],
+    [
+      {
+        "label": "img",
+        "mode": "single",
+        "wall": 1.4111058820271865,
+        "rss": 57430016,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/probe/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6584696479840204,
+        "rss": 63909888,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6836494299932383,
+        "rss": 64012288,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "img",
+        "mode": "single",
+        "wall": 1.3870976049802266,
+        "rss": 57507840,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/probe/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      }
+    ],
+    [
+      {
+        "label": "img",
+        "mode": "single",
+        "wall": 1.4053701049997471,
+        "rss": 57487360,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/probe/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6696838249918073,
+        "rss": 63946752,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

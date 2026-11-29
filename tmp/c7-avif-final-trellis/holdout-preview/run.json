@@ -1,0 +1,176 @@
+{
+  "binaries": {
+    "current": "cd0e4ea33338f87917dfbfe574571606dec7cb0b02237e5dfc36b5b72aa2f28a",
+    "final": "624ecb630ce8922f864e6711f615c7274a15f8f10e6a3f3a8113a34931222673"
+  },
+  "cases": [
+    {
+      "input": "photo-11.jpg",
+      "sha256": "e72bc20033172a7517b41d7c01465572dc3b15f571a6a7f9f001bb929dbdb42c",
+      "current": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/photo-11.jpg: input.unsupported: no qualifying output: AVIF encoding cannot embed XMP with the selected encoder",
+        "accepted": false
+      },
+      "final": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/photo-11.jpg: input.unsupported: no qualifying output: AVIF encoding cannot embed XMP with the selected encoder",
+        "accepted": false
+      }
+    },
+    {
+      "input": "photo-26.jpg",
+      "sha256": "74954d31d8eb3c27526c8ca8d106c9fb60c1a807ea17c8bc7a867b5b9b65964c",
+      "current": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/photo-26.jpg: input.score: no qualifying output: candidate is below requested score",
+        "accepted": false
+      },
+      "final": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/photo-26.jpg: input.score: no qualifying output: candidate is below requested score",
+        "accepted": false
+      }
+    },
+    {
+      "input": "texture-original-11.jpg",
+      "sha256": "d6241ff3385df8e8cf7511a5e14726593e0e20dca68e3cf79fa00f5723e98634",
+      "current": {
+        "exit": 0,
+        "bytes": 2311689,
+        "sha256": "c9de26214fc9ee2796141aa5b6cea1dcd93b78c32f22673351248246378ab45e",
+        "source": "/Users/josh/d/img/.work/qcorpus/texture-original-11.jpg",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/texture-original-11.jpg-current.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.19969251602336,
+        "accepted": true,
+        "error": null
+      },
+      "final": {
+        "exit": 0,
+        "bytes": 2312702,
+        "sha256": "3b70ea7ab18ec7907731f225395b6803a3689959a70a75ee2d4bb975fdb75b1d",
+        "source": "/Users/josh/d/img/.work/qcorpus/texture-original-11.jpg",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/texture-original-11.jpg-final.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.17027634217204,
+        "accepted": true,
+        "error": null
+      }
+    },
+    {
+      "input": "texture-original-18.png",
+      "sha256": "3cc6cdadbd371c81e493ff5829e945d2ea141184720ec14c1ea3cc31a1844083",
+      "current": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/texture-original-18.png: input.unsupported: no compatible destination for the requested precision, alpha or lossless contract",
+        "accepted": false
+      },
+      "final": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/texture-original-18.png: input.unsupported: no compatible destination for the requested precision, alpha or lossless contract",
+        "accepted": false
+      }
+    },
+    {
+      "input": "ui-text-original-08.jpg",
+      "sha256": "22a5e4874b023d15a1ce256e94eac0b905edc8d2745972f7fe0eaae53e76fe27",
+      "current": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/ui-text-original-08.jpg: input.unsupported: no qualifying output: AVIF encoding cannot embed XMP with the selected encoder",
+        "accepted": false
+      },
+      "final": {
+        "exit": 3,
+        "error": "/Users/josh/d/img/.work/qcorpus/ui-text-original-08.jpg: input.unsupported: no qualifying output: AVIF encoding cannot embed XMP with the selected encoder",
+        "accepted": false
+      }
+    },
+    {
+      "input": "ui-text-23.png",
+      "sha256": "27a168663d72116a064ccaebc426b338493027300d281cd94d411bd5a6ea5597",
+      "current": {
+        "exit": 0,
+        "bytes": 1520,
+        "sha256": "0d939a6530586bbc79d4510b28f2d4028c35a8039517116e4a2331d0eb62614e",
+        "source": "/Users/josh/d/img/.work/qcorpus/ui-text-23.png",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/ui-text-23.png-current.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.1950452143832,
+        "accepted": true,
+        "error": null
+      },
+      "final": {
+        "exit": 0,
+        "bytes": 1494,
+        "sha256": "e73190b346b37fd4d169b9cc37c8ab6575d937905965881588133a990ecd3caa",
+        "source": "/Users/josh/d/img/.work/qcorpus/ui-text-23.png",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/ui-text-23.png-final.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.51616593161287,
+        "accepted": true,
+        "error": null
+      }
+    },
+    {
+      "input": "synthetic-05.png",
+      "sha256": "188e73cb3d2b3b47de39c4a325823ac874964a3a0b8ecefdedfde832696d70d6",
+      "current": {
+        "exit": 0,
+        "bytes": 2372,
+        "sha256": "39e5f31efe743779d5223353022bd58aae5de69e9b32a7ace0472a4a3b5c1830",
+        "source": "/Users/josh/d/img/.work/qcorpus/synthetic-05.png",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/synthetic-05.png-current.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.124305423317,
+        "accepted": true,
+        "error": null
+      },
+      "final": {
+        "exit": 0,
+        "bytes": 2471,
+        "sha256": "7aef4c666c421842659ac30f825794a4e7b1888a651b6ad7f68e9f2b59d0a3e8",
+        "source": "/Users/josh/d/img/.work/qcorpus/synthetic-05.png",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/synthetic-05.png-final.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.01139500849035,
+        "accepted": true,
+        "error": null
+      }
+    },
+    {
+      "input": "synthetic-17.png",
+      "sha256": "4790f954fcf075df2a129036c5fbe742f8dcbf378b6a168402518bf29b06f074",
+      "current": {
+        "exit": 0,
+        "bytes": 50537,
+        "sha256": "7ac7ca27d6da678f11a4cffb49c002233383d12a68f3e926e3c8690d83b14ddc",
+        "source": "/Users/josh/d/img/.work/qcorpus/synthetic-17.png",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/synthetic-17.png-current.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.4838019730909,
+        "accepted": true,
+        "error": null
+      },
+      "final": {
+        "exit": 0,
+        "bytes": 53041,
+        "sha256": "4d16d83fe68579cd252ed07ea26228950172f6c947a68f4c31d869d07612cb07",
+        "source": "/Users/josh/d/img/.work/qcorpus/synthetic-17.png",
+        "output": "/Users/josh/d/img/.work/tmp/c7-avif-final-trellis/holdout-preview/synthetic-17.png-final.avif",
+        "requirement": "90",
+        "exact": false,
+        "score": 90.21375783221886,
+        "accepted": true,
+        "error": null
+      }
+    }
+  ]
+}

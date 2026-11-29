@@ -1,0 +1,217 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "fixture": "photopea-ui",
+        "label": "control",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2888.628667,
+        "peak_rss_bytes": 379912192
+      },
+      {
+        "fixture": "photopea-ui",
+        "label": "packed",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 3004.079459,
+        "peak_rss_bytes": 378814464
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "packed",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5233.021333,
+        "peak_rss_bytes": 886128640
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "control",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5220.315375,
+        "peak_rss_bytes": 886439936
+      }
+    ],
+    [
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "packed",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5235.427041,
+        "peak_rss_bytes": 885997568
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "control",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5207.876666,
+        "peak_rss_bytes": 885161984
+      },
+      {
+        "fixture": "photopea-ui",
+        "label": "control",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2884.561042,
+        "peak_rss_bytes": 377389056
+      },
+      {
+        "fixture": "photopea-ui",
+        "label": "packed",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2881.425375,
+        "peak_rss_bytes": 380207104
+      }
+    ],
+    [
+      {
+        "fixture": "photopea-ui",
+        "label": "control",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2913.081708,
+        "peak_rss_bytes": 377700352
+      },
+      {
+        "fixture": "photopea-ui",
+        "label": "packed",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2920.28175,
+        "peak_rss_bytes": 377012224
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "packed",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5254.643917,
+        "peak_rss_bytes": 884965376
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "control",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5249.329834,
+        "peak_rss_bytes": 887193600
+      }
+    ],
+    [
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "packed",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5239.838958,
+        "peak_rss_bytes": 886128640
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "control",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5212.863417,
+        "peak_rss_bytes": 886816768
+      },
+      {
+        "fixture": "photopea-ui",
+        "label": "control",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2909.74575,
+        "peak_rss_bytes": 379207680
+      },
+      {
+        "fixture": "photopea-ui",
+        "label": "packed",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2903.790125,
+        "peak_rss_bytes": 376324096
+      }
+    ],
+    [
+      {
+        "fixture": "photopea-ui",
+        "label": "control",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2910.278583,
+        "peak_rss_bytes": 377290752
+      },
+      {
+        "fixture": "photopea-ui",
+        "label": "packed",
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "bytes": 31508,
+        "elapsed_ms": 2903.8785,
+        "peak_rss_bytes": 380780544
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "packed",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5236.015417,
+        "peak_rss_bytes": 884146176
+      },
+      {
+        "fixture": "mm-logo-alpha",
+        "label": "control",
+        "digest": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+        "bytes": 24722,
+        "elapsed_ms": 5262.895875,
+        "peak_rss_bytes": 889421824
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 6,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 7,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 8,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

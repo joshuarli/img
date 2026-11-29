@@ -1,0 +1,98 @@
+diff --git a/codecs/webpkit/src/lossless/vp8l/backref.rs b/codecs/webpkit/src/lossless/vp8l/backref.rs
+index 0e65ff4..56be96f 100644
+--- a/codecs/webpkit/src/lossless/vp8l/backref.rs
++++ b/codecs/webpkit/src/lossless/vp8l/backref.rs
+@@ -646,9 +646,29 @@ fn channel_costs_arr<const N: usize>(counts: &[u32]) -> [u64; N] {
+ /// The optimal-parse decision at one position: code a literal, or take a copy of
+ /// `len` at `dist`. Recorded per position by the backward DP and replayed forward.
+ #[derive(Clone, Copy)]
+-enum Choice {
+-    Literal,
+-    Copy { len: u32, dist: u32 },
++struct Choice(u32);
++
++impl Choice {
++    const LITERAL: Self = Self(0);
++    const DISTANCE_BITS: u32 = WINDOW_SIZE.ilog2() + 1;
++    const DISTANCE_MASK: u32 = (1 << Self::DISTANCE_BITS) - 1;
++
++    fn copy(len: u32, dist: u32) -> Self {
++        const {
++            assert!(MAX_COPY_LENGTH - 1 <= (u32::MAX >> Choice::DISTANCE_BITS));
++        }
++        debug_assert!((MIN_MATCH..=MAX_COPY_LENGTH).contains(&len));
++        debug_assert!((1..=WINDOW_SIZE).contains(&dist));
++        Self(((len - 1) << Self::DISTANCE_BITS) | dist)
++    }
++
++    fn copy_parts(self) -> Option<(u32, u32)> {
++        (self.0 != 0).then(|| {
++            let len = (self.0 >> Self::DISTANCE_BITS) + 1;
++            let dist = self.0 & Self::DISTANCE_MASK;
++            (len, dist)
++        })
++    }
+ }
+ 
+ /// Cost-model-driven near-optimal LZ77 parse: a backward dynamic program that,
+@@ -721,7 +741,7 @@ pub(crate) fn parse_optimal(
+         // the reads yields the identical values a full `cost[0..=n]` array would.
+         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
+         let mut cost = vec![0u64; ring];
+-        let mut choice = vec![Choice::Literal; n];
++        let mut choice = vec![Choice::LITERAL; n];
+         let mut cands: Vec<(u32, u32)> = Vec::new();
+         // Carries each position's per-distance match lengths to the next (`i - 1`)
+         // iteration so `find_candidates` can shift them instead of re-scanning
+@@ -734,7 +754,7 @@ pub(crate) fn parse_optimal(
+             let mut best = cost_model
+                 .literal_cost(pixels[i])
+                 .saturating_add(cost[(i + 1) % ring]);
+-            let mut best_choice = Choice::Literal;
++            let mut best_choice = Choice::LITERAL;
+             chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
+             for &(dist, len) in &cands {
+                 let (length_symbol, length_bits, _) = prefix_encode(len);
+@@ -745,7 +765,7 @@ pub(crate) fn parse_optimal(
+                     .saturating_add(cost[(i + len as usize) % ring]);
+                 if c < best {
+                     best = c;
+-                    best_choice = Choice::Copy { len, dist };
++                    best_choice = Choice::copy(len, dist);
+                 }
+             }
+             cost[i % ring] = best;
+@@ -760,12 +780,12 @@ pub(crate) fn parse_optimal(
+     let mut tokens = Vec::new();
+     let mut i = 0usize;
+     while i < n {
+-        match choice[i] {
+-            Choice::Literal => {
++        match choice[i].copy_parts() {
++            None => {
+                 tokens.push(Token::Literal(pixels[i]));
+                 i += 1;
+             },
+-            Choice::Copy { len, dist } => {
++            Some((len, dist)) => {
+                 tokens.push(Token::Copy {
+                     length: len,
+                     distance: dist,
+@@ -784,6 +804,17 @@ mod tests {
+     use crate::lossless::color_cache::ColorCache;
+     use proptest::prelude::*;
+ 
++    #[test]
++    fn packed_choice_preserves_copy_limits() {
++        use super::{Choice, MAX_COPY_LENGTH, MIN_MATCH, WINDOW_SIZE};
++        assert_eq!(Choice::LITERAL.copy_parts(), None);
++        for len in [MIN_MATCH, MAX_COPY_LENGTH] {
++            for dist in [1, WINDOW_SIZE] {
++                assert_eq!(Choice::copy(len, dist).copy_parts(), Some((len, dist)));
++            }
++        }
++    }
++
+     /// Reproduce a token list the way the decoder would (forward element-wise
+     /// copies, overlap-safe) — the oracle that `parse` is lossless.
+     fn decode_tokens(tokens: &[Token]) -> Vec<u32> {

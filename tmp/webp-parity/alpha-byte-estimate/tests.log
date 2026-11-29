@@ -1,0 +1,32 @@
+   Compiling rustix v1.1.6
+   Compiling errno v0.3.15
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.10.2
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling bit-set v0.11.1
+   Compiling core_detect v1.0.0
+   Compiling regex-syntax v0.8.11
+   Compiling unarray v0.1.4
+   Compiling webpkit-samples v0.1.0 (/Users/josh/d/img/.work/wt/webp-alpha-byte-estimate/codecs/webpkit-samples)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-alpha-byte-estimate/codecs/webpkit)
+   Compiling tempfile v3.27.0
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.13s
+     Running unittests src/lib.rs (.work/tmp/webp-parity/alpha-byte-estimate/target/debug/build/webpkit/8bdf59397b69e4c2/out/webpkit-8bdf59397b69e4c2)
+
+running 1 test
+test lossless::vp8l::encode::proptests::alpha_byte_estimate_matches_argb_run_cost ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 934 filtered out; finished in 0.25s
+
+     Running tests/conformance.rs (.work/tmp/webp-parity/alpha-byte-estimate/target/debug/build/webpkit/a19a5f16b5874d2e/out/conformance-a19a5f16b5874d2e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

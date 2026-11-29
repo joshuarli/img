@@ -1,0 +1,317 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "input": "synthetic-04",
+        "label": "baseline",
+        "sha256": "6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9.webp",
+        "bytes": 4802,
+        "elapsed_ms": 242.201709,
+        "peak_rss_bytes": 48545792
+      },
+      {
+        "input": "synthetic-04",
+        "label": "candidate",
+        "sha256": "2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf.webp",
+        "bytes": 3184,
+        "elapsed_ms": 203.302208,
+        "peak_rss_bytes": 48529408
+      },
+      {
+        "input": "synthetic-04",
+        "label": "cwebp",
+        "sha256": "128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3.webp",
+        "bytes": 4686,
+        "elapsed_ms": 18.933375,
+        "peak_rss_bytes": 5046272
+      },
+      {
+        "input": "synthetic-12",
+        "label": "candidate",
+        "sha256": "dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46.webp",
+        "bytes": 2756,
+        "elapsed_ms": 140.434625,
+        "peak_rss_bytes": 45531136
+      },
+      {
+        "input": "synthetic-12",
+        "label": "cwebp",
+        "sha256": "660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9.webp",
+        "bytes": 2890,
+        "elapsed_ms": 17.698875,
+        "peak_rss_bytes": 5046272
+      },
+      {
+        "input": "synthetic-12",
+        "label": "baseline",
+        "sha256": "51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e.webp",
+        "bytes": 3074,
+        "elapsed_ms": 107.376333,
+        "peak_rss_bytes": 47464448
+      }
+    ],
+    [
+      {
+        "input": "synthetic-12",
+        "label": "candidate",
+        "sha256": "dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46.webp",
+        "bytes": 2756,
+        "elapsed_ms": 140.29775,
+        "peak_rss_bytes": 45678592
+      },
+      {
+        "input": "synthetic-12",
+        "label": "cwebp",
+        "sha256": "660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9.webp",
+        "bytes": 2890,
+        "elapsed_ms": 17.102333,
+        "peak_rss_bytes": 4849664
+      },
+      {
+        "input": "synthetic-12",
+        "label": "baseline",
+        "sha256": "51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e.webp",
+        "bytes": 3074,
+        "elapsed_ms": 106.606209,
+        "peak_rss_bytes": 45072384
+      },
+      {
+        "input": "synthetic-04",
+        "label": "cwebp",
+        "sha256": "128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3.webp",
+        "bytes": 4686,
+        "elapsed_ms": 19.034541,
+        "peak_rss_bytes": 5046272
+      },
+      {
+        "input": "synthetic-04",
+        "label": "baseline",
+        "sha256": "6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9.webp",
+        "bytes": 4802,
+        "elapsed_ms": 120.247791,
+        "peak_rss_bytes": 48316416
+      },
+      {
+        "input": "synthetic-04",
+        "label": "candidate",
+        "sha256": "2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf.webp",
+        "bytes": 3184,
+        "elapsed_ms": 164.728167,
+        "peak_rss_bytes": 48562176
+      }
+    ],
+    [
+      {
+        "input": "synthetic-04",
+        "label": "cwebp",
+        "sha256": "128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3.webp",
+        "bytes": 4686,
+        "elapsed_ms": 19.38925,
+        "peak_rss_bytes": 5046272
+      },
+      {
+        "input": "synthetic-04",
+        "label": "baseline",
+        "sha256": "6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9.webp",
+        "bytes": 4802,
+        "elapsed_ms": 121.484333,
+        "peak_rss_bytes": 52101120
+      },
+      {
+        "input": "synthetic-04",
+        "label": "candidate",
+        "sha256": "2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf.webp",
+        "bytes": 3184,
+        "elapsed_ms": 168.032792,
+        "peak_rss_bytes": 47611904
+      },
+      {
+        "input": "synthetic-12",
+        "label": "baseline",
+        "sha256": "51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e.webp",
+        "bytes": 3074,
+        "elapsed_ms": 107.15875,
+        "peak_rss_bytes": 45858816
+      },
+      {
+        "input": "synthetic-12",
+        "label": "candidate",
+        "sha256": "dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46.webp",
+        "bytes": 2756,
+        "elapsed_ms": 140.823,
+        "peak_rss_bytes": 45498368
+      },
+      {
+        "input": "synthetic-12",
+        "label": "cwebp",
+        "sha256": "660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9.webp",
+        "bytes": 2890,
+        "elapsed_ms": 17.982583,
+        "peak_rss_bytes": 4964352
+      }
+    ],
+    [
+      {
+        "input": "synthetic-12",
+        "label": "baseline",
+        "sha256": "51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e.webp",
+        "bytes": 3074,
+        "elapsed_ms": 107.064083,
+        "peak_rss_bytes": 45285376
+      },
+      {
+        "input": "synthetic-12",
+        "label": "candidate",
+        "sha256": "dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46.webp",
+        "bytes": 2756,
+        "elapsed_ms": 139.889125,
+        "peak_rss_bytes": 45252608
+      },
+      {
+        "input": "synthetic-12",
+        "label": "cwebp",
+        "sha256": "660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9.webp",
+        "bytes": 2890,
+        "elapsed_ms": 17.187084,
+        "peak_rss_bytes": 4849664
+      },
+      {
+        "input": "synthetic-04",
+        "label": "candidate",
+        "sha256": "2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf.webp",
+        "bytes": 3184,
+        "elapsed_ms": 164.523625,
+        "peak_rss_bytes": 49250304
+      },
+      {
+        "input": "synthetic-04",
+        "label": "cwebp",
+        "sha256": "128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3.webp",
+        "bytes": 4686,
+        "elapsed_ms": 18.997458,
+        "peak_rss_bytes": 5046272
+      },
+      {
+        "input": "synthetic-04",
+        "label": "baseline",
+        "sha256": "6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9.webp",
+        "bytes": 4802,
+        "elapsed_ms": 120.455375,
+        "peak_rss_bytes": 47677440
+      }
+    ],
+    [
+      {
+        "input": "synthetic-04",
+        "label": "candidate",
+        "sha256": "2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/2e16f4621b8b36c675028a67d022e251cf6a4a4e9574e1ee3823fedfb5649ddf.webp",
+        "bytes": 3184,
+        "elapsed_ms": 164.515792,
+        "peak_rss_bytes": 49315840
+      },
+      {
+        "input": "synthetic-04",
+        "label": "cwebp",
+        "sha256": "128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/128e73dc53f7f4868b2bd35e6f00591d3226389b6bada97f1d7fb12c0c95bbf3.webp",
+        "bytes": 4686,
+        "elapsed_ms": 19.193375,
+        "peak_rss_bytes": 5144576
+      },
+      {
+        "input": "synthetic-04",
+        "label": "baseline",
+        "sha256": "6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/6182572ea8eb0063a5be9669afbb264920e0969dda80db4be153e171ce6fa4e9.webp",
+        "bytes": 4802,
+        "elapsed_ms": 120.540292,
+        "peak_rss_bytes": 49414144
+      },
+      {
+        "input": "synthetic-12",
+        "label": "cwebp",
+        "sha256": "660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/660be3e2ce4996fd2a8810dc73d9b3c7c9331405e655f95b131552429d3dc2c9.webp",
+        "bytes": 2890,
+        "elapsed_ms": 17.285417,
+        "peak_rss_bytes": 4849664
+      },
+      {
+        "input": "synthetic-12",
+        "label": "baseline",
+        "sha256": "51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/51f4397a3e50e68734890b23866eb4ef0dcab441ad8b505b701152bebb4be15e.webp",
+        "bytes": 3074,
+        "elapsed_ms": 108.111292,
+        "peak_rss_bytes": 47300608
+      },
+      {
+        "input": "synthetic-12",
+        "label": "candidate",
+        "sha256": "dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/measured/dc141ba1a8e740cc68d15a24284f27b233f3b36fd0efee09c35b2a9e34065f46.webp",
+        "bytes": 2756,
+        "elapsed_ms": 140.692875,
+        "peak_rss_bytes": 46399488
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 6,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

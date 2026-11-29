@@ -1,0 +1,39 @@
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.bench
+#1 transferring dockerfile: 103B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/img-webp-parity:arm64
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/img-webp-parity:arm64@sha256:4f912d02a2de0a9e6b16f3800e8b8d369e5d62518aec66142411862e8301c186
+#4 resolve docker.io/library/img-webp-parity:arm64@sha256:4f912d02a2de0a9e6b16f3800e8b8d369e5d62518aec66142411862e8301c186 0.0s done
+#4 DONE 0.1s
+
+#5 [2/2] RUN apk add --no-cache procps-ng
+#5 0.594 (1/5) Installing libintl (1.0-r0)
+#5 0.606 (2/5) Installing skalibs-libs (2.15.0.0-r0)
+#5 0.617 (3/5) Installing utmps-libs (0.1.3.3-r0)
+#5 0.628 (4/5) Installing libproc2 (4.0.6-r0)
+#5 0.640 (5/5) Installing procps-ng (4.0.6-r0)
+#5 0.656 Executing busybox-1.37.0-r31.trigger
+#5 0.660 OK: 124.7 MiB in 56 packages
+#5 DONE 0.7s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.2s done
+#6 exporting manifest sha256:51ef55c95d9f7dc479f8b56e385af7278a334d90149dfbacb0622ce07b5f61fe
+#6 exporting manifest sha256:51ef55c95d9f7dc479f8b56e385af7278a334d90149dfbacb0622ce07b5f61fe 0.0s done
+#6 exporting config sha256:fb51274f5df374abc0e8209e25777fc263effe3e0a7b44b830ced42ce01cdff8 0.0s done
+#6 exporting attestation manifest sha256:a9f011070698cd3588aff3782ae2ef99aa8834c122086ca108bf7d13fc0eb1e4 0.0s done
+#6 exporting manifest list sha256:74513279c206bdc7775b5be3f4e512050b1996f4ac9007a9a1157b81250375b9 0.0s done
+#6 naming to docker.io/library/img-webp-parity:arm64-bench done
+#6 unpacking to docker.io/library/img-webp-parity:arm64-bench 0.0s done
+#6 DONE 0.3s

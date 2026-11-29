@@ -1,0 +1,282 @@
+[
+  {
+    "source": "coffee.png",
+    "level": 1,
+    "tool": "cwebp",
+    "wall": 0.016764244897349016,
+    "wall_min": 0.016489717588983613,
+    "wall_max": 0.016812285577272965,
+    "rss": 0.18645833333333334,
+    "bytes": 1.027967218420566
+  },
+  {
+    "source": "coffee.png",
+    "level": 1,
+    "tool": "keep-merged-clusters",
+    "wall": 0.9828963152706193,
+    "wall_min": 0.9731877754581088,
+    "wall_max": 0.9975554588884893,
+    "rss": 0.9171875,
+    "bytes": 1.0000115590900684
+  },
+  {
+    "source": "coffee.png",
+    "level": 1,
+    "tool": "subimage-greedy",
+    "wall": 0.9942058717878492,
+    "wall_min": 0.9868815783321488,
+    "wall_max": 1.0090203254502104,
+    "rss": 0.9973951549882782,
+    "bytes": 1.000052015905308
+  },
+  {
+    "source": "coffee.png",
+    "level": 1,
+    "tool": "subimage-literal",
+    "wall": 0.9890613686881194,
+    "wall_min": 0.9838952555564184,
+    "wall_max": 1.003348404517593,
+    "rss": 0.9661458333333334,
+    "bytes": 1.0001965045311634
+  },
+  {
+    "source": "large.png",
+    "level": 1,
+    "tool": "cwebp",
+    "wall": 0.017232358503192304,
+    "wall_min": 0.017122707933795847,
+    "wall_max": 0.017789910863976074,
+    "rss": 0.15162355531095212,
+    "bytes": 3.0844424047728314
+  },
+  {
+    "source": "large.png",
+    "level": 1,
+    "tool": "keep-merged-clusters",
+    "wall": 0.998520686589699,
+    "wall_min": 0.9883035400442457,
+    "wall_max": 1.0201253449992034,
+    "rss": 0.9939706204779654,
+    "bytes": 1.0
+  },
+  {
+    "source": "large.png",
+    "level": 1,
+    "tool": "subimage-greedy",
+    "wall": 0.9960565219102802,
+    "wall_min": 0.9923438222014882,
+    "wall_max": 1.0004110528861783,
+    "rss": 0.9999449611976443,
+    "bytes": 1.0
+  },
+  {
+    "source": "large.png",
+    "level": 1,
+    "tool": "subimage-literal",
+    "wall": 0.9895436512643663,
+    "wall_min": 0.9742212389829518,
+    "wall_max": 1.0017564192515496,
+    "rss": 0.9896527051571358,
+    "bytes": 1.0
+  },
+  {
+    "source": "grass.png",
+    "level": 1,
+    "tool": "cwebp",
+    "wall": 0.01229861048623887,
+    "wall_min": 0.012210153188795148,
+    "wall_max": 0.012484887738221448,
+    "rss": 0.23021085378499828,
+    "bytes": 1.0062706270627062
+  },
+  {
+    "source": "grass.png",
+    "level": 1,
+    "tool": "keep-merged-clusters",
+    "wall": 0.9950663007959022,
+    "wall_min": 0.9897069759469617,
+    "wall_max": 0.9990086607129376,
+    "rss": 0.9488773747841105,
+    "bytes": 1.0000848656294201
+  },
+  {
+    "source": "grass.png",
+    "level": 1,
+    "tool": "subimage-greedy",
+    "wall": 0.9935195554459882,
+    "wall_min": 0.9879997948100088,
+    "wall_max": 1.0034032825078132,
+    "rss": 0.9803921568627451,
+    "bytes": 1.0
+  },
+  {
+    "source": "grass.png",
+    "level": 1,
+    "tool": "subimage-literal",
+    "wall": 0.993678567598013,
+    "wall_min": 0.9892647665894374,
+    "wall_max": 0.9942189632409473,
+    "rss": 0.9910560715514276,
+    "bytes": 1.0
+  },
+  {
+    "source": "camera.png",
+    "level": 1,
+    "tool": "cwebp",
+    "wall": 0.011227895893141129,
+    "wall_min": 0.011198124990130454,
+    "wall_max": 0.011349684405314319,
+    "rss": 0.21255886970172685,
+    "bytes": 1.0365680437607665
+  },
+  {
+    "source": "camera.png",
+    "level": 1,
+    "tool": "keep-merged-clusters",
+    "wall": 0.9821911953048074,
+    "wall_min": 0.9791315429872685,
+    "wall_max": 1.0041685542554308,
+    "rss": 0.915,
+    "bytes": 1.0000453322856537
+  },
+  {
+    "source": "camera.png",
+    "level": 1,
+    "tool": "subimage-greedy",
+    "wall": 0.9999582240518932,
+    "wall_min": 0.9912262072333922,
+    "wall_max": 1.0313577181960676,
+    "rss": 1.0208734746307,
+    "bytes": 1.0000453322856537
+  },
+  {
+    "source": "camera.png",
+    "level": 1,
+    "tool": "subimage-literal",
+    "wall": 1.0013640416928695,
+    "wall_min": 0.9912364948937908,
+    "wall_max": 1.0240274433018062,
+    "rss": 1.0040816326530613,
+    "bytes": 1.0000906645713077
+  },
+  {
+    "source": "chelsea.png",
+    "level": 1,
+    "tool": "cwebp",
+    "wall": 0.016720892504201893,
+    "wall_min": 0.016451976514975226,
+    "wall_max": 0.016956829169329266,
+    "rss": 0.17991169977924945,
+    "bytes": 1.0317348015127736
+  },
+  {
+    "source": "chelsea.png",
+    "level": 1,
+    "tool": "keep-merged-clusters",
+    "wall": 0.9802940853670541,
+    "wall_min": 0.9638706004064412,
+    "wall_max": 0.9865225312623678,
+    "rss": 0.9878899082568807,
+    "bytes": 1.0
+  },
+  {
+    "source": "chelsea.png",
+    "level": 1,
+    "tool": "subimage-greedy",
+    "wall": 0.9866065615051538,
+    "wall_min": 0.969460914982219,
+    "wall_max": 0.9893532260703247,
+    "rss": 1.0333199518265757,
+    "bytes": 1.0000257274434639
+  },
+  {
+    "source": "chelsea.png",
+    "level": 1,
+    "tool": "subimage-literal",
+    "wall": 0.9757219935864243,
+    "wall_min": 0.9516154054602305,
+    "wall_max": 0.9795260006374589,
+    "rss": 0.96037804434751,
+    "bytes": 1.000051454886928
+  },
+  {
+    "source": "mm-logo-alpha.png",
+    "level": 1,
+    "tool": "cwebp",
+    "wall": 0.0028195906200098723,
+    "wall_min": 0.0028005964198181623,
+    "wall_max": 0.00286168257675832,
+    "rss": 0.1883247164133035,
+    "bytes": 0.996116504854369
+  },
+  {
+    "source": "mm-logo-alpha.png",
+    "level": 1,
+    "tool": "keep-merged-clusters",
+    "wall": 1.0003853100744715,
+    "wall_min": 0.993953899761112,
+    "wall_max": 1.0071876831503108,
+    "rss": 0.9964484249536751,
+    "bytes": 1.0
+  },
+  {
+    "source": "mm-logo-alpha.png",
+    "level": 1,
+    "tool": "subimage-greedy",
+    "wall": 0.9920566145152324,
+    "wall_min": 0.9581169814515165,
+    "wall_max": 1.0165499824919804,
+    "rss": 0.9983786287831995,
+    "bytes": 1.0
+  },
+  {
+    "source": "mm-logo-alpha.png",
+    "level": 1,
+    "tool": "subimage-literal",
+    "wall": 0.9869312080463852,
+    "wall_min": 0.9743649713529374,
+    "wall_max": 0.9939291153691894,
+    "rss": 0.9971932792494905,
+    "bytes": 1.0000809061488674
+  },
+  {
+    "source": "photopea-ui.png",
+    "level": 1,
+    "tool": "cwebp",
+    "wall": 0.0025846842801136825,
+    "wall_min": 0.0025346915718257677,
+    "wall_max": 0.0026698856730512093,
+    "rss": 0.21531931313910863,
+    "bytes": 1.1382134467652847
+  },
+  {
+    "source": "photopea-ui.png",
+    "level": 1,
+    "tool": "keep-merged-clusters",
+    "wall": 1.005692748309098,
+    "wall_min": 0.967707062154838,
+    "wall_max": 1.0160350492798595,
+    "rss": 0.9933551617873652,
+    "bytes": 1.0
+  },
+  {
+    "source": "photopea-ui.png",
+    "level": 1,
+    "tool": "subimage-greedy",
+    "wall": 0.980910174378733,
+    "wall_min": 0.9675594156237709,
+    "wall_max": 0.9888708951837556,
+    "rss": 0.9998069311709624,
+    "bytes": 1.0001269760650118
+  },
+  {
+    "source": "photopea-ui.png",
+    "level": 1,
+    "tool": "subimage-literal",
+    "wall": 0.9819679192816289,
+    "wall_min": 0.9734569726697326,
+    "wall_max": 0.9856439252632502,
+    "rss": 0.9984554493676996,
+    "bytes": 1.0001904640975177
+  }
+]

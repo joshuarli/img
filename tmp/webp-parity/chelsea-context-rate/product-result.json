@@ -1,0 +1,1 @@
+{"failures":[],"results":[{"elapsedMs":660.957583,"format":"webp","input":"/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp","inputBytes":159906,"output":"/Users/josh/d/img/.work/tmp/webp-parity/chelsea-context-rate/product-output/batch-chelsea.optimized.webp","outputBytes":159616,"score":100.0,"status":"written","warnings":[]}],"schemaVersion":1}

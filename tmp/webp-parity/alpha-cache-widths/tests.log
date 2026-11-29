@@ -1,0 +1,32 @@
+   Compiling rustix v1.1.6
+   Compiling errno v0.3.15
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.10.2
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling bit-set v0.11.1
+   Compiling unarray v0.1.4
+   Compiling core_detect v1.0.0
+   Compiling regex-syntax v0.8.11
+   Compiling webpkit-samples v0.1.0 (/Users/josh/d/img/.work/wt/webp-alpha-cache-widths/codecs/webpkit-samples)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-alpha-cache-widths/codecs/webpkit)
+   Compiling tempfile v3.27.0
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.11s
+     Running unittests src/lib.rs (.work/tmp/webp-parity/alpha-cache-widths/target/debug/build/webpkit/ba37163436572aa3/out/webpkit-ba37163436572aa3)
+
+running 1 test
+test lossless::vp8l::encode::proptests::alpha_cache_matches_full_sweep ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 931 filtered out; finished in 0.66s
+
+     Running tests/conformance.rs (.work/tmp/webp-parity/alpha-cache-widths/target/debug/build/webpkit/e59166ccc9a17662/out/conformance-e59166ccc9a17662)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

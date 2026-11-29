@@ -1,0 +1,2 @@
+{"source":"/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png","output":"/Users/josh/d/img/.work/tmp/webp-w1/l1-independent.png","requirement":"lossless","exact":true,"score":100.00000000000000000,"accepted":true,"error":null}
+{"source":"/Users/josh/d/img/benchmarks/corpus/coffee.png","output":"/Users/josh/d/img/.work/tmp/webp-w1/q90-qualified.webp","requirement":"0","exact":false,"score":81.94480986207160811,"accepted":true,"error":null}

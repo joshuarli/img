@@ -1,0 +1,1 @@
+{"failures":[],"results":[{"elapsedMs":1646.36323,"format":"webp","input":"/probe/inputs/photopea-ui-vp8l.webp","inputBytes":30052,"output":"/probe/packed-score/check-img-packed-score/photopea-ui-vp8l.optimized.webp","outputBytes":28792,"score":100.0,"status":"written","warnings":[]}],"schemaVersion":1}

@@ -1,0 +1,44 @@
+[
+ {
+  "metric": "wall",
+  "n": 6,
+  "geomean": 0.9742,
+  "ci": [
+   0.9532,
+   0.9948
+  ],
+  "budget": 1.05,
+  "status": "within",
+  "cases_over": [],
+  "dispositions": {},
+  "undisposed": []
+ },
+ {
+  "metric": "peak_rss_bytes",
+  "n": 6,
+  "geomean": 0.9047,
+  "ci": [
+   0.8559,
+   0.9582
+  ],
+  "budget": 1.05,
+  "status": "within",
+  "cases_over": [],
+  "dispositions": {},
+  "undisposed": []
+ },
+ {
+  "metric": "bytes",
+  "n": 6,
+  "geomean": 1.0,
+  "ci": [
+   1.0,
+   1.0
+  ],
+  "budget": 1.002,
+  "status": "within",
+  "cases_over": [],
+  "dispositions": {},
+  "undisposed": []
+ }
+]

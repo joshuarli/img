@@ -1,0 +1,741 @@
+{
+  "samples": 14120,
+  "total_weight": 14120000000,
+  "symbols": [
+    {
+      "symbol": "find_candidates [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 3108000000,
+      "share": 0.22011331444759208
+    },
+    {
+      "symbol": "{closure#1} [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 2779000000,
+      "share": 0.19681303116147308
+    },
+    {
+      "symbol": "min [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 1393000000,
+      "share": 0.0986543909348442
+    },
+    {
+      "symbol": "next&lt;core::slice::iter::Iter&lt;i32&gt;, core::slice::iter::Iter&lt;i32&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/zip.rs]",
+      "weight": 1104000000,
+      "share": 0.07818696883852691
+    },
+    {
+      "symbol": "{closure#0} [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 1021000000,
+      "share": 0.07230878186968838
+    },
+    {
+      "symbol": "from [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/convert/num.rs]",
+      "weight": 812000000,
+      "share": 0.0575070821529745
+    },
+    {
+      "symbol": "residual_magnitude [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 774000000,
+      "share": 0.05481586402266289
+    },
+    {
+      "symbol": "index&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 415000000,
+      "share": 0.029390934844192633
+    },
+    {
+      "symbol": "best_mode [/kache/workspace/src/lossless/transform/predictor.rs]",
+      "weight": 221000000,
+      "share": 0.01565155807365439
+    },
+    {
+      "symbol": "_RNvMs0_NtNtNtCs30QtpVPqwqO_7webpkit8lossless4vp8l6encodeNtB5_8RefModel15accumulate_into [/kache/workspace/src/lossless/vp8l/encode.rs]",
+      "weight": 215000000,
+      "share": 0.015226628895184136
+    },
+    {
+      "symbol": "try_from [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/convert/num.rs]",
+      "weight": 174000000,
+      "share": 0.012322946175637393
+    },
+    {
+      "symbol": "_RNvNtNtNtCs30QtpVPqwqO_7webpkit8lossless4vp8l6encode14stream_entropy [/kache/workspace/src/lossless/vp8l/encode.rs]",
+      "weight": 130000000,
+      "share": 0.009206798866855524
+    },
+    {
+      "symbol": "insert [/kache/workspace/src/lossless/color_cache.rs]",
+      "weight": 125000000,
+      "share": 0.008852691218130312
+    },
+    {
+      "symbol": "_RNvNtNtNtCs30QtpVPqwqO_7webpkit8lossless9transform9predictor7predict [/kache/workspace/src/lossless/transform/predictor.rs]",
+      "weight": 118000000,
+      "share": 0.008356940509915015
+    },
+    {
+      "symbol": "best_multiplier_step&lt;webpkit::lossless::transform::cross_color::sweep_blue_step::{closure_env#1}&gt; [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 109000000,
+      "share": 0.007719546742209631
+    },
+    {
+      "symbol": "match_length_neon [/kache/workspace/src/lossless/vp8l/match_kernel.rs]",
+      "weight": 104000000,
+      "share": 0.0073654390934844195
+    },
+    {
+      "symbol": "push_mut&lt;i32, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 88000000,
+      "share": 0.006232294617563739
+    },
+    {
+      "symbol": "_RNvNtNtNtCs30QtpVPqwqO_7webpkit8lossless9transform11cross_color12forward_impl [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 81000000,
+      "share": 0.005736543909348442
+    },
+    {
+      "symbol": "copied&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/option.rs]",
+      "weight": 80000000,
+      "share": 0.0056657223796034
+    },
+    {
+      "symbol": "write_bits [/kache/workspace/src/lossless/bit_io/writer.rs]",
+      "weight": 78000000,
+      "share": 0.005524079320113315
+    },
+    {
+      "symbol": "nth&lt;i8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/range.rs]",
+      "weight": 61000000,
+      "share": 0.004320113314447592
+    },
+    {
+      "symbol": "capacity&lt;alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 59000000,
+      "share": 0.0041784702549575075
+    },
+    {
+      "symbol": "add_cache [/kache/workspace/src/lossless/histogram.rs]",
+      "weight": 58000000,
+      "share": 0.004107648725212465
+    },
+    {
+      "symbol": "_RNCNvNtNtNtCs30QtpVPqwqO_7webpkit8lossless4vp8l6encode11emit_tokens0B9_ [/kache/workspace/src/lossless/vp8l/encode.rs]",
+      "weight": 55000000,
+      "share": 0.003895184135977337
+    },
+    {
+      "symbol": "add_literal [/kache/workspace/src/lossless/histogram.rs]",
+      "weight": 52000000,
+      "share": 0.0036827195467422098
+    },
+    {
+      "symbol": "le [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 46000000,
+      "share": 0.0032577903682719546
+    },
+    {
+      "symbol": "resolve&lt;webpkit::lossless::vp8l::encode::emit_tokens::{closure_env#0}&gt; [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 45000000,
+      "share": 0.003186968838526912
+    },
+    {
+      "symbol": "as_mut&lt;&amp;mut webpkit::lossless::color_cache::ColorCache&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/option.rs]",
+      "weight": 45000000,
+      "share": 0.003186968838526912
+    },
+    {
+      "symbol": "child [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 42000000,
+      "share": 0.002974504249291785
+    },
+    {
+      "symbol": "fill_blue_base [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 38000000,
+      "share": 0.002691218130311615
+    },
+    {
+      "symbol": "lt&lt;u64, u32, i32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/tuple.rs]",
+      "weight": 37000000,
+      "share": 0.0026203966005665723
+    },
+    {
+      "symbol": "binary_search_by&lt;(u32, u32), core::slice::{impl#0}::partition_point::{closure_env#0}&lt;(u32, u32), webpkit::lossless::lz77::{impl#0}::plane_code::{closure_env#0}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/mod.rs]",
+      "weight": 32000000,
+      "share": 0.0022662889518413596
+    },
+    {
+      "symbol": "_RNvNtNtNtCs30QtpVPqwqO_7webpkit8lossless4vp8l7backref13parse_optimal [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 29000000,
+      "share": 0.0020538243626062325
+    },
+    {
+      "symbol": "push_mut&lt;webpkit::lossless::transform::cross_color::TilePixel, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 28000000,
+      "share": 0.00198300283286119
+    },
+    {
+      "symbol": "wrapping_abs [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/int_macros.rs]",
+      "weight": 26000000,
+      "share": 0.0018413597733711049
+    },
+    {
+      "symbol": "binary_search_by&lt;u32, core::slice::{impl#0}::binary_search::{closure_env#0}&lt;u32&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/mod.rs]",
+      "weight": 24000000,
+      "share": 0.0016997167138810198
+    },
+    {
+      "symbol": "index_mut&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 23000000,
+      "share": 0.0016288951841359773
+    },
+    {
+      "symbol": "as_slice&lt;u32, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 22000000,
+      "share": 0.0015580736543909348
+    },
+    {
+      "symbol": "push_mut&lt;(u32, u32), alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 19000000,
+      "share": 0.0013456090651558074
+    },
+    {
+      "symbol": "_platform_memmove [libsystem_platform.dylib]",
+      "weight": 19000000,
+      "share": 0.0013456090651558074
+    },
+    {
+      "symbol": "emit [/kache/workspace/src/lossless/vp8l/encode.rs]",
+      "weight": 18000000,
+      "share": 0.0012747875354107649
+    },
+    {
+      "symbol": "best_multiplier_step&lt;webpkit::lossless::transform::cross_color::forward_impl::{closure_env#0}&gt; [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 17000000,
+      "share": 0.0012039660056657223
+    },
+    {
+      "symbol": "average2 [/kache/workspace/src/lossless/transform/predictor.rs]",
+      "weight": 17000000,
+      "share": 0.0012039660056657223
+    },
+    {
+      "symbol": "eq&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/non_null.rs]",
+      "weight": 15000000,
+      "share": 0.0010623229461756375
+    },
+    {
+      "symbol": "plane_code [/kache/workspace/src/lossless/lz77.rs]",
+      "weight": 14000000,
+      "share": 0.000991501416430595
+    },
+    {
+      "symbol": "_RNvMNtNtNtCs30QtpVPqwqO_7webpkit8lossless4vp8l7backrefNtB2_9HashChain4find [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 14000000,
+      "share": 0.000991501416430595
+    },
+    {
+      "symbol": "copy_nonoverlapping&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 13000000,
+      "share": 0.0009206798866855524
+    },
+    {
+      "symbol": "write&lt;webpkit::lossless::transform::cross_color::TilePixel&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 10000000,
+      "share": 0.000708215297450425
+    },
+    {
+      "symbol": "next&lt;webpkit::lossless::transform::cross_color::TilePixel&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 10000000,
+      "share": 0.000708215297450425
+    },
+    {
+      "symbol": "{closure#0}&lt;core::iter::adapters::map::Map&lt;core::iter::adapters::zip::Zip&lt;core::iter::adapters::zip::Zip&lt;core::slice::iter::Iter&lt;u8&gt;, core::slice::iter::Iter&lt;u8&gt;&gt;, core::slice::iter::Iter&lt;u8&gt;&gt;, webpkit::lossless::transform::predictor::select::{closure_env#0}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/traits/accum.rs]",
+      "weight": 10000000,
+      "share": 0.000708215297450425
+    },
+    {
+      "symbol": "resolve&lt;webpkit::lossless::vp8l::encode::emit_tokens_meta::{closure_env#0}&gt; [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 10000000,
+      "share": 0.000708215297450425
+    },
+    {
+      "symbol": "resolve&lt;webpkit::lossless::vp8l::meta::build_block_histograms::{closure_env#1}&gt; [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 10000000,
+      "share": 0.000708215297450425
+    },
+    {
+      "symbol": "overflowing_add [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/int_macros.rs]",
+      "weight": 9000000,
+      "share": 0.0006373937677053824
+    },
+    {
+      "symbol": "spec_next&lt;usize&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/range.rs]",
+      "weight": 9000000,
+      "share": 0.0006373937677053824
+    },
+    {
+      "symbol": "get&lt;(u32, u32)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 9000000,
+      "share": 0.0006373937677053824
+    },
+    {
+      "symbol": "clear&lt;(u32, u32), alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 9000000,
+      "share": 0.0006373937677053824
+    },
+    {
+      "symbol": "_RNvMNtNtNtCs30QtpVPqwqO_7webpkit8lossless4vp8l7backrefNtB2_9HashChain10build_with [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 9000000,
+      "share": 0.0006373937677053824
+    },
+    {
+      "symbol": "write&lt;webpkit::lossless::vp8l::backref::Token&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 9000000,
+      "share": 0.0006373937677053824
+    },
+    {
+      "symbol": "prefix_encode [/kache/workspace/src/lossless/lz77.rs]",
+      "weight": 8000000,
+      "share": 0.0005665722379603399
+    },
+    {
+      "symbol": "get&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 8000000,
+      "share": 0.0005665722379603399
+    },
+    {
+      "symbol": "next&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 8000000,
+      "share": 0.0005665722379603399
+    },
+    {
+      "symbol": "is_empty&lt;i8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ops/range.rs]",
+      "weight": 7000000,
+      "share": 0.0004957507082152975
+    },
+    {
+      "symbol": "sub_pixels [/kache/workspace/src/lossless/transform.rs]",
+      "weight": 7000000,
+      "share": 0.0004957507082152975
+    },
+    {
+      "symbol": "_RNvNtNtNtCs30QtpVPqwqO_7webpkit8lossless9transform9predictor7forward [/kache/workspace/src/lossless/transform/predictor.rs]",
+      "weight": 7000000,
+      "share": 0.0004957507082152975
+    },
+    {
+      "symbol": "as_slice&lt;(u32, u32), alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 7000000,
+      "share": 0.0004957507082152975
+    },
+    {
+      "symbol": "push_mut&lt;u8, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 7000000,
+      "share": 0.0004957507082152975
+    },
+    {
+      "symbol": "fold&lt;webpkit::lossless::transform::cross_color::TilePixel, (), core::iter::adapters::map::map_fold::{closure_env#0}&lt;&amp;webpkit::lossless::transform::cross_color::TilePixel, i32, (), webpkit::lossless::transform::cross_color::sweep_blue_step::{closure_env#0}, core::iter::traits::iterator::Iterator::for_each::call::{closure_env#0}&lt;i32, alloc::vec::{impl#22}::extend_trusted::{closure_env#0}&lt;i32, alloc::alloc::Global, core::iter::adapters::map::Map&lt;core::slice::iter::Iter&lt;webpkit::lossless::transform::cross_color::TilePixel&gt;, webpkit::lossless::transform::cross_color::sweep_blue_step::{closure_env#0}&gt;&gt;&gt;&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 6000000,
+      "share": 0.00042492917847025496
+    },
+    {
+      "symbol": "quad_hash [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 6000000,
+      "share": 0.00042492917847025496
+    },
+    {
+      "symbol": "map_or&lt;&amp;mut webpkit::lossless::color_cache::ColorCache, webpkit::lossless::vp8l::backref::Resolved, webpkit::lossless::vp8l::backref::resolve::{closure_env#1}&lt;webpkit::lossless::vp8l::encode::emit_tokens::{closure_env#0}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/option.rs]",
+      "weight": 6000000,
+      "share": 0.00042492917847025496
+    },
+    {
+      "symbol": "forward [/kache/workspace/src/lossless/transform/palette.rs]",
+      "weight": 5000000,
+      "share": 0.0003541076487252125
+    },
+    {
+      "symbol": "to_ne_bytes [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 5000000,
+      "share": 0.0003541076487252125
+    },
+    {
+      "symbol": "non_null&lt;alloc::alloc::Global, (u32, u32)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 5000000,
+      "share": 0.0003541076487252125
+    },
+    {
+      "symbol": "dedup_tail&lt;u32, alloc::alloc::Global, alloc::vec::{impl#7}::dedup::{closure_env#0}&lt;u32, alloc::alloc::Global&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 4000000,
+      "share": 0.00028328611898016995
+    },
+    {
+      "symbol": "push_mut&lt;(u32, u32, u32, u32, u32), alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 4000000,
+      "share": 0.00028328611898016995
+    },
+    {
+      "symbol": "next&lt;webpkit::lossless::vp8l::backref::Token&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 4000000,
+      "share": 0.00028328611898016995
+    },
+    {
+      "symbol": "saturating_sub [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 4000000,
+      "share": 0.00028328611898016995
+    },
+    {
+      "symbol": "_platform_memset [libsystem_platform.dylib]",
+      "weight": 4000000,
+      "share": 0.00028328611898016995
+    },
+    {
+      "symbol": "write&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 4000000,
+      "share": 0.00028328611898016995
+    },
+    {
+      "symbol": "wrapping_add [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 4000000,
+      "share": 0.00028328611898016995
+    },
+    {
+      "symbol": "color_transform_delta [/kache/workspace/src/lossless/transform/cross_color.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "eq&lt;(u32, u32, u32, u32, u32)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/non_null.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "length_at [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "copy_cost [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "non_null&lt;alloc::alloc::Global, u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "index&lt;webpkit::lossless::vp8l::encode::CopyCost&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "swap_chunk&lt;8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "leading_zeros [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/nonzero.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "{closure#0} [/kache/workspace/src/lossless/vp8l/encode.rs]",
+      "weight": 3000000,
+      "share": 0.00021246458923512748
+    },
+    {
+      "symbol": "non_null&lt;alloc::alloc::Global, i32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "push_mut&lt;u32, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "{closure#0} [/kache/workspace/src/lossless/transform/predictor.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "len&lt;u8, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "shannon_bits [/kache/workspace/src/lossless/histogram.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "forward [/kache/workspace/src/lossless/transform/subtract_green.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "_xzm_xzone_malloc_freelist_outlined [libsystem_malloc.dylib]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "mach_absolute_time [libsystem_kernel.dylib]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "literal_cost [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "index&lt;u64&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "copy_nonoverlapping&lt;webpkit::lossless::vp8l::backref::Choice&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "pair_hash [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "unpack [/kache/workspace/src/image.rs]",
+      "weight": 2000000,
+      "share": 0.00014164305949008498
+    },
+    {
+      "symbol": "spec_extend_with&lt;webpkit::lossless::vp8l::backref::Choice, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/spec_extend_with.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "get_unchecked&lt;core::cmp::Reverse&lt;(i64, u16, u16)&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "wrapping_mul [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "index [/kache/workspace/src/lossless/color_cache.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "__bzero [libsystem_platform.dylib]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "add&lt;webpkit::lossless::transform::cross_color::TilePixel&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/non_null.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "lt [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "clear&lt;i32, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "_kernelrpc_mach_vm_map_trap [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "write&lt;i32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "copy&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "fixed_log2 [/kache/workspace/src/lossless/histogram.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "index&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "as_slice&lt;(u32, u32, u32, u32, u32), alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "clip255 [/kache/workspace/src/lossless/transform/predictor.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "add_sub_full [/kache/workspace/src/lossless/transform/predictor.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "{closure#0}&lt;core::iter::adapters::map::Map&lt;core::slice::iter::Iter&lt;u32&gt;, core::iter::adapters::filter::{impl#3}::count::to_usize::{closure_env#0}&lt;&amp;u32, webpkit::lossless::huffman::build::pool_hint::{closure_env#0}&gt;&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/traits/accum.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "read&lt;core::cmp::Reverse&lt;(i64, u16, u16)&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "compress_code_lengths [/kache/workspace/src/lossless/huffman/serialize.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "cross_entropy_bits [/kache/workspace/src/lossless/histogram.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "fold&lt;u32, u64, core::iter::adapters::map::map_fold::{closure_env#0}&lt;&amp;u32, u64, u64, webpkit::lossless::histogram::channel_bits::{closure_env#0}, core::iter::traits::accum::{impl#40}::sum::{closure_env#0}&lt;core::iter::adapters::map::Map&lt;core::slice::iter::Iter&lt;u32&gt;, webpkit::lossless::histogram::channel_bits::{closure_env#0}&gt;&gt;&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "read&lt;core::ptr::Unaligned&lt;core::core_arch::arm_shared::neon::uint32x4_t&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "next&lt;(u32, u32)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "select_unpredictable&lt;usize&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/hint.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "reverse_bits [/kache/workspace/src/lossless/huffman/canonical.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "new&lt;core::iter::adapters::zip::Zip&lt;core::array::iter::IntoIter&lt;&amp;[u32], 5&gt;, core::array::iter::IntoIter&lt;&amp;[u32], 5&gt;&gt;, core::iter::adapters::zip::Zip&lt;core::slice::iter::Iter&lt;webpkit::lossless::histogram::ChannelSupport&gt;, core::slice::iter::Iter&lt;webpkit::lossless::histogram::ChannelSupport&gt;&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/zip.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "_RNCNvNtNtNtCs30QtpVPqwqO_7webpkit8lossless4vp8l4meta22build_block_histogramss_0B9_ [/kache/workspace/src/lossless/vp8l/meta.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "checked_sub [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "index&lt;(u32, u32)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "count_ones [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "map_or&lt;&amp;mut webpkit::lossless::color_cache::ColorCache, webpkit::lossless::vp8l::backref::Resolved, webpkit::lossless::vp8l::backref::resolve::{closure_env#1}&lt;webpkit::lossless::vp8l::meta::build_block_histograms::{closure_env#1}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/option.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "next&lt;core::iter::adapters::zip::Zip&lt;core::slice::iter::Iter&lt;u64&gt;, core::slice::iter::Iter&lt;u64&gt;&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/enumerate.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "write&lt;(u32, u32)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "merged_cost [/kache/workspace/src/lossless/histogram.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "parse_rle [/kache/workspace/src/lossless/vp8l/backref.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "add_distance [/kache/workspace/src/lossless/histogram.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "find_map&lt;webpkit::lossless::vp8l::backref::Token, webpkit::lossless::vp8l::encode::CopyCost, &amp;mut webpkit::lossless::vp8l::encode::{impl#2}::new::{closure_env#0}&gt; [/kache/workspace/src/lossless/vp8l/encode.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "split_at_mut_checked&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "filter_paeth [/kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/png-0.18.1/src/filter/paeth.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "unfilter [/kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/png-0.18.1/src/filter/paeth.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "next&lt;core::slice::iter::IterMut&lt;u8&gt;, core::slice::iter::Iter&lt;u8&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/zip.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "abs [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/int_macros.rs]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "__fcntl [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "&lt;deduplicated_symbol&gt; [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "&lt;deduplicated_symbol&gt; [dyld]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    },
+    {
+      "symbol": "dyld4::Loader::hasExportedSymbol(Diagnostics&amp;, dyld4::RuntimeState&amp;, char const*, dyld4::Loader::ExportedSymbolMode, dyld4::Loader::ResolverMode, dyld4::Loader::ResolvedSymbol*, bool, dyld3::Array&lt;dyld4::Loader const*&gt;*) const [dyld]",
+      "weight": 1000000,
+      "share": 0.00007082152974504249
+    }
+  ]
+}

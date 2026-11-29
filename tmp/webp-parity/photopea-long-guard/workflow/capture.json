@@ -1,0 +1,309 @@
+{
+ "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "mode": "webp95",
+ "files": [
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+   "sha256": "6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318"
+  }
+ ],
+ "memory_budget_bytes": 4294967296,
+ "available_cores": 10,
+ "tools": [
+  {
+   "label": "img",
+   "binary": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/product-target/dist/img",
+   "sha256": "d0439e9e3edf586c8ec2c09b9c4f6f53e521aead10a3655e9ff095bfaa3c888a"
+  },
+  {
+   "label": "cwebp-search-optimize",
+   "binary": "/Users/josh/d/img/.work/tmp/webp-parity/batch-reference-macos/reference",
+   "sha256": "4163b7723d0defad3584210d85f4aa21621b3f15bc5eb24facb76e214da46d3b"
+  }
+ ],
+ "verifier": {
+  "path": "/Users/josh/d/img/.work/tmp/webp-parity/parallel-header-trial/cli-batch/verify-exact",
+  "sha256": "55a40ef2d850b374f76cda530eb4dc10ab58c3ddbe3b415806a0fa1caee685ac"
+ },
+ "rounds": 5,
+ "discarded_rounds": 0,
+ "dispositions": [
+  {
+   "attempt": 1,
+   "disposition": "kept",
+   "round": 0
+  },
+  {
+   "attempt": 2,
+   "disposition": "kept",
+   "round": 1
+  },
+  {
+   "attempt": 3,
+   "disposition": "kept",
+   "round": 2
+  },
+  {
+   "attempt": 4,
+   "disposition": "kept",
+   "round": 3
+  },
+  {
+   "attempt": 5,
+   "disposition": "kept",
+   "round": 4
+  }
+ ],
+ "verification": [
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+   "requirement": "95",
+   "accepted": true,
+   "exact": true,
+   "score": 100.0,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+   "requirement": "95",
+   "accepted": true,
+   "exact": true,
+   "score": 100.0,
+   "error": null
+  }
+ ],
+ "samples": [
+  {
+   "round": 0,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5575377910281532,
+   "peak_rss_bytes": 258998272,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 0,
+   "tool": "img",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.3717653750209138,
+   "peak_rss_bytes": 141344768,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "img",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.3398233749903738,
+   "peak_rss_bytes": 140410880,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5419917909894139,
+   "peak_rss_bytes": 261570560,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.545799707993865,
+   "peak_rss_bytes": 258834432,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "img",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.3443861660198309,
+   "peak_rss_bytes": 140771328,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "img",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.338283125020098,
+   "peak_rss_bytes": 140574720,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.529218707990367,
+   "peak_rss_bytes": 258572288,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5317485830164514,
+   "peak_rss_bytes": 258375680,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "img",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.3540612499928102,
+   "peak_rss_bytes": 140673024,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-long-guard/workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  }
+ ]
+}

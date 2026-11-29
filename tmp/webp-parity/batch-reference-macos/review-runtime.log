@@ -1,0 +1,30 @@
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-recon_tmpl.o)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.29s
+     Running unittests src/main.rs (target/debug/build/img/772e8f62a65c34d1/out/img-772e8f62a65c34d1)
+
+running 8 tests
+test runtime::tests::scored_admission_falls_back_to_the_compact_reference_before_refusing ... ok
+test runtime::tests::reservation_charges_the_declared_input_and_the_layout_budget ... ok
+test runtime::tests::a_reservation_at_the_exact_total_is_admitted_and_not_a_growth_is_free ... ok
+test runtime::tests::waiting_in_place_job_observes_cancellation ... ok
+test runtime::tests::compare_reserves_both_images_before_decoding ... ok
+test runtime::tests::memory_budget_admits_within_total_and_waits_for_release ... ok
+test runtime::tests::cancelled_waiter_does_not_consume_or_release_memory ... ok
+test runtime::tests::growing_a_reservation_waits_for_release_and_returns_everything ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.34s
+

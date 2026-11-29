@@ -1,0 +1,178 @@
+Paired timing for chelsea.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for grass.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for large.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for coffee.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for mm-logo-alpha.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for camera.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for photopea-ui.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for chelsea.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for grass.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for large.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for coffee.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for mm-logo-alpha.png L6
+round 1
+round 2
+round 3
+attempt 4 discarded: host busy after the round
+attempt 5 discarded: host busy after the round
+round 4
+attempt 8 discarded: host busy after the round
+round 5
+Paired timing for camera.png L6
+round 1
+round 2
+attempt 3 discarded: host busy after the round
+round 3
+round 4
+round 5
+Paired timing for photopea-ui.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for chelsea.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for grass.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for large.png L9
+round 1
+round 2
+round 3
+attempt 4 discarded: host busy after the round
+attempt 6 discarded: host busy after the round
+attempt 7 discarded: host busy after the round
+attempt 8 discarded: host busy after the round
+attempt 9 discarded: host busy after the round
+attempt 11 discarded: host busy after the round
+attempt 13 discarded: host busy after the round
+round 4
+round 5
+Paired timing for coffee.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for mm-logo-alpha.png L9
+attempt 1 discarded: host busy after the round
+round 1
+round 2
+attempt 5 discarded: host busy after the round
+round 3
+round 4
+attempt 9 discarded: host busy after the round
+round 5
+Paired timing for camera.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for photopea-ui.png L9
+round 1
+round 2
+attempt 3 discarded: host busy after the round
+attempt 5 discarded: host busy after the round
+round 3
+attempt 8 discarded: host busy after the round
+attempt 9 discarded: host busy after the round
+attempt 11 discarded: host busy after the round
+attempt 13 discarded: host busy after the round
+attempt 14 discarded: host busy after the round
+round 4
+round 5
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-w4-workflow/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-w4-workflow)
+    Finished `dist` profile [optimized] target(s) in 30.92s
+w4-macos-single-coffee: attempt 1
+saved 30 records; 20 completed
+w4-macos-single-grass: attempt 1
+saved 30 records; 30 completed
+w4-macos-single-large: attempt 1
+saved 30 records; 20 completed
+w4-macos-single-camera: attempt 1
+saved 30 records; 25 completed
+w4-macos-single-chelsea: attempt 1
+saved 30 records; 25 completed
+w4-macos-single-mm-logo-alpha: attempt 1
+saved 30 records; 20 completed
+w4-macos-single-photopea-ui: attempt 1
+saved 30 records; 20 completed
+w4-macos-default-coffee: attempt 1
+saved 30 records; 20 completed
+w4-macos-default-grass: attempt 1
+saved 30 records; 30 completed
+w4-macos-default-large: attempt 1
+saved 30 records; 20 completed
+w4-macos-default-camera: attempt 1
+saved 30 records; 25 completed
+w4-macos-default-chelsea: attempt 1
+saved 30 records; 25 completed
+w4-macos-default-mm-logo-alpha: attempt 1
+saved 30 records; 20 completed
+w4-macos-default-photopea-ui: attempt 1
+saved 30 records; 20 completed

@@ -1,0 +1,182 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 1.012594839965459,
+        "rss": 57524224,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.7513633199851029,
+        "rss": 57671680,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6935603949823417,
+        "rss": 63954944,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.7526374529697932,
+        "rss": 57675776,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6909777970286086,
+        "rss": 64012288,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 1.0137450139736757,
+        "rss": 57491456,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6666876469971612,
+        "rss": 64000000,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 1.0008084759465419,
+        "rss": 57569280,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.7443250279757194,
+        "rss": 57679872,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 1.0077323939767666,
+        "rss": 57507840,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.7432576039573178,
+        "rss": 57688064,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6822372429887764,
+        "rss": 63938560,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.7440980679821223,
+        "rss": 57688064,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6737382319988683,
+        "rss": 63975424,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 1.001842941972427,
+        "rss": 57475072,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ],
+  "verified": {
+    "control": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "trial": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "cwebp": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9"
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "control",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1618.508542,
+        "peak_rss_bytes": 89964544
+      },
+      {
+        "label": "reused",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1355.151042,
+        "peak_rss_bytes": 90128384
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 831.104458,
+        "peak_rss_bytes": 167411712
+      }
+    ],
+    [
+      {
+        "label": "reused",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1355.256667,
+        "peak_rss_bytes": 88883200
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 828.053166,
+        "peak_rss_bytes": 168411136
+      },
+      {
+        "label": "control",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1620.376709,
+        "peak_rss_bytes": 90718208
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 827.995292,
+        "peak_rss_bytes": 166215680
+      },
+      {
+        "label": "control",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1621.856791,
+        "peak_rss_bytes": 90112000
+      },
+      {
+        "label": "reused",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1365.055084,
+        "peak_rss_bytes": 89882624
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1620.043708,
+        "peak_rss_bytes": 88473600
+      },
+      {
+        "label": "reused",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1354.969375,
+        "peak_rss_bytes": 92372992
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 833.183791,
+        "peak_rss_bytes": 169672704
+      }
+    ],
+    [
+      {
+        "label": "reused",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1356.229708,
+        "peak_rss_bytes": 90193920
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 830.323875,
+        "peak_rss_bytes": 167788544
+      },
+      {
+        "label": "control",
+        "hash": "728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/reused-group-costs/measured/728257827b21c7b04d1f333783ba89efdc66650f1421fd480c6f55fd0cf5ae14.webp",
+        "bytes": 28810,
+        "elapsed_ms": 1618.5335,
+        "peak_rss_bytes": 88457216
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ],
+  "ratios_to_control": {
+    "reused": {
+      "elapsed_ms": [
+        0.8372838368374826,
+        0.8363782830728416,
+        0.8416619097166639
+      ],
+      "peak_rss_bytes": [
+        1.0018211619012931,
+        0.9797724399494311,
+        1.0440740740740742
+      ]
+    },
+    "cwebp": {
+      "elapsed_ms": [
+        0.5130100025733172,
+        0.5105230601090722,
+        0.5142971062358523
+      ],
+      "peak_rss_bytes": [
+        1.860863230741213,
+        1.8445454545454545,
+        1.9177777777777778
+      ]
+    }
+  }
+}

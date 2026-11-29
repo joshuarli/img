@@ -1,0 +1,6 @@
+aarch64
+c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5  .work/tmp/webp-parity/linux-arm64-build/ref-output/coffee-vp8l.optimized.webp
+Decoded .work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp. Dimensions: 600 x 400 . Format: lossless. Now saving...
+Saved file .work/tmp/webp-parity/linux-arm64-build/source.pam
+Decoded .work/tmp/webp-parity/linux-arm64-build/ref-output/coffee-vp8l.optimized.webp. Dimensions: 600 x 400 . Format: lossless. Now saving...
+Saved file .work/tmp/webp-parity/linux-arm64-build/winner.pam

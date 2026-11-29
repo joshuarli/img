@@ -1,0 +1,105 @@
+   Compiling rustix v1.1.6
+   Compiling errno v0.3.15
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.10.2
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling bit-set v0.11.1
+   Compiling core_detect v1.0.0
+   Compiling regex-syntax v0.8.11
+   Compiling unarray v0.1.4
+   Compiling webpkit-samples v0.1.0 (/Users/josh/d/img/.work/wt/webp-lossy-alpha-qualify/codecs/webpkit-samples)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-lossy-alpha-qualify/codecs/webpkit)
+   Compiling tempfile v3.27.0
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.96s
+     Running unittests src/lib.rs (.work/tmp/webp-parity/lossy-alpha-qualify/target/debug/build/webpkit/4cfa8449439ffafe/out/webpkit-4cfa8449439ffafe)
+
+running 74 tests
+test alpha::tests::build_header_round_trips_through_parse ... ok
+test alpha::tests::all_filters_agree_on_row0 ... ok
+test alpha::tests::gradient_col0_interior_and_saturation ... ok
+test alpha::tests::horizontal_running_sum_with_wrap_and_seed ... ok
+test alpha::tests::parse_header_accepts_every_filter ... ok
+test alpha::tests::parse_header_empty_is_truncated ... ok
+test alpha::tests::parse_header_fields_and_data_slice ... ok
+test alpha::tests::filter_plane_returns_input_clone_on_dimension_mismatch ... ok
+test alpha::tests::none_filter_is_identity ... ok
+test alpha::tests::parse_header_reads_both_methods ... ok
+test alpha::tests::parse_header_rejects_reserved_bits_and_bad_fields ... ok
+test alpha::tests::unfilter_guards_bad_sizes ... ok
+test alpha::tests::unfilter_row_row0_matches_horizontal_or_identity ... ok
+test alpha::tests::vertical_adds_pixel_above_with_wrap ... ok
+test container::reader::tests::locate_with_alpha_captures_alph_after_vp8 ... ok
+test container::reader::tests::locate_with_alpha_none_when_absent ... ok
+test container::reader::tests::locate_with_alpha_still_rejects_animation ... ok
+test container::reader::tests::locate_image_with_alpha_keeps_the_first_image ... ok
+test container::reader::tests::locate_with_alpha_captures_alph_before_vp8 ... ok
+test container::mux::tests::preserves_alpha_and_animation_flags ... ok
+test container::reader::tests::read_container_collects_extended_lossy_alpha_and_metadata ... ok
+test container::mux::tests::empty_metadata_keeps_the_vp8x_for_a_separate_alpha_plane ... ok
+test container::writer::tests::wrap_vp8_extended_without_alpha_clears_the_flag ... ok
+test alpha::tests::parse_header_never_panics ... ok
+test geometry::tests::crop_recomputes_alpha_over_the_window ... ok
+test image::tests::apply_alpha_plane_length_mismatch ... ok
+test image::tests::image_new_derives_has_alpha_per_layout ... ok
+test image::tests::apply_alpha_plane_writes_alpha_lane ... ok
+test image::tests::apply_alpha_plane_all_opaque_keeps_flag_false ... ok
+test image::tests::argb_has_alpha_reads_the_high_byte ... ok
+test lossless::huffman::build::tests::empty_alphabet_is_all_zero ... ok
+test lossless::huffman::canonical::tests::emit_codes_empty_alphabet_is_all_zero_bits ... ok
+test lossless::huffman::serialize::tests::all_zero_alphabet_decodes_symbol_zero_with_no_bits ... ok
+test lossless::huffman::decode::tests::read_code_lengths_rejects_only_above_alphabet ... ok
+test lossless::lz77::tests::prefix_symbol_bounds_fit_the_alphabets ... ok
+test lossless::huffman::serialize::tests::green_alphabet_with_trailing_zeros ... ok
+test lossless::tests::decode_alpha_with_rejects_before_alloc ... ok
+test lossless::animation::tests::blend_over_alpha_and_shortcuts ... ok
+test alpha::tests::unfilter_never_panics_and_is_length_guarded ... ok
+test lossless::decoder::tests::streamed_image_accumulates_alpha_across_rows ... ok
+test lossless::vp8l::encode::proptests::dump_alpha_stream_bytes ... ok
+test lossless::decoder::tests::peek_vp8l_info_reports_header_alpha_advisory ... ok
+test lossy::alpha::tests::alph_chunk_none_for_opaque ... ok
+test lossless::tests::decode_alpha_with_allows_exactly_the_limit ... ok
+test lossy::alpha::tests::alpha_method_none_stores_the_plane_raw ... ok
+test lossless::transform::palette::tests::alpha_palette_matches_sorted_color_palette ... ok
+test lossless::tests::encode_alpha_round_trips_through_decode_alpha ... ok
+test lossless::transform::near_lossless::tests::opaque_alpha_is_preserved ... ok
+test alpha::tests::forward_then_unfilter_round_trips ... ok
+test lossless::vp8l::encode::tests::alpha_stream_round_trips_headerless ... ok
+test lossy::alpha::tests::alph_chunk_some_for_translucent_round_trips ... ok
+test encoder::anim_tests::lossy_frame_with_alpha_emits_alph_and_round_trips_alpha ... ok
+test lossy::alpha::tests::compress_alpha_flat_plane_chooses_lossless ... ok
+test lossy::alpha::tests::filter_candidates_bounds_the_search ... ok
+test lossy::alpha::tests::levels_for_quality_spans_the_full_range_monotonically ... ok
+test lossy::alpha::tests::compress_alpha_keeps_the_smallest_candidate ... ok
+test lossy::alpha::tests::quantize_levels_is_identity_at_full_quality ... ok
+test lossy::alpha::tests::quantize_levels_reduces_distinct_levels_and_is_bounded ... ok
+test lossy::decoder::tests::peek_info_reports_vp8x_metadata_and_alpha_flags ... ok
+test encoder::anim_tests::has_alpha_flag_is_the_or_of_frames ... ok
+test lossless::vp8l::encode::tests::emit_meta_varying_alpha_round_trips ... ok
+test lossy::tuning::tests::alpha_setters_validate_and_round_trip ... ok
+test tests::composites_a_raw_alpha_chunk_onto_a_lossy_image ... ok
+test lossy::alpha::tests::compress_alpha_incompressible_plane_keeps_the_first_smallest_raw ... ok
+test tests::unified_defers_a_lossy_still_with_alpha ... ok
+test mux::tests::alpha_flag_survives_a_lossy_frame_round_trip ... ok
+test lossy::alpha::tests::compress_alpha_is_deterministic ... ok
+test lossy::encoder::tests::encode_image_preserves_metadata_by_default_with_alpha ... ok
+test lossy::encoder::tests::non_opaque_image_upgrades_to_extended_and_alpha_round_trips_byte_exact ... ok
+test lossy::alpha::tests::compress_alpha_round_trips_byte_exact ... ok
+test lossy::encoder::tests::encode_is_deterministic_with_alpha ... ok
+test tests::lossy_alpha_round_trips_byte_exact_through_the_umbrella ... ok
+test lossy::alpha::tests::default_tuning_is_byte_identical_to_the_prepass_free_exhaustive_search ... ok
+test lossy::alpha::tests::compress_alpha_decodes_to_the_quantized_plane ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 860 filtered out; finished in 2.17s
+
+     Running tests/conformance.rs (.work/tmp/webp-parity/lossy-alpha-qualify/target/debug/build/webpkit/973cdbf392c7fb60/out/conformance-973cdbf392c7fb60)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

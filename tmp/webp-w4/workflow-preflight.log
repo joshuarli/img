@@ -1,0 +1,56 @@
+   Compiling libc v0.2.189
+   Compiling bytemuck v1.25.2
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling pkg-config v0.3.34
+   Compiling dunce v1.0.5
+   Compiling jobserver v0.1.35
+   Compiling glob v0.3.4
+   Compiling zenpixels v0.2.16
+   Compiling cc v1.5.1
+   Compiling deser-core v0.10.2
+   Compiling serde_json v1.0.154
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cmake v0.1.58
+   Compiling palette v0.7.7
+   Compiling linear-srgb v0.6.12
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-w4-workflow/vendor/libdeflate-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-w4-workflow/codecs/jpegli-sys)
+   Compiling lcms2-sys v4.0.7
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-w4-workflow/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-w4-workflow/codecs/libavif-sys)
+   Compiling libwebp-sys v0.9.6
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-w4-workflow/codecs/dav1d-sys)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-w4-workflow/vendor/libdeflater)
+   Compiling rgb v0.8.53
+   Compiling wide v1.7.1
+   Compiling deser-derive v0.10.2
+   Compiling foreign-types-macros v0.2.4
+   Compiling foreign-types-shared v0.3.1
+   Compiling jpeg-encoder v0.7.1
+   Compiling zune-image v0.5.0
+   Compiling deser v0.10.2
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-w4-workflow/vendor/oxipng)
+   Compiling foreign-types v0.5.0
+   Compiling quantette v0.6.0
+   Compiling zencodec v0.1.26
+   Compiling deser-json v0.10.2
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-w4-workflow/vendor/fast-ssim2)
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling rustybench-macros v0.5.0
+   Compiling arrayvec v0.7.8
+   Compiling regex-lite v0.1.9
+   Compiling zenavif-serialize v0.1.4
+   Compiling rustybench v0.5.0
+   Compiling sha2 v0.10.9
+   Compiling lcms2 v6.2.0
+   Compiling webp v0.3.1
+   Compiling filetime v0.2.29
+   Compiling yuvutils-rs v0.8.3
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-w4-workflow)
+    Finished `dist` profile [optimized] target(s) in 1m 24s
+saved 6 records; 4 completed
+true

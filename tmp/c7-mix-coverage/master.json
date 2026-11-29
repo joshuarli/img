@@ -1,0 +1,303 @@
+{
+  "failures": [],
+  "results": [
+    {
+      "elapsedMs": 3285.11625,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/generated-alpha-900.png",
+      "inputBytes": 1960333,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/generated-alpha-900.optimized.png",
+      "outputBytes": 77331,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 5337.8755,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/generated-alpha-901.png",
+      "inputBytes": 2918219,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/generated-alpha-901.optimized.png",
+      "outputBytes": 217854,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 17.174459,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/grayscale-16.png",
+      "inputBytes": 110608,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/grayscale-16.optimized.png",
+      "outputBytes": 80010,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 1151.211709,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/grayscale-original-01.jpg",
+      "inputBytes": 2332673,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/grayscale-original-01.optimized.jpg",
+      "outputBytes": 1319587,
+      "score": 90.08291722915192,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 1324.008542,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/grayscale-original-07.jpg",
+      "inputBytes": 555304,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/grayscale-original-07.optimized.jpg",
+      "outputBytes": 220085,
+      "score": 90.05863542906447,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 4087.6051249999996,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-01.jpg",
+      "inputBytes": 3094702,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/photo-01.optimized.jpg",
+      "outputBytes": 3094702,
+      "score": 100.0,
+      "status": "unchanged",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 7035.465167,
+      "format": "avif",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-03.avif",
+      "inputBytes": 1090033,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/photo-03.optimized.avif",
+      "outputBytes": 936861,
+      "score": 90.28871450520113,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 6519.296875,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-04.jpg",
+      "inputBytes": 2069268,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/photo-04.optimized.jpg",
+      "outputBytes": 2069268,
+      "score": 100.0,
+      "status": "unchanged",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 6930.241541,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-10.jpg",
+      "inputBytes": 8083885,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/photo-10.optimized.jpg",
+      "outputBytes": 4706652,
+      "score": 90.1111010529715,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 750.637375,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-18.jpg",
+      "inputBytes": 134827,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/photo-18.optimized.jpg",
+      "outputBytes": 134827,
+      "score": 100.0,
+      "status": "unchanged",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 538.055959,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-21.jpg",
+      "inputBytes": 113495,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/photo-21.optimized.jpg",
+      "outputBytes": 95687,
+      "score": 90.23650391737756,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 2329.2445000000002,
+      "format": "avif",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-22.avif",
+      "inputBytes": 151020,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/photo-22.optimized.avif",
+      "outputBytes": 111586,
+      "score": 90.03109394499319,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 26.556165999999997,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-00.png",
+      "inputBytes": 7101,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/synthetic-00.optimized.png",
+      "outputBytes": 862,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 188.870083,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-04.png",
+      "inputBytes": 225794,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/synthetic-04.optimized.png",
+      "outputBytes": 5812,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 148.68775,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-09.png",
+      "inputBytes": 118790,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/synthetic-09.optimized.png",
+      "outputBytes": 4200,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 225.566125,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-12.png",
+      "inputBytes": 240402,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/synthetic-12.optimized.png",
+      "outputBytes": 5141,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 222.218042,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-13.png",
+      "inputBytes": 134184,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/synthetic-13.optimized.png",
+      "outputBytes": 4965,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 71.872292,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-15.png",
+      "inputBytes": 71160,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/texture-15.optimized.png",
+      "outputBytes": 57941,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 107.023333,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-24.png",
+      "inputBytes": 289173,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/texture-24.optimized.png",
+      "outputBytes": 223298,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 2122.210833,
+      "format": "avif",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-27.avif",
+      "inputBytes": 250184,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/texture-27.optimized.avif",
+      "outputBytes": 226105,
+      "score": 90.23437900828571,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 4273.790625000001,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-original-00.jpg",
+      "inputBytes": 2684859,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/texture-original-00.optimized.jpg",
+      "outputBytes": 2284999,
+      "score": 90.0658547955453,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 533.164458,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-original-04.jpg",
+      "inputBytes": 770423,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/texture-original-04.optimized.jpg",
+      "outputBytes": 675431,
+      "score": 90.12538520008184,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 22.450208,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-10.png",
+      "inputBytes": 296,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/ui-text-10.optimized.png",
+      "outputBytes": 219,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 127.90575000000001,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-12.png",
+      "inputBytes": 1858,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/ui-text-12.optimized.png",
+      "outputBytes": 683,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 61.893249999999995,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-25.png",
+      "inputBytes": 1043,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/ui-text-25.optimized.png",
+      "outputBytes": 564,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 6796.288583,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-original-02.jpg",
+      "inputBytes": 3741028,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/ui-text-original-02.optimized.jpg",
+      "outputBytes": 3610717,
+      "score": 90.05355652675635,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 520.0241249999999,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-original-05.jpg",
+      "inputBytes": 588938,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/master/ui-text-original-05.optimized.jpg",
+      "outputBytes": 260517,
+      "score": 90.16971835201218,
+      "status": "written",
+      "warnings": []
+    }
+  ],
+  "schemaVersion": 1
+}

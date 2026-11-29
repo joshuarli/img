@@ -1,0 +1,13 @@
+workers=1 requested=1 memoryBudgetBytes=4294967296 decodedQueue=0
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: admitted
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(95.0) sampling=None bytes=Some(43496) score=Some(89.24925567116166) encodeMs=18.518 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(50.0) sampling=None bytes=Some(16856) score=Some(65.93894314646913) encodeMs=13.515 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(0.0) sampling=None bytes=Some(7716) score=Some(-28.575734080318227) encodeMs=9.518 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(100.0) sampling=None bytes=Some(60018) score=Some(91.52350414292457) encodeMs=20.326 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(75.0) sampling=None bytes=Some(21508) score=Some(75.0501917226745) encodeMs=14.203 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(25.0) sampling=None bytes=Some(13120) score=Some(51.136005105241374) encodeMs=12.039 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(85.0) sampling=None bytes=Some(28982) score=Some(82.76122099167863) encodeMs=15.362 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(80.0) sampling=None bytes=Some(24550) score=Some(78.51706729956257) encodeMs=14.597 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=Some(77.5) sampling=None bytes=Some(23502) score=Some(77.7367408199348) encodeMs=14.618 failure=Some("candidate is below requested score")
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: Webp quality=None sampling=None bytes=Some(159616) score=Some(100.0) encodeMs=381.938 failure=None
+/Users/josh/d/img/.work/tmp/webp-parity/gradient-fixed-modes/batch-chelsea.webp: published /Users/josh/d/img/.work/tmp/webp-parity/chelsea-context-rate/product-output/batch-chelsea.optimized.webp

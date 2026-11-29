@@ -1,0 +1,13 @@
+workers=1 requested=1 memoryBudgetBytes=4294967296 decodedQueue=0
+/probe/inputs/photopea-ui-vp8l.webp: admitted
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(95.0) sampling=None bytes=Some(37846) score=Some(84.96918933976916) encodeMs=50.930 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(50.0) sampling=None bytes=Some(20288) score=Some(77.18498430015966) encodeMs=42.637 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(0.0) sampling=None bytes=Some(6654) score=Some(23.72811510137207) encodeMs=41.619 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(100.0) sampling=None bytes=Some(45394) score=Some(85.24111697888115) encodeMs=51.251 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(75.0) sampling=None bytes=Some(23774) score=Some(80.11381040081332) encodeMs=54.152 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(25.0) sampling=None bytes=Some(16844) score=Some(73.11641106858174) encodeMs=46.858 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(85.0) sampling=None bytes=Some(28600) score=Some(82.76460463419036) encodeMs=50.193 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(80.0) sampling=None bytes=Some(25960) score=Some(82.3420916661883) encodeMs=51.269 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(77.5) sampling=None bytes=Some(25186) score=Some(81.89200175288036) encodeMs=49.752 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=None sampling=None bytes=Some(28792) score=Some(100.0) encodeMs=672.355 failure=None
+/probe/inputs/photopea-ui-vp8l.webp: published /probe/price-score/check-img-fast/photopea-ui-vp8l.optimized.webp

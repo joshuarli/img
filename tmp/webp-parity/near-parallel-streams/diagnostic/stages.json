@@ -1,0 +1,157 @@
+{
+  "fixture": "photopea-ui",
+  "samples": [
+    {
+      "tool": "candidate",
+      "round": 0,
+      "wall_ms": 43.264041,
+      "encode_ms": 10.26,
+      "elapsed_ms": 36.305417
+    },
+    {
+      "tool": "reference",
+      "round": 0,
+      "wall_ms": 37.73,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "reference",
+      "round": 1,
+      "wall_ms": 37.683042,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "candidate",
+      "round": 1,
+      "wall_ms": 42.79425,
+      "encode_ms": 10.16,
+      "elapsed_ms": 35.498917
+    },
+    {
+      "tool": "candidate",
+      "round": 2,
+      "wall_ms": 39.686,
+      "encode_ms": 10.334,
+      "elapsed_ms": 32.762583
+    },
+    {
+      "tool": "reference",
+      "round": 2,
+      "wall_ms": 38.747042,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.015s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "reference",
+      "round": 3,
+      "wall_ms": 37.435584,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "candidate",
+      "round": 3,
+      "wall_ms": 42.164792,
+      "encode_ms": 10.129,
+      "elapsed_ms": 35.309833
+    },
+    {
+      "tool": "candidate",
+      "round": 4,
+      "wall_ms": 42.257374999999996,
+      "encode_ms": 9.789,
+      "elapsed_ms": 34.921375
+    },
+    {
+      "tool": "reference",
+      "round": 4,
+      "wall_ms": 38.2585,
+      "verbose_lines": [
+        "Time to read input: 0.020s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    }
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 6,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

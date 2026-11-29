@@ -1,0 +1,23 @@
+diff --git a/src/still.rs b/src/still.rs
+--- a/src/still.rs
++++ b/src/still.rs
+@@ -263,6 +263,6 @@
+     /// Packed decoded samples, including hidden RGB and alpha.
+     pub fn samples(&self) -> Vec<u8> { self.pixels.copy_to_contiguous_bytes() }
+-    pub(crate) fn sample_bytes(&self) -> Cow<'_, [u8]> { self.pixels.as_contiguous_bytes().map_or_else(|| Cow::Owned(self.samples()), Cow::Borrowed) }
++    pub fn sample_bytes(&self) -> Cow<'_, [u8]> { self.pixels.as_contiguous_bytes().map_or_else(|| Cow::Owned(self.samples()), Cow::Borrowed) }
+     /// Whether decoded samples contain an alpha channel.
+     pub fn has_alpha(&self) -> bool { self.pixels.has_alpha() }
+diff --git a/examples/webp-decode.rs b/examples/webp-decode.rs
+--- a/examples/webp-decode.rs
++++ b/examples/webp-decode.rs
+@@ -13,7 +13,8 @@
+     }
+     let image = StillImage::decode(&bytes)?;
+     let (width, height) = image.dimensions();
+-    let samples = image.samples();
++    let samples = image.sample_bytes();
++    assert!(matches!(samples, std::borrow::Cow::Borrowed(_)));
+     let mut output = BufWriter::new(fs::File::create(output)?);
+     write!(
+         output,

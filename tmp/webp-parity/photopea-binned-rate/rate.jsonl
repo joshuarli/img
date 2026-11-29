@@ -1,0 +1,16 @@
+{"cache": 6, "parser": "greedy", "penalty": 0, "bytes": 33844, "exact": true}
+{"cache": 6, "parser": "greedy", "penalty": 128, "bytes": 33812, "exact": true}
+{"cache": 6, "parser": "greedy", "penalty": 512, "bytes": 33878, "exact": true}
+{"cache": 6, "parser": "greedy", "penalty": 2048, "bytes": 33994, "exact": true}
+{"cache": 8, "parser": "greedy", "penalty": 0, "bytes": 33692, "exact": true}
+{"cache": 8, "parser": "greedy", "penalty": 128, "bytes": 33676, "exact": true}
+{"cache": 8, "parser": "greedy", "penalty": 512, "bytes": 33746, "exact": true}
+{"cache": 8, "parser": "greedy", "penalty": 2048, "bytes": 33784, "exact": true}
+{"cache": 6, "parser": "optimal", "penalty": 0, "bytes": 31622, "exact": true}
+{"cache": 6, "parser": "optimal", "penalty": 128, "bytes": 31592, "exact": true}
+{"cache": 6, "parser": "optimal", "penalty": 512, "bytes": 31624, "exact": true}
+{"cache": 6, "parser": "optimal", "penalty": 2048, "bytes": 31892, "exact": true}
+{"cache": 8, "parser": "optimal", "penalty": 0, "bytes": 31534, "exact": true}
+{"cache": 8, "parser": "optimal", "penalty": 128, "bytes": 31472, "exact": true}
+{"cache": 8, "parser": "optimal", "penalty": 512, "bytes": 31454, "exact": true}
+{"cache": 8, "parser": "optimal", "penalty": 2048, "bytes": 31644, "exact": true}

@@ -1,0 +1,23 @@
+round 1
+round 2
+round 3
+attempt 4 discarded: host busy after the round
+round 4
+round 5
+attempt 4: discarded: host busy after the round
+attempt 5: not started: host busy before the round
+attempt 6: not started: host busy before the round
+attempt 7: not started: host busy before the round
+attempt 8: not started: host busy before the round
+attempt 9: not started: host busy before the round
+attempt 10: not started: host busy before the round
+verified 1/1 distinct outputs covering 5/5 timed outputs
+webp95 -j 1 img: attempted 161.28 img/s, successful 0.00 img/s, coverage 0/1, peak RSS 6 MiB, bytes 0
+webp95 -j 1 cwebp-search-optimize: attempted 0.66 img/s, successful 0.66 img/s, coverage 1/1, peak RSS 256 MiB, bytes 28792
+equivalent-work check failed: successful inputs differ across tools, job counts or rounds 
+  img -j 1 round 0 lacks /Users/josh/d/img/.work/tmp/webp-parity/parallel-header-trial/cli-batch/inputs/photopea-ui-vp8l.webp 
+  img -j 1 round 1 lacks /Users/josh/d/img/.work/tmp/webp-parity/parallel-header-trial/cli-batch/inputs/photopea-ui-vp8l.webp 
+  img -j 1 round 2 lacks /Users/josh/d/img/.work/tmp/webp-parity/parallel-header-trial/cli-batch/inputs/photopea-ui-vp8l.webp 
+  img -j 1 round 3 lacks /Users/josh/d/img/.work/tmp/webp-parity/parallel-header-trial/cli-batch/inputs/photopea-ui-vp8l.webp 
+  img -j 1 round 4 lacks /Users/josh/d/img/.work/tmp/webp-parity/parallel-header-trial/cli-batch/inputs/photopea-ui-vp8l.webp
+INSUFFICIENT EVIDENCE: no input succeeded in every tool, job count and round; no comparison is possible

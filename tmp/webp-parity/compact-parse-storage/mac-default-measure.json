@@ -1,0 +1,137 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "img",
+        "mode": "default",
+        "wall": 0.7950757500366308,
+        "rss": 75907072,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8313006250537001,
+        "rss": 168820736,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8289462910033762,
+        "rss": 167280640,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "img",
+        "mode": "default",
+        "wall": 0.7744174579856917,
+        "rss": 75956224,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      }
+    ],
+    [
+      {
+        "label": "img",
+        "mode": "default",
+        "wall": 0.7737575419596396,
+        "rss": 76103680,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.830737832991872,
+        "rss": 168509440,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.826335999998264,
+        "rss": 168525824,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "img",
+        "mode": "default",
+        "wall": 0.7790953750372864,
+        "rss": 77791232,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      }
+    ],
+    [
+      {
+        "label": "img",
+        "mode": "default",
+        "wall": 0.7978159160120413,
+        "rss": 76464128,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8525583749869838,
+        "rss": 168050688,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/compact-parse-storage/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 6,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

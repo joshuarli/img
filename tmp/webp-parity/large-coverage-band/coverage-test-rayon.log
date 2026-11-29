@@ -1,0 +1,15 @@
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-large-coverage-band/codecs/webpkit)
+    Finished `release` profile [optimized] target(s) in 15.70s
+     Running unittests src/lib.rs (/Users/josh/d/img/.work/tmp/webp-parity/large-coverage-band/test-target/release/build/webpkit/6ec2da696c23e803/out/webpkit-6ec2da696c23e803)
+
+running 1 test
+test lossless::vp8l::encode::tests::narrow_coverage_prunes_large_cross_color_task ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 929 filtered out; finished in 0.00s
+

@@ -1,0 +1,37 @@
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/vendor/libdeflate-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/vendor/fast-ssim2)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/jpegli-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/dav1d-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libavif-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libjpeg-turbo-sys)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/vendor/libdeflater)
+   Compiling almost-enough v0.4.5
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling ordered-float v5.5.1
+   Compiling wide v1.7.1
+   Compiling rgb v0.8.53
+   Compiling byteorder-lite v0.1.0
+   Compiling pxfm v0.1.30
+   Compiling itoa v1.0.19
+   Compiling quick-error v2.0.1
+   Compiling rustc-hash v2.1.3
+   Compiling log v0.4.34
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/vendor/oxipng)
+   Compiling image-webp v0.2.4
+   Compiling serde_json v1.0.154
+   Compiling moxcms v0.8.1
+   Compiling quantette v0.6.0
+   Compiling png v0.18.1
+   Compiling zencodec v0.1.26
+   Compiling sysinfo v0.39.6
+   Compiling fast_image_resize v6.1.0
+   Compiling zune-image v0.5.0
+   Compiling zune-jpeg v0.5.15
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/webpkit)
+   Compiling yuv v0.8.20
+   Compiling quantizr v1.4.3
+   Compiling lexopt v0.3.2
+   Compiling glob v0.3.4
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app)
+    Finished `dist` profile [optimized] target(s) in 1m 18s

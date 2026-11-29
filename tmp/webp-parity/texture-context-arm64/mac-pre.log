@@ -1,0 +1,4 @@
+perf-gate-ready: hot process tree (>= 100% CPU)
+- pid=1 ppid=0 pgid=1 uid=0 cpu=0.0% mem=0.0% rss=32432KiB vsz=488723200KiB elapsed=04-19:33:28 state=Ss command=/sbin/launchd
+  * pid=11387 ppid=1 pgid=11387 uid=501 cpu=125.2% mem=16.8% rss=11248064KiB vsz=1528715808KiB elapsed=03-17:06:38 state=Ss command=/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper vmgr -build-id macho:f05617e057d83e1c951ceb158b6406f3 -handoff
+perf-gate-ready: macOS resource coalition unavailable for pid=11387

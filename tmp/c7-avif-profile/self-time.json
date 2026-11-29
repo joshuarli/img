@@ -1,0 +1,2356 @@
+{
+  "samples": 58447,
+  "total_weight": 58447000000,
+  "symbols": [
+    {
+      "symbol": "av1_optimize_txb [img]",
+      "weight": 10453000000,
+      "share": 0.1788457919140418
+    },
+    {
+      "symbol": "av1_quantize_fp_facade [img]",
+      "weight": 6412000000,
+      "share": 0.10970622957551286
+    },
+    {
+      "symbol": "av1_cost_coeffs_txb [img]",
+      "weight": 1886000000,
+      "share": 0.032268550994918474
+    },
+    {
+      "symbol": "compute_gradient_info_sb [img]",
+      "weight": 1771000000,
+      "share": 0.03030095642205759
+    },
+    {
+      "symbol": "aom_quantize_b_helper_c [img]",
+      "weight": 1708000000,
+      "share": 0.029223056786490325
+    },
+    {
+      "symbol": "search_tx_type [img]",
+      "weight": 1657000000,
+      "share": 0.028350471367221585
+    },
+    {
+      "symbol": "dist_block_tx_domain [img]",
+      "weight": 1312000000,
+      "share": 0.02244768764863894
+    },
+    {
+      "symbol": "av1_predict_intra_block [img]",
+      "weight": 1201000000,
+      "share": 0.020548531147877563
+    },
+    {
+      "symbol": "&lt;deduplicated_symbol&gt; [img]",
+      "weight": 1125000000,
+      "share": 0.019248207777986893
+    },
+    {
+      "symbol": "av1_update_and_record_txb_context [img]",
+      "weight": 974000000,
+      "share": 0.01666467055623043
+    },
+    {
+      "symbol": "decode_coefs [img]",
+      "weight": 902000000,
+      "share": 0.01543278525843927
+    },
+    {
+      "symbol": "_RNvNtNtCsfCgZntXNKmU_10fast_ssim28pipeline4simd41___arcane_fast_gaussian_1d_rows_inner_neon [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 901000000,
+      "share": 0.015415675740414393
+    },
+    {
+      "symbol": "_RNvNtNtCsfCgZntXNKmU_10fast_ssim28pipeline4simd30___arcane_maps_fused_inner_neon [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 899000000,
+      "share": 0.015381456704364638
+    },
+    {
+      "symbol": "avifImageRGBToYUV [img]",
+      "weight": 862000000,
+      "share": 0.01474840453744418
+    },
+    {
+      "symbol": "av1_rd_pick_intra_sby_mode [img]",
+      "weight": 857000000,
+      "share": 0.014662856947319794
+    },
+    {
+      "symbol": "av1_write_coeffs_txb [img]",
+      "weight": 851000000,
+      "share": 0.014560199839170531
+    },
+    {
+      "symbol": "av1_lowbd_inv_txfm2d_add_neon [img]",
+      "weight": 785000000,
+      "share": 0.013430971649528632
+    },
+    {
+      "symbol": "_platform_memmove [libsystem_platform.dylib]",
+      "weight": 732000000,
+      "share": 0.012524167194210139
+    },
+    {
+      "symbol": "lowbd_fwd_txfm2d_8x8_neon [img]",
+      "weight": 711000000,
+      "share": 0.012164867315687717
+    },
+    {
+      "symbol": "od_ec_enc_normalize [img]",
+      "weight": 618000000,
+      "share": 0.010573682139374135
+    },
+    {
+      "symbol": "sigprocmask [libsystem_kernel.dylib]",
+      "weight": 508000000,
+      "share": 0.008691635156637638
+    },
+    {
+      "symbol": "_platform_memset [libsystem_platform.dylib]",
+      "weight": 500000000,
+      "share": 0.00855475901243862
+    },
+    {
+      "symbol": "av1_get_txb_entropy_context [img]",
+      "weight": 493000000,
+      "share": 0.00843499238626448
+    },
+    {
+      "symbol": "cdef_filter_8_0_neon [img]",
+      "weight": 461000000,
+      "share": 0.007887487809468408
+    },
+    {
+      "symbol": "encode_block_intra_and_set_context [img]",
+      "weight": 452000000,
+      "share": 0.007733502147244512
+    },
+    {
+      "symbol": "av1_cnn_convolve_no_maxpool_padding_valid_neon [img]",
+      "weight": 448000000,
+      "share": 0.007665064075145003
+    },
+    {
+      "symbol": "av1_txb_init_levels_neon [img]",
+      "weight": 425000000,
+      "share": 0.007271545160572827
+    },
+    {
+      "symbol": "aom_subtract_block_neon [img]",
+      "weight": 411000000,
+      "share": 0.007032011908224545
+    },
+    {
+      "symbol": "av1_cost_tokens_from_cdf [img]",
+      "weight": 373000000,
+      "share": 0.00638185022327921
+    },
+    {
+      "symbol": "update_coeff_general [img]",
+      "weight": 342000000,
+      "share": 0.005851455164508016
+    },
+    {
+      "symbol": "__arcane_vertical_row_inner_neon [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 338000000,
+      "share": 0.005783017092408507
+    },
+    {
+      "symbol": "__sigaltstack [libsystem_kernel.dylib]",
+      "weight": 334000000,
+      "share": 0.0057145790203089976
+    },
+    {
+      "symbol": "prune_intra_mode_with_hog [img]",
+      "weight": 333000000,
+      "share": 0.005697469502284121
+    },
+    {
+      "symbol": "fdct8x16_row_neon [img]",
+      "weight": 319000000,
+      "share": 0.005457936249935839
+    },
+    {
+      "symbol": "av1_nn_predict_neon [img]",
+      "weight": 304000000,
+      "share": 0.00520129347956268
+    },
+    {
+      "symbol": "fdct8x16_col_neon [img]",
+      "weight": 298000000,
+      "share": 0.0050986363714134175
+    },
+    {
+      "symbol": "block_rd_txfm [img]",
+      "weight": 285000000,
+      "share": 0.004876212637090013
+    },
+    {
+      "symbol": "write&lt;core::ptr::Unaligned&lt;[core::core_arch::arm_shared::neon::float32x4_t; 2]&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 268000000,
+      "share": 0.0045853508306671
+    },
+    {
+      "symbol": "checked_sub [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 265000000,
+      "share": 0.004534022276592468
+    },
+    {
+      "symbol": "av1_rd_pick_partition [img]",
+      "weight": 260000000,
+      "share": 0.004448474686468082
+    },
+    {
+      "symbol": "_RNvMs_NtNtCsfaIo5KEuQMC_3img5still5colorNtB6_10StillImage14prepare_planar [/kache/workspace/src/still/color.rs]",
+      "weight": 257000000,
+      "share": 0.004397146132393451
+    },
+    {
+      "symbol": "get_coeff_cost_general [img]",
+      "weight": 253000000,
+      "share": 0.004328708060293941
+    },
+    {
+      "symbol": "od_ec_encode_cdf_q15 [img]",
+      "weight": 252000000,
+      "share": 0.0043115985422690645
+    },
+    {
+      "symbol": "av1_foreach_transformed_block_in_plane [img]",
+      "weight": 247000000,
+      "share": 0.0042260509521446785
+    },
+    {
+      "symbol": "cdef_filter_8_2_neon [img]",
+      "weight": 242000000,
+      "share": 0.004140503362020292
+    },
+    {
+      "symbol": "vmulq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 236000000,
+      "share": 0.004037846253871029
+    },
+    {
+      "symbol": "idct8_neon [img]",
+      "weight": 228000000,
+      "share": 0.0039009701096720108
+    },
+    {
+      "symbol": "av1_get_nz_map_contexts_neon [img]",
+      "weight": 223000000,
+      "share": 0.0038154225195476243
+    },
+    {
+      "symbol": "get_txb_ctx [img]",
+      "weight": 210000000,
+      "share": 0.0035929987852242203
+    },
+    {
+      "symbol": "_xzm_xzone_malloc_tiny [libsystem_malloc.dylib]",
+      "weight": 207000000,
+      "share": 0.0035416702311495884
+    },
+    {
+      "symbol": "av1_avg_cdf_symbols [img]",
+      "weight": 189000000,
+      "share": 0.0032336989067017984
+    },
+    {
+      "symbol": "copied&lt;[f32; 8], core::array::TryFromSliceError&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/result.rs]",
+      "weight": 188000000,
+      "share": 0.003216589388676921
+    },
+    {
+      "symbol": "___chkstk_darwin [libsystem_pthread.dylib]",
+      "weight": 182000000,
+      "share": 0.0031139322805276573
+    },
+    {
+      "symbol": "vfmaq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 179000000,
+      "share": 0.003062603726453026
+    },
+    {
+      "symbol": "av1_predict_intra_block_facade [img]",
+      "weight": 174000000,
+      "share": 0.0029770561363286394
+    },
+    {
+      "symbol": "av1_alloc_pmc [img]",
+      "weight": 166000000,
+      "share": 0.002840179992129622
+    },
+    {
+      "symbol": "_xzm_free_tc [libsystem_malloc.dylib]",
+      "weight": 164000000,
+      "share": 0.0028059609560798673
+    },
+    {
+      "symbol": "aom_quantize_b_neon [img]",
+      "weight": 161000000,
+      "share": 0.0027546324020052354
+    },
+    {
+      "symbol": "__bzero [libsystem_platform.dylib]",
+      "weight": 159000000,
+      "share": 0.002720413365955481
+    },
+    {
+      "symbol": "av1_inv_txfm_add_c [img]",
+      "weight": 150000000,
+      "share": 0.002566427703731586
+    },
+    {
+      "symbol": "tothe4th [/kache/workspace/vendor/fast-ssim2/src/pipeline/maps.rs]",
+      "weight": 150000000,
+      "share": 0.002566427703731586
+    },
+    {
+      "symbol": "av1_get_eob_pos_token [img]",
+      "weight": 149000000,
+      "share": 0.0025493181857067088
+    },
+    {
+      "symbol": "intra_model_rd [img]",
+      "weight": 148000000,
+      "share": 0.0025322086676818315
+    },
+    {
+      "symbol": "max [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/f64.rs]",
+      "weight": 147000000,
+      "share": 0.002515099149656954
+    },
+    {
+      "symbol": "DYLD-STUB$$memcpy [img]",
+      "weight": 146000000,
+      "share": 0.002497989631632077
+    },
+    {
+      "symbol": "aom_satd_neon [img]",
+      "weight": 145000000,
+      "share": 0.0024808801136071996
+    },
+    {
+      "symbol": "_xzm_malloc_tc [libsystem_malloc.dylib]",
+      "weight": 145000000,
+      "share": 0.0024808801136071996
+    },
+    {
+      "symbol": "av1_quantize_fp_neon [img]",
+      "weight": 143000000,
+      "share": 0.0024466610775574454
+    },
+    {
+      "symbol": "aom_hadamard_16x16_neon [img]",
+      "weight": 141000000,
+      "share": 0.002412442041507691
+    },
+    {
+      "symbol": "av1_dr_prediction_z2_neon [img]",
+      "weight": 137000000,
+      "share": 0.0023440039694081817
+    },
+    {
+      "symbol": "idct16_low8_neon [img]",
+      "weight": 135000000,
+      "share": 0.0023097849333584275
+    },
+    {
+      "symbol": "av1_rd_pick_intra_sbuv_mode [img]",
+      "weight": 134000000,
+      "share": 0.00229267541533355
+    },
+    {
+      "symbol": "av1_quant [img]",
+      "weight": 133000000,
+      "share": 0.002275565897308673
+    },
+    {
+      "symbol": "av1_prune_partitions_before_search [img]",
+      "weight": 133000000,
+      "share": 0.002275565897308673
+    },
+    {
+      "symbol": "encode_superblock [img]",
+      "weight": 133000000,
+      "share": 0.002275565897308673
+    },
+    {
+      "symbol": "av1_highbd_iwht4x4_16_add_c [img]",
+      "weight": 128000000,
+      "share": 0.0021900183071842864
+    },
+    {
+      "symbol": "lowbd_fwd_txfm2d_16x16_neon [img]",
+      "weight": 128000000,
+      "share": 0.0021900183071842864
+    },
+    {
+      "symbol": "avifRoundf [img]",
+      "weight": 125000000,
+      "share": 0.002138689753109655
+    },
+    {
+      "symbol": "av1_pick_uniform_tx_size_type_yrd [img]",
+      "weight": 124000000,
+      "share": 0.0021215802350847777
+    },
+    {
+      "symbol": "fadst8x16_row_neon [img]",
+      "weight": 121000000,
+      "share": 0.002070251681010146
+    },
+    {
+      "symbol": "write&lt;f32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 117000000,
+      "share": 0.002001813608910637
+    },
+    {
+      "symbol": "dav1d_recon_b_intra_8bpc [img]",
+      "weight": 113000000,
+      "share": 0.001933375536811128
+    },
+    {
+      "symbol": "av1_set_offsets_without_segment_id [img]",
+      "weight": 112000000,
+      "share": 0.0019162660187862508
+    },
+    {
+      "symbol": "av1_idct4 [img]",
+      "weight": 111000000,
+      "share": 0.0018991565007613735
+    },
+    {
+      "symbol": "{closure#0} [/kache/workspace/vendor/fast-ssim2/src/pipeline/mod.rs]",
+      "weight": 111000000,
+      "share": 0.0018991565007613735
+    },
+    {
+      "symbol": "fadst8x16_col_neon [img]",
+      "weight": 110000000,
+      "share": 0.0018820469827364964
+    },
+    {
+      "symbol": "cdef_filter_8_1_neon [img]",
+      "weight": 109000000,
+      "share": 0.0018649374647116191
+    },
+    {
+      "symbol": "aom_convolve_copy_neon [img]",
+      "weight": 107000000,
+      "share": 0.0018307184286618645
+    },
+    {
+      "symbol": "av1_get_qmatrix [img]",
+      "weight": 106000000,
+      "share": 0.0018136089106369874
+    },
+    {
+      "symbol": "dist_block_px_domain [img]",
+      "weight": 103000000,
+      "share": 0.0017622803565623556
+    },
+    {
+      "symbol": "av1_inverse_transform_block [img]",
+      "weight": 98000000,
+      "share": 0.0016767327664379695
+    },
+    {
+      "symbol": "av1_free_pmc [img]",
+      "weight": 98000000,
+      "share": 0.0016767327664379695
+    },
+    {
+      "symbol": "_malloc_zone_malloc [libsystem_malloc.dylib]",
+      "weight": 97000000,
+      "share": 0.0016596232484130922
+    },
+    {
+      "symbol": "fadst8x8_row_neon [img]",
+      "weight": 92000000,
+      "share": 0.001574075658288706
+    },
+    {
+      "symbol": "idct16_neon [img]",
+      "weight": 91000000,
+      "share": 0.0015569661402638287
+    },
+    {
+      "symbol": "iadst8_neon [img]",
+      "weight": 86000000,
+      "share": 0.0014714185501394426
+    },
+    {
+      "symbol": "cfl_load_dc_pred [img]",
+      "weight": 81000000,
+      "share": 0.0013858709600150564
+    },
+    {
+      "symbol": "aom_hadamard_8x8_neon [img]",
+      "weight": 81000000,
+      "share": 0.0013858709600150564
+    },
+    {
+      "symbol": "cdef_filter8_pri_sec_edged_8bpc_neon [img]",
+      "weight": 80000000,
+      "share": 0.001368761441990179
+    },
+    {
+      "symbol": "iadst16_neon [img]",
+      "weight": 80000000,
+      "share": 0.001368761441990179
+    },
+    {
+      "symbol": "av1_get_iqmatrix [img]",
+      "weight": 80000000,
+      "share": 0.001368761441990179
+    },
+    {
+      "symbol": "fadst8x8_col_neon [img]",
+      "weight": 79000000,
+      "share": 0.001351651923965302
+    },
+    {
+      "symbol": "_free [libsystem_malloc.dylib]",
+      "weight": 73000000,
+      "share": 0.0012489948158160384
+    },
+    {
+      "symbol": "transmute_neo&lt;core::ptr::Unaligned&lt;[core::core_arch::arm_shared::neon::float32x4_t; 2]&gt;, [core::core_arch::arm_shared::neon::float32x4_t; 2]&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/mem/mod.rs]",
+      "weight": 70000000,
+      "share": 0.0011976662617414068
+    },
+    {
+      "symbol": "aom_variance4x4_neon_dotprod [img]",
+      "weight": 70000000,
+      "share": 0.0011976662617414068
+    },
+    {
+      "symbol": "{closure#2} [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 69000000,
+      "share": 0.0011805567437165295
+    },
+    {
+      "symbol": "av1_filter_intra_edge_neon [img]",
+      "weight": 68000000,
+      "share": 0.0011634472256916522
+    },
+    {
+      "symbol": "av1_free_pc_tree_recursive [img]",
+      "weight": 68000000,
+      "share": 0.0011634472256916522
+    },
+    {
+      "symbol": "push_mut&lt;f32, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 68000000,
+      "share": 0.0011634472256916522
+    },
+    {
+      "symbol": "av1_lowbd_fwd_txfm_neon [img]",
+      "weight": 67000000,
+      "share": 0.001146337707666775
+    },
+    {
+      "symbol": "av1_update_state [img]",
+      "weight": 66000000,
+      "share": 0.0011292281896418978
+    },
+    {
+      "symbol": "split_at_mut_checked&lt;f32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/mod.rs]",
+      "weight": 66000000,
+      "share": 0.0011292281896418978
+    },
+    {
+      "symbol": "DYLD-STUB$$bzero [img]",
+      "weight": 63000000,
+      "share": 0.0010778996355672661
+    },
+    {
+      "symbol": "index&lt;f32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 62000000,
+      "share": 0.0010607901175423888
+    },
+    {
+      "symbol": "cfl_predict_lbd_16x16_neon [img]",
+      "weight": 60000000,
+      "share": 0.0010265710814926342
+    },
+    {
+      "symbol": "av1_dropout_qcoeff_num [img]",
+      "weight": 60000000,
+      "share": 0.0010265710814926342
+    },
+    {
+      "symbol": "DYLD-STUB$$memset [img]",
+      "weight": 57000000,
+      "share": 0.0009752425274180027
+    },
+    {
+      "symbol": "pow [libsystem_m.dylib]",
+      "weight": 57000000,
+      "share": 0.0009752425274180027
+    },
+    {
+      "symbol": "av1_count_colors_with_threshold [img]",
+      "weight": 57000000,
+      "share": 0.0009752425274180027
+    },
+    {
+      "symbol": "__xzm_xzone_free_to_freelist_chunk [libsystem_malloc.dylib]",
+      "weight": 56000000,
+      "share": 0.0009581330093931254
+    },
+    {
+      "symbol": "av1_compute_rd_mult [img]",
+      "weight": 56000000,
+      "share": 0.0009581330093931254
+    },
+    {
+      "symbol": "av1_dr_prediction_z1_neon [img]",
+      "weight": 55000000,
+      "share": 0.0009410234913682482
+    },
+    {
+      "symbol": "aom_sum_sse_2d_i16_nxn_neon [img]",
+      "weight": 55000000,
+      "share": 0.0009410234913682482
+    },
+    {
+      "symbol": "intra_edge_filter_strength [img]",
+      "weight": 53000000,
+      "share": 0.0009068044553184937
+    },
+    {
+      "symbol": "fdct8x32_row_neon [img]",
+      "weight": 51000000,
+      "share": 0.0008725854192687392
+    },
+    {
+      "symbol": "aom_calloc [img]",
+      "weight": 51000000,
+      "share": 0.0008725854192687392
+    },
+    {
+      "symbol": "fdct8x32_col_neon [img]",
+      "weight": 50000000,
+      "share": 0.000855475901243862
+    },
+    {
+      "symbol": "cdef_copy_rect8_8bit_to_16bit_neon [img]",
+      "weight": 48000000,
+      "share": 0.0008212568651941075
+    },
+    {
+      "symbol": "av1_set_ssim_rdmult [img]",
+      "weight": 48000000,
+      "share": 0.0008212568651941075
+    },
+    {
+      "symbol": "av1_fill_coeff_costs [img]",
+      "weight": 46000000,
+      "share": 0.000787037829144353
+    },
+    {
+      "symbol": "aom_sse_neon_dotprod [img]",
+      "weight": 45000000,
+      "share": 0.0007699283111194758
+    },
+    {
+      "symbol": "av1_cnn_convolve_no_maxpool_padding_valid_2x2_neon [img]",
+      "weight": 45000000,
+      "share": 0.0007699283111194758
+    },
+    {
+      "symbol": "av1_get_tx_scale [img]",
+      "weight": 45000000,
+      "share": 0.0007699283111194758
+    },
+    {
+      "symbol": "aom_variance8x8_neon_dotprod [img]",
+      "weight": 44000000,
+      "share": 0.0007528187930945985
+    },
+    {
+      "symbol": "cdef_find_dir_neon [img]",
+      "weight": 43000000,
+      "share": 0.0007357092750697213
+    },
+    {
+      "symbol": "av1_optimize_b [img]",
+      "weight": 43000000,
+      "share": 0.0007357092750697213
+    },
+    {
+      "symbol": "aom_dc_predictor_8x8_neon [img]",
+      "weight": 43000000,
+      "share": 0.0007357092750697213
+    },
+    {
+      "symbol": "log1p [libsystem_m.dylib]",
+      "weight": 43000000,
+      "share": 0.0007357092750697213
+    },
+    {
+      "symbol": "av1_cfl_predict_block [img]",
+      "weight": 43000000,
+      "share": 0.0007357092750697213
+    },
+    {
+      "symbol": "__munmap [libsystem_kernel.dylib]",
+      "weight": 42000000,
+      "share": 0.000718599757044844
+    },
+    {
+      "symbol": "av1_cnn_convolve_no_maxpool_padding_valid_c [img]",
+      "weight": 42000000,
+      "share": 0.000718599757044844
+    },
+    {
+      "symbol": "av1_calc_normalized_variance [img]",
+      "weight": 41000000,
+      "share": 0.0007014902390199668
+    },
+    {
+      "symbol": "log_sub_block_var [img]",
+      "weight": 41000000,
+      "share": 0.0007014902390199668
+    },
+    {
+      "symbol": "aom_lpf_vertical_6_neon [img]",
+      "weight": 40000000,
+      "share": 0.0006843807209950895
+    },
+    {
+      "symbol": "dav1d_prepare_intra_edges_8bpc [img]",
+      "weight": 40000000,
+      "share": 0.0006843807209950895
+    },
+    {
+      "symbol": "av1_setup_dst_planes [img]",
+      "weight": 40000000,
+      "share": 0.0006843807209950895
+    },
+    {
+      "symbol": "av1_setup_quant [img]",
+      "weight": 38000000,
+      "share": 0.000650161684945335
+    },
+    {
+      "symbol": "av1_rd_pick_intra_mode_sb [img]",
+      "weight": 38000000,
+      "share": 0.000650161684945335
+    },
+    {
+      "symbol": "pick_sb_modes [img]",
+      "weight": 37000000,
+      "share": 0.0006330521669204579
+    },
+    {
+      "symbol": "_platform_memset_pattern16 [libsystem_platform.dylib]",
+      "weight": 37000000,
+      "share": 0.0006330521669204579
+    },
+    {
+      "symbol": "av1_subtract_txb [img]",
+      "weight": 36000000,
+      "share": 0.0006159426488955806
+    },
+    {
+      "symbol": "av1_encode_intra_block_plane [img]",
+      "weight": 36000000,
+      "share": 0.0006159426488955806
+    },
+    {
+      "symbol": "_qsort [libsystem_c.dylib]",
+      "weight": 36000000,
+      "share": 0.0006159426488955806
+    },
+    {
+      "symbol": "av1_cdef_filter_fb [img]",
+      "weight": 35000000,
+      "share": 0.0005988331308707034
+    },
+    {
+      "symbol": "av1_filter_block_plane_vert_opt [img]",
+      "weight": 35000000,
+      "share": 0.0005988331308707034
+    },
+    {
+      "symbol": "lowbd_fwd_txfm2d_4x4_neon [img]",
+      "weight": 35000000,
+      "share": 0.0005988331308707034
+    },
+    {
+      "symbol": "fdct8x16_row_rect_neon [img]",
+      "weight": 34000000,
+      "share": 0.0005817236128458261
+    },
+    {
+      "symbol": "av1_setup_qmatrix [img]",
+      "weight": 34000000,
+      "share": 0.0005817236128458261
+    },
+    {
+      "symbol": "encode_b [img]",
+      "weight": 34000000,
+      "share": 0.0005817236128458261
+    },
+    {
+      "symbol": "eq&lt;f32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/non_null.rs]",
+      "weight": 34000000,
+      "share": 0.0005817236128458261
+    },
+    {
+      "symbol": "av1_setup_xform [img]",
+      "weight": 33000000,
+      "share": 0.0005646140948209489
+    },
+    {
+      "symbol": "av1_get_cb_rdmult [img]",
+      "weight": 33000000,
+      "share": 0.0005646140948209489
+    },
+    {
+      "symbol": "intra_mode_info_cost_y [img]",
+      "weight": 33000000,
+      "share": 0.0005646140948209489
+    },
+    {
+      "symbol": "av1_txfm_rd_in_plane [img]",
+      "weight": 32000000,
+      "share": 0.0005475045767960716
+    },
+    {
+      "symbol": "av1_fwd_txfm [img]",
+      "weight": 32000000,
+      "share": 0.0005475045767960716
+    },
+    {
+      "symbol": "decode_b [img]",
+      "weight": 31000000,
+      "share": 0.0005303950587711944
+    },
+    {
+      "symbol": "av1_block_error_neon [img]",
+      "weight": 31000000,
+      "share": 0.0005303950587711944
+    },
+    {
+      "symbol": "encode_sb [img]",
+      "weight": 31000000,
+      "share": 0.0005303950587711944
+    },
+    {
+      "symbol": "av1_set_entropy_contexts [img]",
+      "weight": 31000000,
+      "share": 0.0005303950587711944
+    },
+    {
+      "symbol": "aom_paeth_predictor_8x8_neon [img]",
+      "weight": 30000000,
+      "share": 0.0005132855407463171
+    },
+    {
+      "symbol": "av1_quantize_b_facade [img]",
+      "weight": 30000000,
+      "share": 0.0005132855407463171
+    },
+    {
+      "symbol": "cfl_predict_lbd_8x8_neon [img]",
+      "weight": 30000000,
+      "share": 0.0005132855407463171
+    },
+    {
+      "symbol": "av1_save_context [img]",
+      "weight": 29000000,
+      "share": 0.0004961760227214399
+    },
+    {
+      "symbol": "av1_txfm_uvrd [img]",
+      "weight": 29000000,
+      "share": 0.0004961760227214399
+    },
+    {
+      "symbol": "av1_quick_txfm [img]",
+      "weight": 28000000,
+      "share": 0.0004790665046965627
+    },
+    {
+      "symbol": "aom_smooth_predictor_8x8_neon [img]",
+      "weight": 28000000,
+      "share": 0.0004790665046965627
+    },
+    {
+      "symbol": "av1_iadst4 [img]",
+      "weight": 28000000,
+      "share": 0.0004790665046965627
+    },
+    {
+      "symbol": "av1_highbd_fwd_txfm [img]",
+      "weight": 27000000,
+      "share": 0.00046195698667168546
+    },
+    {
+      "symbol": "iadst16_low8_neon [img]",
+      "weight": 27000000,
+      "share": 0.00046195698667168546
+    },
+    {
+      "symbol": "av1_get_entropy_contexts [img]",
+      "weight": 27000000,
+      "share": 0.00046195698667168546
+    },
+    {
+      "symbol": "av1_restore_context [img]",
+      "weight": 27000000,
+      "share": 0.00046195698667168546
+    },
+    {
+      "symbol": "dr_prediction_z3_8x8_neon [img]",
+      "weight": 27000000,
+      "share": 0.00046195698667168546
+    },
+    {
+      "symbol": "vaddq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 27000000,
+      "share": 0.00046195698667168546
+    },
+    {
+      "symbol": "av1_write_intra_coeffs_mb [img]",
+      "weight": 26000000,
+      "share": 0.0004448474686468082
+    },
+    {
+      "symbol": "intra_block_yrd [img]",
+      "weight": 26000000,
+      "share": 0.0004448474686468082
+    },
+    {
+      "symbol": "aom_lpf_horizontal_6_neon [img]",
+      "weight": 25000000,
+      "share": 0.000427737950621931
+    },
+    {
+      "symbol": "av1_prune_ab_partitions [img]",
+      "weight": 25000000,
+      "share": 0.000427737950621931
+    },
+    {
+      "symbol": "search_one_dual [img]",
+      "weight": 24000000,
+      "share": 0.00041062843259705373
+    },
+    {
+      "symbol": "av1_filter_block_plane_horz_opt_chroma [img]",
+      "weight": 24000000,
+      "share": 0.00041062843259705373
+    },
+    {
+      "symbol": "write_modes_b [img]",
+      "weight": 24000000,
+      "share": 0.00041062843259705373
+    },
+    {
+      "symbol": "vnegq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 24000000,
+      "share": 0.00041062843259705373
+    },
+    {
+      "symbol": "decode_mcu [img]",
+      "weight": 23000000,
+      "share": 0.0003935189145721765
+    },
+    {
+      "symbol": "av1_fwht4x4_neon [img]",
+      "weight": 22000000,
+      "share": 0.00037640939654729925
+    },
+    {
+      "symbol": "av1_filter_block_plane_horz_opt [img]",
+      "weight": 22000000,
+      "share": 0.00037640939654729925
+    },
+    {
+      "symbol": "fdct8x8_row_rect_neon [img]",
+      "weight": 22000000,
+      "share": 0.00037640939654729925
+    },
+    {
+      "symbol": "av1_use_qmatrix [img]",
+      "weight": 22000000,
+      "share": 0.00037640939654729925
+    },
+    {
+      "symbol": "source_position [/kache/workspace/src/still/color.rs]",
+      "weight": 22000000,
+      "share": 0.00037640939654729925
+    },
+    {
+      "symbol": "dav1d_create_lf_mask_intra [img]",
+      "weight": 21000000,
+      "share": 0.000359299878522422
+    },
+    {
+      "symbol": "DYLD-STUB$$memset_pattern16 [img]",
+      "weight": 21000000,
+      "share": 0.000359299878522422
+    },
+    {
+      "symbol": "get_mean_dev_features [img]",
+      "weight": 21000000,
+      "share": 0.000359299878522422
+    },
+    {
+      "symbol": "aom_paeth_predictor_16x16_neon [img]",
+      "weight": 21000000,
+      "share": 0.000359299878522422
+    },
+    {
+      "symbol": "lt [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 21000000,
+      "share": 0.000359299878522422
+    },
+    {
+      "symbol": "aom_lpf_vertical_8_neon [img]",
+      "weight": 20000000,
+      "share": 0.00034219036049754477
+    },
+    {
+      "symbol": "fdct8x8_col_neon [img]",
+      "weight": 20000000,
+      "share": 0.00034219036049754477
+    },
+    {
+      "symbol": "aom_smooth_predictor_16x16_neon [img]",
+      "weight": 20000000,
+      "share": 0.00034219036049754477
+    },
+    {
+      "symbol": "aom_variance16x16_neon_dotprod [img]",
+      "weight": 20000000,
+      "share": 0.00034219036049754477
+    },
+    {
+      "symbol": "av1_setup_src_planes [img]",
+      "weight": 20000000,
+      "share": 0.00034219036049754477
+    },
+    {
+      "symbol": "__arcane_planes_to_positive_xyb_inner_neon [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 20000000,
+      "share": 0.00034219036049754477
+    },
+    {
+      "symbol": "write_modes_sb [img]",
+      "weight": 19000000,
+      "share": 0.0003250808424726675
+    },
+    {
+      "symbol": "write_intra_prediction_modes [img]",
+      "weight": 19000000,
+      "share": 0.0003250808424726675
+    },
+    {
+      "symbol": "av1_quantize_fp_32x32_neon [img]",
+      "weight": 19000000,
+      "share": 0.0003250808424726675
+    },
+    {
+      "symbol": "aom_lpf_horizontal_8_neon [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "av1_filter_block_plane_vert_opt_chroma [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "lowbd_fwd_txfm2d_16x8_neon [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "write&lt;core::ptr::Unaligned&lt;[i8; 48]&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "av1_cnn_predict_c [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "av1_inv_txfm_add_neon [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "av1_upsample_intra_edge_neon [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "cfl_store [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "aom_dc_predictor_4x4_neon [img]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "vsubq_s32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 18000000,
+      "share": 0.0003079713244477903
+    },
+    {
+      "symbol": "0x1048d8928 [img]",
+      "weight": 17000000,
+      "share": 0.00029086180642291304
+    },
+    {
+      "symbol": "lowbd_fwd_txfm2d_8x16_neon [img]",
+      "weight": 17000000,
+      "share": 0.00029086180642291304
+    },
+    {
+      "symbol": "vsubq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 17000000,
+      "share": 0.00029086180642291304
+    },
+    {
+      "symbol": "av1_nn_output_prec_reduce [img]",
+      "weight": 17000000,
+      "share": 0.00029086180642291304
+    },
+    {
+      "symbol": "av1_get_perpixel_variance_facade [img]",
+      "weight": 16000000,
+      "share": 0.0002737522883980358
+    },
+    {
+      "symbol": "av1_cnn_predict_img_multi_out [img]",
+      "weight": 16000000,
+      "share": 0.0002737522883980358
+    },
+    {
+      "symbol": "idct32_neon [img]",
+      "weight": 16000000,
+      "share": 0.0002737522883980358
+    },
+    {
+      "symbol": "cfl_pick_plane_parameter [img]",
+      "weight": 16000000,
+      "share": 0.0002737522883980358
+    },
+    {
+      "symbol": "av1_update_intra_mb_txb_context [img]",
+      "weight": 16000000,
+      "share": 0.0002737522883980358
+    },
+    {
+      "symbol": "av1_round_shift_array_neon [img]",
+      "weight": 16000000,
+      "share": 0.0002737522883980358
+    },
+    {
+      "symbol": "_isort [libsystem_c.dylib]",
+      "weight": 15000000,
+      "share": 0.00025664277037315856
+    },
+    {
+      "symbol": "vbslq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 15000000,
+      "share": 0.00025664277037315856
+    },
+    {
+      "symbol": "av1_sum_intra_stats [img]",
+      "weight": 14000000,
+      "share": 0.00023953325234828135
+    },
+    {
+      "symbol": "aom_sum_squares_2d_i16_nxn_neon [img]",
+      "weight": 13000000,
+      "share": 0.0002224237343234041
+    },
+    {
+      "symbol": "log1pf [libsystem_m.dylib]",
+      "weight": 13000000,
+      "share": 0.0002224237343234041
+    },
+    {
+      "symbol": "min [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 13000000,
+      "share": 0.0002224237343234041
+    },
+    {
+      "symbol": "DYLD-STUB$$malloc [img]",
+      "weight": 13000000,
+      "share": 0.0002224237343234041
+    },
+    {
+      "symbol": "aom_memalign [img]",
+      "weight": 13000000,
+      "share": 0.0002224237343234041
+    },
+    {
+      "symbol": "__arcane_fast_gaussian_vertical_x16_inner_neon [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 13000000,
+      "share": 0.0002224237343234041
+    },
+    {
+      "symbol": "av1_highbd_inv_txfm_add_neon [img]",
+      "weight": 12000000,
+      "share": 0.00020531421629852687
+    },
+    {
+      "symbol": "aom_sum_sse_2d_i16_neon [img]",
+      "weight": 12000000,
+      "share": 0.00020531421629852687
+    },
+    {
+      "symbol": "idct32_low16_neon [img]",
+      "weight": 12000000,
+      "share": 0.00020531421629852687
+    },
+    {
+      "symbol": "mask_edges_chroma [img]",
+      "weight": 12000000,
+      "share": 0.00020531421629852687
+    },
+    {
+      "symbol": "av1_fill_mode_rates [img]",
+      "weight": 12000000,
+      "share": 0.00020531421629852687
+    },
+    {
+      "symbol": "DYLD-STUB$$free [img]",
+      "weight": 12000000,
+      "share": 0.00020531421629852687
+    },
+    {
+      "symbol": "0x190529731",
+      "weight": 12000000,
+      "share": 0.00020531421629852687
+    },
+    {
+      "symbol": "fidentity8x16_row_neon [img]",
+      "weight": 11000000,
+      "share": 0.00018820469827364963
+    },
+    {
+      "symbol": "aom_dc_predictor_16x16_neon [img]",
+      "weight": 11000000,
+      "share": 0.00018820469827364963
+    },
+    {
+      "symbol": "comp_unsigned_int [img]",
+      "weight": 11000000,
+      "share": 0.00018820469827364963
+    },
+    {
+      "symbol": "row&lt;()&gt; [/kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zenpixels-0.2.16/src/buffer.rs]",
+      "weight": 11000000,
+      "share": 0.00018820469827364963
+    },
+    {
+      "symbol": "aom_smooth_predictor_4x4_neon [img]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "dav1d_lpf_h_sb_uv_8bpc_neon [img]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "fadst8x16_row_rect_neon [img]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "decode_sb [img]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "inv_txfm_add_8x8_neon [img]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "update_cdf [img]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "_setjmp [libsystem_platform.dylib]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "non_null&lt;alloc::alloc::Global, f32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 10000000,
+      "share": 0.00017109518024877238
+    },
+    {
+      "symbol": "update_ext_partition_context [img]",
+      "weight": 9000000,
+      "share": 0.00015398566222389514
+    },
+    {
+      "symbol": "dav1d_cdef_brow_8bpc [img]",
+      "weight": 9000000,
+      "share": 0.00015398566222389514
+    },
+    {
+      "symbol": "vqrdmulhq_s16 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 9000000,
+      "share": 0.00015398566222389514
+    },
+    {
+      "symbol": "cfl_predict_lbd_32x32_neon [img]",
+      "weight": 9000000,
+      "share": 0.00015398566222389514
+    },
+    {
+      "symbol": "setjmp [libsystem_platform.dylib]",
+      "weight": 9000000,
+      "share": 0.00015398566222389514
+    },
+    {
+      "symbol": "av1_cdef_mse_calc_block [img]",
+      "weight": 8000000,
+      "share": 0.0001368761441990179
+    },
+    {
+      "symbol": "dr_prediction_z3_4x4_neon [img]",
+      "weight": 8000000,
+      "share": 0.0001368761441990179
+    },
+    {
+      "symbol": "av1_subtract_block [img]",
+      "weight": 8000000,
+      "share": 0.0001368761441990179
+    },
+    {
+      "symbol": "aom_dc_predictor_32x32_neon [img]",
+      "weight": 8000000,
+      "share": 0.0001368761441990179
+    },
+    {
+      "symbol": "maps_streamed_channel [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 8000000,
+      "share": 0.0001368761441990179
+    },
+    {
+      "symbol": "setup_block_rdmult [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "av1_range_check_buf [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "aom_free [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "av1_highbd_iwht4x4_add [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "0x1048d8d8c [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "av1_encode_sb_row [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "lowbd_fwd_txfm2d_32x32_neon [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "avg_nmv [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "log [libsystem_m.dylib]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "__psynch_cvwait [libsystem_kernel.dylib]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "vshll_n_s8&lt;2&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "aom_write_symbol [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "cfl_subtract_average_16x16_neon [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "cfl_get_predict_lbd_fn_neon [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "fidentity8x16_col_neon [img]",
+      "weight": 7000000,
+      "share": 0.00011976662617414067
+    },
+    {
+      "symbol": "vqaddq_s16 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "dr_prediction_z3_16x16_neon [img]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "av1_write_tx_type [img]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "av1_cdef_compute_sb_list [img]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "rd_pick_intra_angle_sbuv [img]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "aom_variance32x32_neon_dotprod [img]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "log2 [libsystem_m.dylib]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "av1_set_offsets [img]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "free [libsystem_malloc.dylib]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "malloc [libsystem_malloc.dylib]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "av1_tpl_stats_ready [img]",
+      "weight": 6000000,
+      "share": 0.00010265710814926343
+    },
+    {
+      "symbol": "cfl_subsample_lbd_444_8x8_neon [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "vcombine_u8 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/macros.rs]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "swtch_pri [libsystem_kernel.dylib]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "inv_txfm_add_4x4_neon [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "av1_prune_partitions_by_max_min_bsize [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "av1_count_colors [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "next&lt;(usize, alloc::vec::Vec&lt;f32, alloc::alloc::Global&gt;)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "vmaxq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "write_delta_q_params [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "cdef_filter8_sec_edged_8bpc_neon [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "intra_rd_variance_factor [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "aom_hadamard_32x32_neon [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "idct32_low8_neon [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "aom_get_blk_sse_sum_neon [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "madvise [libsystem_kernel.dylib]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "capacity&lt;alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "av1_alloc_pc_tree_node [img]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "{closure#0} [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "{closure#1} [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 5000000,
+      "share": 0.00008554759012438619
+    },
+    {
+      "symbol": "inv_txfm_horz_16x8_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "cdef_find_dir_dual_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "spec_next&lt;usize&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/range.rs]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "aom_variance64x64_neon_dotprod [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "mach_absolute_time [libsystem_kernel.dylib]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "aom_smooth_predictor_32x32_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "add&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/const_ptr.rs]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "dav1d_lpf_h_sb_y_8bpc_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "0x1048d86b0 [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "memset_w2 [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "DYLD-STUB$$pow [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "aom_smooth_predictor_16x8_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "aom_variance8x16_neon_dotprod [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "dr_prediction_z3_16x8_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "inv_txfm_add_16x16_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "memset_w4 [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "av1_dc_quant_QTX [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "cfl_subtract_average_8x8_neon [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "tx_size_cost [img]",
+      "weight": 4000000,
+      "share": 0.00006843807209950895
+    },
+    {
+      "symbol": "inv_txfm_add_vert_8x16_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "aom_v_predictor_8x8_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "_xzm_xzone_malloc_from_freelist_chunk [libsystem_malloc.dylib]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "_xzm_xzone_find_and_malloc_from_freelist_chunk [libsystem_malloc.dylib]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "__psynch_cvsignal [libsystem_kernel.dylib]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "av1_ac_quant_QTX [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "aom_sum_squares_2d_i16_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "aom_lpf_horizontal_6_dual_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "lpf_14_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "cfl_get_luma_subsampling_444_lbd_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "aom_dc_predictor_16x8_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "cfl_predict_lbd_16x8_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "av1_convert_q_to_qindex [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "DYLD-STUB$$log1p [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "_xzm_xzone_malloc_freelist_outlined [libsystem_malloc.dylib]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "(no symbol)",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "get_tx_size_context [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "update_stats [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "jsimd_idct_islow_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "jsimd_ycc_rgb_convert_neon [img]",
+      "weight": 3000000,
+      "share": 0.000051328554074631717
+    },
+    {
+      "symbol": "spec_next&lt;u32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/range.rs]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_lpf_vertical_6_dual_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "pthread_mutex_lock [libsystem_pthread.dylib]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "channel_type [/kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zenpixels-0.2.16/src/descriptor.rs]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_lpf_horizontal_8_dual_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "0x1048d8174 [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "av1_dr_prediction_z3_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_h_predictor_8x8_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_quantize_b_helper_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "idct8_low1_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "next&lt;f32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter.rs]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "_malloc_ulock_self_owner_value [libsystem_malloc.dylib]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "xzm_segment_group_alloc_chunk [libsystem_malloc.dylib]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_variance128x128_neon_dotprod [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "av1_highbd_iwht4x4_1_add_c [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "cdef_filter_8x8_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_lpf_horizontal_14_dual_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_lpf_vertical_14_dual_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "filter_vert [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_variance16x8_neon_dotprod [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_paeth_predictor_32x32_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "av1_xform [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "rd_pick_rect_partition [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "iadst8_low1_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "_xzm_chunk_list_push [libsystem_malloc.dylib]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "next&lt;usize&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "cdef_filter8_pri_sec_8bpc_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "_xzm_free_outlined [libsystem_malloc.dylib]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "av1_left_block_mode [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "aom_smooth_predictor_8x16_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "fadst8x8_row_rect_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "iadst16_low1_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "cfl_get_subtract_average_fn_neon [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "0x190529739",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "cfl_store_tx [img]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "vshlq_s32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/arm_shared/neon/generated.rs]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "position&lt;u8, img::still::jpeg::structure::{closure_env#0}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "__openat [libsystem_kernel.dylib]",
+      "weight": 2000000,
+      "share": 0.000034219036049754475
+    },
+    {
+      "symbol": "write [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "0x1048d8f40 [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "__psynch_mutexwait [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "__psynch_mutexdrop [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "aom_lpf_vertical_8_quad_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "pthread_mutex_unlock [libsystem_pthread.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "init_encode_rd_sb [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "__mmap [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "add&lt;(usize, alloc::vec::Vec&lt;f32, alloc::alloc::Global&gt;)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mut_ptr.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "cdef_filter_block_worker_hook [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_xzm_chunk_list_slot_push [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_set_mb_ssim_rdmult_scaling [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "as_slice&lt;f32, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "DYLD-STUB$$exp [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_RNvXs2_NtCs8K5qSEgi8ZJ_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bTTAdj2_Adj4_EB1Q_ENCINvNvB1k_4join4callB1P_NCNvNtNtCsfCgZntXNKmU_10fast_ssim28pipeline10precompute11dist_scaless0_0E0E0B1P_ENtB5_3Job7executeB2E_ [/kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0/src/job.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "dav1d_lpf_v_sb_uv_8bpc_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "od_ec_enc_tell [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_get_variance_boost_block_variance [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_set_screen_content_options [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "atomic_load&lt;u64, false&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/sync/atomic.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "img_av1_decode [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "idct_dc_w8_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_get_tpl_stats_sb [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "__psynch_cvbroad [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "DYLD-STUB$$log1pf [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_xzm_chunk_batch_list_push [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "cfl_compute_rd [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_init_plane_quantizers [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_tpl_rdmult_setup_sb [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "DYLD-STUB$$mach_vm_reclaim_try_cancel [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_cnn_convolve [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "cfl_subsample_lbd_444_16x16_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "0x19052a1f9",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "any&lt;(usize, alloc::vec::Vec&lt;f32, alloc::alloc::Global&gt;), fast_ssim2::pipeline::simd::{impl#0}::ensure::{closure_env#0}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "vdivq_f32 [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/../../stdarch/crates/core_arch/src/aarch64/neon/generated.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "dav1d_lpf_v_sb_y_8bpc_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "dav1d_filter_sbrow_deblock_rows_8bpc [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "avifRWStreamWriteBits [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "write_angle_delta [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_xzm_segment_group_segment_span_free [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "dav1d_itx_dsp_init_8bpc [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "aom_dc_top_predictor_8x8_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "xzm_malloc_zone_try_free_default_tc [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "find&lt;(usize, alloc::vec::Vec&lt;f32, alloc::alloc::Global&gt;), fast_ssim2::pipeline::simd::{impl#0}::row::{closure_env#0}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "get_filter_strength [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_kernelrpc_mach_vm_deallocate_trap [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "od_ec_encode_bool_q15 [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "aom_paeth_predictor_4x4_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_xzm_chunk_list_pop [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "dav1d_decode_tile_sbrow [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "__ulock_wait [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "__ulock_wake [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "cfl_subsample_lbd_444_8x16_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_convert_qindex_to_q [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_xzm_xzone_malloc_small_freelist [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "row [/kache/workspace/vendor/fast-ssim2/src/pipeline/simd.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "0x1048d9214 [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "dav1d_loopfilter_sbrow_rows_8bpc [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "idct_dc_w16_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "cfl_predict_lbd_8x16_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "aom_dc_predictor_8x16_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "aom_v_predictor_16x8_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_kernelrpc_mach_vm_protect_trap [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "new&lt;[f32; 3]&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/mem/manually_drop.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "ipred_z1_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_firstpass_info_move_cur_index [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "DYLD-STUB$$setjmp [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "av1_above_block_mode [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "0x19052a1f1",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "exp [libsystem_m.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "jsimd_h2v2_fancy_upsample_neon [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "decompress_onepass [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "jinit_master_decompress [img]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "eq&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/non_null.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_RNvNtCsiEvfLCVWwB4_3img7runtime10read_bytes [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/sync/atomic.rs]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "__kdebug_trace64 [dyld]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_platform_strlen [libsystem_platform.dylib]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "invocation function for block in dyld4::Loader::applyFixupsGeneric(Diagnostics&amp;, dyld4::RuntimeState&amp;, unsigned long long, dyld3::Array&lt;void const*&gt; const&amp;, dyld3::Array&lt;void const*&gt; const&amp;, bool, dyld3::Array&lt;dyld4::Loader::MissingFlatLazySymbol&gt; const&amp;) const [dyld]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    },
+    {
+      "symbol": "_kernelrpc_mach_vm_allocate_trap [dyld]",
+      "weight": 1000000,
+      "share": 0.000017109518024877238
+    }
+  ]
+}

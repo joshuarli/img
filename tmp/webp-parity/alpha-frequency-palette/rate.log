@@ -1,0 +1,13 @@
+mm-logo-alpha.source [('base', 63820, 23825), ('trial', 63834, 23839)]
+synthetic-04.source [('base', 18234, 866), ('trial', 18234, 866)]
+synthetic-12.source [('base', 11926, 773), ('trial', 11926, 773)]
+additional-generated-alpha-900 [('base', 284804, 428), ('trial', 284798, 422)]
+additional-generated-alpha-901 [('base', 732222, 695), ('trial', 732224, 697)]
+additional-transparent [('base', 216, 19), ('trial', 216, 19)]
+synthetic-04-4x [('base', 35434, 988), ('trial', 35434, 988)]
+synthetic-12-4x [('base', 23956, 892), ('trial', 23956, 892)]
+62 79.22537247642624 61854 23839
+63 79.22537247642624 61854 23839
+64 80.08016614427206 62350 23839
+65 80.08016614427206 62350 23839
+68 81.03034388837182 63084 23839

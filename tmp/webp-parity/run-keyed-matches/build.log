@@ -1,0 +1,6 @@
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-run-keyed-matches/codecs/jpegli-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-run-keyed-matches/codecs/dav1d-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-run-keyed-matches/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-run-keyed-matches/codecs/libavif-sys)
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-run-keyed-matches)
+    Finished `dist` profile [optimized] target(s) in 2.29s

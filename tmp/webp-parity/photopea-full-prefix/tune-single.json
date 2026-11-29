@@ -1,0 +1,182 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 1.0258411249999995,
+        "rss": 73383936,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.9611951249999962,
+        "rss": 73498624,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.6225032500000012,
+        "rss": 86212608,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.9213014590000057,
+        "rss": 71892992,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.5726027500000015,
+        "rss": 85262336,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 0.9935522500000005,
+        "rss": 73318400,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.8968129580000053,
+        "rss": 86687744,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 0.9905386670000027,
+        "rss": 71843840,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.9211214999999982,
+        "rss": 71794688,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 0.9884960420000013,
+        "rss": 73498624,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.9232120829999957,
+        "rss": 73252864,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.575140041999994,
+        "rss": 85295104,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "trial",
+        "mode": "single",
+        "wall": 0.923803417000002,
+        "rss": 73728000,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "single",
+        "wall": 1.5832950420000031,
+        "rss": 86163456,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "single",
+        "wall": 0.9884924169999891,
+        "rss": 71991296,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-full-prefix/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ],
+  "verified": {
+    "control": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "trial": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "cwebp": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9"
+  }
+}

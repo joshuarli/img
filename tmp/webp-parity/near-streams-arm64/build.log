@@ -1,0 +1,17 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded either v1.19.0
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded rayon-core v1.13.0
+  Downloaded rayon v1.12.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling webpkit v0.1.0 (/repo/.work/wt/webp-near-parallel-streams/codecs/webpkit)
+   Compiling webp-pam-direct v0.0.0 (/out/direct)
+    Finished `dist` profile [optimized] target(s) in 18.22s

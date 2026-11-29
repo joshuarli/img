@@ -1,0 +1,2992 @@
+{
+ "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "mode": "webp95",
+ "files": [
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+   "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+   "sha256": "375758911ae4635b59e6718b8d28ea819300415cb9e191c74823de97fd9724df"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+   "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+   "sha256": "2df46a7dd3f68febaceb267df1092587b50882f3905b2be0b99ae810b4efb91c"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+   "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+   "sha256": "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+   "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+   "sha256": "6186a5a346df68127903fa67a598f5fc4c4cfff3dc91b45a2e5984076510d1a2"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+   "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+   "sha256": "f973d8a7bce629f251f64ba7f6841cc7331cfec07445d16fc98a0116216931aa"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+   "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+   "sha256": "f4cf96bb2f13e7fdfa475f18479e0e62c441c3c2157bb6f6ff079425fd48fc8b"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+   "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+   "sha256": "f11ba9dc0ae94da0f697d6350fa7267efbd971c457c3b91194be4e6dbc62fc89"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+   "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+   "sha256": "6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+   "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+   "sha256": "28bc55e9654fd6208f298fbd8d3add253616bf8cd950ad2211153ccbdde4d20a"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+   "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+   "sha256": "6a595561a6fd7c1c603fd3fe8091afc03bfe463bd4e682cc9a1ad738ab4248e9"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+   "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+   "sha256": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+   "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+   "sha256": "85825366587983c26f407f34564edb560664fc82bcecab876c53eec1b92241cd"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+   "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+   "sha256": "33c7474ac9baa2cb012123e0b0469a4dfd0ff3691f2ee3a052144bf8099f7c2d"
+  }
+ ],
+ "memory_budget_bytes": 4294967296,
+ "available_cores": 10,
+ "tools": [
+  {
+   "label": "img",
+   "binary": "/Users/josh/d/img/.work/tmp/webp-combined-routes/img",
+   "sha256": "0ef3cc53d6de22a468e86743e2dc1bd355c3a59500053ff36a701e3d767bf190"
+  },
+  {
+   "label": "cwebp-search-optimize",
+   "binary": "/Users/josh/d/img/.work/tmp/webp-parity/batch-reference-macos/reference",
+   "sha256": "4163b7723d0defad3584210d85f4aa21621b3f15bc5eb24facb76e214da46d3b"
+  }
+ ],
+ "verifier": {
+  "path": "/Users/josh/d/img/.work/bench/loops/target-img/release/verify",
+  "sha256": "1f8be9899260aa06efd8315f747f618aa455f98ad6e6475189290339dce7c0ba"
+ },
+ "rounds": 5,
+ "discarded_rounds": 0,
+ "dispositions": [
+  {
+   "attempt": 1,
+   "disposition": "kept",
+   "round": 0
+  },
+  {
+   "attempt": 2,
+   "disposition": "kept",
+   "round": 1
+  },
+  {
+   "attempt": 3,
+   "disposition": "kept",
+   "round": 2
+  },
+  {
+   "attempt": 4,
+   "disposition": "kept",
+   "round": 3
+  },
+  {
+   "attempt": 5,
+   "disposition": "kept",
+   "round": 4
+  }
+ ],
+ "verification": [
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+   "requirement": "95",
+   "exact": false,
+   "score": 95.21664543044903,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+   "requirement": "95",
+   "exact": false,
+   "score": 95.73136416177124,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  }
+ ],
+ "samples": [
+  {
+   "round": 0,
+   "tool": "img",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 39.08796962501947,
+   "peak_rss_bytes": 1377484800,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf.webp",
+     "sha256": "68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf",
+     "bytes": 123522,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed.webp",
+     "sha256": "4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed",
+     "bytes": 159606,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d.webp",
+     "sha256": "06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d",
+     "bytes": 335766,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+     "sha256": "a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38",
+     "bytes": 165462,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825.webp",
+     "sha256": "28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825",
+     "bytes": 2804,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6.webp",
+     "sha256": "6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6",
+     "bytes": 23596,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62.webp",
+     "sha256": "cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62",
+     "bytes": 6813418,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6.webp",
+     "sha256": "7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6",
+     "bytes": 3150,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157.webp",
+     "sha256": "844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157",
+     "bytes": 2742,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea.webp",
+     "sha256": "14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea",
+     "bytes": 193142,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b.webp",
+     "sha256": "82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b",
+     "bytes": 186,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+     "sha256": "64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc",
+     "bytes": 526,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 0,
+   "tool": "cwebp-search-optimize",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 75.45320416596951,
+   "peak_rss_bytes": 2014609408,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+     "sha256": "9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c",
+     "bytes": 123720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+     "sha256": "01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7",
+     "bytes": 159700,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+     "sha256": "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+     "bytes": 336030,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+     "sha256": "a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960",
+     "bytes": 176330,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+     "sha256": "205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9",
+     "bytes": 4668,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+     "sha256": "f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668",
+     "bytes": 23696,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+     "sha256": "53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2",
+     "bytes": 6868670,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+     "sha256": "7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26",
+     "bytes": 4308,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+     "sha256": "5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5",
+     "bytes": 2762,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+     "sha256": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+     "bytes": 193158,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+     "sha256": "04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042",
+     "bytes": 188,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+     "sha256": "c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129",
+     "bytes": 530,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "cwebp-search-optimize",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 76.13050012500025,
+   "peak_rss_bytes": 2014003200,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+     "sha256": "9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c",
+     "bytes": 123720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+     "sha256": "01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7",
+     "bytes": 159700,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+     "sha256": "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+     "bytes": 336030,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+     "sha256": "a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960",
+     "bytes": 176330,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+     "sha256": "205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9",
+     "bytes": 4668,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+     "sha256": "f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668",
+     "bytes": 23696,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+     "sha256": "53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2",
+     "bytes": 6868670,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+     "sha256": "7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26",
+     "bytes": 4308,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+     "sha256": "5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5",
+     "bytes": 2762,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+     "sha256": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+     "bytes": 193158,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+     "sha256": "04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042",
+     "bytes": 188,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+     "sha256": "c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129",
+     "bytes": 530,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "img",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 37.698760040977504,
+   "peak_rss_bytes": 1445838848,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf.webp",
+     "sha256": "68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf",
+     "bytes": 123522,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed.webp",
+     "sha256": "4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed",
+     "bytes": 159606,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d.webp",
+     "sha256": "06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d",
+     "bytes": 335766,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+     "sha256": "a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38",
+     "bytes": 165462,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825.webp",
+     "sha256": "28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825",
+     "bytes": 2804,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6.webp",
+     "sha256": "6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6",
+     "bytes": 23596,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62.webp",
+     "sha256": "cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62",
+     "bytes": 6813418,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6.webp",
+     "sha256": "7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6",
+     "bytes": 3150,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157.webp",
+     "sha256": "844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157",
+     "bytes": 2742,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea.webp",
+     "sha256": "14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea",
+     "bytes": 193142,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b.webp",
+     "sha256": "82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b",
+     "bytes": 186,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+     "sha256": "64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc",
+     "bytes": 526,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "img",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 37.79585366602987,
+   "peak_rss_bytes": 1425293312,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf.webp",
+     "sha256": "68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf",
+     "bytes": 123522,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed.webp",
+     "sha256": "4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed",
+     "bytes": 159606,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d.webp",
+     "sha256": "06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d",
+     "bytes": 335766,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+     "sha256": "a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38",
+     "bytes": 165462,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825.webp",
+     "sha256": "28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825",
+     "bytes": 2804,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6.webp",
+     "sha256": "6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6",
+     "bytes": 23596,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62.webp",
+     "sha256": "cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62",
+     "bytes": 6813418,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6.webp",
+     "sha256": "7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6",
+     "bytes": 3150,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157.webp",
+     "sha256": "844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157",
+     "bytes": 2742,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea.webp",
+     "sha256": "14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea",
+     "bytes": 193142,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b.webp",
+     "sha256": "82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b",
+     "bytes": 186,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+     "sha256": "64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc",
+     "bytes": 526,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "cwebp-search-optimize",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 76.27319070900558,
+   "peak_rss_bytes": 2011578368,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+     "sha256": "9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c",
+     "bytes": 123720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+     "sha256": "01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7",
+     "bytes": 159700,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+     "sha256": "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+     "bytes": 336030,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+     "sha256": "a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960",
+     "bytes": 176330,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+     "sha256": "205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9",
+     "bytes": 4668,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+     "sha256": "f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668",
+     "bytes": 23696,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+     "sha256": "53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2",
+     "bytes": 6868670,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+     "sha256": "7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26",
+     "bytes": 4308,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+     "sha256": "5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5",
+     "bytes": 2762,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+     "sha256": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+     "bytes": 193158,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+     "sha256": "04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042",
+     "bytes": 188,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+     "sha256": "c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129",
+     "bytes": 530,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "cwebp-search-optimize",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 79.31457099999534,
+   "peak_rss_bytes": 2015723520,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+     "sha256": "9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c",
+     "bytes": 123720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+     "sha256": "01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7",
+     "bytes": 159700,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+     "sha256": "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+     "bytes": 336030,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+     "sha256": "a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960",
+     "bytes": 176330,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+     "sha256": "205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9",
+     "bytes": 4668,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+     "sha256": "f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668",
+     "bytes": 23696,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+     "sha256": "53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2",
+     "bytes": 6868670,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+     "sha256": "7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26",
+     "bytes": 4308,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+     "sha256": "5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5",
+     "bytes": 2762,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+     "sha256": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+     "bytes": 193158,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+     "sha256": "04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042",
+     "bytes": 188,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+     "sha256": "c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129",
+     "bytes": 530,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "img",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 40.797114874992985,
+   "peak_rss_bytes": 1418461184,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf.webp",
+     "sha256": "68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf",
+     "bytes": 123522,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed.webp",
+     "sha256": "4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed",
+     "bytes": 159606,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d.webp",
+     "sha256": "06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d",
+     "bytes": 335766,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+     "sha256": "a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38",
+     "bytes": 165462,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825.webp",
+     "sha256": "28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825",
+     "bytes": 2804,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6.webp",
+     "sha256": "6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6",
+     "bytes": 23596,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62.webp",
+     "sha256": "cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62",
+     "bytes": 6813418,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6.webp",
+     "sha256": "7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6",
+     "bytes": 3150,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157.webp",
+     "sha256": "844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157",
+     "bytes": 2742,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea.webp",
+     "sha256": "14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea",
+     "bytes": 193142,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b.webp",
+     "sha256": "82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b",
+     "bytes": 186,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+     "sha256": "64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc",
+     "bytes": 526,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "img",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 35.54912537499331,
+   "peak_rss_bytes": 1435435008,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf.webp",
+     "sha256": "68fdcaca3c6331282ad4dc128bce0c59f0ee57b69506035d3909d8f764c234cf",
+     "bytes": 123522,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed.webp",
+     "sha256": "4631fd39284f3c4a27dd2df34118ff0fda45241db6c2840be808714da9d102ed",
+     "bytes": 159606,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d.webp",
+     "sha256": "06cdb3524493d3be7cdf8931f1fa8194af7726355dc21a9e1867bde30a9ed99d",
+     "bytes": 335766,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+     "sha256": "a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38",
+     "bytes": 165462,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825.webp",
+     "sha256": "28be8dcdbafa7932296474d768cfc16cd660ec36be807adfdab9c2361e36e825",
+     "bytes": 2804,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6.webp",
+     "sha256": "6da459d0ab2c116fc14813d60ca99d6f4ed7cf74d6941fe05fe7dea2778d05c6",
+     "bytes": 23596,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62.webp",
+     "sha256": "cc87224c747913eb341688a0aa1d915df66df346714b683609670215df9a0a62",
+     "bytes": 6813418,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6.webp",
+     "sha256": "7ce24d94ba637e1ecf5b04198d825affe7ad8d566fa776bab24e3be6b6e5caa6",
+     "bytes": 3150,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157.webp",
+     "sha256": "844b35ca7bfe9dbccfa25363965f50dcafc7bda4909dfc4f992f490dc3b9d157",
+     "bytes": 2742,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea.webp",
+     "sha256": "14938100af125a28ec7c35bf94857e7d99fcdea999cad304d6e484c8ae0dd0ea",
+     "bytes": 193142,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b.webp",
+     "sha256": "82aebfafcd02c3e8546d891e04a7c030380b56dd0fca126c4bc8fa1fcbffb17b",
+     "bytes": 186,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+     "sha256": "64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc",
+     "bytes": 526,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "cwebp-search-optimize",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 76.22437487501884,
+   "peak_rss_bytes": 2058354688,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+     "sha256": "9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c",
+     "bytes": 123720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+     "sha256": "01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7",
+     "bytes": 159700,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+     "sha256": "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+     "bytes": 336030,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+     "sha256": "a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960",
+     "bytes": 176330,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+     "sha256": "205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9",
+     "bytes": 4668,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+     "sha256": "f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668",
+     "bytes": 23696,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+     "sha256": "53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2",
+     "bytes": 6868670,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+     "sha256": "7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26",
+     "bytes": 4308,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+     "sha256": "5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5",
+     "bytes": 2762,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+     "sha256": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+     "bytes": 193158,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+     "sha256": "04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042",
+     "bytes": 188,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-combined-routes/macos/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+     "sha256": "c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129",
+     "bytes": 530,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/camera-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/chelsea-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/coffee-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/grass-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/large-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/mm-logo-alpha-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photo-01-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/photopea-ui-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-04-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/synthetic-12-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/texture-18-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-10-vp8l.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8.webp",
+    "/Users/josh/d/img/.work/tmp/webp-parity/arm64-alpha-batch/inputs/ui-text-21-vp8l.webp"
+   ]
+  }
+ ]
+}

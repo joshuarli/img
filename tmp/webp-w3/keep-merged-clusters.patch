@@ -1,0 +1,174 @@
+--- a/codecs/webpkit/src/lossless/vp8l/meta.rs
++++ b/codecs/webpkit/src/lossless/vp8l/meta.rs
+@@ -200,13 +200,11 @@
+     // final clusters by cross-entropy.
+     let mut hist: Vec<ClusterHistogram> = Vec::new();
+     let mut src_block: Vec<usize> = Vec::new();
+-    let mut blocks: Vec<Histogram> = Vec::new();
+     for (b, h) in block_histograms.into_iter().enumerate() {
+         if h.green().iter().all(|&n| n == 0) {
+             continue;
+         }
+         src_block.push(b);
+-        blocks.push(h.clone());
+         hist.push(ClusterHistogram::new(h));
+     }
+     let n = hist.len();
+@@ -217,6 +215,7 @@
+     let mut est: Vec<u64> = hist.iter().map(ClusterHistogram::estimate_bits).collect();
+     let mut active: Vec<bool> = vec![true; n];
+     let mut active_count = n;
++    let mut parent: Vec<_> = (0..n).collect();
+     // Upper-triangular pairwise merge deltas (delta = merged - sep; negative saves).
+     let mut delta: Vec<i64> = vec![0; n * n];
+     for i in 0..n {
+@@ -266,6 +265,7 @@
+         left[a].add_assign(&right[0]);
+         est[a] = left[a].estimate_bits();
+         active[b] = false;
++        parent[b] = a;
+         active_count -= 1;
+         // Only row/col a changed; recompute its deltas against every active cluster
+         // and push the fresh entries (the pre-merge ones are now stale).
+@@ -280,80 +280,38 @@
+         }
+     }
+ 
+-    finish_plan(&active, &hist, &src_block, &blocks, num_blocks, bits, entropy_xsize)
+-}
+-
+-/// Turn the merged cluster set into a [`MetaPlan`]: reassign each block to the
+-/// active cluster whose summed histogram codes it cheapest (cross-entropy —
+-/// libwebp `HistogramRemap`), rebuild the group sums, drop emptied clusters,
+-/// and relabel dense ids by smallest member block. `None` when <= 1 group
+-/// survives. `blocks[i]` is the per-block histogram of initial cluster `i`
+-/// (`src_block[i]` its entropy-block index), retained before merging.
++    finish_plan(&active, &hist, &src_block, &parent, num_blocks, bits, entropy_xsize)
++}
++
+ fn finish_plan(
+     active: &[bool],
+     hist: &[ClusterHistogram],
+     src_block: &[usize],
+-    blocks: &[Histogram],
++    parent: &[usize],
+     num_blocks: usize,
+     bits: u32,
+     entropy_xsize: u32,
+ ) -> Option<MetaPlan> {
+-    let n = hist.len();
+-    let actives: Vec<usize> = (0..n).filter(|&i| active[i]).collect();
+-    if actives.len() <= 1 {
++    let mut dense = vec![0u16; active.len()];
++    let mut group_histograms = Vec::new();
++    for (cluster, &survives) in active.iter().enumerate() {
++        if survives {
++            dense[cluster] = u16::try_from(group_histograms.len()).unwrap();
++            group_histograms.push(hist[cluster].histogram().clone());
++        }
++    }
++    if group_histograms.len() <= 1 {
+         return None;
+     }
+-    let totals: Vec<[u64; 5]> = actives
+-        .iter()
+-        .map(|&c| hist[c].histogram().channel_totals())
+-        .collect();
+-    // assign[i] = position in `actives` of the cluster initial-cluster `i`
+-    // (one entropy block) codes cheapest under.
+-    let mut assign = vec![0usize; n];
+-    for i in 0..n {
+-        let mut best = 0usize;
+-        let mut best_cost = u64::MAX;
+-        for (ci, &c) in actives.iter().enumerate() {
+-            let cost = blocks[i].cross_entropy_bits(hist[c].histogram(), &totals[ci]);
+-            if cost < best_cost {
+-                best_cost = cost;
+-                best = ci;
+-            }
+-        }
+-        assign[i] = best;
+-    }
+-    let green_len = blocks[0].green().len();
+-    let mut sums: Vec<Histogram> = actives.iter().map(|_| Histogram::new(green_len)).collect();
+-    let mut members = vec![0usize; actives.len()];
+-    let mut min_block = vec![usize::MAX; actives.len()];
+-    for i in 0..n {
+-        sums[assign[i]].add_assign(&blocks[i]);
+-        members[assign[i]] += 1;
+-        min_block[assign[i]] = min_block[assign[i]].min(src_block[i]);
+-    }
+-    // Dense ids follow the smallest member block, as the pre-reassignment
+-    // relabel did; clusters that lost every member are dropped.
+-    let mut kept: Vec<(usize, usize, Histogram)> = sums
+-        .into_iter()
+-        .zip(members.iter().copied().zip(&min_block))
+-        .enumerate()
+-        .filter(|(_, (_, (m, _)))| *m > 0)
+-        .map(|(ci, (h, (_, mb)))| (ci, *mb, h))
+-        .collect();
+-    kept.sort_by_key(|&(_, mb, _)| mb);
+-    if kept.len() <= 1 {
+-        return None;
+-    }
+-    let mut dense = vec![u16::MAX; actives.len()];
+-    for (id, &(ci, _, _)) in kept.iter().enumerate() {
+-        dense[ci] = id as u16;
+-    }
+-    let mut groups: Vec<u16> = vec![0; num_blocks];
+-    for i in 0..n {
+-        groups[src_block[i]] = dense[assign[i]];
+-    }
+-    let group_histograms: Vec<Histogram> =
+-        kept.into_iter().map(|(_, _, h)| h).collect();
++
++    let mut groups = vec![0u16; num_blocks];
++    for (initial, &block) in src_block.iter().enumerate() {
++        let mut root = initial;
++        while parent[root] != root {
++            root = parent[root];
++        }
++        groups[block] = dense[root];
++    }
+ 
+     Some(MetaPlan {
+         bits,
+@@ -390,13 +348,11 @@
+     let num_blocks = block_histograms.len();
+     let mut hist: Vec<ClusterHistogram> = Vec::new();
+     let mut src_block: Vec<usize> = Vec::new();
+-    let mut blocks: Vec<Histogram> = Vec::new();
+     for (b, h) in block_histograms.into_iter().enumerate() {
+         if h.green().iter().all(|&n| n == 0) {
+             continue;
+         }
+         src_block.push(b);
+-        blocks.push(h.clone());
+         hist.push(ClusterHistogram::new(h));
+     }
+     let n = hist.len();
+@@ -407,6 +363,7 @@
+     let mut est: Vec<u64> = hist.iter().map(ClusterHistogram::estimate_bits).collect();
+     let mut active: Vec<bool> = vec![true; n];
+     let mut active_count = n;
++    let mut parent: Vec<_> = (0..n).collect();
+     let mut delta: Vec<i64> = vec![0; n * n];
+     for i in 0..n {
+         for j in (i + 1)..n {
+@@ -438,6 +395,7 @@
+         left[a].add_assign(&right[0]);
+         est[a] = left[a].estimate_bits();
+         active[b] = false;
++        parent[b] = a;
+         active_count -= 1;
+         for j in 0..n {
+             if j == a || !active[j] {
+@@ -448,7 +406,7 @@
+         }
+     }
+ 
+-    finish_plan(&active, &hist, &src_block, &blocks, num_blocks, bits, entropy_xsize)
++    finish_plan(&active, &hist, &src_block, &parent, num_blocks, bits, entropy_xsize)
+ }
+ 
+ #[cfg(test)]

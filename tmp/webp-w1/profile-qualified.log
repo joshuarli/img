@@ -1,0 +1,16 @@
+Scored driver halted between rounds
+Recording l1
+Starting recording with the Time Profiler template. Launching process: webp-w1-profile. Time limit: 90.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: l1-qualified.trace
+Retained l1
+Recording q90
+Starting recording with the Time Profiler template. Launching process: webp-w1-profile. Time limit: 90.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: q90-qualified.trace
+Retained q90
+Scored driver resumed

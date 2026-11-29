@@ -1,0 +1,42 @@
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/vendor/libdeflate-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libavif-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/jpegli-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/vendor/fast-ssim2)
+error: failed to run custom build command for `libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libavif-sys)`
+
+Caused by:
+  process didn't exit successfully: `/Users/josh/d/img/.work/tmp/webp-parity/chelsea-context-rate/product-target/dist/build/libavif-sys/70594110987b9e3a/out/build_script_build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libavif-sys/../../vendor/libaom
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libavif-sys/../../vendor/libavif
+  cargo:rerun-if-changed=shim.c
+  CMAKE_TOOLCHAIN_FILE_aarch64-apple-darwin = None
+  CMAKE_TOOLCHAIN_FILE_aarch64_apple_darwin = None
+  HOST_CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_GENERATOR_aarch64-apple-darwin = None
+  CMAKE_GENERATOR_aarch64_apple_darwin = None
+  HOST_CMAKE_GENERATOR = None
+  CMAKE_GENERATOR = None
+  CMAKE_PREFIX_PATH_aarch64-apple-darwin = None
+  CMAKE_PREFIX_PATH_aarch64_apple_darwin = None
+  HOST_CMAKE_PREFIX_PATH = None
+  CMAKE_PREFIX_PATH = None
+  CMAKE_aarch64-apple-darwin = None
+  CMAKE_aarch64_apple_darwin = None
+  HOST_CMAKE = None
+  CMAKE = None
+
+  --- stderr
+  running: cd "/Users/josh/d/img/.work/tmp/webp-parity/chelsea-context-rate/product-target/dist/build/libavif-sys/31c35587d1367223/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/Users/josh/d/img/.work/wt/webp-smooth-context-app/codecs/libavif-sys/../../vendor/libaom" "-B" "/Users/josh/d/img/.work/tmp/webp-parity/chelsea-context-rate/product-target/dist/build/libavif-sys/31c35587d1367223/out/build" "-DCMAKE_OSX_ARCHITECTURES=arm64" "-DBUILD_SHARED_LIBS=OFF" "-DCONFIG_AV1_ENCODER=1" "-DCONFIG_AV1_DECODER=0" "-DENABLE_NASM=ON" "-DENABLE_TESTS=0" "-DENABLE_EXAMPLES=0" "-DENABLE_TOOLS=0" "-DENABLE_DOCS=0" "-DCONFIG_LIBYUV=0" "-DCONFIG_WEBM_IO=0" "-DCMAKE_INSTALL_PREFIX=/Users/josh/d/img/.work/tmp/webp-parity/chelsea-context-rate/product-target/dist/build/libavif-sys/31c35587d1367223/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_C_COMPILER=/Users/josh/.local/bin/cargo-wrapper-cc" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_CXX_COMPILER=/Users/josh/.local/bin/cargo-wrapper-cxx" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_ASM_COMPILER=/Users/josh/.local/bin/cargo-wrapper-cc" "-DCMAKE_BUILD_TYPE=Release"
+
+  thread 'main' (15788070) panicked at /kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:
+
+  failed to execute command: No such file or directory (os error 2)
+  is `cmake` not installed?
+
+  build script failed, must exit now
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...

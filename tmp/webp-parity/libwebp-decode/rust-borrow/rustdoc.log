@@ -1,0 +1,138 @@
+   Compiling cc v1.5.1
+    Checking libm v0.2.16
+    Checking bytemuck v1.25.2
+    Checking crossbeam-utils v0.8.23
+    Checking simd-adler32 v0.3.10
+    Checking crossbeam-epoch v0.9.21
+    Checking either v1.18.0
+    Checking cfg-if v1.0.5
+    Checking crossbeam-deque v0.8.8
+    Checking safe_unaligned_simd v0.2.5
+    Checking rayon-core v1.13.0
+    Checking num-traits v0.2.19
+   Compiling cmake v0.1.58
+    Checking rayon v1.12.0
+    Checking adler2 v2.0.1
+    Checking bitflags v2.13.2
+    Checking archmage v0.9.31
+    Checking enough v0.4.5
+    Checking whereat v0.1.5
+    Checking rand_core v0.10.1
+    Checking tap v1.0.1
+    Checking zenpixels v0.2.16
+    Checking thiserror v2.0.21
+    Checking wyz v0.5.1
+    Checking magetypes v0.9.31
+    Checking crc32fast v1.5.2
+    Checking libc v0.2.189
+    Checking radium v0.7.0
+    Checking objc2-core-foundation v0.3.2
+    Checking miniz_oxide v0.9.1
+    Checking palette_math v0.7.7
+    Checking zune-core v0.5.1
+    Checking hashbrown v0.17.1
+   Compiling serde_json v1.0.154
+    Checking memchr v2.8.3
+    Checking mutate_once v0.1.2
+    Checking equivalent v1.0.2
+    Checking funty v2.0.0
+    Checking indexmap v2.14.2
+    Checking bitvec v1.1.1
+    Checking linear-srgb v0.6.12
+    Checking kamadak-exif v0.6.1
+    Checking palette v0.7.7
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/vendor/libdeflate-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/codecs/jpegli-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/codecs/libavif-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/codecs/dav1d-sys)
+    Checking libdeflater v1.26.1 (/Users/josh/d/img/vendor/libdeflater)
+    Checking ref-cast v1.0.27
+    Checking flate2 v1.1.11
+    Checking objc2-io-kit v0.3.2
+    Checking serde_core v1.0.229
+    Checking zmij v1.0.23
+    Checking rand_xoshiro v0.8.1
+    Checking rand v0.10.3
+    Checking almost-enough v0.4.5
+    Checking miniz_oxide v0.8.9
+    Checking ordered-float v5.5.1
+    Checking fdeflate v0.3.7
+    Checking wide v1.7.1
+    Checking rgb v0.8.53
+    Checking quick-error v2.0.1
+    Checking log v0.4.34
+    Checking byteorder-lite v0.1.0
+    Checking itoa v1.0.19
+    Checking pxfm v0.1.30
+    Checking rustc-hash v2.1.3
+    Checking oxipng v10.2.1 (/Users/josh/d/img/vendor/oxipng)
+    Checking moxcms v0.8.1
+    Checking quantette v0.6.0
+    Checking image-webp v0.2.4
+    Checking png v0.18.1
+    Checking zencodec v0.1.26
+    Checking sysinfo v0.39.6
+    Checking fast-ssim2 v0.9.1 (/Users/josh/d/img/vendor/fast-ssim2)
+    Checking fast_image_resize v6.1.0
+    Checking zune-image v0.5.0
+    Checking zune-jpeg v0.5.15
+    Checking webpkit v0.1.0 (/Users/josh/d/img/codecs/webpkit)
+    Checking yuv v0.8.20
+    Checking glob v0.3.4
+    Checking quantizr v1.4.3
+    Checking lexopt v0.3.2
+ Documenting img v0.14.0 (/Users/josh/d/img)
+warning: public documentation for `per_image_bytes` links to private item `FALLBACK_PER_IMAGE_BYTES`
+   --> src/limits.rs:331:25
+    |
+331 |     /// Falls back to [`FALLBACK_PER_IMAGE_BYTES`] when the machine could not be
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^ this item is private
+    |
+    = note: this link will resolve properly if you pass `--document-private-items`
+    = note: `#[warn(rustdoc::private_intra_doc_links)]` on by default
+
+error: unresolved link to `ImgError::source`
+  |
+  = note: the link appears in this line:
+          
+          path, format and optional hint. [`ImgError::source`] exposes the stored
+                                           ^^^^^^^^^^^^^^^^^^
+  = note: the enum `ImgError` has no variant or associated item named `source`
+  = note: requested on the command line with `-D rustdoc::broken-intra-doc-links`
+
+warning: redundant explicit link target
+   --> src/error.rs:215:21
+    |
+215 |     /// [`Display`](std::fmt::Display).
+    |          ---------  ^^^^^^^^^^^^^^^^^ explicit target is redundant
+    |          |
+    |          because label contains path that resolves to same destination
+    |
+    = note: when a link's destination is not specified,
+            the label is used to resolve intra-doc links
+    = note: `#[warn(rustdoc::redundant_explicit_links)]` on by default
+help: remove explicit link target
+    |
+215 -     /// [`Display`](std::fmt::Display).
+215 +     /// [`Display`].
+    |
+
+warning: redundant explicit link target
+   --> src/error.rs:336:45
+    |
+336 |     /// The message line is the [`Display`](std::fmt::Display) text — which
+    |                                  ---------  ^^^^^^^^^^^^^^^^^ explicit target is redundant
+    |                                  |
+    |                                  because label contains path that resolves to same destination
+    |
+    = note: when a link's destination is not specified,
+            the label is used to resolve intra-doc links
+help: remove explicit link target
+    |
+336 -     /// The message line is the [`Display`](std::fmt::Display) text — which
+336 +     /// The message line is the [`Display`] text — which
+    |
+
+warning: `img` (lib doc) generated 3 warnings
+error: could not document `img`

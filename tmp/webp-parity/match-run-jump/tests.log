@@ -1,0 +1,43 @@
+   Compiling webpkit-samples v0.1.0 (/Users/josh/d/img/.work/wt/webp-match-run-jump/codecs/webpkit-samples)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-match-run-jump/codecs/webpkit)
+    Finished `release` profile [optimized] target(s) in 16.15s
+     Running unittests src/lib.rs (/Users/josh/d/img/.work/tmp/webp-parity/optimal-chain-reuse/webpkit-target/release/build/webpkit/9623ae90cdc5f662/out/webpkit-9623ae90cdc5f662)
+
+running 34 tests
+test lossless::vp8l::backref::tests::channel_costs_switches_on_a_zero_total ... ok
+test lossless::vp8l::backref::tests::copy_cost_is_the_exact_symbol_and_extra_bit_sum ... ok
+test lossless::vp8l::backref::tests::find_selects_the_nearest_longest_match ... ok
+test lossless::vp8l::backref::tests::effective_hash_bits_is_clamped_ceil_log2 ... ok
+test lossless::vp8l::backref::tests::find_returns_none_without_an_earlier_match ... ok
+test lossless::vp8l::backref::tests::find_candidates_stops_at_the_max_chain_hop_limit ... ok
+test lossless::vp8l::backref::tests::find_stops_at_the_max_chain_hop_limit ... ok
+test lossless::vp8l::backref::tests::length_at_short_circuits_on_a_pixel_mismatch ... ok
+test lossless::vp8l::backref::tests::literal_cost_is_the_exact_four_channel_sum ... ok
+test lossless::vp8l::backref::tests::literal_only_parse_is_all_literals ... ok
+test lossless::vp8l::backref::tests::pair_hash_mixes_both_pixels_of_the_pair ... ok
+test lossless::vp8l::backref::tests::parse_optimal_early_out_is_below_min_match ... ok
+test lossless::vp8l::backref::tests::parse_optimal_replaces_a_suboptimal_greedy_stream ... ok
+test lossless::vp8l::backref::tests::parse_optimal_tiebreak_direction_is_pinned ... ok
+test lossless::vp8l::backref::tests::parse_optimal_shared_chain_edge_cases ... ok
+test lossless::vp8l::backref::tests::parse_optimal_uses_a_strict_less_than_decision ... ok
+test lossless::vp8l::backref::tests::quad_hash_keys_min_match_runs_not_pairs ... ok
+test lossless::vp8l::backref::tests::repeated_tile_produces_a_copy ... ok
+test lossless::vp8l::backref::tests::resolve_emits_a_cache_hit_for_a_repeated_color ... ok
+test lossless::vp8l::backref::tests::resolve_passes_unit_start_pos ... ok
+test lossless::vp8l::backref::tests::resolve_treats_a_fresh_zero_slot_as_a_hit ... ok
+test lossless::vp8l::backref::tests::rle_parse_round_trips_arbitrary_pixels ... ok
+test lossless::vp8l::backref::tests::rle_parse_uses_row_distance_for_a_repeated_row ... ok
+test lossless::vp8l::backref::tests::shift_memo_finds_sparse_distances_and_discards_previous_positions ... ok
+test lossless::vp8l::backref::tests::solid_run_becomes_a_dist_one_copy ... ok
+test lossless::vp8l::backref::tests::dense_match_chain_keeps_guard_hits_inside_the_hop_budget ... ok
+test lossless::vp8l::backref::tests::find_candidates_matches_reference_across_the_cap ... ok
+test lossless::vp8l::backref::tests::optimal_chain_rekeys_every_position_at_the_large_stream_threshold ... ok
+test lossless::vp8l::backref::tests::parse_round_trips ... ok
+test lossless::vp8l::backref::tests::parse_matches_reference ... ok
+test lossless::vp8l::backref::tests::optimal_parse_round_trips ... ok
+test lossless::vp8l::backref::tests::parse_optimal_shared_chain_matches_reference ... ok
+test lossless::vp8l::backref::tests::find_matches_reference ... ok
+test lossless::vp8l::backref::tests::find_candidates_matches_reference ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 900 filtered out; finished in 0.23s
+

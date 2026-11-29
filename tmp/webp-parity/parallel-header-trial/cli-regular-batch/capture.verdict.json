@@ -1,0 +1,37 @@
+[
+ {
+  "metric": "seconds_per_image",
+  "n": 1,
+  "geomean": 1.269,
+  "ci": [
+   1.269,
+   1.269
+  ],
+  "budget": 1.05,
+  "status": "regression",
+  "cases_over": [
+   [
+    "webp95 -j 1",
+    1.269
+   ]
+  ],
+  "dispositions": {},
+  "undisposed": [
+   "webp95 -j 1"
+  ]
+ },
+ {
+  "metric": "peak_rss_bytes",
+  "n": 1,
+  "geomean": 0.531,
+  "ci": [
+   0.531,
+   0.531
+  ],
+  "budget": 1.05,
+  "status": "within",
+  "cases_over": [],
+  "dispositions": {},
+  "undisposed": []
+ }
+]

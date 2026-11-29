@@ -1,0 +1,13 @@
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-vertical-alpha-production/codecs/webpkit)
+   Compiling webp-pam-direct v0.0.0 (/Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/direct)
+    Finished `dist` profile [optimized] target(s) in 10.22s
+    3184 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-04-0.webp
+    3184 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-04-1.webp
+    3184 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-04-2.webp
+    3184 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-04-6.webp
+    3184 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-04-9.webp
+    2756 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-12-0.webp
+    2756 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-12-1.webp
+    2756 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-12-2.webp
+    2756 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-12-6.webp
+    2756 /Users/josh/d/img/.work/tmp/webp-parity/vertical-alpha-production/synthetic-12-9.webp

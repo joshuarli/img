@@ -1,0 +1,47 @@
+docs(bench): record the c7 mixed-batch checkpoint
+
+Rebuild both dist binaries on Apple M1 Max, macOS 27.2.1 ARM64,
+with the pinned Rust toolchain and four Cargo jobs. Archived B
+ca30d348ca53adc4c539352e5398cac60b3a3331 matched its original hash.
+The current dist build contains the production sources at 26ac3ec.
+
+Use the roadmap rebuild sequence with Python 3.15 and make the
+23-input mix-common set by excluding the listed out-of-gamut inputs.
+Use a single verifier for both sides. Bind the admission budget for both
+processes and run five paired rounds from the repository root:
+
+    export TMPDIR="$PWD/.work/tmp" CARGO_BUILD_JOBS=4
+    export IMG_MEMORY_BUDGET=2660000000
+    export BATCH_VERIFIER="$PWD/.work/bench/loops/target-img/release/verify"
+    mkdir -p .work/bench/c7-mix
+    perf-gate-ready
+    python3 benchmarks/codecs/batch.py .work/bench/c7-mix/run.json 5 \
+      .work/sets/mix-common keep90 new="$PWD/target/dist/img" \
+      base="$PWD/.work/bench/bin/img-ca30d348ca53adc4c539352e5398cac60b3a3331" \
+      -- 1 4
+    perf-gate-ready -1
+
+All 460 timed outputs passed the common score-90 check. Two attempts
+overlapped builds and were discarded. At -j 1, median successful
+throughput was 0.914 [0.890, 0.916] img/s for current and 0.251
+[0.245, 0.251] for B. Paired throughput ratios had median 3.646
+and range [3.630, 3.651]. Peak RSS was 767 and 2,089 MiB.
+At -j 4, median throughput was 2.747 [2.670, 2.760] img/s for current
+and 0.666 [0.659, 0.667] for B. Paired throughput ratios had median
+4.124 and range [4.053, 4.147]. Peak RSS was 1,538 and 3,930 MiB.
+By input, six outputs shrank and four grew. Aggregate bytes were
+9,778,750 and 9,850,184. This compares whole builds.
+
+SHA-256 of inputs manifest, binaries, verifier and run data:
+
+    8f88e70eb5464bb7d50dc9780f491ffedc6c473ed78a3a4f460bbbf5ea8e8432  mix-common.sha
+    cd0e4ea33338f87917dfbfe574571606dec7cb0b02237e5dfc36b5b72aa2f28a  current
+    b0a0487876ac2e75b5d77f88b6dd47ca283b44249e12ff752cbbeb17c7a8c223  baseline
+    1f8be9899260aa06efd8315f747f618aa455f98ad6e6475189290339dce7c0ba  verify
+    23511c4b3bd360d305cd7a5cd6dee1e04f0f7387bcd278c1aef67c470ffca80b  run.json
+
+The corpus generator verified all 150 entries. The benchmark harness
+passed 22 tests. Both JPEG comparison loops built, and img and direct
+turbo produced identical samples for retina.jpg. The frozen baseline
+decoded the expected number of samples. Scenario preflight passed with
+136 JPEG fixtures.

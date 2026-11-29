@@ -1,0 +1,72 @@
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/vendor/libdeflate-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/codecs/libavif-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/codecs/jpegli-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/vendor/fast-ssim2)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/vendor/libdeflater)
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/vendor/oxipng)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-cross-color-drain/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-cross-color-drain)
+   Compiling webp-w3-direct v0.1.0 (/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-recon_tmpl.o)
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/liblibjpeg_turbo_sys-f41c5b86027857fd.rlib(db3b6bfb95261072-shim.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-itx.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-looprestoration_common.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-msac.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-refmvs.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-cdef.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-filmgrain.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-ipred.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-loopfilter.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-looprestoration.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-mc.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-mc_dotprod.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-cdef16.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-filmgrain16.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-ipred16.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-itx16.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-loopfilter16.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-looprestoration16.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-mc16.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(f08df8616f585185-mc16_sve.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-cdf.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-cpu.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-ctx.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-data.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-decode.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-dequant_tables.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-getbits.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-intra_edge.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-itx_1d.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-lf_mask.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-lib.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-log.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-mem.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-msac.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-obu.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-pal.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-picture.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-qm.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-ref.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-refmvs.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-scan.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-tables.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-thread_task.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-warpmv.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(2f30a406e3aabef6-wedge.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(333aa957203ad113-cpu.o) unable to open object file: No such file or directory
+warning: (arm64) build/webp-w3-direct/50a1407bb51b6642/out/rustcwsFRBA/libdav1d_sys-834b644eb0da20e9.rlib(db3b6bfb95261072-shim.o) unable to open object file: No such file or directory
+    Finished `dist` profile [optimized + debuginfo] target(s) in 1m 12s

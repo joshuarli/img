@@ -1,0 +1,14 @@
+docs(bench): record scenario coverage and the avif profile
+
+Keep the JPEG batch coverage miss visible before timing equivalent
+inputs. AVIF profile reproduction uses the scenario's slowest passing
+current case and produces identical bytes.
+
+Scored workflow capture SHA-256:
+acf478b757b734bf6d4fa39dc1099d9e9dc0a605c32f17fb80e111fdcb73a0bb
+JPEG batch capture SHA-256:
+8e735a06595711c76f26e6962fad26f5ad042aed6181f7c93999de975e4c74b3
+Exact PNG batch capture SHA-256:
+13035d57a20068fd52f38254cf93ea38291d421a408e48809ed6e43882d6f9cb
+AVIF profiled output SHA-256:
+f81cd49b75cd1fa75fb53712150062b7aa9b17765b59116247edfe5eb729830f

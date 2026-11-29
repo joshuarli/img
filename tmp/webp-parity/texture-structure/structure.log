@@ -1,0 +1,29 @@
+/Users/josh/d/img/.work/tmp/webp-parity/l1-neighborhood-current/texture-18-cwebp-1.webp
+448x256, header 17423 bits, cache 0, groups 26, group bits Some(6)
+subtract green
+predictor 6, modes [25, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0]
+cross color 6, nonzero 28/28
+0/114688 pixels in 0 copies using 0 bits, 2033828 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/l1-neighborhood-current/texture-18-base-1.webp
+448x256, header 31540 bits, cache 2, groups 40, group bits Some(5)
+subtract green
+predictor 4, modes [448, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+cross color 6, nonzero 28/28
+0/114688 pixels in 0 copies using 0 bits, 2149040 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/l1-neighborhood-current/texture-18-trial-2.webp
+448x256, header 50123 bits, cache 3, groups 18, group bits Some(5)
+predictor 3, modes [960, 77, 73, 90, 84, 77, 63, 70, 56, 71, 108, 42, 11, 10, 0, 0]
+cross color 3, nonzero 1792/1792
+0/114688 pixels in 0 copies using 0 bits, 2068638 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/photo-predictor-shortlist/texture-18-5.webp
+448x256, header 36548 bits, cache 2, groups 44, group bits Some(5)
+subtract green
+predictor 4, modes [442, 0, 0, 0, 0, 3, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0]
+cross color 5, nonzero 112/112
+0/114688 pixels in 0 copies using 0 bits, 2182485 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/l1-neighborhood-current/coffee-cwebp-1.webp
+600x400, header 18753 bits, cache 0, groups 18, group bits Some(6)
+subtract green
+predictor 6, modes [0, 11, 1, 16, 0, 12, 1, 10, 1, 6, 0, 4, 0, 8, 0, 0]
+cross color 6, nonzero 66/70
+1389/240000 pixels in 329 copies using 6812 bits, 2826891 data bits overall

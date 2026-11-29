@@ -1,0 +1,243 @@
+diff --git a/codecs/webpkit/src/lossless/bit_io/writer.rs b/codecs/webpkit/src/lossless/bit_io/writer.rs
+index edea8f7..4652656 100644
+--- a/codecs/webpkit/src/lossless/bit_io/writer.rs
++++ b/codecs/webpkit/src/lossless/bit_io/writer.rs
+@@ -57,7 +57,6 @@ impl BitWriter {
+     }
+ 
+     /// Total bits appended so far: flushed bytes plus the pending partial byte.
+-    #[cfg(test)]
+     pub(crate) fn bit_len(&self) -> u64 {
+         self.bytes.len() as u64 * 8 + u64::from(self.nbits)
+     }
+diff --git a/codecs/webpkit/src/lossless/histogram.rs b/codecs/webpkit/src/lossless/histogram.rs
+index ac6d723..11caed1 100644
+--- a/codecs/webpkit/src/lossless/histogram.rs
++++ b/codecs/webpkit/src/lossless/histogram.rs
+@@ -149,6 +149,10 @@ impl Histogram {
+         }
+     }
+ 
++    pub(crate) const fn extra_bits(&self) -> u64 {
++        self.extra_bits
++    }
++
+     /// Count one ARGB literal across the green/red/blue/alpha channels.
+     pub(crate) fn add_literal(&mut self, argb: u32) {
+         self.green[((argb >> 8) & 0xff) as usize] += 1;
+diff --git a/codecs/webpkit/src/lossless/vp8l/encode.rs b/codecs/webpkit/src/lossless/vp8l/encode.rs
+index ecaa117..742a5e2 100644
+--- a/codecs/webpkit/src/lossless/vp8l/encode.rs
++++ b/codecs/webpkit/src/lossless/vp8l/encode.rs
+@@ -304,47 +304,40 @@ fn search_lz77_variant(
+     reparse: bool,
+     chain_cap: u32,
+ ) -> (Vec<u8>, Vec<u8>) {
+-    let emit = |cache_bits, model: &RefModel<'_>, histogram: &Histogram| {
+-        emit_stream(
+-            header_width,
+-            header_height,
+-            alpha_used,
+-            plans,
+-            cache_bits,
+-            model,
+-            histogram,
+-        )
++    let prepare = |cache_bits, histogram: &Histogram| {
++        prepare_stream(header_width, header_height, alpha_used, plans, cache_bits, histogram)
+     };
+-    // Baseline: all literals, with and without a cache — the non-regression floor.
+-    // The cache search hands back the winning size's histogram, reused by that
+-    // candidate's emit (the @0 emit still builds its own, since the winner may be
+-    // > 0). `plain` and `best` fold the same non-meta candidates in the same
+-    // order; `best` additionally folds the meta-Huffman shots, so the pair
+-    // equals the `meta_huffman: false` and `true` results of one shared pass.
+-    let literal_best = {
+-        let tokens_literal = parse(pixels, false);
+-        let model_literal = RefModel::new(&tokens_literal, pixels, working_width);
+-        let (cache_literal, hist_literal) = best_cache_bits(&model_literal);
+-        let mut best = emit(0, &model_literal, &model_literal.histogram(0));
+-        if cache_literal > 0 {
+-            keep_smaller(
+-                &mut best,
+-                emit(cache_literal, &model_literal, &hist_literal),
+-            );
+-        }
+-        best
+-    };
+-    let mut plain = literal_best.clone();
+-    let mut best = literal_best;
+-    // The greedy LZ77 stream. Kept alive as the DP seed and the meta-Huffman input;
+-    // its hash chain is carried alongside so the DP reuses it instead of rebuilding
+-    // the same pure-function-of-pixels chain (byte-identical either way).
+     let (tokens_lz77, chain) = parse_lz77(pixels);
+     let model_lz77 = RefModel::new(&tokens_lz77, pixels, working_width);
+     let (cache_lz77, hist_lz77) = best_cache_bits(&model_lz77);
+-    let lz77_stream = emit(cache_lz77, &model_lz77, &hist_lz77);
+-    keep_smaller(&mut plain, lz77_stream.clone());
+-    keep_smaller(&mut best, lz77_stream);
++    let literal_or_greedy = {
++        let tokens_literal = parse(pixels, false);
++        let model_literal = RefModel::new(&tokens_literal, pixels, working_width);
++        let (cache_literal, hist_literal) = best_cache_bits(&model_literal);
++        let mut first = prepare(0, &model_literal.histogram(0));
++        if cache_literal > 0 {
++            let cached = prepare(cache_literal, &hist_literal);
++            if cached.bytes < first.bytes {
++                first = cached;
++            }
++        }
++        let greedy = prepare(cache_lz77, &hist_lz77);
++        if greedy.bytes < first.bytes {
++            greedy.finish(&model_lz77)
++        } else {
++            first.finish(&model_literal)
++        }
++    };
++    let mut plain = literal_or_greedy.clone();
++    let mut best = literal_or_greedy;
++    let try_emit = |plain: &mut Vec<u8>, best: &mut Vec<u8>, cache_bits, model: &RefModel<'_>, histogram: &Histogram| {
++        let prepared = prepare(cache_bits, histogram);
++        if prepared.bytes < plain.len() as u64 {
++            let stream = prepared.finish(model);
++            keep_smaller(plain, stream.clone());
++            keep_smaller(best, stream);
++        }
++    };
+     // libwebp's third candidate family: run-length/previous-row copies only.
+     // Cheap near distances beat longer far ones on run-heavy content; the
+     // stream is self-floored against the candidates already folded in.
+@@ -352,9 +345,7 @@ fn search_lz77_variant(
+     if let Some(tokens_rle) = rle_candidate(pixels, working_width) {
+         let model_rle = RefModel::new(&tokens_rle, pixels, working_width);
+         let (cache_rle, hist_rle) = best_cache_bits(&model_rle);
+-        let rle_stream = emit(cache_rle, &model_rle, &hist_rle);
+-        keep_smaller(&mut plain, rle_stream.clone());
+-        keep_smaller(&mut best, rle_stream);
++        try_emit(&mut plain, &mut best, cache_rle, &model_rle, &hist_rle);
+         // cwebp -z9's camera stream is exactly this shape: near-distance copies
+         // under a multi-group meta-Huffman plan. The plain RLE stream loses to
+         // the DP stream, but its token histogram is what meta grouping exploits
+@@ -406,15 +397,11 @@ fn search_lz77_variant(
+         drop(chain);
+         let model_dp = RefModel::new(&tokens_dp, pixels, working_width);
+         let (cache_dp, hist_dp) = best_cache_bits(&model_dp);
+-        let dp_stream = emit(cache_dp, &model_dp, &hist_dp);
+-        keep_smaller(&mut plain, dp_stream.clone());
+-        keep_smaller(&mut best, dp_stream);
++        try_emit(&mut plain, &mut best, cache_dp, &model_dp, &hist_dp);
+         if let Some(tokens_re) = reparsed {
+             let model_re = RefModel::new(&tokens_re, pixels, working_width);
+             let (cache_re, hist_re) = best_cache_bits(&model_re);
+-            let re_stream = emit(cache_re, &model_re, &hist_re);
+-            keep_smaller(&mut plain, re_stream.clone());
+-            keep_smaller(&mut best, re_stream);
++            try_emit(&mut plain, &mut best, cache_re, &model_re, &hist_re);
+             if meta_huffman {
+                 meta_shot(
+                     &mut best,
+@@ -434,9 +421,7 @@ fn search_lz77_variant(
+         if let Some(tokens_shallow) = shallow_dp {
+             let model_shallow = RefModel::new(&tokens_shallow, pixels, working_width);
+             let (cache_shallow, hist_shallow) = best_cache_bits(&model_shallow);
+-            let shallow_stream = emit(cache_shallow, &model_shallow, &hist_shallow);
+-            keep_smaller(&mut plain, shallow_stream.clone());
+-            keep_smaller(&mut best, shallow_stream);
++            try_emit(&mut plain, &mut best, cache_shallow, &model_shallow, &hist_shallow);
+             if meta_huffman {
+                 meta_shot(
+                     &mut best,
+@@ -2325,13 +2310,52 @@ fn emit_stream(
+     model: &RefModel<'_>,
+     histogram: &Histogram,
+ ) -> Vec<u8> {
+-    let mut bw = BitWriter::new();
+-    write_header(&mut bw, header_width, header_height, alpha_used);
+-    write_transforms(&mut bw, plans, header_width, header_height);
+-    write_color_cache(&mut bw, cache_bits);
+-    bw.write_bits(0, 1); // no meta-Huffman
+-    emit_coded_pixels(&mut bw, cache_bits, model, histogram);
+-    bw.into_bytes()
++    prepare_stream(header_width, header_height, alpha_used, plans, cache_bits, histogram)
++        .finish(model)
++}
++
++struct PreparedStream {
++    writer: BitWriter,
++    prefixes: [Prefix; 5],
++    cache_bits: u32,
++    bytes: u64,
++}
++
++impl PreparedStream {
++    fn finish(mut self, model: &RefModel<'_>) -> Vec<u8> {
++        emit_tokens(
++            &mut self.writer, model.tokens, model.pixels, self.cache_bits, model.width, &self.prefixes,
++        );
++        let stream = self.writer.into_bytes();
++        debug_assert_eq!(stream.len() as u64, self.bytes);
++        stream
++    }
++}
++
++fn prepare_stream(
++    header_width: u32,
++    header_height: u32,
++    alpha_used: bool,
++    plans: &[TransformPlan],
++    cache_bits: u32,
++    histogram: &Histogram,
++) -> PreparedStream {
++    let mut writer = BitWriter::new();
++    write_header(&mut writer, header_width, header_height, alpha_used);
++    write_transforms(&mut writer, plans, header_width, header_height);
++    write_color_cache(&mut writer, cache_bits);
++    writer.write_bits(0, 1);
++    let channels = [histogram.green(), histogram.red(), histogram.blue(), histogram.alpha(), histogram.dist()];
++    let prefixes = channels.map(Prefix::from_histogram);
++    let mut bits = histogram.extra_bits();
++    for (prefix, counts) in prefixes.iter().zip(channels) {
++        write_huffman_code(&mut writer, &prefix.lengths);
++        bits += prefix.codes.iter().zip(counts)
++            .map(|(&(_, length), &count)| u64::from(length) * u64::from(count))
++            .sum::<u64>();
++    }
++    let bytes = (writer.bit_len() + bits).div_ceil(8);
++    PreparedStream { writer, prefixes, cache_bits, bytes }
+ }
+ 
+ /// Level-0 multi-group (meta-Huffman) stream: like [`emit_stream`] but writes the
+@@ -3903,6 +3927,33 @@ mod proptests {
+             }
+         }
+ 
++        #[test]
++        fn prepared_size_matches_written_payload(
++            width in 1u32..=12,
++            height in 1u32..=12,
++            seed in any::<u64>(),
++            palette in 1u32..=12,
++            cache_bits in 0u32..=MAX_CACHE_BITS,
++            use_lz77 in any::<bool>(),
++        ) {
++            let pixels = seeded_pixels(seed, (width * height) as usize, palette);
++            let tokens = parse(&pixels, use_lz77);
++            let model = RefModel::new(&tokens, &pixels, width);
++            let hist = model.histogram(cache_bits);
++            let alpha = alpha_used(&pixels);
++            let stream = super::prepare_stream(width, height, alpha, &[], cache_bits, &hist);
++            let predicted = stream.bytes;
++            let mut reference = super::BitWriter::new();
++            super::write_header(&mut reference, width, height, alpha);
++            super::write_transforms(&mut reference, &[], width, height);
++            super::write_color_cache(&mut reference, cache_bits);
++            reference.write_bits(0, 1);
++            super::emit_coded_pixels(&mut reference, cache_bits, &model, &hist);
++            let reference = reference.into_bytes();
++            prop_assert_eq!(predicted, reference.len() as u64);
++            prop_assert_eq!(stream.finish(&model), reference);
++        }
++
+         /// `RefModel::histogram` (hoisted cache-independent bins) is bit-identical
+         /// to a `resolve`-driven `accumulate` at every cache size, for both parse
+         /// strategies — the mechanical proof the hoist is behavior-neutral, so the

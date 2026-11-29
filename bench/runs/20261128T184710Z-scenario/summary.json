@@ -1,0 +1,276 @@
+{
+ "started": "20261128T184710Z",
+ "tier": "scenario",
+ "split": "dev",
+ "commit": "0e58318a04704db786072f706f531ec63b17b57c",
+ "dirty": false,
+ "base": "ca30d34",
+ "base_sha": "ca30d348ca53adc4c539352e5398cac60b3a3331",
+ "new_binary_sha256": "cd0e4ea33338f87917dfbfe574571606dec7cb0b02237e5dfc36b5b72aa2f28a",
+ "base_binary_sha256": "b0a0487876ac2e75b5d77f88b6dd47ca283b44249e12ff752cbbeb17c7a8c223",
+ "corpus_manifest_sha256": "7f586f653859a1707a569d68dc0b59f9464323272eb7c617afa8cfbafcf575d1",
+ "excluded": [
+  {
+   "name": "avif-decode",
+   "reason": "lowest tier full is above the --tier scenario ceiling"
+  },
+  {
+   "name": "png-decode",
+   "reason": "lowest tier full is above the --tier scenario ceiling"
+  },
+  {
+   "name": "historical",
+   "reason": "lowest tier full is above the --tier scenario ceiling"
+  }
+ ],
+ "workloads": [
+  {
+   "name": "harness",
+   "level": "edit",
+   "exit": 0,
+   "outcome": "ok",
+   "budget": "no budget",
+   "verdicts": [],
+   "seconds": 18.7,
+   "validity": [],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/harness/log.txt"
+  },
+  {
+   "name": "png-encode",
+   "level": "scenario",
+   "exit": 0,
+   "outcome": "ok",
+   "budget": "within budget",
+   "verdicts": [
+    {
+     "metric": "encode_ms",
+     "n": 18,
+     "geomean": 0.7585,
+     "ci": [
+      0.656,
+      0.865
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    },
+    {
+     "metric": "bytes",
+     "n": 18,
+     "geomean": 1.0,
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "budget": 1.002,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    }
+   ],
+   "seconds": 382.5,
+   "validity": [
+    "run.json: 5 rounds kept, 10 discarded"
+   ],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/png-encode/log.txt"
+  },
+  {
+   "name": "score-exact",
+   "level": "change",
+   "exit": 0,
+   "outcome": "ok",
+   "budget": "within budget",
+   "verdicts": [
+    {
+     "metric": "score_ms",
+     "n": 5,
+     "geomean": 0.7038,
+     "ci": [
+      0.6051,
+      0.7674
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    }
+   ],
+   "seconds": 5.0,
+   "validity": [],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/score-exact/log.txt"
+  },
+  {
+   "name": "workflow-scored",
+   "level": "scenario",
+   "exit": 0,
+   "outcome": "ok",
+   "budget": "within budget",
+   "verdicts": [
+    {
+     "metric": "wall",
+     "n": 16,
+     "geomean": 0.4489,
+     "ci": [
+      0.3448,
+      0.5722
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    },
+    {
+     "metric": "peak_rss_bytes",
+     "n": 16,
+     "geomean": 0.5833,
+     "ci": [
+      0.4927,
+      0.6849
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    },
+    {
+     "metric": "bytes",
+     "n": 16,
+     "geomean": 0.9866,
+     "ci": [
+      0.9646,
+      0.9998
+     ],
+     "budget": 1.002,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    }
+   ],
+   "seconds": 2051.2,
+   "validity": [
+    "run.json: 5 rounds kept, 1 discarded (discarded: overlapped cargo (pid 24164))"
+   ],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/workflow-scored/log.txt"
+  },
+  {
+   "name": "workflow-lossless",
+   "level": "scenario",
+   "exit": 0,
+   "outcome": "ok",
+   "budget": "within budget",
+   "verdicts": [
+    {
+     "metric": "wall",
+     "n": 6,
+     "geomean": 0.9742,
+     "ci": [
+      0.9532,
+      0.9948
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    },
+    {
+     "metric": "peak_rss_bytes",
+     "n": 6,
+     "geomean": 0.9047,
+     "ci": [
+      0.8559,
+      0.9582
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    },
+    {
+     "metric": "bytes",
+     "n": 6,
+     "geomean": 1.0,
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "budget": 1.002,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    }
+   ],
+   "seconds": 1478.7,
+   "validity": [
+    "run.json: 5 rounds kept, 0 discarded"
+   ],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/workflow-lossless/log.txt"
+  },
+  {
+   "name": "batch",
+   "level": "scenario",
+   "exit": 1,
+   "outcome": "FAIL",
+   "budget": "within budget",
+   "verdicts": [
+    {
+     "metric": "seconds_per_image",
+     "n": 2,
+     "geomean": 0.9955,
+     "ci": [
+      0.987,
+      1.0042
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    },
+    {
+     "metric": "peak_rss_bytes",
+     "n": 2,
+     "geomean": 0.9334,
+     "ci": [
+      0.9233,
+      0.9436
+     ],
+     "budget": 1.05,
+     "status": "within",
+     "cases_over": [],
+     "dispositions": {},
+     "undisposed": []
+    }
+   ],
+   "seconds": 65.5,
+   "validity": [
+    "jpeg90.json: 3 rounds kept, 1 discarded (discarded: host busy after the round)",
+    "lossless.json: 3 rounds kept, 0 discarded"
+   ],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/batch/log.txt"
+  },
+  {
+   "name": "jpeg-decode",
+   "level": "scenario",
+   "exit": 0,
+   "outcome": "ok",
+   "budget": "no budget",
+   "verdicts": [],
+   "seconds": 471.6,
+   "validity": [
+    "run.json: 9 rounds kept, 0 discarded"
+   ],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/jpeg-decode/log.txt"
+  }
+ ],
+ "verdict": "budgets in benchmarks/budgets.json; \"within budget\" needs every metric CI at or below its budget, single-round tiers are often inconclusive; workloads without a budget only prove completion"
+}

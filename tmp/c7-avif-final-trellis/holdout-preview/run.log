@@ -1,0 +1,10 @@
+Running untimed AVIF holdout preview at the WebP gate boundary
+photo-11.jpg: current None False final None False
+photo-26.jpg: current None False final None False
+texture-original-11.jpg: current 2311689 True final 2312702 True
+texture-original-18.png: current None False final None False
+ui-text-original-08.jpg: current None False final None False
+ui-text-23.png: current 1520 True final 1494 True
+synthetic-05.png: current 2372 True final 2471 True
+synthetic-17.png: current 50537 True final 53041 True
+WebP timing resumed

@@ -1,0 +1,73 @@
+docs(webp): record the current encoder profiles
+
+Sample current img and webpkit sources at 0e58318 using Rust
+nightly-2026-11-09 on Apple M1 Max macOS 27.2.1. The symbolized
+executable uses the img path dependency with build-binary and
+webpkit with rayon. In a scratch Cargo package copy the root lock
+and crates.io patches with absolute vendor paths. Inherit release,
+set opt-level=3, lto=fat, codegen-units=1, panic=abort,
+debug=line-tables-only and strip=false. Build with four jobs from
+the repository root so the aarch64-apple-darwin codegen applies.
+
+Before and after each trace run perf-gate-ready, using -1 after
+capture. Run xctrace record --no-prompt --template 'Time Profiler'
+--time-limit 90s --env RAYON_NUM_THREADS=1 --launch -- with the
+driver, mode (l1 or q90), pinned PNG, 8, and an output file.
+Export /trace-toc/run[@number="1"]/data/table[@schema="time-profile"].
+Resolve XML id/ref links and sum the weights of target process rows
+by the first backtrace frame name and source file. Group all leaf
+frames in cross_color.rs when reporting the transform share.
+
+Traces exited normally and produced the same bytes as the unprofiled
+encodes. Compare the lossless PNG source against the PNG decoded by
+dwebp 1.6.0 with the shared sample verifier. The lossy score comes
+from the same verifier. No end-to-end speed claim comes from sampling.
+
+SHA-256 identities
+
+    f3fe04aa8ab33bbddb974cc8bddcf665cb9286ae71e069aef11fc0c05d03e594  profiling driver
+    a68399336b4bbea4acae5b0b2f326fd398190af9279d0d13176d2c929246f956  L1 self-time JSON
+    9088c13c34cf2e1a5ab369da1ba15bc4771426fd99adae487f0fd8de51dc3af9  q90 self-time JSON
+    cb074b83a60d70217fe6ec0bed7e72b5662c9692eee59b6ddbe81ff9f1ec511d  mm-logo-alpha.png
+    cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7  coffee.png
+
+Reproduction driver
+
+    use img::still::StillImage;
+    use std::{env, fs, hint::black_box, time::{Duration, Instant}};
+    use webpkit::{Dimensions, Effort, Encoder, ImageRef, Metadata, PixelLayout};
+    
+    fn main() {
+        let args: Vec<_> = env::args().collect();
+        let source = StillImage::decode(&fs::read(&args[2]).unwrap()).unwrap();
+        assert_eq!(source.bit_depth(), 8);
+        let (width, height) = source.dimensions();
+        let samples = source.samples();
+        let stride = samples.len() / (width as usize * height as usize);
+        let rgba: Vec<_> = match stride {
+            1 => samples.iter().flat_map(|&y| [y, y, y, 255]).collect(),
+            2 => samples.chunks_exact(2).flat_map(|ya| [ya[0], ya[0], ya[0], ya[1]]).collect(),
+            3 => samples.chunks_exact(3).flat_map(|rgb| [rgb[0], rgb[1], rgb[2], 255]).collect(),
+            4 => samples,
+            _ => panic!("unexpected input sample layout"),
+        };
+        let dimensions = Dimensions::new(width, height).unwrap();
+        let input = ImageRef::new(dimensions, PixelLayout::Rgba8, &rgba).unwrap();
+        let encode = || match args[1].as_str() {
+            "l1" => Encoder::lossless().effort(Effort::level(1)).metadata(Metadata::none()).encode_ref(input),
+            "q90" => Encoder::lossy().effort(Effort::AUTO).quality(90).metadata(Metadata::none()).encode_ref(input),
+            mode => panic!("unexpected profile mode {mode}"),
+        }.unwrap();
+        let first = encode();
+        if let Some(path) = args.get(4) {
+            fs::write(path, &first).unwrap();
+        }
+        let seconds: u64 = args[3].parse().unwrap();
+        let start = Instant::now();
+        let mut iterations = 0;
+        while start.elapsed() < Duration::from_secs(seconds) {
+            black_box(encode());
+            iterations += 1;
+        }
+        println!("{}x{} {} bytes={} profiled_iterations={iterations}", width, height, args[1], first.len());
+    }

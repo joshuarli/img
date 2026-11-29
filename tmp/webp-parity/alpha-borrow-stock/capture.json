@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "filter": "best-none",
+      "samples": [
+        {
+          "tool": "base",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.273963667,
+          "rss": 211664896,
+          "round": 0
+        },
+        {
+          "tool": "trial",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.271381041000001,
+          "rss": 203784192,
+          "round": 0
+        },
+        {
+          "tool": "trial",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.266076875,
+          "rss": 204341248,
+          "round": 1
+        },
+        {
+          "tool": "base",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.277902500000001,
+          "rss": 209584128,
+          "round": 1
+        },
+        {
+          "tool": "base",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.281199917,
+          "rss": 208797696,
+          "round": 2
+        },
+        {
+          "tool": "trial",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.269575084,
+          "rss": 202670080,
+          "round": 2
+        },
+        {
+          "tool": "trial",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.273520792,
+          "rss": 199786496,
+          "round": 3
+        },
+        {
+          "tool": "base",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.28377075,
+          "rss": 211714048,
+          "round": 3
+        },
+        {
+          "tool": "base",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.2870951250000005,
+          "rss": 211091456,
+          "round": 4
+        },
+        {
+          "tool": "trial",
+          "sha256": "e1236c56feea9d85bdede9ec0c8124d125f0b46945a1a11f88b31e05f6644894",
+          "wall": 4.263759,
+          "rss": 200507392,
+          "round": 4
+        }
+      ],
+      "dispositions": [
+        {
+          "attempt": 1,
+          "disposition": "kept",
+          "round": 0
+        },
+        {
+          "attempt": 2,
+          "disposition": "kept",
+          "round": 1
+        },
+        {
+          "attempt": 3,
+          "disposition": "kept",
+          "round": 2
+        },
+        {
+          "attempt": 4,
+          "disposition": "kept",
+          "round": 3
+        },
+        {
+          "attempt": 5,
+          "disposition": "kept",
+          "round": 4
+        }
+      ]
+    }
+  ]
+}

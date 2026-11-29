@@ -1,0 +1,72 @@
+[
+  {
+    "name": "w4-macos-single-coffee.json",
+    "sha256": "123b6f443e3d54af99eb7143b946e33b041e586db446f93640eeec998c420e8e",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-single-grass.json",
+    "sha256": "07dd229263b6a0cb5befe1ae75dea66b896317009ff9d33bd1a4ff6ecf563d9b",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-single-large.json",
+    "sha256": "7f6c422c5e0b540a5c5ecec05956dc3a0f18a8c38202333418c1f0965d4aefd4",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-single-camera.json",
+    "sha256": "1ec0b1bf6ab23c0f05407c0127c11e456790a30c7662f73a0fcf9689e18d97ec",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-single-chelsea.json",
+    "sha256": "5596f554b9aeecf7caf2fd49730466e30bf66c31d333ecb12e9cba185749a1f1",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-single-mm-logo-alpha.json",
+    "sha256": "b2fa2eb46176a66369337161dd97f3c2d48e840c6130fbf8fbcfb316cdfa1253",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-single-photopea-ui.json",
+    "sha256": "d6cdda9f3864915306f6b2c9ed7fc18b4807305e508e7991a1edc20a95d16f04",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-default-coffee.json",
+    "sha256": "8ed45e68e3619b7c2886ac6829361865ebb95ada0ec66fb359cbac74d4c6f54c",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-default-grass.json",
+    "sha256": "19e501c2fb399365591b6978ee119a4120dee9dc034e128c944be4a1340dec8c",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-default-large.json",
+    "sha256": "8e5889e490a150bfe03a23bcc8c764b9d2e553fb3defcaf6e726f3f37b16195e",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-default-camera.json",
+    "sha256": "be2810cb611e430ac4643bd76116dab35383f3262fb94a5172f9de0c93a2696b",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-default-chelsea.json",
+    "sha256": "34fa7457acc073ede55dae2ac5f71f61d879f7ad8a935c10f11f9816c0f8ad24",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-default-mm-logo-alpha.json",
+    "sha256": "cddd4832af25335f9df7c40c5930bd1982e1fba066ac3a3d928f31f277852443",
+    "attempts": 1
+  },
+  {
+    "name": "w4-macos-default-photopea-ui.json",
+    "sha256": "70e3b2e643c1315e23f9a79ce3b36179b2d1cb05264e0f440522b2ca2f076d9d",
+    "attempts": 1
+  }
+]

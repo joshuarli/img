@@ -1,0 +1,14 @@
+--- a/codecs/webpkit/src/lossless/vp8l/encode.rs
++++ b/codecs/webpkit/src/lossless/vp8l/encode.rs
+@@ -2480,10 +2480,9 @@
+ fn emit_subimage(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
+     write_color_cache(bw, 0);
+     let literals: Vec<Token> = pixels.iter().map(|&p| Token::Literal(p)).collect();
+-    let (lz77, chain) = parse_lz77(pixels);
++    let (lz77, _) = parse_lz77(pixels);
+     let mut options = vec![literals];
+     if lz77.iter().any(|t| matches!(t, Token::Copy { .. })) {
+-        options.push(parse_optimal(pixels, width, &lz77, &chain, MAX_CHAIN));
+         options.push(lz77);
+     }
+     let tokens = options

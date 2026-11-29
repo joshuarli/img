@@ -1,0 +1,15 @@
+{"palette": true, "parser": "near", "bits": 6, "cache": 0, "bins": 0, "bytes": 23656, "exact": true}
+{"palette": true, "parser": "near", "bits": 6, "cache": 2, "bins": 0, "bytes": 24284, "exact": true}
+{"palette": true, "parser": "near", "bits": 6, "cache": 5, "bins": 0, "bytes": 24728, "exact": true}
+{"palette": true, "parser": "near", "bits": 6, "cache": 6, "bins": 0, "bytes": 24122, "exact": true}
+{"palette": true, "parser": "near", "bits": 6, "cache": 7, "bins": 0, "bytes": 23930, "exact": true}
+{"palette": true, "parser": "near", "bits": 6, "cache": 9, "bins": 0, "bytes": 24008, "exact": true}
+{"palette": true, "parser": "near", "bits": 6, "cache": 10, "bins": 0, "bytes": 24100, "exact": true}
+{"palette": true, "parser": "near", "bits": 6, "cache": 11, "bins": 0, "bytes": 24200, "exact": true}
+{"palette": true, "parser": "near", "bits": 5, "cache": 4, "bins": 6, "bytes": 28620, "exact": true}
+{"palette": true, "parser": "near", "bits": 5, "cache": 4, "bins": 8, "bytes": 28096, "exact": true}
+{"palette": true, "parser": "near", "bits": 5, "cache": 6, "bins": 6, "bytes": 27162, "exact": true}
+{"palette": true, "parser": "near", "bits": 5, "cache": 6, "bins": 8, "bytes": 27186, "exact": true}
+{"palette": true, "parser": "near", "bits": 5, "cache": 8, "bins": 6, "bytes": 27344, "exact": true}
+{"palette": true, "parser": "near", "bits": 5, "cache": 8, "bins": 8, "bytes": 27278, "exact": true}
+{"palette": true, "parser": "optimal", "bits": 6, "cache": 8, "bins": 0, "bytes": 29228, "exact": true}

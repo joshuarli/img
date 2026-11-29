@@ -1,0 +1,182 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.7699340370018035,
+        "rss": 75304960,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "projected",
+        "mode": "default",
+        "wall": 0.7359645659962553,
+        "rss": 75350016,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.4626512940012617,
+        "rss": 105730048,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "projected",
+        "mode": "default",
+        "wall": 0.7261326439984259,
+        "rss": 75395072,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.4601182719998178,
+        "rss": 105693184,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.7664037689974066,
+        "rss": 75321344,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.4631215180052095,
+        "rss": 105570304,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.7911250679972,
+        "rss": 75550720,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "projected",
+        "mode": "default",
+        "wall": 0.7292989099951228,
+        "rss": 75087872,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.7959700390056241,
+        "rss": 75411456,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "projected",
+        "mode": "default",
+        "wall": 0.7411813250000705,
+        "rss": 75223040,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.45461136100493604,
+        "rss": 105500672,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "projected",
+        "mode": "default",
+        "wall": 0.7632728589960607,
+        "rss": 75751424,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.45475173799786717,
+        "rss": 105586688,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.7961981539992848,
+        "rss": 75370496,
+        "bytes": 28794,
+        "digest": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-projected/retained/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "discarded: overlapped make (pid 27832)",
+      "round": null
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 6,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

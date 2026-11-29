@@ -1,0 +1,27 @@
+[package]
+name = "webp-w3-direct"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+img = { path = "/Users/josh/d/img/.work/wt/webp-w3-subimage-greedy", features = ["build-binary"] }
+webpkit = { path = "/Users/josh/d/img/.work/wt/webp-w3-subimage-greedy/codecs/webpkit", features = ["rayon"] }
+
+[profile.dist]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = "line-tables-only"
+strip = false
+
+[patch.crates-io]
+oxipng = { path = "/Users/josh/d/img/.work/wt/webp-w3-subimage-greedy/vendor/oxipng" }
+libdeflater = { path = "/Users/josh/d/img/.work/wt/webp-w3-subimage-greedy/vendor/libdeflater" }
+libdeflate-sys = { path = "/Users/josh/d/img/.work/wt/webp-w3-subimage-greedy/vendor/libdeflate-sys" }
+fast-ssim2 = { path = "/Users/josh/d/img/.work/wt/webp-w3-subimage-greedy/vendor/fast-ssim2" }
+
+[[bin]]
+name = "webp-w3-direct"
+path = "/Users/josh/d/img/.work/tmp/webp-w3/direct.rs"

@@ -1,0 +1,19 @@
+[package]
+name = "webp-pam-direct-metered"
+version = "0.0.0"
+edition = "2024"
+
+[[bin]]
+name = "webp-pam-direct-metered"
+path = "../main.rs"
+
+[dependencies]
+webpkit = { path = "/Users/josh/d/img/.work/wt/webp-pack-dp-choice/codecs/webpkit", features = ["rayon"] }
+
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[workspace]

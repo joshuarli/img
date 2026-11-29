@@ -1,0 +1,182 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.8250792439794168,
+        "rss": 57614336,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "default",
+        "wall": 0.7599985120468773,
+        "rss": 57696256,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8641734760021791,
+        "rss": 119324672,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "trial",
+        "mode": "default",
+        "wall": 0.762379357998725,
+        "rss": 57561088,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8650611880002543,
+        "rss": 119324672,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.8357375880004838,
+        "rss": 57659392,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8825450229924172,
+        "rss": 119214080,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.8527507539838552,
+        "rss": 57532416,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "default",
+        "wall": 0.7696488089859486,
+        "rss": 57622528,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.8332291169790551,
+        "rss": 57520128,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "trial",
+        "mode": "default",
+        "wall": 0.7739265809650533,
+        "rss": 57589760,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8743124830070883,
+        "rss": 119308288,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "trial",
+        "mode": "default",
+        "wall": 0.7675247570150532,
+        "rss": 57524224,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.8569023989839479,
+        "rss": 119312384,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/probe/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 0.8032689720275812,
+        "rss": 57524224,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/probe/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ],
+  "verified": {
+    "control": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "trial": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "cwebp": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9"
+  }
+}

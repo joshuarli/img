@@ -1,0 +1,35 @@
+     Locking 1 package to highest Rust 1.102.0-nightly compatible version
+      Adding libwebp-sys v0.14.4
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/vendor/libdeflate-sys)
+   Compiling typenum v1.20.1
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/codecs/libavif-sys)
+   Compiling generic-array v0.14.7
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/codecs/jpegli-sys)
+   Compiling deser-core v0.10.2
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/vendor/fast-ssim2)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/vendor/libdeflater)
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling foreign-types-shared v0.3.1
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/vendor/oxipng)
+   Compiling foreign-types v0.5.0
+   Compiling lcms2-sys v4.0.7
+   Compiling digest v0.10.7
+   Compiling libwebp-sys v0.9.6
+   Compiling deser v0.10.2
+   Compiling deser-json v0.10.2
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-libwebp-decode/codecs/webpkit)
+   Compiling cpufeatures v0.2.17
+   Compiling regex-lite v0.1.9
+   Compiling arrayvec v0.7.8
+   Compiling zenavif-serialize v0.1.4
+   Compiling rustybench v0.5.0
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-libwebp-decode)
+   Compiling sha2 v0.10.9
+   Compiling webp v0.3.1
+   Compiling lcms2 v6.2.0
+   Compiling filetime v0.2.29
+   Compiling yuvutils-rs v0.8.3
+    Finished `dist` profile [optimized] target(s) in 29.80s

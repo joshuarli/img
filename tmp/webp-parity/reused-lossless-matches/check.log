@@ -1,0 +1,12 @@
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-reused-lossless-matches/codecs/webpkit)
+   Compiling webp-pam-direct v0.0.0 (/Users/josh/d/img/.work/tmp/webp-parity/reused-lossless-matches/direct)
+    Finished `dist` profile [optimized] target(s) in 14.86s
+   28814 /Users/josh/d/img/.work/tmp/webp-parity/reused-lossless-matches/original.webp
+match cache: 1805779 positions, 2711562 candidates, 24000336 bytes reserved
+   28814 /Users/josh/d/img/.work/tmp/webp-parity/reused-lossless-matches/cached.webp

@@ -1,0 +1,19 @@
+set -eu
+root=$1
+base="$root/.work/tmp/webp-parity"
+out="$base/group-table-cost"
+export TMPDIR="$root/.work/tmp" CARGO_BUILD_JOBS=4 RUSTC_WRAPPER=kache CARGO_TARGET_DIR="$out/target"
+cd "$root"
+cargo build --offline --locked --profile dist --manifest-path "$out/direct/Cargo.toml"
+source="$base/l1-neighborhood-current/inputs/photopea-ui.source.pam"
+dwebp="$root/.work/tmp/c7-webp-reference/libwebp-1.6.0-mac-arm64/bin/dwebp"
+export WEBP_ENTROPY_MAP_LABELS=reverse WEBP_OPTIONAL_CACHE_SYMBOL=1 WEBP_GROUPED_PREFIX_PRICE=1 WEBP_GROUPED_LITERAL_WEIGHT=74
+export WEBP_PARSE_ENTROPY_MAP=1 WEBP_REPRICE_HEADERS=1 WEBP_PHOTO_COMPOSITION=0-0-sg WEBP_PHOTO_PARSE=optimal-quad WEBP_PHOTO_META_BITS=5 WEBP_PHOTO_CACHE=7 WEBP_EXACT_GROUP_REMAP=1 WEBP_EXACT_GROUP_MERGE=256 WEBP_GROUPED_REPARSE=3 WEBP_COPY_INTERVALS=both WEBP_GROUP_NEIGHBOR=8
+for weight in 100 125 150 200 300; do
+    dst="$out/weight-$weight.webp"
+    WEBP_GROUP_HEADER_WEIGHT="$weight" "$out/target/dist/webp-pam-direct" "$source" 1 "$dst"
+    "$dwebp" "$dst" -quiet -pam -o "$out/decoded.pam"
+    cmp "$source" "$out/decoded.pam"
+    wc -c "$dst"
+done
+cmp "$base/entropy-map-labels/reverse.webp" "$out/weight-100.webp"

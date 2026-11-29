@@ -1,0 +1,188 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "control",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 832.917416,
+        "peak_rss_bytes": 95125504
+      },
+      {
+        "label": "parallel",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 787.027125,
+        "peak_rss_bytes": 93683712
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 834.481292,
+        "peak_rss_bytes": 167755776
+      }
+    ],
+    [
+      {
+        "label": "parallel",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 782.527083,
+        "peak_rss_bytes": 94371840
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 828.029125,
+        "peak_rss_bytes": 167297024
+      },
+      {
+        "label": "control",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 829.183917,
+        "peak_rss_bytes": 92127232
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 828.350625,
+        "peak_rss_bytes": 167804928
+      },
+      {
+        "label": "control",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 848.596709,
+        "peak_rss_bytes": 93339648
+      },
+      {
+        "label": "parallel",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 803.965,
+        "peak_rss_bytes": 93749248
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 849.629875,
+        "peak_rss_bytes": 94060544
+      },
+      {
+        "label": "parallel",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 802.143625,
+        "peak_rss_bytes": 95502336
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 849.235292,
+        "peak_rss_bytes": 167034880
+      }
+    ],
+    [
+      {
+        "label": "parallel",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 802.557708,
+        "peak_rss_bytes": 93339648
+      },
+      {
+        "label": "cwebp",
+        "hash": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+        "bytes": 28792,
+        "elapsed_ms": 846.079792,
+        "peak_rss_bytes": 166215680
+      },
+      {
+        "label": "control",
+        "hash": "4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f",
+        "retained": "/Users/josh/d/img/.work/tmp/webp-parity/group-emission-bound/measured/4585c97a506d0acd5afa2e0446fab932b04be4bde2d3fa5837b61a47f6905c7f.webp",
+        "bytes": 28794,
+        "elapsed_ms": 852.276458,
+        "peak_rss_bytes": 93962240
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ],
+  "ratios_to_control": {
+    "parallel": {
+      "elapsed_ms": [
+        0.9441094864984592,
+        0.9416635886943624,
+        0.9474052768215484
+      ],
+      "peak_rss_bytes": [
+        1.0043882745304546,
+        0.9848432655873235,
+        1.0243642183887605
+      ]
+    },
+    "cwebp": {
+      "elapsed_ms": [
+        0.9986073150041573,
+        0.9761416892320284,
+        1.0018775883058255
+      ],
+      "peak_rss_bytes": [
+        1.775823027347152,
+        1.7635204960385809,
+        1.8159345545082697
+      ]
+    }
+  }
+}

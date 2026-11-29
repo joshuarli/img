@@ -1,0 +1,86 @@
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-priced-header/codecs/webpkit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.90s
+     Running unittests src/lib.rs (.work/tmp/webp-parity/priced-header/dump-target/debug/build/webpkit/93298a8999e82e4a/out/webpkit-93298a8999e82e4a)
+
+running 1 test
+map and prelude 1391 bits
+group table 1417 bits
+group table 474 bits
+group table 530 bits
+group table 549 bits
+group table 442 bits
+group table 394 bits
+group table 532 bits
+group table 782 bits
+group table 366 bits
+group table 618 bits
+group table 982 bits
+group table 743 bits
+group table 766 bits
+== /Users/josh/d/img/.work/tmp/webp-parity/photopea-exact-group/reference-z9.webp: 1919x941, payload 28772 B (230176 bits)
+   header+tables end at bit 9986 (4.3% of stream)
+   transform subtract-green
+   cache_bits=0 groups=13 working_width=1919
+   meta-huffman bits=5 cols=60x1003? data=1800
+test lossless::vp8l::decode::tests::dump_stream_structure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 933 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (.work/tmp/webp-parity/priced-header/dump-target/debug/build/webpkit/93298a8999e82e4a/out/webpkit-93298a8999e82e4a)
+
+running 1 test
+map and prelude 2724 bits
+group table 1442 bits
+group table 797 bits
+group table 1099 bits
+group table 830 bits
+group table 1153 bits
+group table 1038 bits
+group table 559 bits
+group table 416 bits
+group table 225 bits
+group table 557 bits
+group table 885 bits
+group table 674 bits
+group table 516 bits
+group table 498 bits
+group table 495 bits
+== /Users/josh/d/img/.work/tmp/webp-parity/grouped-reparse/map-rebuild-n5.webp: 1919x941, payload 29172 B (233376 bits)
+   header+tables end at bit 13908 (6.0% of stream)
+   transform subtract-green
+   cache_bits=7 groups=15 working_width=1919
+   meta-huffman bits=5 cols=60x1003? data=1800
+test lossless::vp8l::decode::tests::dump_stream_structure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 933 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (.work/tmp/webp-parity/priced-header/dump-target/debug/build/webpkit/93298a8999e82e4a/out/webpkit-93298a8999e82e4a)
+
+running 1 test
+map and prelude 2724 bits
+group table 1453 bits
+group table 778 bits
+group table 1099 bits
+group table 828 bits
+group table 1147 bits
+group table 1029 bits
+group table 556 bits
+group table 409 bits
+group table 225 bits
+group table 549 bits
+group table 867 bits
+group table 668 bits
+group table 516 bits
+group table 498 bits
+group table 495 bits
+== /Users/josh/d/img/.work/tmp/webp-parity/priced-header/k7-p3.webp: 1919x941, payload 29162 B (233296 bits)
+   header+tables end at bit 13841 (5.9% of stream)
+   transform subtract-green
+   cache_bits=7 groups=15 working_width=1919
+   meta-huffman bits=5 cols=60x1003? data=1800
+test lossless::vp8l::decode::tests::dump_stream_structure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 933 filtered out; finished in 0.00s
+

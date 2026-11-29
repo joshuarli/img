@@ -1,0 +1,593 @@
+diff --git a/BENCHMARKS.md b/BENCHMARKS.md
+index 3b986af..7e0ca43 100644
+--- a/BENCHMARKS.md
++++ b/BENCHMARKS.md
+@@ -94,6 +94,21 @@ The measurement includes input, search, scoring and publication in
+ one process on each side. Use `IMG_BENCH_DEFAULT_THREADS=1` when
+ preparing the expected capture for `default` mode.
+ 
++For an equal-budget WebP batch, put the prepared sources to measure in
++one directory. The `webp95` mode uses the same working-memory admission
++code and default codec threading in both processes. The example runs
++one and two image workers and requires an independent score check for
++each successful output.
++
++```sh
++BATCH_VERIFIER="$PWD/.work/bench/loops/target-img/release/verify" \
++  IMG_MEMORY_BUDGET=419430400 \
++  python3 -I benchmarks/codecs/batch.py .work/tmp/webp-batch.json 5 \
++    .work/tmp/small-webp-batch webp95 img="$PWD/target/dist/img" \
++    cwebp-search-optimize="$PWD/.work/tmp/cwebp-reference/dist/webp-in-process-reference" \
++    -- 1 2
++```
++
+ Set `IMG_BENCH_PEAK_CHILD_RSS=1` to record `peakChildRssBytes` for each scored
+ workflow. The field is the largest peak RSS among the encoder launches for
+ that fixture and score. The launcher uses macOS `time -l` or GNU
+diff --git a/benchmarks/codecs/batch.py b/benchmarks/codecs/batch.py
+index 6cc7788..f39a710 100644
+--- a/benchmarks/codecs/batch.py
++++ b/benchmarks/codecs/batch.py
+@@ -1,7 +1,10 @@
+ #!/usr/bin/env python3
+ """Gated batch throughput: python3 batch.py OUT.json ROUNDS INDIR MODE LABEL=BINARY... -- JOBS...
+ MODE is 'lossless' (PNG lossless, best), 'jpeg90' (JPEG --score 90, balanced), 'avif90' (AVIF --score 90, balanced)
+-or 'keep90' (--score 90, balanced, each output in its input's format). Each run converts every input in INDIR into a
++or 'keep90' (--score 90, balanced, each output in its input's format).
++'webp95' optimizes prepared WebP sources at score 95 with an explicit IMG_MEMORY_BUDGET.
++Use cwebp-search-optimize=PATH for the in-process reference in this mode.
++Each run converts every input in INDIR into a
+ fresh --out-dir; wall time and peak RSS are recorded. Rounds are admitted by evidence.run_rounds (load gate
+ before and after, no overlapping build) with every attempt's disposition recorded. Every output of every timed run is
+ hashed after the run exits and retained by hash; BATCH_VERIFIER (a benchmarks/codecs/verify.rs build shared by every
+@@ -19,8 +22,17 @@ specs = [s.split('=', 1) for s in args[4:split]]; jobs = [int(j) for j in args[s
+ files = sorted(os.path.abspath(os.path.join(indir, f)) for f in os.listdir(indir))
+ scored = ['--score', '90', '--effort', 'balanced']
+ flags = {'lossless': ['convert', '--format', 'png', '--lossless', '--effort', 'best'], 'jpeg90': ['optimize', '--format', 'jpeg', *scored],
+-         'avif90': ['optimize', '--format', 'avif', *scored], 'keep90': ['optimize', *scored]}[mode]
+-requirement = 'lossless' if mode == 'lossless' else '90'
++         'avif90': ['optimize', '--format', 'avif', *scored], 'keep90': ['optimize', *scored],
++         'webp95': ['optimize', '--score', '95', '--effort', 'fast']}[mode]
++requirement = 'lossless' if mode == 'lossless' else '95' if mode == 'webp95' else '90'
++environment = os.environ.copy()
++if mode == 'webp95':
++    files = [fixture for fixture in files if fixture.endswith('.webp')]
++    if not files or int(environment.get('IMG_MEMORY_BUDGET', '0')) <= 0:
++        sys.exit("webp95 requires prepared WebPs and a positive IMG_MEMORY_BUDGET")
++    if len(specs) != 2 or {label for label, _ in specs} != {'img', 'cwebp-search-optimize'}:
++        sys.exit("webp95 requires img=PATH and cwebp-search-optimize=PATH")
++    environment.pop('RAYON_NUM_THREADS', None)
+ scratch = os.path.join(os.path.dirname(os.path.abspath(out)), 'batch-out')
+ verifier = os.environ.get('BATCH_VERIFIER') or sys.exit('BATCH_VERIFIER must name a verify binary')
+ store = evidence.Store(os.path.join(scratch, 'retained'))
+@@ -32,16 +44,27 @@ def run_round(r):
+         for label, binary in (specs if (r + j) % 2 == 0 else specs[::-1]):
+             dest = os.path.join(scratch, label, f'j{j}')
+             shutil.rmtree(dest, ignore_errors=True)
+-            cmd = [binary, flags[0], *files, '--out-dir', dest, *flags[1:], '-j', str(j), '--quiet', '--json']
+-            t = time.perf_counter(); p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+-            stdout = p.stdout.read(); _, status, ru = os.wait4(p.pid, 0); wall = time.perf_counter() - t
++            if mode == 'webp95' and label == 'cwebp-search-optimize':
++                cmd = [binary, 'batch', '95', 'default', str(j), dest, *files]
++            else:
++                cmd = [binary, flags[0], *files, '--out-dir', dest, *flags[1:], '-j', str(j), '--quiet', '--json']
++            t = time.perf_counter()
++            with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=environment) as p:
++                assert p.stdout is not None
++                stdout = p.stdout.read()
++                _, status, ru = os.wait4(p.pid, 0)
++                p.returncode = os.waitstatus_to_exitcode(status)
++            wall = time.perf_counter() - t
+             doc = json.loads(stdout)
++            if (mode == 'webp95' and label == 'cwebp-search-optimize'
++                    and doc.get('memoryBudgetBytes') != int(environment['IMG_MEMORY_BUDGET'])):
++                raise RuntimeError("reference process could not use the requested memory budget")
+             results = []
+             for x in doc['results']:
+                 source = os.path.abspath(x['input'])
+                 digest, retained = store.retain(x['output']) if x['output'] else (evidence.sha256(source), source)
+                 results.append({'input': source, 'output': retained, 'sha256': digest, 'bytes': x.get('outputBytes'), 'format': x['format']})
+-            batch.append({'round': r, 'tool': label, 'jobs': j, 'exit': os.waitstatus_to_exitcode(status), 'wall': wall,
++            batch.append({'round': r, 'tool': label, 'jobs': j, 'exit': p.returncode, 'wall': wall,
+                           'peak_rss_bytes': ru.ru_maxrss if sys.platform == 'darwin' else ru.ru_maxrss * 1024,
+                           'attempted': len(files), 'results': results, 'failures': [{'input': x['input'], 'kind': x['kind']} for x in doc['failures']]})
+     return batch
+@@ -55,7 +78,11 @@ for s in samples:
+         x['verified'] = checked[(x['input'], x['output'], requirement)]['accepted']
+     s['succeeded'] = sorted(x['input'] for x in s['results'] if x['verified'])
+ verification = [{'source': c[0], 'output': c[1], 'requirement': c[2], **v} for c, v in sorted(checked.items())]
++budget_metadata = ({'memory_budget_bytes': int(environment['IMG_MEMORY_BUDGET']),
++                    'available_cores': getattr(os, 'process_cpu_count', os.cpu_count)()}
++                   if mode == 'webp95' else {})
+ json.dump({'platform': platform.platform(), 'mode': mode, 'files': [{'path': f, 'sha256': evidence.sha256(f)} for f in files],
++           **budget_metadata,
+            'tools': [{'label': l, 'binary': b, 'sha256': evidence.sha256(b)} for l, b in specs], 'verifier': {'path': verifier, 'sha256': evidence.sha256(verifier)},
+            'rounds': rounds, 'discarded_rounds': evidence.discarded(dispositions), 'dispositions': dispositions,
+            'verification': verification, 'samples': samples}, open(out, 'w'), indent=1)
+diff --git a/benchmarks/codecs/cwebp-reference/Cargo.lock b/benchmarks/codecs/cwebp-reference/Cargo.lock
+index 171e187..c772b3a 100644
+--- a/benchmarks/codecs/cwebp-reference/Cargo.lock
++++ b/benchmarks/codecs/cwebp-reference/Cargo.lock
+@@ -902,6 +902,7 @@ dependencies = [
+  "img",
+  "libwebp-sys",
+  "rayon",
++ "serde_json",
+  "webpkit",
+ ]
+ 
+diff --git a/benchmarks/codecs/cwebp-reference/Cargo.toml b/benchmarks/codecs/cwebp-reference/Cargo.toml
+index cfab0ca..80bcb11 100644
+--- a/benchmarks/codecs/cwebp-reference/Cargo.toml
++++ b/benchmarks/codecs/cwebp-reference/Cargo.toml
+@@ -8,6 +8,7 @@ publish = false
+ img = { path = "../../..", features = ["build-binary"] }
+ libwebp-sys = "=0.14.4"
+ rayon = "1.12"
++serde_json = "1.0"
+ webpkit = { path = "../../../codecs/webpkit", features = ["rayon"] }
+ 
+ [profile.dist]
+diff --git a/benchmarks/codecs/cwebp-reference/src/batch.rs b/benchmarks/codecs/cwebp-reference/src/batch.rs
+new file mode 100644
+index 0000000..7c627cb
+--- /dev/null
++++ b/benchmarks/codecs/cwebp-reference/src/batch.rs
+@@ -0,0 +1,123 @@
++use std::{
++    collections::BTreeSet,
++    ffi::OsString,
++    fs::File,
++    path::{Path, PathBuf},
++    sync::{Mutex, atomic::{AtomicBool, AtomicUsize, Ordering}},
++    thread,
++    time::Instant,
++};
++
++use img::{
++    perceptual::ScoreTarget,
++    publication::{Destination, create_parent, publish},
++    still::{MAX_INPUT_BYTES, describe},
++};
++use serde_json::{Value, json};
++
++use crate::{
++    Result,
++    admission::{MemoryBudget, memory_limit, webp_working_reservation},
++    codec::Threading,
++    optimize, read_source, settings,
++};
++
++static CANCELLED: AtomicBool = AtomicBool::new(false);
++
++pub(super) fn run(mut args: impl Iterator<Item = OsString>) -> Result<()> {
++    let (Some(score), Some(mode), Some(jobs), Some(output)) =
++        (args.next(), args.next(), args.next(), args.next())
++    else {
++        return Err("usage: webp-in-process-reference batch SCORE single|default JOBS OUT_DIR INPUT...".into());
++    };
++    let (score, mode) = settings(&score, &mode)?;
++    let jobs: usize = jobs.to_str().ok_or("jobs must be UTF-8")?.parse()?;
++    let inputs: Vec<_> = args.map(PathBuf::from).collect();
++    if jobs == 0 || inputs.is_empty() {
++        return Err("batch requires a positive job count and at least one input".into());
++    }
++    let output = PathBuf::from(output);
++    let mut names = BTreeSet::new();
++    for input in &inputs {
++        let name = input.file_stem().ok_or("input must have a file stem")?;
++        if !names.insert(name) {
++            return Err(format!("more than one input would write {}", name.to_string_lossy()).into());
++        }
++    }
++    if inputs.iter().chain(std::iter::once(&output)).any(|path| path.to_str().is_none()) {
++        return Err("batch JSON requires UTF-8 paths".into());
++    }
++    let cpu = thread::available_parallelism().map_or(1, usize::from);
++    let workers = jobs.min(cpu).min(inputs.len());
++    let memory = memory_limit()?;
++    let budget = MemoryBudget::new(memory, &CANCELLED);
++    let next = AtomicUsize::new(0);
++    let slots = Mutex::new(vec![None; inputs.len()]);
++    thread::scope(|scope| -> std::io::Result<()> {
++        for _ in 0..workers {
++            thread::Builder::new().name("reference-image".into()).spawn_scoped(scope, || {
++                loop {
++                    let index = next.fetch_add(1, Ordering::Relaxed);
++                    let Some(input) = inputs.get(index) else { break; };
++                    let mut name = input.file_stem().unwrap().to_os_string();
++                    name.push(".optimized.webp");
++                    let destination = output.join(name);
++                    let result = execute(input, &destination, score, mode, &budget);
++                    slots.lock().unwrap_or_else(|error| error.into_inner())[index] = Some(result);
++                }
++            })?;
++        }
++        Ok(())
++    })?;
++    let mut results = Vec::new();
++    let mut failures = Vec::new();
++    for record in slots.into_inner().unwrap_or_else(|error| error.into_inner()).into_iter().flatten() {
++        match record {
++            Ok(record) => results.push(record),
++            Err(record) => failures.push(record),
++        }
++    }
++    println!("{}", json!({
++        "schemaVersion": 1, "results": results, "failures": failures, "memoryBudgetBytes": memory,
++    }));
++    if failures.is_empty() {
++        Ok(())
++    } else {
++        Err("some reference jobs failed".into())
++    }
++}
++
++fn execute(
++    input: &Path,
++    output: &Path,
++    score: ScoreTarget,
++    mode: Threading,
++    budget: &MemoryBudget,
++) -> std::result::Result<Value, Value> {
++    let start = Instant::now();
++    let failure = |kind, message| json!({"input": input, "output": output, "kind": kind, "message": message});
++    let limit = |needed, total| failure("input.limit", format!("image working reservation {needed} exceeds memory budget {total}"));
++    let admission = budget.admission();
++    let source = File::open(input).map_err(|error| failure("input.io", error.to_string()))?;
++    let declared = source.metadata().map_or(0, |metadata| metadata.len()).min(MAX_INPUT_BYTES);
++    let mut reserved = budget.reserve(declared).map_err(|total| limit(declared, total))?;
++    let bytes = read_source(source).map_err(|error| failure("input.decode", error.to_string()))?;
++    let len = bytes.len() as u64;
++    reserved.grow(len).map_err(|total| limit(len, total))?;
++    let header = describe(&bytes).map_err(|error| failure("input.decode", error.to_string()))?;
++    let working = webp_working_reservation(&header, bytes.len());
++    reserved.grow(working).map_err(|total| limit(working, total))?;
++    drop(admission);
++
++    let winner = optimize(&bytes, score, mode).map_err(|error| failure("input.score", error.to_string()))?;
++    let optimized = winner.as_deref().unwrap_or(&bytes);
++    create_parent(output).map_err(|error| failure("output.path", error.to_string()))?;
++    publish(optimized, Destination::New(output), None)
++        .map_err(|error| failure("output.publish", error.to_string()))?;
++    Ok(json!({
++        "input": input, "output": output, "format": "webp",
++        "inputBytes": len, "outputBytes": optimized.len(),
++        "status": if winner.is_some() { "written" } else { "unchanged" },
++        "elapsedMs": start.elapsed().as_secs_f64() * 1000.0,
++    }))
++}
+diff --git a/benchmarks/codecs/cwebp-reference/src/main.rs b/benchmarks/codecs/cwebp-reference/src/main.rs
+index 0f98060..15af01a 100644
+--- a/benchmarks/codecs/cwebp-reference/src/main.rs
++++ b/benchmarks/codecs/cwebp-reference/src/main.rs
+@@ -1,6 +1,10 @@
+ mod codec;
++mod batch;
++#[path = "../../../../src/admission.rs"]
++#[expect(dead_code, reason = "the reference uses WebP admission, which always selects the fast scorer")]
++mod admission;
+ 
+-use std::{env, fs::File, io::Read, path::Path};
++use std::{env, ffi::OsStr, fs::File, io::Read, path::Path};
+ 
+ use img::{
+     optimizer::samples_equal,
+@@ -11,6 +15,8 @@ use img::{
+ 
+ use codec::{Setting, Threading};
+ 
++type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
++
+ const SETTINGS: [Setting; 9] = [
+     Setting::Lossy(0),
+     Setting::Lossy(25),
+@@ -23,13 +29,27 @@ const SETTINGS: [Setting; 9] = [
+     Setting::Lossless(9),
+ ];
+ 
+-fn main() -> Result<(), Box<dyn std::error::Error>> {
++fn main() -> Result<()> {
+     let mut args = env::args_os().skip(1);
+-    let (Some(input), Some(score), Some(mode), Some(output), None) =
+-        (args.next(), args.next(), args.next(), args.next(), args.next())
++    let input = args.next().ok_or(
++        "usage: webp-in-process-reference INPUT.webp SCORE single|default OUTPUT.webp",
++    )?;
++    if input == "batch" {
++        return batch::run(args);
++    }
++    let (Some(score), Some(mode), Some(output), None) =
++        (args.next(), args.next(), args.next(), args.next())
+     else {
+         return Err("usage: webp-in-process-reference INPUT.webp SCORE single|default OUTPUT.webp".into());
+     };
++    let (target, threads) = settings(&score, &mode)?;
++    let source = read_source(File::open(input)?)?;
++    let winner = optimize(&source, target, threads)?;
++    publish(winner.as_deref().unwrap_or(&source), Destination::New(Path::new(&output)), None)?;
++    Ok(())
++}
++
++fn settings(score: &OsStr, mode: &OsStr) -> Result<(ScoreTarget, Threading)> {
+     let target = ScoreTarget::new(score.to_str().ok_or("score must be UTF-8")?.parse()?)?;
+     let threads = match mode.to_str() {
+         Some("single") => Threading::Single,
+@@ -40,19 +60,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     if matches!(threads, Threading::Single) {
+         rayon::ThreadPoolBuilder::new().num_threads(1).build_global()?;
+     }
++    Ok((target, threads))
++}
+ 
++fn read_source(file: File) -> Result<Vec<u8>> {
+     let mut source = Vec::new();
+-    File::open(input)?.take(MAX_INPUT_BYTES + 1).read_to_end(&mut source)?;
++    file.take(MAX_INPUT_BYTES + 1).read_to_end(&mut source)?;
+     if source.len() as u64 > MAX_INPUT_BYTES || Format::sniff(&source)? != Format::Webp {
+         return Err("expected a bounded WebP source".into());
+     }
+-    let image = StillImage::decode(&source)?;
+-    let metadata = webpkit::read_metadata(&source)?;
++    Ok(source)
++}
++
++fn optimize(source: &[u8], target: ScoreTarget, threads: Threading) -> Result<Option<Vec<u8>>> {
++    let image = StillImage::decode(source)?;
++    let metadata = webpkit::read_metadata(source)?;
+     let reference = PerceptualReference::new(&image)?;
+     let mut winner: Option<Vec<u8>> = None;
+     let mut encoded_any = false;
+     for setting in SETTINGS {
+-        let encoded = match codec::encode(&source, setting, threads, &metadata) {
++        let encoded = match codec::encode(source, setting, threads, &metadata) {
+             Ok(bytes) => bytes,
+             Err(error) => {
+                 eprintln!("{setting:?}: {error}");
+@@ -79,6 +106,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     if !encoded_any {
+         return Err("no libwebp candidate encoded successfully".into());
+     }
+-    publish(winner.as_deref().unwrap_or(&source), Destination::New(Path::new(&output)), None)?;
+-    Ok(())
++    Ok(winner)
+ }
+diff --git a/src/admission.rs b/src/admission.rs
+new file mode 100644
+index 0000000..1133957
+--- /dev/null
++++ b/src/admission.rs
+@@ -0,0 +1,95 @@
++use std::sync::{Condvar, Mutex, MutexGuard, atomic::{AtomicBool, Ordering}};
++use std::time::Duration;
++
++use img::still::{Description, MAX_INPUT_BYTES};
++
++pub(crate) fn memory_limit() -> Result<u64, &'static str> {
++    let probed = img::limits::SystemBudget::probe(1).per_image_bytes();
++    match std::env::var("IMG_MEMORY_BUDGET").ok().map(|value| value.parse::<u64>()) {
++        None => Ok(probed),
++        Some(Ok(cap)) if cap > 0 => Ok(probed.min(cap)),
++        Some(_) => Err("IMG_MEMORY_BUDGET must be a positive byte count"),
++    }
++}
++
++pub(crate) fn webp_working_reservation(header: &Description, input: usize) -> u64 {
++    let pixels = u64::from(header.width) * u64::from(header.height);
++    pixels.saturating_mul(256)
++        .saturating_add(input as u64)
++        .saturating_add(MAX_INPUT_BYTES * 2)
++}
++
++/// The input is read and its reservation grows under the admission lock, so
++/// a waiting job holds only memory already counted against the budget.
++pub(crate) struct MemoryBudget {
++    total: u64,
++    free: Mutex<u64>,
++    released: Condvar,
++    admission: Mutex<()>,
++    cancelled: &'static AtomicBool,
++}
++
++pub(crate) struct Reserved<'a> {
++    budget: &'a MemoryBudget,
++    bytes: u64,
++}
++
++impl Reserved<'_> {
++    pub(crate) fn bytes(&self) -> u64 {
++        self.bytes
++    }
++
++    pub(crate) fn grow(&mut self, total: u64) -> Result<(), u64> {
++        if total <= self.bytes {
++            return Ok(());
++        }
++        if total > self.budget.total {
++            return Err(self.budget.total);
++        }
++        let additional = self.budget.reserve(total - self.bytes)?;
++        self.bytes += additional.bytes;
++        std::mem::forget(additional);
++        Ok(())
++    }
++}
++
++impl MemoryBudget {
++    pub(crate) fn new(total: u64, cancelled: &'static AtomicBool) -> Self {
++        Self {
++            total,
++            free: Mutex::new(total),
++            released: Condvar::new(),
++            admission: Mutex::new(()),
++            cancelled,
++        }
++    }
++
++    pub(crate) fn admission(&self) -> MutexGuard<'_, ()> {
++        self.admission.lock().unwrap_or_else(|error| error.into_inner())
++    }
++
++    pub(crate) fn free_now(&self) -> u64 {
++        *self.free.lock().unwrap_or_else(|error| error.into_inner())
++    }
++
++    pub(crate) fn reserve(&self, bytes: u64) -> Result<Reserved<'_>, u64> {
++        if bytes > self.total {
++            return Err(self.total);
++        }
++        let mut free = self.free.lock().unwrap_or_else(|error| error.into_inner());
++        while *free < bytes && !self.cancelled.load(Ordering::Relaxed) {
++            free = self.released.wait_timeout(free, Duration::from_millis(50))
++                .unwrap_or_else(|error| error.into_inner()).0;
++        }
++        *free = free.saturating_sub(bytes);
++        Ok(Reserved { budget: self, bytes })
++    }
++}
++
++impl Drop for Reserved<'_> {
++    fn drop(&mut self) {
++        let mut free = self.budget.free.lock().unwrap_or_else(|error| error.into_inner());
++        *free = (*free + self.bytes).min(self.budget.total);
++        self.budget.released.notify_all();
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index f224233..35adbde 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,3 +1,4 @@
++mod admission;
+ mod cli;
+ mod runtime;
+ 
+diff --git a/src/runtime.rs b/src/runtime.rs
+index 259c0cd..7c2f4f6 100644
+--- a/src/runtime.rs
++++ b/src/runtime.rs
+@@ -1,6 +1,7 @@
+ use std::{collections::{BTreeMap,BTreeSet},ffi::OsString,fs,io,os::unix::fs::MetadataExt,path::{Path,PathBuf},sync::{Condvar,Mutex,OnceLock,atomic::{AtomicBool,AtomicI32,AtomicUsize,Ordering}},time::{Duration,Instant}};
+ use img::{cancellation::Cancellation,optimizer::{self,FormatSelection,Operation,Request},perceptual::ReferenceMemory,publication::{self,Destination,ReplacementSource,Source},still::{self,Format}};
+ use serde_json::{Value,json};
++use crate::admission::{MemoryBudget, memory_limit, webp_working_reservation};
+ use crate::cli::{Arguments,Command};
+ static CANCELLED:AtomicBool=AtomicBool::new(false);
+ static SIGNAL:AtomicI32=AtomicI32::new(0);
+@@ -258,9 +259,9 @@ const COMPACT_SCORED_BYTES_PER_PIXEL:u64=72;
+ const FAST_ALPHA_SCORED_BYTES_PER_PIXEL:u64=160;
+ const COMPACT_ALPHA_SCORED_BYTES_PER_PIXEL:u64=80;
+ fn reservation(header:&still::Description,input:usize,lossless:bool,legacy:bool,fast_limit:u64)->(u64,ReferenceMemory) {
++    if legacy {return (webp_working_reservation(header,input),ReferenceMemory::Fast);}
+     let pixels=u64::from(header.width).saturating_mul(u64::from(header.height));
+     let input=input as u64;
+-    if legacy {return (pixels.saturating_mul(256).saturating_add(input).saturating_add(still::MAX_INPUT_BYTES*2),ReferenceMemory::Fast);}
+     let headroom=input.saturating_mul(3).saturating_add(64<<20);
+     if lossless {
+         let channels=u64::from(if header.grayscale==Some(true) {1u8} else {3})+u64::from(header.alpha);
+@@ -275,49 +276,12 @@ fn scored_reservation(pixels:u64,alpha:bool,headroom:u64,fast_limit:u64)->(u64,R
+     let fast=pixels.saturating_mul(fast).saturating_add(headroom);
+     if fast<=fast_limit {(fast,ReferenceMemory::Fast)} else {(pixels.saturating_mul(compact).saturating_add(headroom),ReferenceMemory::Compact)}
+ }
+-/// Bytes of working memory shared by concurrently processed images.
+-///
+-/// A job reserves its compressed input before reading it and grows that
+-/// reservation to its full working set while holding `admission`, so at most
+-/// one waiting job holds memory, and that memory is already counted.
+-struct MemoryBudget {total:u64,free:Mutex<u64>,released:Condvar,admission:Mutex<()>}
+-struct Reserved<'a> {budget:&'a MemoryBudget,bytes:u64}
+-impl Reserved<'_> {
+-    /// Waits until the reservation covers `total` bytes.
+-    fn grow(&mut self,total:u64)->Result<(),u64> {
+-        if total<=self.bytes {return Ok(());}
+-        if total>self.budget.total {return Err(self.budget.total);}
+-        let extra=self.budget.reserve(total-self.bytes)?;
+-        self.bytes+=extra.bytes;std::mem::forget(extra);Ok(())
+-    }
+-}
+-impl MemoryBudget {
+-    fn new(total:u64)->Self {Self {total,free:Mutex::new(total),released:Condvar::new(),admission:Mutex::new(())}}
+-    fn free_now(&self)->u64 {*self.free.lock().unwrap_or_else(|e|e.into_inner())}
+-    /// Wait until `bytes` are free; fails with the total when they never can be.
+-    fn reserve(&self,bytes:u64)->Result<Reserved<'_>,u64> {
+-        if bytes>self.total {return Err(self.total);}
+-        let mut free=self.free.lock().unwrap_or_else(|e|e.into_inner());
+-        while *free<bytes && !CANCELLED.load(Ordering::Relaxed) {
+-            free=self.released.wait_timeout(free,Duration::from_millis(50)).unwrap_or_else(|e|e.into_inner()).0;
+-        }
+-        *free=free.saturating_sub(bytes);
+-        Ok(Reserved {budget:self,bytes})
+-    }
+-}
+-impl Drop for Reserved<'_> {
+-    fn drop(&mut self) {
+-        let mut free=self.budget.free.lock().unwrap_or_else(|e|e.into_inner());
+-        *free=(*free+self.bytes).min(self.budget.total);
+-        self.budget.released.notify_all();
+-    }
+-}
+ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Failure> {
+     if let Some(failure)=&job.failure {return Err(failure.clone());}
+     if args.verbose {eprintln!("{}: admitted",job.input.display());}
+     let start=Instant::now();
+     let _directory=if args.in_place {Some(InPlaceDirectory::acquire(&job.input,&CANCELLED).map_err(|e|Failure::new(&job.input,None,if e.kind()==io::ErrorKind::Interrupted {"input.cancelled"} else {"input.io"},e,3))?)} else {None};
+-    let admission=budget.admission.lock().unwrap_or_else(|e|e.into_inner());
++    let admission=budget.admission();
+     let mut source=open(job,args.in_place)?;
+     let declared=source.as_ref().and_then(|s|s.source().metadata().ok()).map_or(0,|m|m.len()).min(still::MAX_INPUT_BYTES);
+     let limit=|reservation:u64|move |total|Failure::new(&job.input,None,"input.limit",format!("image working reservation {reservation} exceeds memory budget {total}"),3);
+@@ -331,7 +295,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
+     let inferred=job.destinations.first().map(|d|d.0).or(job.format).ok_or_else(||Failure::new(&job.input,None,"input.format","input format unavailable",3))?;
+     // The fast reference is taken only when it fits without waiting; otherwise
+     // the bit-identical compact reference lets the job start sooner.
+-    let obtainable=budget.free_now().saturating_add(reserved.bytes);
++    let obtainable=budget.free_now().saturating_add(reserved.bytes());
+     let (reservation,scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
+     reserved.grow(reservation.max(bytes.len() as u64)).map_err(limit(reservation))?;
+     drop(admission);
+@@ -384,7 +348,7 @@ mod tests {
+     }
+     #[test]
+     fn memory_budget_admits_within_total_and_waits_for_release() {
+-        let budget=MemoryBudget::new(100);
++        let budget=MemoryBudget::new(100,&CANCELLED);
+         assert_eq!(budget.reserve(101).err(),Some(100));
+         let held=budget.reserve(70).unwrap();
+         let (sent,received)=std::sync::mpsc::sync_channel(1);
+@@ -398,7 +362,7 @@ mod tests {
+     }
+     #[test]
+     fn growing_a_reservation_waits_for_release_and_returns_everything() {
+-        let budget=MemoryBudget::new(100);
++        let budget=MemoryBudget::new(100,&CANCELLED);
+         let held=budget.reserve(70).unwrap();
+         let mut input=budget.reserve(20).unwrap();
+         assert_eq!(input.grow(101).err(),Some(100));
+@@ -415,7 +379,7 @@ mod tests {
+ 
+     #[test]
+     fn a_reservation_at_the_exact_total_is_admitted_and_not_a_growth_is_free() {
+-        let budget=MemoryBudget::new(100);
++        let budget=MemoryBudget::new(100,&CANCELLED);
+         let exact=budget.reserve(100).unwrap();
+         assert_eq!(exact.bytes,100);
+         assert_eq!(budget.free_now(),0);
+@@ -517,14 +481,12 @@ pub(crate) fn run(args:Arguments)->u8 {
+     let result=(|| {
+         let jobs=match plan(&args) {Ok(jobs)=>jobs,Err(error)=>{eprintln!("error: {error}");return 2;}};
+         let cpu=std::thread::available_parallelism().map(usize::from).unwrap_or(1);
+-        let probed=img::limits::SystemBudget::probe(1).per_image_bytes();
+-        let memory=match std::env::var("IMG_MEMORY_BUDGET").ok().map(|v|v.parse::<u64>()) {
+-            None=>probed,
+-            Some(Ok(cap)) if cap>0=>probed.min(cap),
+-            Some(_)=>{eprintln!("error: IMG_MEMORY_BUDGET must be a positive byte count");return 2;},
++        let memory=match memory_limit() {
++            Ok(cap)=>cap,
++            Err(error)=>{eprintln!("error: {error}");return 2;},
+         };
+         let workers=args.jobs.min(cpu).min(jobs.len()).max(1);
+-        let budget=MemoryBudget::new(memory);
++        let budget=MemoryBudget::new(memory,&CANCELLED);
+         if args.verbose {eprintln!("workers={workers} requested={} memoryBudgetBytes={memory} decodedQueue=0",args.jobs);}
+         if args.command==Command::Compare {return report(&args,vec![compare(&jobs,memory)]);}
+         let next=AtomicUsize::new(0);let slots=Mutex::new((0..jobs.len()).map(|_|None).collect::<Vec<_>>());

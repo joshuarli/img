@@ -1,0 +1,173 @@
+{
+  "source": "f11ba9dc0ae94da0f697d6350fa7267efbd971c457c3b91194be4e6dbc62fc89",
+  "expected": {
+    "base": "e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3",
+    "trial": "493f4c851b3047feb2171e93156159959c81fbd7daa7756bbe720e720ceb0ffd"
+  },
+  "samples": [
+    {
+      "round": 0,
+      "tool": "base",
+      "wall": 31.793023667000003,
+      "rss": 1516077056,
+      "bytes": 6851884,
+      "hash": "e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3"
+    },
+    {
+      "round": 0,
+      "tool": "trial",
+      "wall": 14.753473458,
+      "rss": 797458432,
+      "bytes": 6813990,
+      "hash": "493f4c851b3047feb2171e93156159959c81fbd7daa7756bbe720e720ceb0ffd"
+    },
+    {
+      "round": 1,
+      "tool": "trial",
+      "wall": 14.999970292,
+      "rss": 699072512,
+      "bytes": 6813990,
+      "hash": "493f4c851b3047feb2171e93156159959c81fbd7daa7756bbe720e720ceb0ffd"
+    },
+    {
+      "round": 1,
+      "tool": "base",
+      "wall": 40.499387875000004,
+      "rss": 1662615552,
+      "bytes": 6851884,
+      "hash": "e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3"
+    },
+    {
+      "round": 2,
+      "tool": "base",
+      "wall": 33.089640375,
+      "rss": 1723908096,
+      "bytes": 6851884,
+      "hash": "e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3"
+    },
+    {
+      "round": 2,
+      "tool": "trial",
+      "wall": 15.072880959,
+      "rss": 696975360,
+      "bytes": 6813990,
+      "hash": "493f4c851b3047feb2171e93156159959c81fbd7daa7756bbe720e720ceb0ffd"
+    },
+    {
+      "round": 3,
+      "tool": "trial",
+      "wall": 11.629740667,
+      "rss": 994967552,
+      "bytes": 6813990,
+      "hash": "493f4c851b3047feb2171e93156159959c81fbd7daa7756bbe720e720ceb0ffd"
+    },
+    {
+      "round": 3,
+      "tool": "base",
+      "wall": 34.450836791,
+      "rss": 1648033792,
+      "bytes": 6851884,
+      "hash": "e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3"
+    },
+    {
+      "round": 4,
+      "tool": "base",
+      "wall": 31.235341666000004,
+      "rss": 1562656768,
+      "bytes": 6851884,
+      "hash": "e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3"
+    },
+    {
+      "round": 4,
+      "tool": "trial",
+      "wall": 11.587991666,
+      "rss": 988823552,
+      "bytes": 6813990,
+      "hash": "493f4c851b3047feb2171e93156159959c81fbd7daa7756bbe720e720ceb0ffd"
+    }
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 2,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "discarded: overlapped cargo (pid 27005)",
+      "round": null
+    },
+    {
+      "attempt": 6,
+      "disposition": "discarded: overlapped make (pid 29902)",
+      "round": null
+    },
+    {
+      "attempt": 7,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 8,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 9,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 10,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 11,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 12,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 13,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 14,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 15,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 16,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 17,
+      "disposition": "not started: host busy before the round"
+    },
+    {
+      "attempt": 18,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

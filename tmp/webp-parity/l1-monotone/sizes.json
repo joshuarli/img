@@ -1,0 +1,50 @@
+{
+  "large": {
+    "sizes": {
+      "0": {
+        "bytes": 14294,
+        "sha256": "e75f6ddc39534380522c82155f6d8ab3523eb0b010f64b3bde50d657d554abc5"
+      },
+      "1": {
+        "bytes": 12998,
+        "sha256": "757a6147de46b858cb91f46802bd61d7c00aa94cd6dbb861abdf69982b3ca6e8"
+      },
+      "2": {
+        "bytes": 4358,
+        "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137"
+      }
+    }
+  },
+  "mm-logo-alpha": {
+    "sizes": {
+      "0": {
+        "bytes": 28440,
+        "sha256": "df0adb3853262c7bb46111bfe40422a90c11231a52e52904b9f91a20c03c969f"
+      },
+      "1": {
+        "bytes": 24348,
+        "sha256": "bfb488a45146abb8ebb17bc879e7b223c041c4d684c2f48b59d8b779dae2dee9"
+      },
+      "2": {
+        "bytes": 24348,
+        "sha256": "bfb488a45146abb8ebb17bc879e7b223c041c4d684c2f48b59d8b779dae2dee9"
+      }
+    }
+  },
+  "photopea-ui": {
+    "sizes": {
+      "0": {
+        "bytes": 32782,
+        "sha256": "5c30a490423704f835f5f08a5b3ad7bd52f0c01be8385f587c1d4124ad1f4b59"
+      },
+      "1": {
+        "bytes": 32782,
+        "sha256": "5c30a490423704f835f5f08a5b3ad7bd52f0c01be8385f587c1d4124ad1f4b59"
+      },
+      "2": {
+        "bytes": 31508,
+        "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec"
+      }
+    }
+  }
+}

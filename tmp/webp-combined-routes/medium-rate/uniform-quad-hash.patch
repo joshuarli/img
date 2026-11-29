@@ -1,0 +1,60 @@
+diff --git a/codecs/webpkit/src/lossless/vp8l/backref.rs b/codecs/webpkit/src/lossless/vp8l/backref.rs
+index ac29d15..0c94ddc 100644
+--- a/codecs/webpkit/src/lossless/vp8l/backref.rs
++++ b/codecs/webpkit/src/lossless/vp8l/backref.rs
+@@ -384,13 +384,24 @@ impl HashChain {
+         let mut head = vec![NONE; 1usize << hash_bits];
+         let mut chain_run = 0;
+         let mut sample_run = 0;
++        let mut uniform_quad_hash = None;
+         for (i, slot) in self.prev.iter_mut().enumerate() {
+-            let h = if quad {
+-                quad_hash(pixels, i, hash_bits)
++            let (h, previous) = if quad {
++                let first = pixels[i];
++                let entering = pixels.get(i + 3).copied().unwrap_or(0);
++                if let Some(h) = uniform_quad_hash && first == entering {
++                    (h, i as u32 - 1)
++                } else {
++                    let h = quad_hash(pixels, i, hash_bits);
++                    uniform_quad_hash = (first == entering
++                        && pixels.get(i + 1).copied().unwrap_or(0) == first
++                        && pixels.get(i + 2).copied().unwrap_or(0) == first).then_some(h);
++                    (h, head[h])
++                }
+             } else {
+-                pair_hash(pixels, i, hash_bits)
++                let h = pair_hash(pixels, i, hash_bits);
++                (h, head[h])
+             };
+-            let previous = head[h];
+             *slot = if quad {
+                 chain_run = if previous != NONE && previous + 1 == i as u32 {
+                     (chain_run + 1).min(RUN_MASK)
+@@ -1878,6 +1889,26 @@ mod tests {
+         assert_eq!(super::pair_hash(&[1u32, 2], 0, 8), 233);
+     }
+ 
++    #[test]
++    fn quad_predecessors_match_direct_hashing_across_run_edges() {
++        use super::{HashChain, NONE, effective_hash_bits, quad_hash};
++
++        for final_zeros in 0..5 {
++            let pixels: Vec<_> = [(0, 513), (1, 2), (2, 647), (1, 4), (0, 8), (4, 11), (0, final_zeros)]
++                .into_iter()
++                .flat_map(|(pixel, count)| core::iter::repeat_n(pixel, count))
++                .collect();
++            let bits = effective_hash_bits(pixels.len());
++            let mut head = vec![NONE; 1usize << bits];
++            let chain = HashChain::build_quad(&pixels);
++            for i in 0..pixels.len() {
++                let hash = quad_hash(&pixels, i, bits);
++                assert_eq!(chain.predecessor(i), head[hash], "position {i}");
++                head[hash] = i as u32;
++            }
++        }
++    }
++
+     #[test]
+     fn quad_hash_keys_min_match_runs_not_pairs() {
+         // Positions 0 and 8 share the four-pixel run [1,2,3,4]; position 4 shares

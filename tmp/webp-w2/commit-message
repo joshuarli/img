@@ -1,0 +1,13 @@
+docs(webp): record the cross-color residual experiment
+
+Reject the signed-absolute-value expression after five admitted,
+interleaved rounds with byte-identical outputs. The candidate costs wall
+time without changing fidelity or size. Move on to sub-image parsing
+and cluster reassignment.
+
+Baseline and candidate dist executable SHA-256:
+cd0e4ea33338f87917dfbfe574571606dec7cb0b02237e5dfc36b5b72aa2f28a
+89f7e0ba5c8d4be46f62416e0d25a3d360c4f387b1b1c13578bad4f0d38eed75
+
+Capture SHA-256: 2d16278a9ba93a10f65cd9744b6fab070022a5940a7e3a010c49038385e32695
+Patch SHA-256: 136b6d037b73c80da086459ef3631f45f91483efdae1420b1dad727528a908d3

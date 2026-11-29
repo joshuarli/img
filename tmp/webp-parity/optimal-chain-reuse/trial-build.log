@@ -1,0 +1,11 @@
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/vendor/libdeflate-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/codecs/libavif-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/codecs/jpegli-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/vendor/fast-ssim2)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/vendor/libdeflater)
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/vendor/oxipng)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-optimal-chain-reuse)
+    Finished `dist` profile [optimized] target(s) in 44.38s

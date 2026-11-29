@@ -1,0 +1,187 @@
+$ python3 -c import sys
+for p in sys.argv[1:]: compile(open(p).read(), p, "exec") /Users/josh/d/img/benchmarks/codecs/avif/dav1d-raw-identity.py /Users/josh/d/img/benchmarks/codecs/avif/decode-check.py /Users/josh/d/img/benchmarks/codecs/avif/decode-identity.py /Users/josh/d/img/benchmarks/codecs/avif/decode-prepare.py /Users/josh/d/img/benchmarks/codecs/avif/decode-qualify.py /Users/josh/d/img/benchmarks/codecs/avif/decode-report.py /Users/josh/d/img/benchmarks/codecs/avif/extract-obu.py /Users/josh/d/img/benchmarks/codecs/avif/matching.py /Users/josh/d/img/benchmarks/codecs/avif/prepare.py /Users/josh/d/img/benchmarks/codecs/avif/report.py /Users/josh/d/img/benchmarks/codecs/avif/search-probe.py /Users/josh/d/img/benchmarks/codecs/avif/sweep.py /Users/josh/d/img/benchmarks/codecs/avif/timed.py /Users/josh/d/img/benchmarks/codecs/batch-sets.py /Users/josh/d/img/benchmarks/codecs/batch.py /Users/josh/d/img/benchmarks/codecs/evidence.py /Users/josh/d/img/benchmarks/codecs/jpeg/decode-fixtures.py /Users/josh/d/img/benchmarks/codecs/jpeg/decode-gate.py /Users/josh/d/img/benchmarks/codecs/jpeg/decode-identity.py /Users/josh/d/img/benchmarks/codecs/jpeg/decode-qualify.py /Users/josh/d/img/benchmarks/codecs/jpeg/decode-report.py /Users/josh/d/img/benchmarks/codecs/jpeg/matched.py /Users/josh/d/img/benchmarks/codecs/jpeg/matching.py /Users/josh/d/img/benchmarks/codecs/jpeg/parity.py /Users/josh/d/img/benchmarks/codecs/jpeg/prepare.py /Users/josh/d/img/benchmarks/codecs/jpeg/report.py /Users/josh/d/img/benchmarks/codecs/jpeg/scored.py /Users/josh/d/img/benchmarks/codecs/jpeg/standalone-compare.py /Users/josh/d/img/benchmarks/codecs/jpeg/sweep.py /Users/josh/d/img/benchmarks/codecs/jpeg/timed.py /Users/josh/d/img/benchmarks/codecs/png/compare.py /Users/josh/d/img/benchmarks/codecs/png/decode-check.py /Users/josh/d/img/benchmarks/codecs/png/decode-exact-fixtures.py /Users/josh/d/img/benchmarks/codecs/png/decode-fixtures.py /Users/josh/d/img/benchmarks/codecs/png/decode-qualify.py /Users/josh/d/img/benchmarks/codecs/png/decode-report.py /Users/josh/d/img/benchmarks/codecs/png/decode-rss.py /Users/josh/d/img/benchmarks/codecs/png/encode-paired.py /Users/josh/d/img/benchmarks/codecs/png/encode-report.py /Users/josh/d/img/benchmarks/codecs/png/fast-variants.py /Users/josh/d/img/benchmarks/codecs/png/report.py /Users/josh/d/img/benchmarks/codecs/png/run.py /Users/josh/d/img/benchmarks/codecs/score/score-exact.py /Users/josh/d/img/benchmarks/codecs/verdict.py /Users/josh/d/img/benchmarks/codecs/workflow-report.py /Users/josh/d/img/benchmarks/codecs/workflow.py /Users/josh/d/img/scripts/bench
+$ python3 -m unittest -q tests.test_bench
+======================================================================
+FAIL: test_a_round_overlapping_a_build_is_discarded_with_its_disposition (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 262, in test_a_round_overlapping_a_build_is_discarded_with_its_disposition
+    doc, report = self.workflow({'new': ['good'], 'base': ['good']}, rounds=1, BENCH_DISQUALIFYING='fakebuild', FAKE_SPAWN=str(build))
+  File "/Users/josh/d/img/tests/test_bench.py", line 205, in workflow
+    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+AssertionError: 1 != 0 : attempt 1 discarded: overlapped fakebuild (pid 83324)
+round 1
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 268, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/josh/d/img/benchmarks/codecs/workflow.py", line 50, in <module>
+    checked = evidence.verify(verifier, [claim(x) for x in samples if x['sha256']])
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments
+
+
+======================================================================
+FAIL: test_an_unverified_earlier_round_fails_the_case_even_when_the_last_round_verifies (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 213, in test_an_unverified_earlier_round_fails_the_case_even_when_the_last_round_verifies
+    doc, report = self.workflow({'new': ['bad', 'good'], 'base': ['good']}, rounds=2)
+  File "/Users/josh/d/img/tests/test_bench.py", line 205, in workflow
+    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+AssertionError: 1 != 0 : round 1
+round 2
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 268, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/josh/d/img/benchmarks/codecs/workflow.py", line 50, in <module>
+    checked = evidence.verify(verifier, [claim(x) for x in samples if x['sha256']])
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments
+
+
+======================================================================
+FAIL: test_batch_fails_when_any_timed_run_produced_an_unverified_output (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 276, in test_batch_fails_when_any_timed_run_produced_an_unverified_output
+    self.assertIn('equivalent-work check failed', p.stdout)
+AssertionError: 'equivalent-work check failed' not found in 'round 1\nround 2\n'
+
+======================================================================
+FAIL: test_batch_verifies_each_distinct_output_once (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 287, in test_batch_verifies_each_distinct_output_once
+    self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+AssertionError: 1 != 0 : round 1
+round 2
+round 3
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 268, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/josh/d/img/benchmarks/codecs/batch.py", line 52, in <module>
+    checked = evidence.verify(verifier, [(x['input'], x['output'], requirement) for s in samples for x in s['results']])
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments
+
+
+======================================================================
+FAIL: test_batch_with_no_commonly_verified_input_is_insufficient_evidence (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 282, in test_batch_with_no_commonly_verified_input_is_insufficient_evidence
+    self.assertEqual(p.returncode, 4, p.stdout + p.stderr)
+AssertionError: 1 != 4 : round 1
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 268, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/josh/d/img/benchmarks/codecs/batch.py", line 52, in <module>
+    checked = evidence.verify(verifier, [(x['input'], x['output'], requirement) for s in samples for x in s['results']])
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments
+
+
+======================================================================
+FAIL: test_identical_outputs_are_verified_once_and_distinct_outputs_each (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 225, in test_identical_outputs_are_verified_once_and_distinct_outputs_each
+    doc, report = self.workflow({'new': ['good', 'good-variant', 'good'], 'base': ['good']}, rounds=3)
+  File "/Users/josh/d/img/tests/test_bench.py", line 205, in workflow
+    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+AssertionError: 1 != 0 : round 1
+round 2
+round 3
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 268, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/josh/d/img/benchmarks/codecs/workflow.py", line 50, in <module>
+    checked = evidence.verify(verifier, [claim(x) for x in samples if x['sha256']])
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments
+
+
+======================================================================
+FAIL: test_workflow_reports_ignore_legacy_cpu_values_and_keep_wall_and_size_gates (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 233, in test_workflow_reports_ignore_legacy_cpu_values_and_keep_wall_and_size_gates
+    doc, report = self.workflow({'new': ['good'], 'base': ['good']}, rounds=1)
+  File "/Users/josh/d/img/tests/test_bench.py", line 205, in workflow
+    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+AssertionError: 1 != 0 : round 1
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 268, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/josh/d/img/benchmarks/codecs/workflow.py", line 50, in <module>
+    checked = evidence.verify(verifier, [claim(x) for x in samples if x['sha256']])
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments
+
+
+======================================================================
+FAIL: test_zero_jointly_successful_cases_is_insufficient_evidence (tests.test_bench.Evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/d/img/tests/test_bench.py", line 219, in test_zero_jointly_successful_cases_is_insufficient_evidence
+    _, report = self.workflow({'new': ['bad'], 'base': ['good']}, rounds=1)
+  File "/Users/josh/d/img/tests/test_bench.py", line 205, in workflow
+    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+AssertionError: 1 != 0 : round 1
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 268, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/josh/d/img/benchmarks/codecs/workflow.py", line 50, in <module>
+    checked = evidence.verify(verifier, [claim(x) for x in samples if x['sha256']])
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments
+
+
+----------------------------------------------------------------------
+Ran 22 tests in 25.210s
+
+FAILED (failures=8)
+VERDICT bytes           inconclusive geomean 1.095 [1.000, 1.200] budget 1.002; 1 cases over 1.1 (1 undisposed): bad 1.2
+  UNDISPOSED bytes bad: add a reason under BENCH_DISPOSITIONS

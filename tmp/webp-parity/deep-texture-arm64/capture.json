@@ -1,0 +1,345 @@
+[
+  {
+    "mode": "one",
+    "fixture": "texture-18",
+    "samples": [
+      {
+        "tool": "trial",
+        "wall": 0.10796042900000001,
+        "rss": 16601088,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 0
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.17535018000000002,
+        "rss": 21897216,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 0
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 9.98889901,
+        "rss": 37437440,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 0
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.209214745,
+        "rss": 22020096,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 1
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 9.99744038,
+        "rss": 37433344,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 1
+      },
+      {
+        "tool": "trial",
+        "wall": 0.073194861,
+        "rss": 16617472,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 1
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 10.22285562,
+        "rss": 37421056,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 0.074970987,
+        "rss": 16613376,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 2
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.17591346500000002,
+        "rss": 21864448,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 0.11584490700000001,
+        "rss": 16617472,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 3
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.186966067,
+        "rss": 21889024,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 3
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 10.360568821000001,
+        "rss": 37421056,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 3
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.21066182900000002,
+        "rss": 22003712,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 4
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 9.99801946,
+        "rss": 37429248,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 4
+      },
+      {
+        "tool": "trial",
+        "wall": 0.07476677600000001,
+        "rss": 16744448,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 4
+      }
+    ],
+    "dispositions": [
+      {
+        "attempt": 1,
+        "disposition": "discarded: host busy after the round",
+        "round": null
+      },
+      {
+        "attempt": 2,
+        "disposition": "not started: host busy before the round"
+      },
+      {
+        "attempt": 3,
+        "disposition": "kept",
+        "round": 0
+      },
+      {
+        "attempt": 4,
+        "disposition": "kept",
+        "round": 1
+      },
+      {
+        "attempt": 5,
+        "disposition": "kept",
+        "round": 2
+      },
+      {
+        "attempt": 6,
+        "disposition": "discarded: host busy after the round",
+        "round": null
+      },
+      {
+        "attempt": 7,
+        "disposition": "discarded: host busy after the round",
+        "round": null
+      },
+      {
+        "attempt": 8,
+        "disposition": "not started: host busy before the round"
+      },
+      {
+        "attempt": 9,
+        "disposition": "kept",
+        "round": 3
+      },
+      {
+        "attempt": 10,
+        "disposition": "discarded: host busy after the round",
+        "round": null
+      },
+      {
+        "attempt": 11,
+        "disposition": "discarded: host busy after the round",
+        "round": null
+      },
+      {
+        "attempt": 12,
+        "disposition": "not started: host busy before the round"
+      },
+      {
+        "attempt": 13,
+        "disposition": "kept",
+        "round": 4
+      }
+    ]
+  },
+  {
+    "mode": "default",
+    "fixture": "texture-18",
+    "samples": [
+      {
+        "tool": "trial",
+        "wall": 0.10687096600000001,
+        "rss": 16683008,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 0
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.17039836700000002,
+        "rss": 21872640,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 0
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 6.324522590000001,
+        "rss": 58662912,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 0
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.20796815600000002,
+        "rss": 22011904,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 1
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 6.300739903,
+        "rss": 58662912,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 1
+      },
+      {
+        "tool": "trial",
+        "wall": 0.071493228,
+        "rss": 16666624,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 1
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 6.356293770000001,
+        "rss": 58662912,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 0.07211493000000001,
+        "rss": 16711680,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 2
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.175176041,
+        "rss": 21979136,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 0.10844994000000001,
+        "rss": 16625664,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 3
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.17010792100000002,
+        "rss": 21848064,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 3
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 6.34631099,
+        "rss": 58671104,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 3
+      },
+      {
+        "tool": "cwebp6",
+        "wall": 0.195224641,
+        "rss": 21889024,
+        "bytes": 195204,
+        "hash": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+        "round": 4
+      },
+      {
+        "tool": "cwebp9",
+        "wall": 6.3288881990000005,
+        "rss": 58667008,
+        "bytes": 193158,
+        "hash": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+        "round": 4
+      },
+      {
+        "tool": "trial",
+        "wall": 0.07166567800000001,
+        "rss": 16617472,
+        "bytes": 193150,
+        "hash": "9f383eca041f7087348a51f2dbb7ae7e857f8e927bd228a995b1060511d44c84",
+        "round": 4
+      }
+    ],
+    "dispositions": [
+      {
+        "attempt": 1,
+        "disposition": "kept",
+        "round": 0
+      },
+      {
+        "attempt": 2,
+        "disposition": "kept",
+        "round": 1
+      },
+      {
+        "attempt": 3,
+        "disposition": "kept",
+        "round": 2
+      },
+      {
+        "attempt": 4,
+        "disposition": "kept",
+        "round": 3
+      },
+      {
+        "attempt": 5,
+        "disposition": "kept",
+        "round": 4
+      }
+    ]
+  }
+]

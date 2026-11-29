@@ -1,0 +1,19 @@
+[package]
+name = "webp-pam-direct"
+version = "0.0.0"
+edition = "2024"
+
+[[bin]]
+name = "webp-pam-direct"
+path = "../direct-main.rs"
+
+[dependencies]
+webpkit = { path = "/Users/josh/d/img/.work/wt/webp-run-keyed-matches/codecs/webpkit", features = ["rayon"] }
+
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[workspace]

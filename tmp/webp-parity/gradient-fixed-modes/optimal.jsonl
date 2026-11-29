@@ -1,0 +1,8 @@
+{"grid": 7, "transform": "sg", "modes": 2, "parser": "optimal", "bytes": 14678, "exact": true}
+{"grid": 7, "transform": "sg", "modes": 4, "parser": "optimal", "bytes": 3948, "exact": true}
+{"grid": 7, "transform": "sg", "modes": 6, "parser": "optimal", "bytes": 14678, "exact": true}
+{"grid": 7, "transform": "sg", "modes": 4096, "parser": "optimal", "bytes": 5910, "exact": true}
+{"grid": 7, "transform": "raw", "modes": 2, "parser": "optimal", "bytes": 14484, "exact": true}
+{"grid": 7, "transform": "raw", "modes": 4, "parser": "optimal", "bytes": 3878, "exact": true}
+{"grid": 7, "transform": "raw", "modes": 6, "parser": "optimal", "bytes": 14484, "exact": true}
+{"grid": 7, "transform": "raw", "modes": 4096, "parser": "optimal", "bytes": 2836, "exact": true}

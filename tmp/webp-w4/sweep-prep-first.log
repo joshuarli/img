@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/josh/d/img/.work/tmp/webp-w4/sweep.py", line 95, in <module>
+    main()
+  File "/Users/josh/d/img/.work/tmp/webp-w4/sweep.py", line 75, in main
+    result = next(checked)
+  File "/Users/josh/d/img/.work/tmp/webp-w4/sweep.py", line 72, in <genexpr>
+    checked = iter(verify(str(args.verify), claims)[claim] for claim in claims)
+  File "/Users/josh/d/img/benchmarks/codecs/evidence.py", line 115, in verify
+    return {claim: json.loads(line) for claim, line in zip(distinct, checked, strict=True)}
+TypeError: zip() takes no keyword arguments

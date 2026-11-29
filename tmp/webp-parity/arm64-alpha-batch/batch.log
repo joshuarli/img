@@ -1,0 +1,17 @@
+round 1
+attempt 2 discarded: host busy after the round
+attempt 3 discarded: host busy after the round
+attempt 4 discarded: host busy after the round
+round 2
+round 3
+round 4
+round 5
+attempt 2: discarded: host busy after the round
+attempt 3: discarded: host busy after the round
+attempt 4: discarded: host busy after the round
+attempt 5: not started: host busy before the round
+verified 39/39 distinct outputs covering 260/260 timed outputs
+webp95 -j 2 img: attempted 0.55 img/s, successful 0.55 img/s, coverage 26/26, peak RSS 703 MiB, bytes 8551008
+webp95 -j 2 cwebp-search-optimize: attempted 0.33 img/s, successful 0.33 img/s, coverage 26/26, peak RSS 1189 MiB, bytes 8618810
+VERDICT seconds_per_image within       geomean 0.602 [0.602, 0.602] budget 1.05
+VERDICT peak_rss_bytes  within       geomean 0.539 [0.539, 0.539] budget 1.05

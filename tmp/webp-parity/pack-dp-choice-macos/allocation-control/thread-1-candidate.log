@@ -1,0 +1,19 @@
+peak_requested_bytes=132452163
+       14.68 real        14.29 user         0.08 sys
+           166068224  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10309  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                7044  involuntary context switches
+        222619351254  instructions retired
+         45122245017  cycles elapsed
+           165151248  peak memory footprint

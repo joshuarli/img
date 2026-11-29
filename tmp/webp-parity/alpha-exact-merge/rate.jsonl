@@ -1,0 +1,6 @@
+{"candidate": "q58-margin0", "bytes": 60784, "score": 79.60704479186464, "quality": 58, "margin": 0, "chunks": {"VP8X": 10, "ALPH": 23125, "VP8 ": 37611}, "alpha_exact": true}
+{"candidate": "q58-margin64", "bytes": 60784, "score": 79.60704479186464, "quality": 58, "margin": 64, "chunks": {"VP8X": 10, "ALPH": 23125, "VP8 ": 37611}, "alpha_exact": true}
+{"candidate": "q58-margin256", "bytes": 60784, "score": 79.60704479186464, "quality": 58, "margin": 256, "chunks": {"VP8X": 10, "ALPH": 23125, "VP8 ": 37611}, "alpha_exact": true}
+{"candidate": "q60-margin0", "bytes": 61006, "score": 80.3473791220104, "quality": 60, "margin": 0, "chunks": {"VP8X": 10, "ALPH": 23125, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "q60-margin64", "bytes": 61006, "score": 80.3473791220104, "quality": 60, "margin": 64, "chunks": {"VP8X": 10, "ALPH": 23125, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "q60-margin256", "bytes": 61006, "score": 80.3473791220104, "quality": 60, "margin": 256, "chunks": {"VP8X": 10, "ALPH": 23125, "VP8 ": 37833}, "alpha_exact": true}

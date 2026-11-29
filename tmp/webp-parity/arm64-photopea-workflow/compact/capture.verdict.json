@@ -1,0 +1,30 @@
+[
+ {
+  "metric": "seconds_per_image",
+  "n": 1,
+  "geomean": 1.098,
+  "ci": [
+   1.098,
+   1.098
+  ],
+  "budget": 1.05,
+  "status": "regression",
+  "cases_over": [],
+  "dispositions": {},
+  "undisposed": []
+ },
+ {
+  "metric": "peak_rss_bytes",
+  "n": 1,
+  "geomean": 0.3919,
+  "ci": [
+   0.3919,
+   0.3919
+  ],
+  "budget": 1.05,
+  "status": "within",
+  "cases_over": [],
+  "dispositions": {},
+  "undisposed": []
+ }
+]

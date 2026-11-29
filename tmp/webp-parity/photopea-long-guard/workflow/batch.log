@@ -1,0 +1,10 @@
+round 1
+round 2
+round 3
+round 4
+round 5
+verified 2/2 distinct outputs covering 10/10 timed outputs
+webp95 -j 1 img: attempted 0.74 img/s, successful 0.74 img/s, coverage 1/1, peak RSS 135 MiB, bytes 28792
+webp95 -j 1 cwebp-search-optimize: attempted 0.65 img/s, successful 0.65 img/s, coverage 1/1, peak RSS 249 MiB, bytes 28792
+VERDICT seconds_per_image within       geomean 0.872 [0.872, 0.872] budget 1.05
+VERDICT peak_rss_bytes  within       geomean 0.543 [0.543, 0.543] budget 1.05

@@ -1,0 +1,150 @@
+{
+  "platform": "macOS ARM64",
+  "threads": "default",
+  "dwebp": "7b341872a316596df8e517b6d5b1bcb9e2ca6b6489521d328f2db38d22881ca6",
+  "tools": {
+    "baseline": "ad7e0341e9b832b4918f1b883df60328f378c45f2b6a7a3d8c4746435e1bd1e5",
+    "candidate": "059bcb940ab4b4ac72516c7ff0720dc37c4274f3d5fbc26ef60f7cf433ea4505"
+  },
+  "cases": [
+    {
+      "source": "benchmarks/corpus/validation/mm-logo-alpha.png",
+      "source_sha256": "cb074b83a60d70217fe6ec0bed7e72b5662c9692eee59b6ddbe81ff9f1ec511d",
+      "rgba_sha256": "5fab3f13b8ef3bf9176271101f93d1919071c5e6cc822302c8f4b6f8a1ea9582",
+      "samples": [
+        {
+          "tool": "baseline",
+          "wall": 17.067501166,
+          "rss": 177750016,
+          "bytes": 93068,
+          "sha256": "391d9677e23403b6c9fbfe21d5080e2f79b8d46f96bb962314ed62903943939b",
+          "round": 0
+        },
+        {
+          "tool": "candidate",
+          "wall": 1.385417625,
+          "rss": 108920832,
+          "bytes": 92770,
+          "sha256": "099818652520fdcf9c71f81a9780f2959c2895863c0dca3a6e4bd94e6101a625",
+          "round": 0
+        },
+        {
+          "tool": "candidate",
+          "wall": 1.38226725,
+          "rss": 109969408,
+          "bytes": 92770,
+          "sha256": "099818652520fdcf9c71f81a9780f2959c2895863c0dca3a6e4bd94e6101a625",
+          "round": 1
+        },
+        {
+          "tool": "baseline",
+          "wall": 16.856504125,
+          "rss": 176259072,
+          "bytes": 93068,
+          "sha256": "391d9677e23403b6c9fbfe21d5080e2f79b8d46f96bb962314ed62903943939b",
+          "round": 1
+        },
+        {
+          "tool": "baseline",
+          "wall": 16.805455,
+          "rss": 177078272,
+          "bytes": 93068,
+          "sha256": "391d9677e23403b6c9fbfe21d5080e2f79b8d46f96bb962314ed62903943939b",
+          "round": 2
+        },
+        {
+          "tool": "candidate",
+          "wall": 1.3726705,
+          "rss": 109215744,
+          "bytes": 92770,
+          "sha256": "099818652520fdcf9c71f81a9780f2959c2895863c0dca3a6e4bd94e6101a625",
+          "round": 2
+        },
+        {
+          "tool": "candidate",
+          "wall": 1.37239125,
+          "rss": 108609536,
+          "bytes": 92770,
+          "sha256": "099818652520fdcf9c71f81a9780f2959c2895863c0dca3a6e4bd94e6101a625",
+          "round": 3
+        },
+        {
+          "tool": "baseline",
+          "wall": 16.838605084,
+          "rss": 177717248,
+          "bytes": 93068,
+          "sha256": "391d9677e23403b6c9fbfe21d5080e2f79b8d46f96bb962314ed62903943939b",
+          "round": 3
+        },
+        {
+          "tool": "baseline",
+          "wall": 16.276988083,
+          "rss": 177176576,
+          "bytes": 93068,
+          "sha256": "391d9677e23403b6c9fbfe21d5080e2f79b8d46f96bb962314ed62903943939b",
+          "round": 4
+        },
+        {
+          "tool": "candidate",
+          "wall": 1.350361125,
+          "rss": 109232128,
+          "bytes": 92770,
+          "sha256": "099818652520fdcf9c71f81a9780f2959c2895863c0dca3a6e4bd94e6101a625",
+          "round": 4
+        }
+      ],
+      "dispositions": [
+        {
+          "attempt": 1,
+          "disposition": "not started: host busy before the round"
+        },
+        {
+          "attempt": 2,
+          "disposition": "not started: host busy before the round"
+        },
+        {
+          "attempt": 3,
+          "disposition": "kept",
+          "round": 0
+        },
+        {
+          "attempt": 4,
+          "disposition": "not started: host busy before the round"
+        },
+        {
+          "attempt": 5,
+          "disposition": "not started: host busy before the round"
+        },
+        {
+          "attempt": 6,
+          "disposition": "not started: host busy before the round"
+        },
+        {
+          "attempt": 7,
+          "disposition": "kept",
+          "round": 1
+        },
+        {
+          "attempt": 8,
+          "disposition": "kept",
+          "round": 2
+        },
+        {
+          "attempt": 9,
+          "disposition": "kept",
+          "round": 3
+        },
+        {
+          "attempt": 10,
+          "disposition": "discarded: overlapped make (pid 26789)",
+          "round": null
+        },
+        {
+          "attempt": 11,
+          "disposition": "kept",
+          "round": 4
+        }
+      ]
+    }
+  ]
+}

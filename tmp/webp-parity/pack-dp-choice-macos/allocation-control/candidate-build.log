@@ -1,0 +1,4 @@
+     Locking 7 packages to highest Rust 1.102.0-nightly compatible versions
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-pack-dp-choice/codecs/webpkit)
+   Compiling webp-pam-direct-metered v0.0.0 (/Users/josh/d/img/.work/tmp/webp-parity/pack-dp-choice-macos/allocation-control/candidate)
+    Finished `dist` profile [optimized] target(s) in 4.27s

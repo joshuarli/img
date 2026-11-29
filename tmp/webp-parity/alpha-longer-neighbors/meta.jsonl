@@ -1,0 +1,16 @@
+{"candidate": "grid6-cache0", "bytes": 61006, "score": 80.3473791220104, "meta": 6, "cache": 0, "chunks": {"VP8X": 10, "ALPH": 23125, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid6-cache4", "bytes": 61288, "score": 80.3473791220104, "meta": 6, "cache": 4, "chunks": {"VP8X": 10, "ALPH": 23408, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid6-cache6", "bytes": 61240, "score": 80.3473791220104, "meta": 6, "cache": 6, "chunks": {"VP8X": 10, "ALPH": 23359, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid6-cache8", "bytes": 61402, "score": 80.3473791220104, "meta": 6, "cache": 8, "chunks": {"VP8X": 10, "ALPH": 23521, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid7-cache0", "bytes": 61380, "score": 80.3473791220104, "meta": 7, "cache": 0, "chunks": {"VP8X": 10, "ALPH": 23500, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid7-cache4", "bytes": 61722, "score": 80.3473791220104, "meta": 7, "cache": 4, "chunks": {"VP8X": 10, "ALPH": 23841, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid7-cache6", "bytes": 61556, "score": 80.3473791220104, "meta": 7, "cache": 6, "chunks": {"VP8X": 10, "ALPH": 23676, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid7-cache8", "bytes": 61684, "score": 80.3473791220104, "meta": 7, "cache": 8, "chunks": {"VP8X": 10, "ALPH": 23804, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid8-cache0", "bytes": 61706, "score": 80.3473791220104, "meta": 8, "cache": 0, "chunks": {"VP8X": 10, "ALPH": 23825, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid8-cache4", "bytes": 61990, "score": 80.3473791220104, "meta": 8, "cache": 4, "chunks": {"VP8X": 10, "ALPH": 24110, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid8-cache6", "bytes": 61844, "score": 80.3473791220104, "meta": 8, "cache": 6, "chunks": {"VP8X": 10, "ALPH": 23963, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid8-cache8", "bytes": 61940, "score": 80.3473791220104, "meta": 8, "cache": 8, "chunks": {"VP8X": 10, "ALPH": 24060, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid9-cache0", "bytes": 62050, "score": 80.3473791220104, "meta": 9, "cache": 0, "chunks": {"VP8X": 10, "ALPH": 24169, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid9-cache4", "bytes": 62344, "score": 80.3473791220104, "meta": 9, "cache": 4, "chunks": {"VP8X": 10, "ALPH": 24464, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid9-cache6", "bytes": 62174, "score": 80.3473791220104, "meta": 9, "cache": 6, "chunks": {"VP8X": 10, "ALPH": 24294, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "grid9-cache8", "bytes": 62262, "score": 80.3473791220104, "meta": 9, "cache": 8, "chunks": {"VP8X": 10, "ALPH": 24381, "VP8 ": 37833}, "alpha_exact": true}

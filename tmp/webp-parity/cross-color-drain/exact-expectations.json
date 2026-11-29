@@ -1,0 +1,797 @@
+{
+  "fixtures": {
+    "/Users/josh/d/img/benchmarks/corpus/coffee.png": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+    "/Users/josh/d/img/benchmarks/corpus/generated/large.png": "fed143ca8f402a0225dba905ed4487c38055cc6cb1053e380b88b4663f355de4",
+    "/Users/josh/d/img/benchmarks/corpus/grass.png": "b6b6022426b38936c43a4ac09635cd78af074e90f42ffa8227ac8b7452d39f89",
+    "/Users/josh/d/img/benchmarks/corpus/validation/camera.png": "b0793d2adda0fa6ae899c03989482bff9a42d3d5690fc7e3648f2795d730c23a",
+    "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+    "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png": "cb074b83a60d70217fe6ec0bed7e72b5662c9692eee59b6ddbe81ff9f1ec511d",
+    "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png": "7a5cf81cb09a6438adf41b2829d012cd8c8b9cc547808e2611c7346f6d5382c2"
+  },
+  "tools": {
+    "current": "cc0c54c01ec848e0c1f6265b52e3a54d587a0c3af632ee167f44cd68e4ff23b3",
+    "drain": "8cd3189a1fb63063fd863a31d4181816ace1459d68f296954d0b1780bd63678f"
+  },
+  "dwebp": "7b341872a316596df8e517b6d5b1bcb9e2ca6b6489521d328f2db38d22881ca6",
+  "raw_png": "78298cd50d266303f2235aa6c0e2b5c561756327b60ce3e55c921631e00fec92",
+  "threads": "single",
+  "cells": [
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "source_rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 346116,
+          "sha256": "1fa49b427c64fb09f863baebe8780fc01c7ece36752a9071e6c8d9a86bbfdce6",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 346116,
+          "sha256": "1fa49b427c64fb09f863baebe8780fc01c7ece36752a9071e6c8d9a86bbfdce6",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 6,
+      "source_rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 343298,
+          "sha256": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 343298,
+          "sha256": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 9,
+      "source_rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 340246,
+          "sha256": "233f77ffbde5a24ed1feb83575776c4f5856e5746b16f3bfb6cfa38b3d5cd496",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 340246,
+          "sha256": "233f77ffbde5a24ed1feb83575776c4f5856e5746b16f3bfb6cfa38b3d5cd496",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/coffee-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e2fc174968aff42a789f681f9c3abce614ff8c94c593ae7cef91dfbf22041ef7",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "source_rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 4358,
+          "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 4358,
+          "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 6,
+      "source_rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 4358,
+          "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 4358,
+          "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 9,
+      "source_rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 3980,
+          "sha256": "c4774935234632baf9cd56ed1de1a8e4062c0f73ebdad8c13058adb78da7735e",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 3980,
+          "sha256": "c4774935234632baf9cd56ed1de1a8e4062c0f73ebdad8c13058adb78da7735e",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/large-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "9fd144c7b4995b957a07703c5ca3c504aa653ecbddfad9791fc5acf82d90c3a3",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "source_rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 212100,
+          "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/grass.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 212100,
+          "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/grass.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 6,
+      "source_rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 212100,
+          "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/grass.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 212100,
+          "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/grass.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 9,
+      "source_rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 211716,
+          "sha256": "335c0b8e7607f12ad43e44ec60c3dad41e69ab10ab878cb2fedff9d37555ac50",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/grass.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 211716,
+          "sha256": "335c0b8e7607f12ad43e44ec60c3dad41e69ab10ab878cb2fedff9d37555ac50",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/grass.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/grass-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "8c12df079faa44711ef153299dbf3bc75dd993cb60002cc93410a74b04cc3c5c",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "source_rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 132368,
+          "sha256": "2587af7be343ab04850cd7a7a0bf5a1bfeea6dc4249ada0ed160c4aad5313454",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 132368,
+          "sha256": "2587af7be343ab04850cd7a7a0bf5a1bfeea6dc4249ada0ed160c4aad5313454",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 6,
+      "source_rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 126604,
+          "sha256": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 126604,
+          "sha256": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 9,
+      "source_rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 124762,
+          "sha256": "3a1237fc85bc48dcdcea923249e323dadd280f12d4f7c19a97bdbe547e7fbbc0",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 124762,
+          "sha256": "3a1237fc85bc48dcdcea923249e323dadd280f12d4f7c19a97bdbe547e7fbbc0",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/camera-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "e5bf939750d3bd07ca9919fe400a1f176044fa0ba7d5c7170f3bbbace60f8c85",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "source_rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 155484,
+          "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 155484,
+          "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 6,
+      "source_rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 155484,
+          "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 155484,
+          "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 9,
+      "source_rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 154136,
+          "sha256": "8d2ce95d13802556825285ee2ba10ae3a540cfb6bd86981562905cf41e7076ca",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 154136,
+          "sha256": "8d2ce95d13802556825285ee2ba10ae3a540cfb6bd86981562905cf41e7076ca",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/chelsea-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "0e74e6102ebe0ade0317245d8d0153ceeb5670eca30f58648b09b6e1ce385487",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "source_rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 24722,
+          "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 24722,
+          "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 6,
+      "source_rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 24722,
+          "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 24722,
+          "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 9,
+      "source_rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 24572,
+          "sha256": "1326f933b01574e2ebbb15d93c9ed5ddeffcf83257d4d297ff72c75ebd9ab7a4",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 24572,
+          "sha256": "1326f933b01574e2ebbb15d93c9ed5ddeffcf83257d4d297ff72c75ebd9ab7a4",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/mm-logo-alpha-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "aef774c14e987ad976d5eb78600cd3c66737664f3d83b45548a18cd1c6bdd6f4",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "source_rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 31508,
+          "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 31508,
+          "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l1-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l1",
+            "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l1-subimage-literal.webp"
+          ],
+          "rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 6,
+      "source_rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 31508,
+          "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 31508,
+          "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l6-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l6",
+            "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l6-subimage-literal.webp"
+          ],
+          "rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 9,
+      "source_rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+      "outputs": [
+        {
+          "tool": "current",
+          "bytes": 31152,
+          "sha256": "7acd915b8ffe876596bbbac797646f5120de0680e34ca8ae51520852551477a0",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-w3/subimage-literal/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+          "exact": true
+        },
+        {
+          "tool": "drain",
+          "bytes": 31152,
+          "sha256": "7acd915b8ffe876596bbbac797646f5120de0680e34ca8ae51520852551477a0",
+          "decoded": "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l9-subimage-literal.png",
+          "command": [
+            "/Users/josh/d/img/.work/tmp/webp-parity/cross-color-drain/webp-w3-direct",
+            "l9",
+            "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+            "0",
+            "/Users/josh/d/img/.work/tmp/webp-w3/size-matrix/photopea-ui-l9-subimage-literal.webp"
+          ],
+          "rgba_sha256": "84465726f979e9629e72fd5bf4cecad1f4eae473dfbcbfc8df54c577f996f841",
+          "exact": true
+        }
+      ]
+    }
+  ]
+}

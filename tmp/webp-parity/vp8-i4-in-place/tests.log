@@ -1,0 +1,114 @@
+   Compiling libc v0.2.191
+   Compiling rand_core v0.10.1
+   Compiling cfg-if v1.0.5
+   Compiling getrandom v0.4.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling rustix v1.1.6
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling errno v0.3.15
+   Compiling bitflags v2.13.2
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling rayon-core v1.13.0
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.10.2
+   Compiling quick-error v1.2.3
+   Compiling fnv v1.0.7
+   Compiling bit-set v0.11.1
+   Compiling rusty-fork v0.3.1
+   Compiling rand v0.10.4
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling either v1.19.0
+   Compiling unarray v0.1.4
+   Compiling regex-syntax v0.8.11
+   Compiling core_detect v1.0.0
+   Compiling rayon v1.12.0
+   Compiling webpkit-samples v0.1.0 (/Users/josh/d/img/.work/wt/webp-vp8-i4-in-place/codecs/webpkit-samples)
+   Compiling proptest v1.12.0
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-vp8-i4-in-place/codecs/webpkit)
+    Finished `release` profile [optimized] target(s) in 16.88s
+     Running unittests src/lib.rs (/Users/josh/d/img/.work/tmp/webp-parity/vp8-i4-in-place/tests/release/build/webpkit/c6073748f1e9d4d0/out/webpkit-c6073748f1e9d4d0)
+
+running 56 tests
+test lossy::frame::tests::chroma8_reconstruction_transforms_every_dense_block ... ok
+test lossy::frame::tests::balanced_never_uses_i4x4_on_detailed_content ... ok
+test lossy::frame::tests::balanced_output_is_unchanged_by_the_i4x4_feature ... ok
+test lossy::frame::tests::blocky_image_filters_and_stays_self_consistent ... ok
+test lossy::frame::tests::fast_emits_filter_level_zero ... ok
+test lossy::frame::tests::fast_skips_mode_search_and_is_self_consistent ... ok
+test lossy::frame::tests::encoding_is_deterministic ... ok
+test lossy::frame::tests::best_is_deterministic ... ok
+test lossy::frame::tests::best_mixed_i4x4_and_16x16_stays_self_consistent ... ok
+test lossy::frame::tests::fast_uses_a_single_segment ... ok
+test lossy::frame::tests::flat_image_uses_skip_and_stays_self_consistent ... ok
+test lossy::frame::tests::best_uses_i4x4_on_detailed_content_and_stays_self_consistent ... ok
+test lossy::frame::tests::has_residual_is_false_for_zero_coefficient_blocks ... ok
+test lossy::frame::tests::default_partition_total_is_the_byte_length_sum ... ok
+test lossy::frame::tests::filter_strength_knob_moves_the_emitted_filter_level ... ok
+test lossy::frame::tests::gradient_is_self_consistent ... ok
+test lossy::frame::tests::i16x16_mode_cost_is_exactly_two_coded_bits ... ok
+test lossy::frame::tests::i4x4_search_transforms_dense_subblocks ... ok
+test lossy::frame::tests::i4x4_vs_16x16_decision_selects_strictly_cheaper_candidate ... ok
+test lossy::frame::tests::kmeans_assign_and_update_are_exact ... ok
+test lossy::frame::tests::keep_smaller_partition_prefers_default_on_size_ties ... ok
+test lossy::frame::tests::kmeans_segments_partition_is_exact ... ok
+test lossy::frame::tests::horizontal_source_selects_horizontal_prediction ... ok
+test lossy::frame::tests::high_contrast_is_self_consistent ... ok
+test lossy::frame::tests::mode_available_requires_all_named_neighbors ... ok
+test lossy::frame::tests::mode_decision_lambdas_are_exact ... ok
+test lossy::frame::tests::odd_dimensions_are_self_consistent ... ok
+test lossy::frame::tests::output_decodes_to_the_right_dimensions ... ok
+test lossy::frame::tests::best_i4x4_is_self_consistent_across_qualities_and_dimensions ... ok
+test lossy::frame::tests::residual_block_matches_reference ... ok
+test lossy::frame::tests::rd_cost_arithmetic_golden ... ok
+test lossy::frame::tests::segment_betas_scale_activity_span_to_0_255 ... ok
+test lossy::frame::tests::resolve_skip_probability_and_gate_are_exact ... ok
+test lossy::frame::tests::segment_tree_and_quant_derivation_is_exact ... ok
+test lossy::frame::tests::mixed_content_uses_multiple_segments_and_stays_self_consistent ... ok
+test lossy::frame::tests::rd_mode_decision_selects_a_non_dc_mode_somewhere ... ok
+test lossy::frame::tests::segmentation_spread_threshold_is_strict ... ok
+test lossy::frame::tests::skippable_luma_last_index_boundary_is_strict ... ok
+test lossy::frame::tests::segmentation_is_deterministic ... ok
+test lossy::frame::tests::smooth_segment_map_votes_and_preserves_borders ... ok
+test lossy::frame::tests::segmented_odd_and_uniform_dimensions_stay_self_consistent ... ok
+test lossy::frame::tests::sns_strength_knob_changes_the_encoded_stream ... ok
+test lossy::frame::tests::sse_block_matches_reference ... ok
+test lossy::frame::tests::solid_color_is_self_consistent ... ok
+test lossy::frame::tests::uniform_image_falls_back_to_a_single_segment ... ok
+test lossy::frame::tests::vertical_source_selects_vertical_prediction ... ok
+test lossy::frame::tests::probability_optimization_never_grows_and_shrinks_ac_rich_frames ... ok
+test lossy::frame::tests::rd_mode_decision_is_self_consistent_on_varied_content ... ok
+test lossy::frame::tests::segmentation_improves_size_on_mixed_content ... ok
+test lossy::frame::tests::smooth_segments_knob_changes_output_and_stays_self_consistent ... ok
+test lossy::frame::tests::best_i4x4_stays_self_consistent_with_the_loop_filter_on ... ok
+test lossy::frame::tests::golden_exact_encode_bytes ... ok
+test lossy::frame::tests::trellis_shrinks_ac_rich_and_photo_frames ... ok
+test lossy::frame::tests::freq_sharpen_knob_changes_output_and_stays_self_consistent ... ok
+test lossy::frame::tests::every_knob_setting_stays_self_consistent ... ok
+test lossy::frame::tests::wavefront_planner_matches_serial_byte_for_byte ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 875 filtered out; finished in 0.19s
+
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running unittests src/lib.rs (/Users/josh/d/img/.work/tmp/webp-parity/vp8-i4-in-place/tests/release/build/webpkit/c6073748f1e9d4d0/out/webpkit-c6073748f1e9d4d0)
+
+running 11 tests
+test lossy::idct::tests::mul_constants_match_reference ... ok
+test lossy::idct::tests::transform_one_dc_only_adds_uniform_offset ... ok
+test lossy::idct::tests::transform_one_mixed_dc_and_two_ac_coeffs ... ok
+test lossy::idct::tests::transform_dc_matches_full_transform_on_dc_only_blocks ... ok
+test lossy::idct::tests::all_zero_input_is_all_zero_dc ... ok
+test lossy::idct::tests::transform_one_respects_stride_and_clips ... ok
+test lossy::idct::tests::transform_one_single_ac_coeff4_is_vertical_ripple ... ok
+test lossy::idct::tests::transform_one_single_ac_coeff1_is_horizontal_ripple ... ok
+test lossy::idct::tests::uniform_dc_propagates_to_every_block ... ok
+test lossy::idct::tests::wht_horizontal_split_from_in0_and_in1 ... ok
+test lossy::idct::tests::wht_vertical_split_from_in0_and_in4 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 920 filtered out; finished in 0.00s
+

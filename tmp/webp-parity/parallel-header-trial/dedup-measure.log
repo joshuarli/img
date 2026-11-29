@@ -1,0 +1,9 @@
+round 1
+attempt 2 discarded: host busy after the round
+round 2
+attempt 4 discarded: host busy after the round
+round 3
+round 4
+attempt 9 discarded: host busy after the round
+round 5
+{"parallel": {"elapsed_ms": [0.9670892844650449, 0.938458123829308, 0.9707575745533187], "peak_rss_bytes": [1.0197193107123823, 0.9922320041429311, 1.0259438182143497]}, "cwebp": {"elapsed_ms": [0.8818810121410536, 0.8519021296393603, 0.8843417185836686], "peak_rss_bytes": [1.8095576478948303, 1.7641981702054204, 1.8262952448545067]}}

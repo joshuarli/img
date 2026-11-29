@@ -1,0 +1,988 @@
+{
+ "platform": "Linux-7.2.9-2-stable-x86_64-with-musl1",
+ "mode": "webp95",
+ "files": [
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8.webp",
+   "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8l.webp",
+   "sha256": "375758911ae4635b59e6718b8d28ea819300415cb9e191c74823de97fd9724df"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8.webp",
+   "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8l.webp",
+   "sha256": "2df46a7dd3f68febaceb267df1092587b50882f3905b2be0b99ae810b4efb91c"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8.webp",
+   "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8l.webp",
+   "sha256": "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8.webp",
+   "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8l.webp",
+   "sha256": "6186a5a346df68127903fa67a598f5fc4c4cfff3dc91b45a2e5984076510d1a2"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8.webp",
+   "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8l.webp",
+   "sha256": "f973d8a7bce629f251f64ba7f6841cc7331cfec07445d16fc98a0116216931aa"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8.webp",
+   "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8l.webp",
+   "sha256": "f4cf96bb2f13e7fdfa475f18479e0e62c441c3c2157bb6f6ff079425fd48fc8b"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8.webp",
+   "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8l.webp",
+   "sha256": "f11ba9dc0ae94da0f697d6350fa7267efbd971c457c3b91194be4e6dbc62fc89"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8.webp",
+   "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8l.webp",
+   "sha256": "6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8.webp",
+   "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8l.webp",
+   "sha256": "28bc55e9654fd6208f298fbd8d3add253616bf8cd950ad2211153ccbdde4d20a"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8.webp",
+   "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8l.webp",
+   "sha256": "6a595561a6fd7c1c603fd3fe8091afc03bfe463bd4e682cc9a1ad738ab4248e9"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8.webp",
+   "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8l.webp",
+   "sha256": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8.webp",
+   "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8l.webp",
+   "sha256": "85825366587983c26f407f34564edb560664fc82bcecab876c53eec1b92241cd"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8.webp",
+   "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+  },
+  {
+   "path": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8l.webp",
+   "sha256": "33c7474ac9baa2cb012123e0b0469a4dfd0ff3691f2ee3a052144bf8099f7c2d"
+  }
+ ],
+ "memory_budget_bytes": 4294967296,
+ "available_cores": 4,
+ "tools": [
+  {
+   "label": "img",
+   "binary": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product/target/dist/img",
+   "sha256": "0c07dfde7e91e09dfe66fdb4e6e67c2367fe5d8403c6125ce9f6e6ff0cc83d7d"
+  },
+  {
+   "label": "cwebp-search-optimize",
+   "binary": "/home/josh/repos/joshuarli/img/.work/tmp/webp-batch-reference/development-untimed/reference",
+   "sha256": "409965251e41b880b620f7ad8f2c3382c3aeb14128d107bea3c60365c407c9ce"
+  }
+ ],
+ "verifier": {
+  "path": "/home/josh/repos/joshuarli/img/.work/bench/loops/target-img/release/verify",
+  "sha256": "032b4054781de41f1d64bd640257386b080f0c95f87d920e57b4beb0aecd5c2a"
+ },
+ "rounds": 1,
+ "discarded_rounds": 0,
+ "dispositions": [
+  {
+   "attempt": 1,
+   "disposition": "kept",
+   "round": 0
+  }
+ ],
+ "verification": [
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/2df46a7dd3f68febaceb267df1092587b50882f3905b2be0b99ae810b4efb91c.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+   "requirement": "95",
+   "exact": false,
+   "score": 95.21664543044903,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+   "requirement": "95",
+   "exact": false,
+   "score": 95.73136416177124,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/f973d8a7bce629f251f64ba7f6841cc7331cfec07445d16fc98a0116216931aa.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/bfb488a45146abb8ebb17bc879e7b223c041c4d684c2f48b59d8b779dae2dee9.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/28bc55e9654fd6208f298fbd8d3add253616bf8cd950ad2211153ccbdde4d20a.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/6a595561a6fd7c1c603fd3fe8091afc03bfe463bd4e682cc9a1ad738ab4248e9.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/3606e89d85c957b49c52facd8912cfeaa83965eb02e5fe150a434dd34c908d96.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8l.webp",
+   "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  }
+ ],
+ "samples": [
+  {
+   "round": 0,
+   "tool": "img",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 94.38643422599853,
+   "peak_rss_bytes": 1273999360,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14.webp",
+     "sha256": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+     "bytes": 126604,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/2df46a7dd3f68febaceb267df1092587b50882f3905b2be0b99ae810b4efb91c.webp",
+     "sha256": "2df46a7dd3f68febaceb267df1092587b50882f3905b2be0b99ae810b4efb91c",
+     "bytes": 159906,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76.webp",
+     "sha256": "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76",
+     "bytes": 339206,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38.webp",
+     "sha256": "a019b6c9ca858502f3926175496dc484b65808be87b2c0091eaa15c4aa904d38",
+     "bytes": 165462,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/f973d8a7bce629f251f64ba7f6841cc7331cfec07445d16fc98a0116216931aa.webp",
+     "sha256": "f973d8a7bce629f251f64ba7f6841cc7331cfec07445d16fc98a0116216931aa",
+     "bytes": 6124,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/bfb488a45146abb8ebb17bc879e7b223c041c4d684c2f48b59d8b779dae2dee9.webp",
+     "sha256": "bfb488a45146abb8ebb17bc879e7b223c041c4d684c2f48b59d8b779dae2dee9",
+     "bytes": 24348,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3.webp",
+     "sha256": "e0cf78b585d219165c5ebd3cf5a260ccab9382e284493c3af8fb1161cae7cba3",
+     "bytes": 6851884,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318.webp",
+     "sha256": "6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318",
+     "bytes": 30052,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/28bc55e9654fd6208f298fbd8d3add253616bf8cd950ad2211153ccbdde4d20a.webp",
+     "sha256": "28bc55e9654fd6208f298fbd8d3add253616bf8cd950ad2211153ccbdde4d20a",
+     "bytes": 4576,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/6a595561a6fd7c1c603fd3fe8091afc03bfe463bd4e682cc9a1ad738ab4248e9.webp",
+     "sha256": "6a595561a6fd7c1c603fd3fe8091afc03bfe463bd4e682cc9a1ad738ab4248e9",
+     "bytes": 2872,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b.webp",
+     "sha256": "44c7a4d52377ebd41ec14cbfcffa935f6301050a191b98fcd48bd923c0e9f21b",
+     "bytes": 195204,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/3606e89d85c957b49c52facd8912cfeaa83965eb02e5fe150a434dd34c908d96.webp",
+     "sha256": "3606e89d85c957b49c52facd8912cfeaa83965eb02e5fe150a434dd34c908d96",
+     "bytes": 188,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc.webp",
+     "sha256": "64058aa5db8d2fded88a8025532ff559b27663f5f40f99896aad5613f64d08fc",
+     "bytes": 526,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8l.webp"
+   ]
+  },
+  {
+   "round": 0,
+   "tool": "cwebp-search-optimize",
+   "jobs": 2,
+   "exit": 0,
+   "wall": 52.796366921997105,
+   "peak_rss_bytes": 1281925120,
+   "attempted": 26,
+   "results": [
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f.webp",
+     "sha256": "765bacbb81fb5953c82fc304b88b2a931c9811af6ec474736c0a58f82ed4ee2f",
+     "bytes": 25320,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c.webp",
+     "sha256": "9be1e529af57102905c46af2c5dac587eab94b97d50ed82631205fb63a360e1c",
+     "bytes": 123720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97.webp",
+     "sha256": "81256d15f6313e92c16f2d89f978baa88a4c73b5df401eb33ef2d940f9115d97",
+     "bytes": 19992,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7.webp",
+     "sha256": "01b8e86b824781f439863750fb1bf301677279f28329e8e98bfed8f7dbeb5ae7",
+     "bytes": 159700,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a.webp",
+     "sha256": "9cdfe50c88c47698807377f2ec5a605604524139b3a612a6fd50eb3bd81f462a",
+     "bytes": 31288,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5.webp",
+     "sha256": "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+     "bytes": 336030,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857.webp",
+     "sha256": "42355a70b29d1e444db172fc437e5d1e405ed3f789c4439f99eb929914f37857",
+     "bytes": 82802,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960.webp",
+     "sha256": "a808b7d5a5cef835d5a98d86c080cf8276a7929dcaee62051cf63a455b15c960",
+     "bytes": 176330,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702.webp",
+     "sha256": "93860752f64ac2119adf024a16aa463ad4e15ae0ad4a17ec7ed08631b495d702",
+     "bytes": 10554,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9.webp",
+     "sha256": "205138480e21ff57c3b18718fe6ebacb3ab5fd1fa38ed0e5a859dfc42e0ab5e9",
+     "bytes": 4668,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1.webp",
+     "sha256": "106eb465261c6913eb9f4b0e7471851cf432a86286fcd7859c96368861a7d1a1",
+     "bytes": 67296,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668.webp",
+     "sha256": "f1e07203b5f7c1965577174dbaa2d7b57fdfe16eaa43f1b334b0717bc1c16668",
+     "bytes": 23696,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe.webp",
+     "sha256": "80a6edc1bc409496e871f808a7671c52e1c11c38312fbb102b8052974a0246fe",
+     "bytes": 334042,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2.webp",
+     "sha256": "53e2f74eede27e336c3b6feed9e5ed5419b0fda426d7123b31ef0642dbe1a4a2",
+     "bytes": 6868670,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7.webp",
+     "sha256": "ea743ea3870151d3d5036eb6ea94dbe4c88a9529dd99e29dc0b1bd3ff49b00d7",
+     "bytes": 18486,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4.webp",
+     "sha256": "634bd911f6edb3ef5e71f21c4252936cec5511e7969fc34289130dba488030b4",
+     "bytes": 20220,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26.webp",
+     "sha256": "7123b7aaa7490eb33c320076597bdddee9b6981d5caa07eb8cece9f9bc2ddc26",
+     "bytes": 4308,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0.webp",
+     "sha256": "972a57cd1424031b1e01eedad50538fd1b1d16e81f273f236099039b41a3c6d0",
+     "bytes": 13526,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5.webp",
+     "sha256": "5f646754c9f6dc811f50feeaf8c1dbfc2eed9bb0becb64dc1de885e8ab3d46f5",
+     "bytes": 2762,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809.webp",
+     "sha256": "3bb5ab5ab8649994b61a3ccf136056f3379c8cb84688d2f35479051aeff34809",
+     "bytes": 65720,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc.webp",
+     "sha256": "2b657d8d792a1d7ed5bd79e19ec36aec3bde9e53f7a8e496d9000a656e6476dc",
+     "bytes": 193158,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20.webp",
+     "sha256": "daae67166c8814059c002bc55221e8b738a4b653c97bb55e5bc46dc1fc07ee20",
+     "bytes": 920,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042.webp",
+     "sha256": "04be4fb8287db1369cd0602b382a9941a2fb69e7ba106b08245ee68ff224d042",
+     "bytes": 188,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706.webp",
+     "sha256": "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706",
+     "bytes": 6092,
+     "format": "webp",
+     "verified": true
+    },
+    {
+     "input": "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8l.webp",
+     "output": "/home/josh/repos/joshuarli/img/.work/tmp/webp-combined-product-memory/batch-out/retained/c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129.webp",
+     "sha256": "c890f498e0fde67e6fd31f45cfc2d7d9b6b4e53e1d2824d9a0073803d82a6129",
+     "bytes": 530,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/camera-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/chelsea-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/coffee-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/grass-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/large-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/mm-logo-alpha-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photo-01-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/photopea-ui-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-04-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/synthetic-12-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/texture-18-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-10-vp8l.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8.webp",
+    "/home/josh/repos/joshuarli/img/.work/wt/webp-optimize-reference/.work/tmp/webp-optimize-inputs/ui-text-21-vp8l.webp"
+   ]
+  }
+ ]
+}

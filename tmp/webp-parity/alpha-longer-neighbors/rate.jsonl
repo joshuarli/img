@@ -1,0 +1,4 @@
+{"candidate": "base", "bytes": 61706, "score": 80.3473791220104, "chunks": {"VP8X": 10, "ALPH": 23825, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "rows", "bytes": 61850, "score": 80.3473791220104, "chunks": {"VP8X": 10, "ALPH": 23969, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "diagonals", "bytes": 61732, "score": 80.3473791220104, "chunks": {"VP8X": 10, "ALPH": 23851, "VP8 ": 37833}, "alpha_exact": true}
+{"candidate": "method6", "bytes": 61054, "score": 80.16705791607403, "chunks": {"VP8X": 10, "ALPH": 23262, "VP8 ": 37746}, "alpha_exact": true}

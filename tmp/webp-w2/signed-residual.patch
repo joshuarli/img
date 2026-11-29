@@ -1,0 +1,12 @@
+--- a/codecs/webpkit/src/lossless/transform/cross_color.rs
++++ b/codecs/webpkit/src/lossless/transform/cross_color.rs
+@@ -179,8 +179,7 @@
+ /// `56`). Smaller means the residual clusters tighter around zero, coding cheaper.
+ #[must_use]
+ fn residual_magnitude(byte: u8) -> u32 {
+-    let v = u32::from(byte);
+-    v.min(256 - v)
++    u32::from(i8::from_ne_bytes([byte]).unsigned_abs())
+ }
+ 
+ /// Sweep every `i8` multiplier and return the cost-minimizing one, breaking ties

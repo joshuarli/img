@@ -1,0 +1,141 @@
+diff --git a/codecs/webpkit/src/lossless/vp8l/backref.rs b/codecs/webpkit/src/lossless/vp8l/backref.rs
+index 57f88d7..c7b5e27 100644
+--- a/codecs/webpkit/src/lossless/vp8l/backref.rs
++++ b/codecs/webpkit/src/lossless/vp8l/backref.rs
+@@ -1145,16 +1145,18 @@ const COPY_LENGTH_RANGES: [(u32, u32); NUM_LENGTH_CODES] = {
+     ranges
+ };
+ 
+-struct SuffixMinima {
++struct SuffixMinima<const LAZY: bool> {
+     costs: Vec<[u64; INTERVAL_LEVELS]>,
+     offsets: Vec<[u16; INTERVAL_LEVELS]>,
++    levels: Vec<u8>,
+ }
+ 
+-impl SuffixMinima {
++impl<const LAZY: bool> SuffixMinima<LAZY> {
+     fn new(end: usize) -> Self {
+         let mut table = Self {
+             costs: vec![[u64::MAX; INTERVAL_LEVELS]; INTERVAL_RING],
+             offsets: vec![[0; INTERVAL_LEVELS]; INTERVAL_RING],
++            levels: if LAZY { vec![0; INTERVAL_RING] } else { Vec::new() },
+         };
+         table.insert(end, 0, end);
+         table
+@@ -1163,35 +1165,64 @@ impl SuffixMinima {
+     fn insert(&mut self, at: usize, cost: u64, end: usize) {
+         let index = at & (INTERVAL_RING - 1);
+         self.costs[index][0] = cost;
++        if LAZY {
++            self.levels[index] = 0;
++            return;
++        }
+         for level in 1..INTERVAL_LEVELS {
+             if (1 << level) > end - at + 1 {
+                 break;
+             }
+             let half_width = 1u16 << (level - 1);
+-            let right = (at + usize::from(half_width)) & (INTERVAL_RING - 1);
+-            let left_cost = self.costs[index][level - 1];
+-            let right_cost = self.costs[right][level - 1];
+-            let (cost, offset) = if left_cost <= right_cost {
+-                (left_cost, self.offsets[index][level - 1])
+-            } else {
+-                (right_cost, half_width + self.offsets[right][level - 1])
+-            };
+-            self.costs[index][level] = cost;
+-            self.offsets[index][level] = offset;
++            let right = (index + usize::from(half_width)) & (INTERVAL_RING - 1);
++            self.combine(index, right, level, half_width);
+         }
+     }
+ 
+-    fn full_interval_minimum(&self, first: usize, extra_bits: u32) -> (u64, usize) {
++    fn combine(&mut self, left: usize, right: usize, level: usize, half_width: u16) {
++        let left_cost = self.costs[left][level - 1];
++        let right_cost = self.costs[right][level - 1];
++        let (cost, offset) = if left_cost <= right_cost {
++            (left_cost, self.offsets[left][level - 1])
++        } else {
++            (right_cost, half_width + self.offsets[right][level - 1])
++        };
++        self.costs[left][level] = cost;
++        self.offsets[left][level] = offset;
++    }
++
++    fn materialize(&mut self, index: usize, requested: usize) {
++        let ready = usize::from(self.levels[index]);
++        if ready >= requested {
++            return;
++        }
++        for level in ready + 1..=requested {
++            let half_width = 1u16 << (level - 1);
++            let right = (index + usize::from(half_width)) & (INTERVAL_RING - 1);
++            self.materialize(right, level - 1);
++            self.combine(index, right, level, half_width);
++        }
++        self.levels[index] = requested as u8;
++    }
++
++    fn full_interval_minimum(&mut self, first: usize, extra_bits: u32) -> (u64, usize) {
+         let index = first & (INTERVAL_RING - 1);
+         let level = extra_bits as usize;
++        if LAZY {
++            self.materialize(index, level);
++        }
+         (self.costs[index][level], first + usize::from(self.offsets[index][level]))
+     }
+ 
+-    fn minimum(&self, first: usize, last: usize) -> (u64, usize) {
++    fn minimum(&mut self, first: usize, last: usize) -> (u64, usize) {
+         let level = (last - first + 1).ilog2() as usize;
+         let left = first & (INTERVAL_RING - 1);
+         let right_first = last + 1 - (1 << level);
+         let right = right_first & (INTERVAL_RING - 1);
++        if LAZY {
++            self.materialize(left, level);
++            self.materialize(right, level);
++        }
+         let left_cost = self.costs[left][level];
+         let right_cost = self.costs[right][level];
+         if left_cost <= right_cost {
+@@ -1234,7 +1265,7 @@ fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
+         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
+         let mut cost = vec![0u64; ring];
+         let mut minima = intervals.then(|| {
+-            (SuffixMinima::new(n), plane_map.dense_prefix_symbols(n.saturating_sub(1) as u32))
++            (SuffixMinima::<STRIDE_FLAT_RUNS>::new(n), plane_map.dense_prefix_symbols(n.saturating_sub(1) as u32))
+         });
+         let mut choice = vec![Choice::LITERAL; n];
+         let mut cands: Vec<(u32, u32)> = Vec::new();
+@@ -1282,7 +1313,7 @@ fn parse_costed<'a, const STRIDE_FLAT_RUNS: bool>(
+                 memo.advance();
+                 MatchCandidates::Expanded(cands.iter())
+             };
+-            if let Some((table, distance_prefixes)) = &minima {
++            if let Some((table, distance_prefixes)) = &mut minima {
+                 let mut complete = (u64::MAX, 0);
+                 let mut low = MIN_MATCH;
+                 let mut symbol = (MIN_MATCH - 1) as usize;
+@@ -1376,6 +1407,11 @@ mod tests {
+ 
+     #[test]
+     fn suffix_minima_matches_scan_after_ring_wrap() {
++        check_suffix_minima_after_ring_wrap::<false>();
++        check_suffix_minima_after_ring_wrap::<true>();
++    }
++
++    fn check_suffix_minima_after_ring_wrap<const LAZY: bool>() {
+         use super::{INTERVAL_RING, SuffixMinima};
+ 
+         let end = 2 * INTERVAL_RING + 33;
+@@ -1389,7 +1425,7 @@ mod tests {
+             })
+             .collect();
+         costs.push(0);
+-        let mut table = SuffixMinima::new(end);
++        let mut table = SuffixMinima::<LAZY>::new(end);
+         for i in (0..end).rev() {
+             table.insert(i, costs[i], end);
+             if i % 47 != 0 && i % INTERVAL_RING < INTERVAL_RING - 16 {

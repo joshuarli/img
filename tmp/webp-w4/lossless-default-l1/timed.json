@@ -1,0 +1,961 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "threads": "default",
+  "capture": "6336d1fe69948c94bec19053caa098fb4bca49382d8fa3b75502a651f4666e45",
+  "tools": [
+    "current",
+    "cwebp"
+  ],
+  "rounds": 5,
+  "discarded_rounds": 0,
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1
+    },
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1
+    },
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1
+    },
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1
+    },
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1
+    },
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1
+    },
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1
+    }
+  ],
+  "samples": [
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+      "bytes": 155484,
+      "wall": 0.3130296659655869,
+      "peak_rss_bytes": 100564992
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "597224d323e08030342717c568c09e058f3b00ab4750d21e0b93168b99839ef9",
+      "bytes": 160410,
+      "wall": 0.025726750027388334,
+      "peak_rss_bytes": 8159232
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "597224d323e08030342717c568c09e058f3b00ab4750d21e0b93168b99839ef9",
+      "bytes": 160410,
+      "wall": 0.02612666698405519,
+      "peak_rss_bytes": 8011776
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+      "bytes": 155484,
+      "wall": 0.3061835410189815,
+      "peak_rss_bytes": 105578496
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+      "bytes": 155484,
+      "wall": 0.308030666958075,
+      "peak_rss_bytes": 102580224
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "597224d323e08030342717c568c09e058f3b00ab4750d21e0b93168b99839ef9",
+      "bytes": 160410,
+      "wall": 0.02607883303426206,
+      "peak_rss_bytes": 8486912
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "597224d323e08030342717c568c09e058f3b00ab4750d21e0b93168b99839ef9",
+      "bytes": 160410,
+      "wall": 0.02572895900812,
+      "peak_rss_bytes": 8011776
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+      "bytes": 155484,
+      "wall": 0.3021998749463819,
+      "peak_rss_bytes": 111017984
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af95105aa59d559baa02ae5449c38664fc198bc6c43881181229b88b6e8b30f4",
+      "bytes": 155484,
+      "wall": 0.3036008750204928,
+      "peak_rss_bytes": 110084096
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/chelsea.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "597224d323e08030342717c568c09e058f3b00ab4750d21e0b93168b99839ef9",
+      "bytes": 160410,
+      "wall": 0.025776625028811395,
+      "peak_rss_bytes": 8028160
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+      "bytes": 212100,
+      "wall": 0.592937457957305,
+      "peak_rss_bytes": 129941504
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a05bae2741fd44222e25463b530660678c5f95c3572e0448bd97deeb2e603d45",
+      "bytes": 213430,
+      "wall": 0.035708207986317575,
+      "peak_rss_bytes": 10911744
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a05bae2741fd44222e25463b530660678c5f95c3572e0448bd97deeb2e603d45",
+      "bytes": 213430,
+      "wall": 0.0356044169748202,
+      "peak_rss_bytes": 10911744
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+      "bytes": 212100,
+      "wall": 0.5941018330049701,
+      "peak_rss_bytes": 127254528
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+      "bytes": 212100,
+      "wall": 0.5941788339987397,
+      "peak_rss_bytes": 127254528
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a05bae2741fd44222e25463b530660678c5f95c3572e0448bd97deeb2e603d45",
+      "bytes": 213430,
+      "wall": 0.03551687498111278,
+      "peak_rss_bytes": 10977280
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a05bae2741fd44222e25463b530660678c5f95c3572e0448bd97deeb2e603d45",
+      "bytes": 213430,
+      "wall": 0.035031332983635366,
+      "peak_rss_bytes": 10911744
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+      "bytes": 212100,
+      "wall": 0.5926956670009531,
+      "peak_rss_bytes": 126173184
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "88cbe1de84a5db10f31c993619c2e085ff892b1ac5e2c615909d30b7bfba486d",
+      "bytes": 212100,
+      "wall": 0.591093875002116,
+      "peak_rss_bytes": 125878272
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/grass.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a05bae2741fd44222e25463b530660678c5f95c3572e0448bd97deeb2e603d45",
+      "bytes": 213430,
+      "wall": 0.03497270797379315,
+      "peak_rss_bytes": 10911744
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+      "bytes": 4358,
+      "wall": 3.2217880000243895,
+      "peak_rss_bytes": 541229056
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "543e0adc98e4f8aca1ffbdc5c64f92b9d7a1475540bac24c37cc362d5389c2ba",
+      "bytes": 13442,
+      "wall": 0.2579181249602698,
+      "peak_rss_bytes": 45154304
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "543e0adc98e4f8aca1ffbdc5c64f92b9d7a1475540bac24c37cc362d5389c2ba",
+      "bytes": 13442,
+      "wall": 0.2581650420324877,
+      "peak_rss_bytes": 45268992
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+      "bytes": 4358,
+      "wall": 3.1780679580406286,
+      "peak_rss_bytes": 539836416
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+      "bytes": 4358,
+      "wall": 3.186007249983959,
+      "peak_rss_bytes": 536330240
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "543e0adc98e4f8aca1ffbdc5c64f92b9d7a1475540bac24c37cc362d5389c2ba",
+      "bytes": 13442,
+      "wall": 0.2579752500168979,
+      "peak_rss_bytes": 45137920
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "543e0adc98e4f8aca1ffbdc5c64f92b9d7a1475540bac24c37cc362d5389c2ba",
+      "bytes": 13442,
+      "wall": 0.25863979099085554,
+      "peak_rss_bytes": 45154304
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+      "bytes": 4358,
+      "wall": 3.182133208028972,
+      "peak_rss_bytes": 535347200
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "fd6f60eb91607d796711c655908177f42e8d597ab45bb4e16d2df4e9a627f137",
+      "bytes": 4358,
+      "wall": 3.2059215000481345,
+      "peak_rss_bytes": 539262976
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/generated/large.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "543e0adc98e4f8aca1ffbdc5c64f92b9d7a1475540bac24c37cc362d5389c2ba",
+      "bytes": 13442,
+      "wall": 0.2591007089940831,
+      "peak_rss_bytes": 45154304
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "1fa49b427c64fb09f863baebe8780fc01c7ece36752a9071e6c8d9a86bbfdce6",
+      "bytes": 346116,
+      "wall": 0.509244916960597,
+      "peak_rss_bytes": 153468928
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "918432ffe2c51bbe22788d2392d1a8b3933092529244cafd3337aa846ac2edf6",
+      "bytes": 355726,
+      "wall": 0.04203733301255852,
+      "peak_rss_bytes": 11730944
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "918432ffe2c51bbe22788d2392d1a8b3933092529244cafd3337aa846ac2edf6",
+      "bytes": 355726,
+      "wall": 0.04213983297813684,
+      "peak_rss_bytes": 11730944
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "1fa49b427c64fb09f863baebe8780fc01c7ece36752a9071e6c8d9a86bbfdce6",
+      "bytes": 346116,
+      "wall": 0.5224900410394184,
+      "peak_rss_bytes": 151797760
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "1fa49b427c64fb09f863baebe8780fc01c7ece36752a9071e6c8d9a86bbfdce6",
+      "bytes": 346116,
+      "wall": 0.5529767500120215,
+      "peak_rss_bytes": 151879680
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "918432ffe2c51bbe22788d2392d1a8b3933092529244cafd3337aa846ac2edf6",
+      "bytes": 355726,
+      "wall": 0.041920875024516135,
+      "peak_rss_bytes": 11730944
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "918432ffe2c51bbe22788d2392d1a8b3933092529244cafd3337aa846ac2edf6",
+      "bytes": 355726,
+      "wall": 0.04212437500245869,
+      "peak_rss_bytes": 11730944
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "1fa49b427c64fb09f863baebe8780fc01c7ece36752a9071e6c8d9a86bbfdce6",
+      "bytes": 346116,
+      "wall": 0.5371013339608908,
+      "peak_rss_bytes": 148652032
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "1fa49b427c64fb09f863baebe8780fc01c7ece36752a9071e6c8d9a86bbfdce6",
+      "bytes": 346116,
+      "wall": 0.5269717079936527,
+      "peak_rss_bytes": 154910720
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/coffee.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "918432ffe2c51bbe22788d2392d1a8b3933092529244cafd3337aa846ac2edf6",
+      "bytes": 355726,
+      "wall": 0.04257624997990206,
+      "peak_rss_bytes": 11321344
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+      "bytes": 24722,
+      "wall": 5.2183055829955265,
+      "peak_rss_bytes": 1020821504
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "2a1a5453d096781c8c916e002a905b1c498f298dacacfd6610f68b11d02a0798",
+      "bytes": 24624,
+      "wall": 0.07685829198453575,
+      "peak_rss_bytes": 79970304
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "2a1a5453d096781c8c916e002a905b1c498f298dacacfd6610f68b11d02a0798",
+      "bytes": 24624,
+      "wall": 0.07734179100953043,
+      "peak_rss_bytes": 79970304
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+      "bytes": 24722,
+      "wall": 5.2250912499730475,
+      "peak_rss_bytes": 1021083648
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+      "bytes": 24722,
+      "wall": 5.22582637501182,
+      "peak_rss_bytes": 1019985920
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "2a1a5453d096781c8c916e002a905b1c498f298dacacfd6610f68b11d02a0798",
+      "bytes": 24624,
+      "wall": 0.0770063329837285,
+      "peak_rss_bytes": 79970304
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "2a1a5453d096781c8c916e002a905b1c498f298dacacfd6610f68b11d02a0798",
+      "bytes": 24624,
+      "wall": 0.07697279198328033,
+      "peak_rss_bytes": 79970304
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+      "bytes": 24722,
+      "wall": 5.222383749962319,
+      "peak_rss_bytes": 1022476288
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "af55c17ca08578c74d2e77d879dc18ea3125f55c7689deb55f3a00c47c6ff54d",
+      "bytes": 24722,
+      "wall": 5.213507457985543,
+      "peak_rss_bytes": 1021394944
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "2a1a5453d096781c8c916e002a905b1c498f298dacacfd6610f68b11d02a0798",
+      "bytes": 24624,
+      "wall": 0.07671354099875316,
+      "peak_rss_bytes": 79970304
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "2587af7be343ab04850cd7a7a0bf5a1bfeea6dc4249ada0ed160c4aad5313454",
+      "bytes": 132368,
+      "wall": 0.6693582079606131,
+      "peak_rss_bytes": 146538496
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a5d98de4af08e2448cac022672ea2abcce8bd20ceb145a201d78eb9827aaf72d",
+      "bytes": 137196,
+      "wall": 0.03942545905010775,
+      "peak_rss_bytes": 11091968
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a5d98de4af08e2448cac022672ea2abcce8bd20ceb145a201d78eb9827aaf72d",
+      "bytes": 137196,
+      "wall": 0.039056209032423794,
+      "peak_rss_bytes": 11091968
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "2587af7be343ab04850cd7a7a0bf5a1bfeea6dc4249ada0ed160c4aad5313454",
+      "bytes": 132368,
+      "wall": 0.6695160410017706,
+      "peak_rss_bytes": 149438464
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "2587af7be343ab04850cd7a7a0bf5a1bfeea6dc4249ada0ed160c4aad5313454",
+      "bytes": 132368,
+      "wall": 0.6706800829852,
+      "peak_rss_bytes": 145014784
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a5d98de4af08e2448cac022672ea2abcce8bd20ceb145a201d78eb9827aaf72d",
+      "bytes": 137196,
+      "wall": 0.03935366700170562,
+      "peak_rss_bytes": 11059200
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a5d98de4af08e2448cac022672ea2abcce8bd20ceb145a201d78eb9827aaf72d",
+      "bytes": 137196,
+      "wall": 0.03936412499751896,
+      "peak_rss_bytes": 11091968
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "2587af7be343ab04850cd7a7a0bf5a1bfeea6dc4249ada0ed160c4aad5313454",
+      "bytes": 132368,
+      "wall": 0.6739799580536783,
+      "peak_rss_bytes": 144146432
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "2587af7be343ab04850cd7a7a0bf5a1bfeea6dc4249ada0ed160c4aad5313454",
+      "bytes": 132368,
+      "wall": 0.6717597919632681,
+      "peak_rss_bytes": 145817600
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/camera.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "a5d98de4af08e2448cac022672ea2abcce8bd20ceb145a201d78eb9827aaf72d",
+      "bytes": 137196,
+      "wall": 0.03932633396470919,
+      "peak_rss_bytes": 11091968
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+      "bytes": 31508,
+      "wall": 2.9422948340070434,
+      "peak_rss_bytes": 435191808
+    },
+    {
+      "round": 0,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+      "bytes": 35856,
+      "wall": 0.03728704201057553,
+      "peak_rss_bytes": 36519936
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+      "bytes": 35856,
+      "wall": 0.037235291965771466,
+      "peak_rss_bytes": 36552704
+    },
+    {
+      "round": 1,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+      "bytes": 31508,
+      "wall": 2.952324000012595,
+      "peak_rss_bytes": 435142656
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+      "bytes": 31508,
+      "wall": 2.944489708985202,
+      "peak_rss_bytes": 436207616
+    },
+    {
+      "round": 2,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+      "bytes": 35856,
+      "wall": 0.037339416972827166,
+      "peak_rss_bytes": 36552704
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+      "bytes": 35856,
+      "wall": 0.03683254204224795,
+      "peak_rss_bytes": 36552704
+    },
+    {
+      "round": 3,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+      "bytes": 31508,
+      "wall": 2.932393042021431,
+      "peak_rss_bytes": 434814976
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "current",
+      "sha256": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+      "bytes": 31508,
+      "wall": 2.9443062920472585,
+      "peak_rss_bytes": 431734784
+    },
+    {
+      "round": 4,
+      "source": "/Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+      "level": 1,
+      "tool": "cwebp",
+      "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+      "bytes": 35856,
+      "wall": 0.03767429100116715,
+      "peak_rss_bytes": 36552704
+    }
+  ],
+  "ruled_out": {}
+}

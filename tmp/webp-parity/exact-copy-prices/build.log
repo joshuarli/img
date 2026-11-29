@@ -1,0 +1,9 @@
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-exact-copy-prices/codecs/webpkit)
+   Compiling webp-pam-direct v0.0.0 (/Users/josh/d/img/.work/tmp/webp-parity/exact-copy-prices/direct)
+    Finished `dist` profile [optimized] target(s) in 13.97s

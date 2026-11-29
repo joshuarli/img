@@ -1,0 +1,1 @@
+{"failures":[{"exitCode":3,"input":"/Users/josh/d/img/.work/bench/sets/dev-dev/synthetic-19.png","kind":"input.score","message":"no qualifying output: candidate is below requested score","output":"/Users/josh/d/img/.work/tmp/c7-jpeg-score-probe/optimize90.jpg"}],"results":[],"schemaVersion":1}

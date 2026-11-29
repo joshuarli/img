@@ -1,0 +1,132 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 4.991872461003368,
+        "rss": 264359936,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      },
+      {
+        "label": "packed",
+        "mode": "default",
+        "wall": 4.999994939993485,
+        "rss": 237223936,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      }
+    ],
+    [
+      {
+        "label": "packed",
+        "mode": "default",
+        "wall": 5.005723662994569,
+        "rss": 237428736,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 5.0007819479942555,
+        "rss": 264073216,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 4.9785091480007395,
+        "rss": 264347648,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      },
+      {
+        "label": "packed",
+        "mode": "default",
+        "wall": 4.9436847000033595,
+        "rss": 237133824,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      }
+    ],
+    [
+      {
+        "label": "packed",
+        "mode": "default",
+        "wall": 4.9773413360017,
+        "rss": 237506560,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      },
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 4.392078446995583,
+        "rss": 264355840,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      }
+    ],
+    [
+      {
+        "label": "control",
+        "mode": "default",
+        "wall": 4.929372621001676,
+        "rss": 264454144,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      },
+      {
+        "label": "packed",
+        "mode": "default",
+        "wall": 4.991642472996318,
+        "rss": 236982272,
+        "bytes": 31508,
+        "digest": "b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-packed-choice-product/retained/b640ac6d0f475eb0a9e346eabf0ce8d9277ef2475c8885b1d103bba2067ef5ec.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+diff --git a/codecs/libavif-sys/shim.c b/codecs/libavif-sys/shim.c
+index f3e6372..73ff68c 100644
+--- a/codecs/libavif-sys/shim.c
++++ b/codecs/libavif-sys/shim.c
+@@ -45,6 +45,9 @@ int img_avif_encode(uint32_t width, uint32_t height, const uint8_t *pixels, int
+         snprintf(value, sizeof value, "%d", qindex);
+         result = avifEncoderSetCodecSpecificOption(encoder, "img-cq-qindex", value);
+     }
++    if (result == AVIF_RESULT_OK && qindex != 0 && speed == 6) {
++        result = avifEncoderSetCodecSpecificOption(encoder, "disable-trellis-quant", "2");
++    }
+     /* The still-image decoder preserves EXIF orientation but rejects container transforms. */
+     image->transformFlags = AVIF_TRANSFORM_NONE;
+     if (result == AVIF_RESULT_OK) result = avifImageRGBToYUV(image, &rgb);

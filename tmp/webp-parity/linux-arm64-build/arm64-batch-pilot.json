@@ -1,0 +1,165 @@
+{
+  "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-musl1",
+  "cores": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "memory_budget_bytes": 419430400,
+  "image_workers": 2,
+  "thread_mode": "default",
+  "tools": {
+    "img": "9161a27599b03e7db2c82e26db9e791bd1e1a12fcffa82609d4345e63544e27e",
+    "reference": "c5ef197efca30a7c53811522fc6d08a8d2e20c33958f18a2a713e305b1dffcd9"
+  },
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ],
+  "pairs": [
+    [
+      {
+        "tool": "img",
+        "round": 0,
+        "wall": 3.523158258991316,
+        "rss_bytes": 111747072,
+        "output_hashes": [
+          "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      },
+      {
+        "tool": "reference",
+        "round": 0,
+        "wall": 3.2058214619755745,
+        "rss_bytes": 69005312,
+        "output_hashes": [
+          "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      }
+    ],
+    [
+      {
+        "tool": "reference",
+        "round": 1,
+        "wall": 3.2057099619996734,
+        "rss_bytes": 68947968,
+        "output_hashes": [
+          "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      },
+      {
+        "tool": "img",
+        "round": 1,
+        "wall": 3.427133469027467,
+        "rss_bytes": 112316416,
+        "output_hashes": [
+          "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      }
+    ],
+    [
+      {
+        "tool": "img",
+        "round": 2,
+        "wall": 3.6677058430504985,
+        "rss_bytes": 113061888,
+        "output_hashes": [
+          "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      },
+      {
+        "tool": "reference",
+        "round": 2,
+        "wall": 3.141344404022675,
+        "rss_bytes": 68845568,
+        "output_hashes": [
+          "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      }
+    ],
+    [
+      {
+        "tool": "reference",
+        "round": 3,
+        "wall": 3.2063032559817657,
+        "rss_bytes": 68882432,
+        "output_hashes": [
+          "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      },
+      {
+        "tool": "img",
+        "round": 3,
+        "wall": 3.3754732399829663,
+        "rss_bytes": 111927296,
+        "output_hashes": [
+          "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      }
+    ],
+    [
+      {
+        "tool": "img",
+        "round": 4,
+        "wall": 3.3643844639882445,
+        "rss_bytes": 111095808,
+        "output_hashes": [
+          "85267186923a9db6baa277241b8a881a8212fd4602a3ece7d4c98ac7bdf67f76",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      },
+      {
+        "tool": "reference",
+        "round": 4,
+        "wall": 3.1297863759682514,
+        "rss_bytes": 68902912,
+        "output_hashes": [
+          "c2f3e9f16a6bcd5b090998e4d47c9f6a6f2ecbd1b48a703b27ad6267bfd6c4c5",
+          "15ba86c9ba6753669f63988f0085a56bcb4844cd0fa960489b69f12eb73e3706"
+        ],
+        "succeeded": 2
+      }
+    ]
+  ]
+}

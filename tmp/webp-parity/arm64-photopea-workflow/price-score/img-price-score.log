@@ -1,0 +1,13 @@
+workers=1 requested=1 memoryBudgetBytes=4294967296 decodedQueue=0
+/probe/inputs/photopea-ui-vp8l.webp: admitted
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(95.0) sampling=None bytes=Some(37846) score=Some(84.96918933976916) encodeMs=45.500 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(50.0) sampling=None bytes=Some(20288) score=Some(77.18498430015966) encodeMs=42.782 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(0.0) sampling=None bytes=Some(6654) score=Some(23.72811510137207) encodeMs=42.766 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(100.0) sampling=None bytes=Some(45394) score=Some(85.24111697888115) encodeMs=52.234 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(75.0) sampling=None bytes=Some(23774) score=Some(80.11381040081332) encodeMs=50.941 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(25.0) sampling=None bytes=Some(16844) score=Some(73.11641106858174) encodeMs=48.499 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(85.0) sampling=None bytes=Some(28600) score=Some(82.76460463419036) encodeMs=45.913 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(80.0) sampling=None bytes=Some(25960) score=Some(82.3420916661883) encodeMs=48.112 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=Some(77.5) sampling=None bytes=Some(25186) score=Some(81.89200175288036) encodeMs=48.830 failure=Some("candidate is below requested score")
+/probe/inputs/photopea-ui-vp8l.webp: Webp quality=None sampling=None bytes=Some(28792) score=Some(100.0) encodeMs=646.323 failure=None
+/probe/inputs/photopea-ui-vp8l.webp: published /probe/price-score/check-img-price-score/photopea-ui-vp8l.optimized.webp

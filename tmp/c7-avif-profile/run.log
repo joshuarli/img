@@ -1,0 +1,126 @@
+Building the symbolized C7 executable, held=36254
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/vendor/libdeflate-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/codecs/libavif-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/codecs/jpegli-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/codecs/dav1d-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/vendor/fast-ssim2)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/vendor/libdeflater)
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/vendor/oxipng)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-recon_tmpl.o)
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-alpha.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-avif.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-colr.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-diag.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-exif.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-gainmap.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-mem.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-obu.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-rawdata.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-reformat.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-reformat_libsharpyuv.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-reformat_libyuv.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-sampletransform.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-stream.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-utils.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-write.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(823b72a30e9853bb-codec_aom.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibavif_sys-20a2374a7d630a60.rlib(db3b6bfb95261072-shim.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-adaptive_quantization.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-bit_writer.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-bitstream.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-color_transform.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-common.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-downsample.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-encode.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-encode_finish.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-encode_streaming.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-entropy_coding.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-error.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-huffman.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-input.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-memory_manager.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-quant.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(1acbd57a0fda47a4-simd.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(effdbeaa707bff71-abort.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(effdbeaa707bff71-aligned_allocator.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(effdbeaa707bff71-per_target.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(effdbeaa707bff71-targets.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libjpegli_sys-5e79eaf6425a6f33.rlib(a1edd97dd51cd48d-shim.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibjpeg_turbo_sys-2a761375f63ae484.rlib(db3b6bfb95261072-shim.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-itx.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-looprestoration_common.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-msac.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-refmvs.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-cdef.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-filmgrain.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-ipred.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-loopfilter.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-looprestoration.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-mc.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-mc_dotprod.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-cdef16.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-filmgrain16.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-ipred16.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-itx16.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-loopfilter16.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-looprestoration16.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-mc16.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(f08df8616f585185-mc16_sve.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-cdf.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-cpu.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-ctx.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-data.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-decode.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-dequant_tables.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-getbits.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-intra_edge.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-itx_1d.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-lf_mask.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-lib.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-log.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-mem.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-msac.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-obu.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-pal.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-picture.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-qm.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-ref.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-refmvs.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-scan.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-tables.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-thread_task.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-warpmv.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(2f30a406e3aabef6-wedge.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(333aa957203ad113-cpu.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/libdav1d_sys-1fd5d8a1a29c59ba.rlib(db3b6bfb95261072-shim.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(c7b4838539265e38-cpu_features.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(81d37bb229f1c0d9-adler32.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(81d37bb229f1c0d9-crc32.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(81d37bb229f1c0d9-deflate_compress.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(81d37bb229f1c0d9-deflate_decompress.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(81d37bb229f1c0d9-utils.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(81d37bb229f1c0d9-zlib_compress.o) unable to open object file: No such file or directory
+warning: (arm64) build/img/22dc60f5e1d68413/out/rustcZCcjoO/liblibdeflate_sys-4fce4f8d23f19e1b.rlib(81d37bb229f1c0d9-zlib_decompress.o) unable to open object file: No such file or directory
+    Finished `dist` profile [optimized + debuginfo] target(s) in 1m 18s
+Starting recording with the Time Profiler template. Launching process: img. Time limit: 120.0 s
+Ctrl-C to stop the recording
+Target app exited, ending recording...
+Recording completed. Saving output file...
+Output file saved as: scored-avif.trace
+Scored AVIF trace retained with identical output bytes
+C7 scenario resumed

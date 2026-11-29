@@ -1,0 +1,244 @@
+{
+  "fixture": "photopea-ui",
+  "source_sha256": "7a5cf81cb09a6438adf41b2829d012cd8c8b9cc547808e2611c7346f6d5382c2",
+  "outputs": {
+    "candidate": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+    "reference": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778"
+  },
+  "cases": [
+    {
+      "threads": "default",
+      "samples": [
+        {
+          "tool": "candidate",
+          "wall": 0.044221041,
+          "rss": 34013184,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 0
+        },
+        {
+          "tool": "reference",
+          "wall": 0.039406500000000004,
+          "rss": 37601280,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 0
+        },
+        {
+          "tool": "reference",
+          "wall": 0.039563875000000005,
+          "rss": 36880384,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 1
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.029840583,
+          "rss": 34947072,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 1
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.030032625,
+          "rss": 34390016,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 2
+        },
+        {
+          "tool": "reference",
+          "wall": 0.038500167,
+          "rss": 36552704,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 2
+        },
+        {
+          "tool": "reference",
+          "wall": 0.039912375,
+          "rss": 36552704,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 3
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.030601583,
+          "rss": 34275328,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 3
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.031868042,
+          "rss": 34799616,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 4
+        },
+        {
+          "tool": "reference",
+          "wall": 0.041235416000000004,
+          "rss": 37650432,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 4
+        }
+      ],
+      "dispositions": [
+        {
+          "attempt": 1,
+          "disposition": "kept",
+          "round": 0
+        },
+        {
+          "attempt": 2,
+          "disposition": "discarded: host busy after the round",
+          "round": null
+        },
+        {
+          "attempt": 3,
+          "disposition": "kept",
+          "round": 1
+        },
+        {
+          "attempt": 4,
+          "disposition": "kept",
+          "round": 2
+        },
+        {
+          "attempt": 5,
+          "disposition": "kept",
+          "round": 3
+        },
+        {
+          "attempt": 6,
+          "disposition": "kept",
+          "round": 4
+        }
+      ]
+    },
+    {
+      "threads": "1",
+      "samples": [
+        {
+          "tool": "candidate",
+          "wall": 0.031510875,
+          "rss": 33849344,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 0
+        },
+        {
+          "tool": "reference",
+          "wall": 0.038535209,
+          "rss": 36552704,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 0
+        },
+        {
+          "tool": "reference",
+          "wall": 0.039555375000000004,
+          "rss": 35831808,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 1
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.032088166,
+          "rss": 34340864,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 1
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.031890417000000004,
+          "rss": 33849344,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 2
+        },
+        {
+          "tool": "reference",
+          "wall": 0.039164417,
+          "rss": 36585472,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 2
+        },
+        {
+          "tool": "reference",
+          "wall": 0.039465833000000006,
+          "rss": 36552704,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 3
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.031950625,
+          "rss": 33947648,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 3
+        },
+        {
+          "tool": "candidate",
+          "wall": 0.03142625,
+          "rss": 33832960,
+          "sha256": "f4550883b7aa37584a1882105120b214595ebbfe8642ab3116421effb95d6f2f",
+          "bytes": 35626,
+          "round": 4
+        },
+        {
+          "tool": "reference",
+          "wall": 0.038405208,
+          "rss": 36552704,
+          "sha256": "db5782bce2d8d9a07296d1b49f5ffe798951a05ecf655b39d344ab3736650778",
+          "bytes": 35856,
+          "round": 4
+        }
+      ],
+      "dispositions": [
+        {
+          "attempt": 1,
+          "disposition": "kept",
+          "round": 0
+        },
+        {
+          "attempt": 2,
+          "disposition": "discarded: host busy after the round",
+          "round": null
+        },
+        {
+          "attempt": 3,
+          "disposition": "kept",
+          "round": 1
+        },
+        {
+          "attempt": 4,
+          "disposition": "kept",
+          "round": 2
+        },
+        {
+          "attempt": 5,
+          "disposition": "kept",
+          "round": 3
+        },
+        {
+          "attempt": 6,
+          "disposition": "kept",
+          "round": 4
+        }
+      ]
+    }
+  ]
+}

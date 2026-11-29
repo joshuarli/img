@@ -1,0 +1,16 @@
+round 1
+round 2
+round 3
+round 4
+attempt 5 discarded: overlapped cargo (pid 69960)
+attempt 6 discarded: overlapped make (pid 74726)
+round 5
+attempt 5: discarded: overlapped cargo (pid 69960)
+attempt 6: discarded: overlapped make (pid 74726)
+verified 33/33 distinct outputs covering 460/460 timed outputs
+keep90 -j 1 new: attempted 0.91 img/s, successful 0.91 img/s, coverage 23/23, peak RSS 767 MiB, bytes 9778750
+keep90 -j 1 base: attempted 0.25 img/s, successful 0.25 img/s, coverage 23/23, peak RSS 2089 MiB, bytes 9850184
+keep90 -j 4 new: attempted 2.75 img/s, successful 2.75 img/s, coverage 23/23, peak RSS 1538 MiB, bytes 9778750
+keep90 -j 4 base: attempted 0.67 img/s, successful 0.67 img/s, coverage 23/23, peak RSS 3930 MiB, bytes 9850184
+VERDICT seconds_per_image within       geomean 0.258 [0.242, 0.274] budget 1.05
+VERDICT peak_rss_bytes  within       geomean 0.375 [0.366, 0.385] budget 1.05

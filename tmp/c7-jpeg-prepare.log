@@ -1,0 +1,1348 @@
+use supplied corpus: /Users/josh/d/img/.work/qcorpus
+run build jpeg native tools: JPEG_SCRATCH=/Users/josh/d/img/.work/bench/decode/jpeg DECODE_ONLY=1 sh /Users/josh/d/img/benchmarks/codecs/jpeg/build.sh
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjpeg-turbo'...
+Note: switching to '7723f50f3f66b9da74376e6d8badb6162464212c'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/mozjpeg'...
+warning: refs/tags/v4.1.5 38f37cf900958c1004c2eea945a773764ba20716 is not a commit!
+Note: switching to '6c9f0897afa1c2738d7222a0a9ab49e8b536a267'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl'...
+Note: switching to '794a5dcf0d54f9f0b20d288a12e87afb91d20dfc'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Submodule 'third_party/testdata' (https://github.com/libjxl/testdata) registered for path 'testdata'
+Submodule 'third_party/brotli' (https://github.com/google/brotli) registered for path 'third_party/brotli'
+Submodule 'third_party/googletest' (https://github.com/google/googletest) registered for path 'third_party/googletest'
+Submodule 'third_party/highway' (https://github.com/google/highway) registered for path 'third_party/highway'
+Submodule 'third_party/lcms' (https://github.com/mm2/Little-CMS) registered for path 'third_party/lcms'
+Submodule 'third_party/libjpeg-turbo' (https://github.com/libjpeg-turbo/libjpeg-turbo.git) registered for path 'third_party/libjpeg-turbo'
+Submodule 'third_party/libpng' (https://github.com/glennrp/libpng.git) registered for path 'third_party/libpng'
+Submodule 'third_party/sjpeg' (https://github.com/webmproject/sjpeg.git) registered for path 'third_party/sjpeg'
+Submodule 'third_party/skcms' (https://skia.googlesource.com/skcms) registered for path 'third_party/skcms'
+Submodule 'third_party/zlib' (https://github.com/madler/zlib.git) registered for path 'third_party/zlib'
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/testdata'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/brotli'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/googletest'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/highway'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/lcms'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/libjpeg-turbo'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/libpng'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/sjpeg'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/skcms'...
+Cloning into '/Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/zlib'...
+From github.com:libjxl/testdata
+ * branch            ff8d743aaba05b3014f17e5475e576242fa979fc -> FETCH_HEAD
+Submodule path 'testdata': checked out 'ff8d743aaba05b3014f17e5475e576242fa979fc'
+From github.com:google/brotli
+ * branch            36533a866ed1ca4b75cf049f4521e4ec5fe24727 -> FETCH_HEAD
+Submodule path 'third_party/brotli': checked out '36533a866ed1ca4b75cf049f4521e4ec5fe24727'
+From github.com:google/googletest
+ * branch            58d77fa8070e8cec2dc1ed015d66b454c8d78850 -> FETCH_HEAD
+Submodule path 'third_party/googletest': checked out '58d77fa8070e8cec2dc1ed015d66b454c8d78850'
+From github.com:google/highway
+ * branch            457c891775a7397bdb0376bb1031e6e027af1c48 -> FETCH_HEAD
+Submodule path 'third_party/highway': checked out '457c891775a7397bdb0376bb1031e6e027af1c48'
+From github.com:mm2/Little-CMS
+ * branch            65c63bf549d78253c14b30b3d62cb668bbbe612c -> FETCH_HEAD
+Submodule path 'third_party/lcms': checked out '65c63bf549d78253c14b30b3d62cb668bbbe612c'
+From github.com:libjpeg-turbo/libjpeg-turbo
+ * branch            8ecba3647edb6dd940463fedf38ca33a8e2a73d1 -> FETCH_HEAD
+Submodule path 'third_party/libjpeg-turbo': checked out '8ecba3647edb6dd940463fedf38ca33a8e2a73d1'
+From github.com:glennrp/libpng
+ * branch            f135775ad4e5d4408d2e12ffcc71bb36e6b48551 -> FETCH_HEAD
+Submodule path 'third_party/libpng': checked out 'f135775ad4e5d4408d2e12ffcc71bb36e6b48551'
+From github.com:webmproject/sjpeg
+ * branch            e5ab13008bb214deb66d5f3e17ca2f8dbff150bf -> FETCH_HEAD
+Submodule path 'third_party/sjpeg': checked out 'e5ab13008bb214deb66d5f3e17ca2f8dbff150bf'
+From https://skia.googlesource.com/skcms
+ * branch            42030a771244ba67f86b1c1c76a6493f873c5f91 -> FETCH_HEAD
+Submodule path 'third_party/skcms': checked out '42030a771244ba67f86b1c1c76a6493f873c5f91'
+From github.com:madler/zlib
+ * branch            51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf -> FETCH_HEAD
+Submodule path 'third_party/zlib': checked out '51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf'
+-- The C compiler identification is AppleClang 21.0.0.21000401
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- CMAKE_BUILD_TYPE = Release
+-- VERSION = 3.1.1, BUILD = 20261128
+-- 64-bit build (arm64)
+-- CMAKE_INSTALL_PREFIX = /opt/libjpeg-turbo
+-- CMAKE_INSTALL_BINDIR = bin (/opt/libjpeg-turbo/bin)
+-- CMAKE_INSTALL_DATAROOTDIR =  (/opt/libjpeg-turbo)
+-- CMAKE_INSTALL_DOCDIR = doc (/opt/libjpeg-turbo/doc)
+-- CMAKE_INSTALL_INCLUDEDIR = include (/opt/libjpeg-turbo/include)
+-- CMAKE_INSTALL_LIBDIR = lib (/opt/libjpeg-turbo/lib)
+-- CMAKE_INSTALL_MANDIR = man (/opt/libjpeg-turbo/man)
+-- Shared libraries disabled (ENABLE_SHARED = 0)
+-- Static libraries enabled (ENABLE_STATIC = 1)
+-- Arithmetic decoding support enabled (WITH_ARITH_DEC = 1)
+-- Arithmetic encoding support enabled (WITH_ARITH_ENC = 1)
+-- TurboJPEG API library enabled (WITH_TURBOJPEG = 1)
+-- TurboJPEG Java wrapper disabled (WITH_JAVA = 0)
+-- Emulating libjpeg API/ABI v6.2 (WITH_JPEG7 = 0, WITH_JPEG8 = 0)
+-- libjpeg API shared library version = 62.4.0
+-- Compiler flags =  -O3 -DNDEBUG
+-- Linker flags =  
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of size_t
+-- Check size of size_t - done
+-- Check size of unsigned long
+-- Check size of unsigned long - done
+-- Performing Test HAVE_BUILTIN_CTZL
+-- Performing Test HAVE_BUILTIN_CTZL - Success
+-- Performing Test RIGHT_SHIFT_IS_UNSIGNED
+-- Performing Test RIGHT_SHIFT_IS_UNSIGNED - Failed
+-- Performing Test HIDDEN_WORKS
+-- Performing Test HIDDEN_WORKS - Success
+-- HIDDEN = __attribute__((visibility("hidden")))
+-- Performing Test INLINE_WORKS
+-- Performing Test INLINE_WORKS - Success
+-- INLINE = __inline__ __attribute__((always_inline)) (FORCE_INLINE = 1)
+-- Performing Test HAVE_THREAD_LOCAL
+-- Performing Test HAVE_THREAD_LOCAL - Success
+-- THREAD_LOCAL = __thread
+-- CMAKE_EXECUTABLE_SUFFIX = 
+-- Performing Test HAVE_VLD1_S16_X3
+-- Performing Test HAVE_VLD1_S16_X3 - Success
+-- Performing Test HAVE_VLD1_U16_X2
+-- Performing Test HAVE_VLD1_U16_X2 - Success
+-- Performing Test HAVE_VLD1Q_U8_X4
+-- Performing Test HAVE_VLD1Q_U8_X4 - Success
+-- Use full Neon SIMD intrinsics implementation (NEON_INTRINSICS = ON)
+-- SIMD extensions: arm64 (WITH_SIMD = 1)
+-- FLOATTEST8 = fp-contract
+-- FLOATTEST12 = fp-contract
+-- Configuring done (2.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-build
+[0/1] Re-running CMake...
+-- CMAKE_BUILD_TYPE = Release
+-- VERSION = 3.1.1, BUILD = 20261128
+-- 64-bit build (arm64)
+-- CMAKE_INSTALL_PREFIX = /opt/libjpeg-turbo
+-- CMAKE_INSTALL_BINDIR = bin (/opt/libjpeg-turbo/bin)
+-- CMAKE_INSTALL_DATAROOTDIR =  (/opt/libjpeg-turbo)
+-- CMAKE_INSTALL_DOCDIR = doc (/opt/libjpeg-turbo/doc)
+-- CMAKE_INSTALL_INCLUDEDIR = include (/opt/libjpeg-turbo/include)
+-- CMAKE_INSTALL_LIBDIR = lib (/opt/libjpeg-turbo/lib)
+-- CMAKE_INSTALL_MANDIR = man (/opt/libjpeg-turbo/man)
+-- Shared libraries disabled (ENABLE_SHARED = 0)
+-- Static libraries enabled (ENABLE_STATIC = 1)
+-- Arithmetic decoding support enabled (WITH_ARITH_DEC = 1)
+-- Arithmetic encoding support enabled (WITH_ARITH_ENC = 1)
+-- TurboJPEG API library enabled (WITH_TURBOJPEG = 1)
+-- TurboJPEG Java wrapper disabled (WITH_JAVA = 0)
+-- Emulating libjpeg API/ABI v6.2 (WITH_JPEG7 = 0, WITH_JPEG8 = 0)
+-- libjpeg API shared library version = 62.4.0
+-- Compiler flags =  -O3 -DNDEBUG
+-- Linker flags =  
+-- HIDDEN = __attribute__((visibility("hidden")))
+-- INLINE = __inline__ __attribute__((always_inline)) (FORCE_INLINE = 1)
+-- THREAD_LOCAL = __thread
+-- CMAKE_EXECUTABLE_SUFFIX = 
+-- Use full Neon SIMD intrinsics implementation (NEON_INTRINSICS = ON)
+-- SIMD extensions: arm64 (WITH_SIMD = 1)
+-- FLOATTEST8 = fp-contract
+-- FLOATTEST12 = fp-contract
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-build
+[1/240] Building C object CMakeFiles/jpeg12-static.dir/src/jcapistd.c.o
+[2/240] Building C object CMakeFiles/jpeg12-static.dir/src/jcdiffct.c.o
+[3/240] Building C object CMakeFiles/jpeg12-static.dir/src/jclossls.c.o
+[4/240] Building C object CMakeFiles/jpeg12-static.dir/src/jcmainct.c.o
+[5/240] Building C object CMakeFiles/jpeg12-static.dir/src/jcprepct.c.o
+[6/240] Building C object CMakeFiles/jpeg12-static.dir/src/jccolor.c.o
+[7/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdapistd.c.o
+[8/240] Building C object CMakeFiles/jpeg12-static.dir/src/jcsample.c.o
+[9/240] Building C object CMakeFiles/jpeg12-static.dir/src/jddiffct.c.o
+[10/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdlossls.c.o
+[11/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdpostct.c.o
+[12/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdmainct.c.o
+[13/240] Building C object CMakeFiles/jpeg12-static.dir/src/jutils.c.o
+[14/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdsample.c.o
+[15/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdcolor.c.o
+[16/240] Building C object CMakeFiles/jpeg12-static.dir/src/jccoefct.c.o
+[17/240] Building C object CMakeFiles/jpeg12-static.dir/src/jcdctmgr.c.o
+[18/240] Building C object CMakeFiles/jpeg12-static.dir/src/jddctmgr.c.o
+[19/240] Building C object CMakeFiles/jpeg12-static.dir/src/jfdctfst.c.o
+[20/240] Building C object CMakeFiles/jpeg12-static.dir/src/jfdctint.c.o
+[21/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdcoefct.c.o
+[22/240] Building C object CMakeFiles/jpeg12-static.dir/src/jidctflt.c.o
+[23/240] Building C object CMakeFiles/jpeg12-static.dir/src/jdmerge.c.o
+[24/240] Building C object CMakeFiles/jpeg12-static.dir/src/jidctfst.c.o
+[25/240] Building C object CMakeFiles/jpeg12-static.dir/src/jidctred.c.o
+[26/240] Building C object CMakeFiles/jpeg16-static.dir/src/jcapistd.c.o
+[27/240] Building C object CMakeFiles/jpeg12-static.dir/src/jquant1.c.o
+[28/240] Building C object CMakeFiles/jpeg12-static.dir/src/jquant2.c.o
+[29/240] Building C object CMakeFiles/jpeg16-static.dir/src/jcdiffct.c.o
+[30/240] Building C object CMakeFiles/jpeg12-static.dir/src/jidctint.c.o
+[31/240] Building C object CMakeFiles/jpeg16-static.dir/src/jccolor.c.o
+[32/240] Building C object CMakeFiles/jpeg16-static.dir/src/jcmainct.c.o
+[33/240] Building C object CMakeFiles/jpeg16-static.dir/src/jclossls.c.o
+[34/240] Building C object CMakeFiles/jpeg16-static.dir/src/jcprepct.c.o
+[35/240] Building C object CMakeFiles/jpeg16-static.dir/src/jdapistd.c.o
+[36/240] Building C object CMakeFiles/jpeg16-static.dir/src/jddiffct.c.o
+[37/240] Building C object CMakeFiles/jpeg16-static.dir/src/jcsample.c.o
+[38/240] Building C object CMakeFiles/jpeg16-static.dir/src/jdlossls.c.o
+[39/240] Building C object CMakeFiles/jpeg16-static.dir/src/jdpostct.c.o
+[40/240] Building C object CMakeFiles/jpeg16-static.dir/src/jdmainct.c.o
+[41/240] Building C object CMakeFiles/jpeg16-static.dir/src/jutils.c.o
+[42/240] Building C object CMakeFiles/jpeg16-static.dir/src/jdcolor.c.o
+[43/240] Building C object CMakeFiles/jpeg16-static.dir/src/jdsample.c.o
+[44/240] Building C object simd/CMakeFiles/simd.dir/arm/jcgray-neon.c.o
+[45/240] Building C object simd/CMakeFiles/simd.dir/arm/jcsample-neon.c.o
+[46/240] Building C object simd/CMakeFiles/simd.dir/arm/jcphuff-neon.c.o
+[47/240] Building C object simd/CMakeFiles/simd.dir/arm/jfdctfst-neon.c.o
+[48/240] Building C object simd/CMakeFiles/simd.dir/arm/jidctred-neon.c.o
+[49/240] Building C object simd/CMakeFiles/simd.dir/arm/jdsample-neon.c.o
+[50/240] Building C object simd/CMakeFiles/simd.dir/arm/jdmerge-neon.c.o
+[51/240] Building C object simd/CMakeFiles/simd.dir/arm/jquanti-neon.c.o
+[52/240] Building C object simd/CMakeFiles/simd.dir/arm/jidctint-neon.c.o
+[53/240] Building C object simd/CMakeFiles/simd.dir/arm/jidctfst-neon.c.o
+[54/240] Building C object simd/CMakeFiles/simd.dir/arm/aarch64/jchuff-neon.c.o
+[55/240] Building C object simd/CMakeFiles/simd.dir/arm/jccolor-neon.c.o
+[56/240] Building C object simd/CMakeFiles/simd.dir/arm/jfdctint-neon.c.o
+[57/240] Building C object CMakeFiles/jpeg-static.dir/src/jcapistd.c.o
+[58/240] Building C object simd/CMakeFiles/simd.dir/arm/aarch64/jsimd.c.o
+[59/240] Building C object simd/CMakeFiles/simd.dir/arm/jdcolor-neon.c.o
+[60/240] Building C object CMakeFiles/jpeg-static.dir/src/jcdiffct.c.o
+[61/240] Building C object CMakeFiles/jpeg-static.dir/src/jcmainct.c.o
+[62/240] Building C object CMakeFiles/jpeg-static.dir/src/jclossls.c.o
+[63/240] Building C object CMakeFiles/jpeg-static.dir/src/jccolor.c.o
+[64/240] Building C object CMakeFiles/jpeg-static.dir/src/jcprepct.c.o
+[65/240] Building C object CMakeFiles/jpeg-static.dir/src/jcsample.c.o
+[66/240] Building C object CMakeFiles/jpeg-static.dir/src/jdapistd.c.o
+[67/240] Building C object CMakeFiles/jpeg-static.dir/src/jddiffct.c.o
+[68/240] Building C object CMakeFiles/jpeg-static.dir/src/jdpostct.c.o
+[69/240] Building C object CMakeFiles/jpeg-static.dir/src/jdlossls.c.o
+[70/240] Building C object CMakeFiles/jpeg-static.dir/src/jdmainct.c.o
+[71/240] Building C object CMakeFiles/jpeg-static.dir/src/jutils.c.o
+[72/240] Building C object CMakeFiles/jpeg-static.dir/src/jdsample.c.o
+[73/240] Building C object CMakeFiles/jpeg-static.dir/src/jdcolor.c.o
+[74/240] Building C object CMakeFiles/jpeg-static.dir/src/jccoefct.c.o
+[75/240] Building C object CMakeFiles/jpeg-static.dir/src/jddctmgr.c.o
+[76/240] Building C object CMakeFiles/jpeg-static.dir/src/jcdctmgr.c.o
+[77/240] Building C object CMakeFiles/jpeg-static.dir/src/jfdctfst.c.o
+[78/240] Building C object CMakeFiles/jpeg-static.dir/src/jfdctint.c.o
+[79/240] Building C object CMakeFiles/jpeg-static.dir/src/jdcoefct.c.o
+[80/240] Building C object CMakeFiles/jpeg-static.dir/src/jdmerge.c.o
+[81/240] Building C object CMakeFiles/jpeg-static.dir/src/jidctflt.c.o
+[82/240] Building C object CMakeFiles/jpeg-static.dir/src/jidctfst.c.o
+[83/240] Building C object CMakeFiles/jpeg-static.dir/src/jidctred.c.o
+[84/240] Building C object CMakeFiles/jpeg-static.dir/src/jcapimin.c.o
+[85/240] Building C object CMakeFiles/jpeg-static.dir/src/jquant1.c.o
+[86/240] Building C object CMakeFiles/jpeg-static.dir/src/jcicc.c.o
+[87/240] Building C object CMakeFiles/jpeg-static.dir/src/jquant2.c.o
+[88/240] Building C object CMakeFiles/jpeg-static.dir/src/jcinit.c.o
+[89/240] Building C object CMakeFiles/jpeg-static.dir/src/jidctint.c.o
+[90/240] Building C object CMakeFiles/jpeg-static.dir/src/jclhuff.c.o
+[91/240] Building C object CMakeFiles/jpeg-static.dir/src/jcomapi.c.o
+[92/240] Building C object CMakeFiles/jpeg-static.dir/src/jcmaster.c.o
+[93/240] Building C object CMakeFiles/jpeg-static.dir/src/jcmarker.c.o
+[94/240] Building C object CMakeFiles/jpeg-static.dir/src/jctrans.c.o
+[95/240] Building C object CMakeFiles/jpeg-static.dir/src/jcphuff.c.o
+[96/240] Building C object CMakeFiles/jpeg-static.dir/src/jcparam.c.o
+[97/240] Building C object CMakeFiles/jpeg-static.dir/src/jdapimin.c.o
+[98/240] Building C object CMakeFiles/jpeg-static.dir/src/jdatadst.c.o
+[99/240] Building C object CMakeFiles/jpeg-static.dir/src/jdatasrc.c.o
+[100/240] Building C object CMakeFiles/jpeg-static.dir/src/jdicc.c.o
+[101/240] Building C object CMakeFiles/jpeg-static.dir/src/jdinput.c.o
+[102/240] Building C object CMakeFiles/jpeg-static.dir/src/jdlhuff.c.o
+[103/240] Building C object CMakeFiles/jpeg-static.dir/src/jdhuff.c.o
+[104/240] Building C object CMakeFiles/jpeg-static.dir/src/jdmaster.c.o
+[105/240] Building C object CMakeFiles/jpeg-static.dir/src/jdmarker.c.o
+[106/240] Building C object CMakeFiles/jpeg-static.dir/src/jdphuff.c.o
+[107/240] Building C object CMakeFiles/jpeg-static.dir/src/jdtrans.c.o
+[108/240] Building C object CMakeFiles/jpeg-static.dir/src/jerror.c.o
+[109/240] Building C object CMakeFiles/jpeg-static.dir/src/jfdctflt.c.o
+[110/240] Building C object CMakeFiles/jpeg-static.dir/src/jpeg_nbits.c.o
+[111/240] Building C object CMakeFiles/jpeg-static.dir/src/jmemnobs.c.o
+[112/240] Building C object CMakeFiles/jpeg-static.dir/src/jaricom.c.o
+[113/240] Building C object CMakeFiles/jpeg-static.dir/src/jmemmgr.c.o
+[114/240] Building C object CMakeFiles/jpeg-static.dir/src/jcarith.c.o
+[115/240] Building C object CMakeFiles/jpeg-static.dir/src/jdarith.c.o
+[116/240] Building C object CMakeFiles/turbojpeg12-static.dir/src/wrppm.c.o
+[117/240] Building C object CMakeFiles/turbojpeg12-static.dir/src/rdppm.c.o
+[118/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcapistd.c.o
+[119/240] Building C object CMakeFiles/turbojpeg16-static.dir/src/wrppm.c.o
+[120/240] Building C object CMakeFiles/turbojpeg16-static.dir/src/rdppm.c.o
+[121/240] Building C object CMakeFiles/jpeg-static.dir/src/jchuff.c.o
+[122/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcdiffct.c.o
+[123/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcmainct.c.o
+[124/240] Linking C static library libjpeg.a
+[125/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jclossls.c.o
+[126/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jccolor.c.o
+[127/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcprepct.c.o
+[128/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcsample.c.o
+[129/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jddiffct.c.o
+[130/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdapistd.c.o
+[131/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdpostct.c.o
+[132/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdlossls.c.o
+[133/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdmainct.c.o
+[134/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jutils.c.o
+[135/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdcolor.c.o
+[136/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdsample.c.o
+[137/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jccoefct.c.o
+[138/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcdctmgr.c.o
+[139/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jddctmgr.c.o
+[140/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jfdctfst.c.o
+[141/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdcoefct.c.o
+[142/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jfdctint.c.o
+[143/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdmerge.c.o
+[144/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jidctflt.c.o
+[145/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jidctfst.c.o
+[146/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jidctred.c.o
+[147/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcapimin.c.o
+[148/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jquant1.c.o
+[149/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcicc.c.o
+[150/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jquant2.c.o
+[151/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcinit.c.o
+[152/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jidctint.c.o
+[153/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jclhuff.c.o
+[154/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcomapi.c.o
+[155/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcmaster.c.o
+[156/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcmarker.c.o
+[157/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jctrans.c.o
+[158/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcphuff.c.o
+[159/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcparam.c.o
+[160/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdapimin.c.o
+[161/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatadst.c.o
+[162/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatasrc.c.o
+[163/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdicc.c.o
+[164/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdinput.c.o
+[165/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdlhuff.c.o
+[166/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdhuff.c.o
+[167/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdmaster.c.o
+[168/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdmarker.c.o
+[169/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdphuff.c.o
+[170/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdtrans.c.o
+[171/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jerror.c.o
+[172/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jfdctflt.c.o
+[173/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jpeg_nbits.c.o
+[174/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jmemnobs.c.o
+[175/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jaricom.c.o
+[176/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jmemmgr.c.o
+[177/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jcarith.c.o
+[178/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdarith.c.o
+[179/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatadst-tj.c.o
+[180/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatasrc-tj.c.o
+[181/240] Building C object CMakeFiles/turbojpeg-static.dir/src/jchuff.c.o
+[182/240] Building C object CMakeFiles/turbojpeg-static.dir/src/rdbmp.c.o
+[183/240] Building C object CMakeFiles/turbojpeg-static.dir/src/rdppm.c.o
+[184/240] Building C object CMakeFiles/turbojpeg-static.dir/src/wrbmp.c.o
+[185/240] Building C object CMakeFiles/turbojpeg-static.dir/src/wrppm.c.o
+[186/240] Building C object CMakeFiles/tjunittest-static.dir/src/tjutil.c.o
+[187/240] Building C object CMakeFiles/turbojpeg-static.dir/src/turbojpeg.c.o
+[188/240] Building C object CMakeFiles/tjunittest-static.dir/src/md5/md5.c.o
+[189/240] Building C object CMakeFiles/tjunittest-static.dir/src/md5/md5hl.c.o
+[190/240] Building C object CMakeFiles/tjbench-static.dir/src/tjutil.c.o
+[191/240] Building C object CMakeFiles/turbojpeg-static.dir/src/transupp.c.o
+[192/240] Building C object CMakeFiles/tjunittest-static.dir/src/tjunittest.c.o
+[193/240] Linking C static library libturbojpeg.a
+[194/240] Linking C executable tjunittest-static
+[195/240] Building C object CMakeFiles/cjpeg12-static.dir/src/rdppm.c.o
+[196/240] Building C object CMakeFiles/cjpeg-static.dir/src/cdjpeg.c.o
+[197/240] Building C object CMakeFiles/cjpeg16-static.dir/src/rdppm.c.o
+[198/240] Building C object CMakeFiles/cjpeg-static.dir/src/cjpeg.c.o
+[199/240] Building C object CMakeFiles/tjbench-static.dir/src/tjbench.c.o
+[200/240] Building C object CMakeFiles/cjpeg-static.dir/src/rdgif.c.o
+[201/240] Linking C executable tjbench-static
+[202/240] Building C object CMakeFiles/cjpeg-static.dir/src/rdbmp.c.o
+[203/240] Building C object CMakeFiles/cjpeg-static.dir/src/rdswitch.c.o
+[204/240] Building C object CMakeFiles/cjpeg-static.dir/src/rdppm.c.o
+[205/240] Building C object CMakeFiles/cjpeg-static.dir/src/rdtarga.c.o
+[206/240] Building C object CMakeFiles/djpeg12-static.dir/src/rdcolmap.c.o
+[207/240] Building C object CMakeFiles/djpeg12-static.dir/src/wrgif.c.o
+[208/240] Linking C executable cjpeg-static
+[209/240] Building C object CMakeFiles/djpeg12-static.dir/src/wrppm.c.o
+[210/240] Building C object CMakeFiles/djpeg-static.dir/src/cdjpeg.c.o
+[211/240] Building C object CMakeFiles/djpeg16-static.dir/src/wrppm.c.o
+[212/240] Building C object CMakeFiles/djpeg-static.dir/src/rdcolmap.c.o
+[213/240] Building C object CMakeFiles/djpeg-static.dir/src/djpeg.c.o
+[214/240] Building C object CMakeFiles/djpeg-static.dir/src/rdswitch.c.o
+[215/240] Building C object CMakeFiles/djpeg-static.dir/src/wrbmp.c.o
+[216/240] Building C object CMakeFiles/djpeg-static.dir/src/wrgif.c.o
+[217/240] Building C object CMakeFiles/djpeg-static.dir/src/wrppm.c.o
+[218/240] Building C object CMakeFiles/djpeg-static.dir/src/wrtarga.c.o
+[219/240] Building C object CMakeFiles/jpegtran-static.dir/src/cdjpeg.c.o
+[220/240] Building C object CMakeFiles/jpegtran-static.dir/src/jpegtran.c.o
+[221/240] Linking C executable djpeg-static
+[222/240] Building C object CMakeFiles/jpegtran-static.dir/src/rdswitch.c.o
+[223/240] Building C object CMakeFiles/example-static.dir/src/example.c.o
+[224/240] Building C object CMakeFiles/rdjpgcom.dir/src/rdjpgcom.c.o
+[225/240] Building C object CMakeFiles/wrjpgcom.dir/src/wrjpgcom.c.o
+[226/240] Linking C executable example-static
+[227/240] Linking C executable rdjpgcom
+[228/240] Linking C executable wrjpgcom
+[229/240] Building C object CMakeFiles/strtest.dir/src/strtest.c.o
+[230/240] Building C object src/md5/CMakeFiles/md5cmp.dir/md5cmp.c.o
+[231/240] Linking C executable strtest
+[232/240] Building C object src/md5/CMakeFiles/md5cmp.dir/md5.c.o
+[233/240] Building C object src/md5/CMakeFiles/md5cmp.dir/md5hl.c.o
+[234/240] Building C object src/md5/CMakeFiles/md5sum.dir/md5sum.c.o
+[235/240] Linking C executable test/md5cmp
+[236/240] Building C object src/md5/CMakeFiles/md5sum.dir/md5.c.o
+[237/240] Building C object src/md5/CMakeFiles/md5sum.dir/md5hl.c.o
+[238/240] Linking C executable test/md5sum
+[239/240] Building C object CMakeFiles/jpegtran-static.dir/src/transupp.c.o
+[240/240] Linking C executable jpegtran-static
+-- Install configuration: "Release"
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/libturbojpeg.a
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/bin/tjbench
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/include/turbojpeg.h
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/libjpeg.a
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/bin/cjpeg
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/bin/djpeg
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/bin/jpegtran
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/bin/rdjpgcom
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/bin/wrjpgcom
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/README.ijg
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/README.md
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/example.c
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/tjcomp.c
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/tjdecomp.c
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/tjtran.c
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/libjpeg.txt
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/structure.txt
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/usage.txt
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/wizard.txt
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/doc/LICENSE.md
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/man/man1/cjpeg.1
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/man/man1/djpeg.1
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/man/man1/jpegtran.1
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/man/man1/rdjpgcom.1
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/man/man1/wrjpgcom.1
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/pkgconfig/libjpeg.pc
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/pkgconfig/libturbojpeg.pc
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/cmake/libjpeg-turbo/libjpeg-turboConfig.cmake
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/cmake/libjpeg-turbo/libjpeg-turboConfigVersion.cmake
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/cmake/libjpeg-turbo/libjpeg-turboTargets.cmake
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/cmake/libjpeg-turbo/libjpeg-turboTargets-release.cmake
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/include/jconfig.h
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/include/jerror.h
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/include/jmorecfg.h
+-- Installing: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/include/jpeglib.h
+-- The C compiler identification is AppleClang 21.0.0.21000401
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- CMAKE_SYSTEM_PROCESSOR is arm64
+-- Performing Test CXX_FUZZERS_SUPPORTED
+-- Performing Test CXX_FUZZERS_SUPPORTED - Failed
+-- Performing Test CXX_MACRO_PREFIX_MAP
+-- Performing Test CXX_MACRO_PREFIX_MAP - Success
+-- Performing Test CXX_NO_RTTI_SUPPORTED
+-- Performing Test CXX_NO_RTTI_SUPPORTED - Success
+-- Found PkgConfig: /opt/homebrew/bin/pkg-config (found version "3.0.7")
+-- Performing Test JXL_HWY_DISABLED_TARGETS_FORCED
+-- Performing Test JXL_HWY_DISABLED_TARGETS_FORCED - Failed
+-- Compiled IDs C:AppleClang, C++:AppleClang
+-- Disabled AVX512 (set JPEGXL_ENABLE_AVX512 to enable it)
+-- Disabled AVX512_SPR (set JPEGXL_ENABLE_AVX512_SPR to enable it)
+-- Disabled AVX512_ZEN4 (set JPEGXL_ENABLE_AVX512_ZEN4 to enable it)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test ATOMICS_LOCK_FREE_INSTRUCTIONS
+-- Performing Test ATOMICS_LOCK_FREE_INSTRUCTIONS - Success
+CMake Deprecation Warning at third_party/highway/CMakeLists.txt:28 (cmake_policy):
+  The OLD behavior for policy CMP0111 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+-- Performing Test HWY_EMSCRIPTEN
+-- Performing Test HWY_EMSCRIPTEN - Failed
+-- Performing Test HWY_RISCV
+-- Performing Test HWY_RISCV - Failed
+-- Looking for sys/auxv.h
+-- Looking for sys/auxv.h - not found
+-- Looking for asm/hwcap.h
+-- Looking for asm/hwcap.h - not found
+-- Build type is 'Release'
+-- Performing Test BROTLI_EMSCRIPTEN
+-- Performing Test BROTLI_EMSCRIPTEN - Failed
+-- Compiler is not EMSCRIPTEN
+-- Looking for log2
+-- Looking for log2 - not found
+-- Looking for log2
+-- Looking for log2 - not found
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of off64_t
+-- Check size of off64_t - failed
+-- Looking for fseeko
+-- Looking for fseeko - found
+-- Looking for unistd.h
+-- Looking for unistd.h - found
+-- Renaming
+--     /Users/josh/d/img/.work/bench/decode/jpeg/libjxl/third_party/zlib/zconf.h
+-- to 'zconf.h.included' because this file is included with zlib
+-- but CMake generates it automatically in the build directory.
+CMake Deprecation Warning at third_party/libpng/CMakeLists.txt:33 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at third_party/libpng/CMakeLists.txt:34 (cmake_policy):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The ASM compiler identification is AppleClang
+-- Found assembler: /usr/bin/clang
+-- Symbol prefix: 
+-- Looking for __GLIBCXX__
+-- Looking for __GLIBCXX__ - not found
+-- Looking for _LIBCPP_VERSION
+-- Looking for _LIBCPP_VERSION - found
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+-- Performing Test CXX_WPSABI_SUPPORTED
+-- Performing Test CXX_WPSABI_SUPPORTED - Success
+-- Performing Test LINKER_SUPPORT_EXCLUDE_LIBS
+-- Performing Test LINKER_SUPPORT_EXCLUDE_LIBS - Failed
+-- Found JPEG: /Users/josh/d/img/.work/bench/decode/jpeg/turbo-install/lib/libjpeg.a (found version "62")
+-- Building with JPEGXL_VERSION=794a5dc (auto-updated)
+-- Building tools: cjxl;djxl;jxlinfo;cjpegli;djpegli
+-- Configuring done (4.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/josh/d/img/.work/bench/decode/jpeg/jxl-build
+[0/1] Re-running CMake...
+-- CMAKE_SYSTEM_PROCESSOR is arm64
+-- Compiled IDs C:AppleClang, C++:AppleClang
+-- Disabled AVX512 (set JPEGXL_ENABLE_AVX512 to enable it)
+-- Disabled AVX512_SPR (set JPEGXL_ENABLE_AVX512_SPR to enable it)
+-- Disabled AVX512_ZEN4 (set JPEGXL_ENABLE_AVX512_ZEN4 to enable it)
+CMake Deprecation Warning at third_party/highway/CMakeLists.txt:28 (cmake_policy):
+  The OLD behavior for policy CMP0111 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+-- Build type is 'Release'
+-- Compiler is not EMSCRIPTEN
+CMake Deprecation Warning at third_party/libpng/CMakeLists.txt:33 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at third_party/libpng/CMakeLists.txt:34 (cmake_policy):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Symbol prefix: 
+-- Building with JPEGXL_VERSION=794a5dc (auto-updated)
+-- Building tools: cjxl;djxl;jxlinfo;cjpegli;djpegli
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/josh/d/img/.work/bench/decode/jpeg/jxl-build
+[1/300] Generating pngprefix.h
+[2/300] cd /Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/tools && /Users/josh/d/img/.work/tmp/kitware-cmake/CMake.app/Contents/bin/cmake -D JPEGXL_ROOT_DIR=/Users/josh/d/img/.work/bench/decode/jpeg/libjxl -D DST=/Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/tools/tool_version_git.h -P /Users/josh/d/img/.work/bench/decode/jpeg/libjxl/tools/git_version.cmake
+[3/300] Generating scripts/symbols.out
+[4/300] Generating pnglibconf.c
+[5/300] Generating scripts/pnglibconf.c
+[6/300] Generating scripts/symbols.chk
+[7/300] Generating pnglibconf.out
+[8/300] Generating pnglibconf.h
+[9/300] Generating scripts/sym.out
+[10/300] Generating libpng.sym
+[11/300] Generating scripts/vers.out
+[12/300] Generating libpng.vers
+[13/300] Generating scripts/intprefix.out
+[14/300] Generating scripts/prefix.out
+[15/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/common.cc.o
+[16/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/alpha_blend.cc.o
+[17/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/compressed_icc.cc.o
+[18/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/color_description.cc.o
+[19/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/color_hints.cc.o
+[20/300] Building CXX object tools/CMakeFiles/cjpegli.dir/cjpegli.cc.o
+[21/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/exif.cc.o
+[22/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/mmap.cc.o
+[23/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/time.cc.o
+[24/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/decode.cc.o
+[25/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/encode.cc.o
+[26/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/gain_map.cc.o
+[27/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/exr.cc.o
+[28/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/apng.cc.o
+[29/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/apng.cc.o
+[30/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/exr.cc.o
+[31/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/jpg.cc.o
+[32/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/jxl.cc.o
+[33/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/jxl.cc.o
+[34/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/jpg.cc.o
+[35/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/pgx.cc.o
+[36/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/pgx.cc.o
+[37/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/gif.cc.o
+[38/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/npy.cc.o
+[39/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/dec/pnm.cc.o
+[40/300] Building CXX object lib/CMakeFiles/jxl_extras_core-obj.dir/extras/enc/pnm.cc.o
+[41/300] Building CXX object lib/CMakeFiles/jxl_extras_internal-obj.dir/extras/codec.cc.o
+[42/300] Building CXX object lib/CMakeFiles/jxl_extras_internal-obj.dir/extras/hlg.cc.o
+[43/300] Building CXX object lib/CMakeFiles/jxl_extras_jpegli-obj.dir/extras/dec/jpegli.cc.o
+[44/300] Building CXX object lib/CMakeFiles/jxl_extras_internal-obj.dir/extras/metrics.cc.o
+[45/300] Building CXX object lib/CMakeFiles/jxl_export.dir/nothing.cc.o
+[46/300] Building CXX object lib/CMakeFiles/jxl_extras_internal-obj.dir/extras/packed_image_convert.cc.o
+[47/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/bit_writer.cc.o
+[48/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/bitstream.cc.o
+[49/300] Building CXX object lib/CMakeFiles/jxl_extras_jpegli-obj.dir/extras/enc/jpegli.cc.o
+[50/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/adaptive_quantization.cc.o
+[51/300] Building CXX object lib/CMakeFiles/jxl_extras_internal-obj.dir/extras/tone_mapping.cc.o
+[52/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/color_quantize.cc.o
+[53/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/common.cc.o
+[54/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/decode.cc.o
+[55/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/destination_manager.cc.o
+[56/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/decode_scan.cc.o
+[57/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/decode_marker.cc.o
+[58/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/color_transform.cc.o
+[59/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/encode.cc.o
+[60/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/downsample.cc.o
+[61/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/encode_finish.cc.o
+[62/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/error.cc.o
+[63/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/encode_streaming.cc.o
+[64/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/huffman.cc.o
+[65/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/entropy_coding.cc.o
+[66/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/memory_manager.cc.o
+[67/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/quant.cc.o
+[68/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/idct.cc.o
+[69/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/source_manager.cc.o
+[70/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/input.cc.o
+[71/300] Building CXX object third_party/highway/CMakeFiles/hwy.dir/hwy/abort.cc.o
+[72/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/simd.cc.o
+[73/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/render.cc.o
+[74/300] Building CXX object third_party/highway/CMakeFiles/hwy.dir/hwy/aligned_allocator.cc.o
+[75/300] Building CXX object third_party/highway/CMakeFiles/hwy.dir/hwy/print.cc.o
+[76/300] Building CXX object lib/CMakeFiles/jpegli-static.dir/jpegli/upsample.cc.o
+[77/300] Building CXX object third_party/highway/CMakeFiles/hwy.dir/hwy/targets.cc.o
+[78/300] Building CXX object third_party/highway/CMakeFiles/hwy.dir/hwy/nanobenchmark.cc.o
+[79/300] Building CXX object third_party/highway/CMakeFiles/hwy.dir/hwy/timer.cc.o
+[80/300] Building CXX object third_party/highway/CMakeFiles/hwy.dir/hwy/per_target.cc.o
+[81/300] Linking CXX static library third_party/highway/libhwy.a
+[82/300] Linking CXX static library lib/libjpegli-static.a
+[83/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_ans.cc.o
+[84/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/butteraugli/butteraugli.cc.o
+[85/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_adaptive_quantization.cc.o
+[86/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_aux_out.cc.o
+[87/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_bit_writer.cc.o
+[88/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_butteraugli_comparator.cc.o
+[89/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_ac_strategy.cc.o
+[90/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_cache.cc.o
+[91/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_coeff_order.cc.o
+[92/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_context_map.cc.o
+[93/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_comparator.cc.o
+[94/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_cluster.cc.o
+[95/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_debug_image.cc.o
+[96/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_dot_dictionary.cc.o
+[97/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_chroma_from_luma.cc.o
+[98/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_external_image.cc.o
+[99/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_detect_dots.cc.o
+[100/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_fields.cc.o
+[101/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_entropy_coder.cc.o
+[102/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_gaborish.cc.o
+[103/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_heuristics.cc.o
+[104/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_huffman.cc.o
+[105/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_frame.cc.o
+[106/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_huffman_tree.cc.o
+[107/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_fast_lossless.cc.o
+[108/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_icc_codec.cc.o
+[109/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_linalg.cc.o
+[110/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_group.cc.o
+[111/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_image_bundle.cc.o
+[112/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_noise.cc.o
+[113/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_photon_noise.cc.o
+[114/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_progressive_split.cc.o
+[115/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_quant_weights.cc.o
+[116/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_splines.cc.o
+[117/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_toc.cc.o
+[118/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_patch_dictionary.cc.o
+[119/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_modular.cc.o
+[120/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/jpeg/enc_jpeg_data.cc.o
+[121/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_xyb.cc.o
+[122/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/jpeg/enc_jpeg_data_reader.cc.o
+[123/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/jpeg/enc_jpeg_huffman_decode.cc.o
+[124/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/encode.cc.o
+[125/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/enc_transforms.cc.o
+[126/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/modular/encoding/enc_debug_tree.cc.o
+[127/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/modular/transform/enc_rct.cc.o
+[128/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/modular/encoding/enc_encoding.cc.o
+[129/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/modular/transform/enc_squeeze.cc.o
+[130/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/modular/transform/enc_transform.cc.o
+[131/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/ac_strategy.cc.o
+[132/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/alpha.cc.o
+[133/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/modular/encoding/enc_ma.cc.o
+[134/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/ans_common.cc.o
+[135/300] Building CXX object lib/CMakeFiles/jxl_enc-obj.dir/jxl/modular/transform/enc_palette.cc.o
+[136/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/blending.cc.o
+[137/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/chroma_from_luma.cc.o
+[138/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/coeff_order.cc.o
+[139/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/color_encoding_internal.cc.o
+[140/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/convolve_slow.cc.o
+[141/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/compressed_dc.cc.o
+[142/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dct_scales.cc.o
+[143/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/convolve_separable5.cc.o
+[144/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_ans.cc.o
+[145/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/convolve_symmetric3.cc.o
+[146/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/convolve_symmetric5.cc.o
+[147/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_context_map.cc.o
+[148/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_cache.cc.o
+[149/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_group_border.cc.o
+[150/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_frame.cc.o
+[151/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_huffman.cc.o
+[152/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_external_image.cc.o
+[153/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_patch_dictionary.cc.o
+[154/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_noise.cc.o
+[155/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_modular.cc.o
+[156/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/entropy_coder.cc.o
+[157/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_group.cc.o
+[158/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/dec_xyb.cc.o
+[159/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/fields.cc.o
+[160/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/epf.cc.o
+[161/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/headers.cc.o
+[162/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/frame_header.cc.o
+[163/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/huffman_table.cc.o
+[164/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/icc_codec_common.cc.o
+[165/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/image.cc.o
+[166/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/decode.cc.o
+[167/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/icc_codec.cc.o
+[168/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/image_ops.cc.o
+[169/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/loop_filter.cc.o
+[170/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/image_bundle.cc.o
+[171/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/image_metadata.cc.o
+[172/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/memory_manager_internal.cc.o
+[173/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/luminance.cc.o
+[174/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/modular/encoding/dec_ma.cc.o
+[175/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/modular/modular_image.cc.o
+[176/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/modular/transform/palette.cc.o
+[177/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/modular/encoding/encoding.cc.o
+[178/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/opsin_params.cc.o
+[179/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/modular/transform/transform.cc.o
+[180/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/modular/transform/rct.cc.o
+[181/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/passes_state.cc.o
+[182/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/quantizer.cc.o
+[183/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/modular/transform/squeeze.cc.o
+[184/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/render_pipeline.cc.o
+[185/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/simple_render_pipeline.cc.o
+[186/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/low_memory_render_pipeline.cc.o
+[187/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/quant_weights.cc.o
+[188/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_chroma_upsampling.cc.o
+[189/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_cms.cc.o
+[190/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_blending.cc.o
+[191/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_epf.cc.o
+[192/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_gaborish.cc.o
+[193/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_patches.cc.o
+[194/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_noise.cc.o
+[195/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_from_linear.cc.o
+[196/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_spot.cc.o
+[197/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_splines.cc.o
+[198/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_tone_mapping.cc.o
+[199/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_to_linear.cc.o
+[200/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_upsampling.cc.o
+[201/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_xyb.cc.o
+[202/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_ycbcr.cc.o
+[203/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/simd_util.cc.o
+[204/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/render_pipeline/stage_write.cc.o
+[205/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/box_content_decoder.cc.o
+[206/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/toc.cc.o
+[207/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/decode_to_jpeg.cc.o
+[208/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/jpeg/dec_jpeg_data.cc.o
+[209/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/jpeg/jpeg_data.cc.o
+[210/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/jpeg/dec_jpeg_data_writer.cc.o
+[211/300] Building C object third_party/brotli/CMakeFiles/brotlicommon.dir/c/common/constants.c.o
+[212/300] Building C object third_party/brotli/CMakeFiles/brotlicommon.dir/c/common/context.c.o
+[213/300] Building CXX object lib/CMakeFiles/jxl_dec-obj.dir/jxl/splines.cc.o
+[214/300] Building C object third_party/brotli/CMakeFiles/brotlicommon.dir/c/common/platform.c.o
+[215/300] Building C object third_party/brotli/CMakeFiles/brotlicommon.dir/c/common/dictionary.c.o
+[216/300] Building C object third_party/brotli/CMakeFiles/brotlicommon.dir/c/common/transform.c.o
+[217/300] Building C object third_party/brotli/CMakeFiles/brotlicommon.dir/c/common/shared_dictionary.c.o
+[218/300] Building C object third_party/brotli/CMakeFiles/brotlidec.dir/c/dec/bit_reader.c.o
+[219/300] Linking C static library third_party/brotli/libbrotlicommon.a
+[220/300] Building CXX object lib/CMakeFiles/jxl_cms.dir/__/third_party/skcms/skcms.cc.o
+[221/300] Building C object third_party/brotli/CMakeFiles/brotlidec.dir/c/dec/state.c.o
+[222/300] Building C object third_party/brotli/CMakeFiles/brotlidec.dir/c/dec/huffman.c.o
+[223/300] Building C object third_party/brotli/CMakeFiles/brotlidec.dir/c/dec/decode.c.o
+[224/300] Linking C static library third_party/brotli/libbrotlidec.a
+[225/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/backward_references_hq.c.o
+[226/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/bit_cost.c.o
+[227/300] Building CXX object lib/CMakeFiles/jxl_cms.dir/jxl/cms/jxl_cms.cc.o
+[228/300] Linking CXX static library lib/libjxl_cms.a
+[229/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/brotli_bit_stream.c.o
+[230/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/command.c.o
+[231/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/cluster.c.o
+[232/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/block_splitter.c.o
+[233/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/compound_dictionary.c.o
+[234/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/dictionary_hash.c.o
+[235/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/compress_fragment.c.o
+[236/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/encode.c.o
+[237/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/compress_fragment_two_pass.c.o
+[238/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/fast_log.c.o
+[239/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/entropy_encode.c.o
+[240/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/literal_cost.c.o
+[241/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/memory.c.o
+[242/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/histogram.c.o
+[243/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/encoder_dict.c.o
+[244/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/utf8_util.c.o
+[245/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/static_dict.c.o
+[246/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/metablock.c.o
+[247/300] Building CXX object lib/CMakeFiles/jxl_threads.dir/threads/resizable_parallel_runner.cc.o
+[248/300] Building CXX object lib/CMakeFiles/jxl_threads.dir/threads/thread_parallel_runner.cc.o
+[249/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngerror.c.o
+[250/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/png.c.o
+[251/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngget.c.o
+[252/300] Building CXX object lib/CMakeFiles/jxl_threads.dir/threads/thread_parallel_runner_internal.cc.o
+[253/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngmem.c.o
+[254/300] Linking CXX static library lib/libjxl_threads.a
+[255/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngpread.c.o
+[256/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngrio.c.o
+[257/300] Building C object third_party/brotli/CMakeFiles/brotlienc.dir/c/enc/backward_references.c.o
+[258/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngread.c.o
+[259/300] Linking C static library third_party/brotli/libbrotlienc.a
+[260/300] Linking CXX static library lib/libjxl-internal.a
+[261/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngset.c.o
+[262/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngrutil.c.o
+[263/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngwio.c.o
+[264/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngtrans.c.o
+[265/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngwtran.c.o
+[266/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngwrite.c.o
+[267/300] Building ASM object third_party/libpng/CMakeFiles/png_static.dir/arm/filter_neon.S.o
+[268/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/arm/arm_init.c.o
+[269/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngrtran.c.o
+[270/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/adler32.c.o
+[271/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/pngwutil.c.o
+[272/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/arm/palette_neon_intrinsics.c.o
+[273/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/compress.c.o
+[274/300] Building C object third_party/libpng/CMakeFiles/png_static.dir/arm/filter_neon_intrinsics.c.o
+[275/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/crc32.c.o
+[276/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/gzclose.c.o
+[277/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/gzlib.c.o
+[278/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/gzwrite.c.o
+[279/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/gzread.c.o
+[280/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/inftrees.c.o
+[281/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/deflate.c.o
+[282/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/infback.c.o
+[283/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/inffast.c.o
+[284/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/uncompr.c.o
+[285/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/inflate.c.o
+[286/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/zutil.c.o
+[287/300] Building C object third_party/zlib/CMakeFiles/zlibstatic.dir/trees.c.o
+[288/300] Building CXX object tools/CMakeFiles/jxl_tool.dir/no_memory_manager.cc.o
+[289/300] Linking C static library third_party/zlib/libz.a
+[290/300] Linking C static library third_party/libpng/libpng16.a
+[291/300] Linking CXX static library lib/libjxl_extras-internal.a
+[292/300] Building CXX object tools/CMakeFiles/jxl_tool.dir/cmdline.cc.o
+[293/300] Building CXX object tools/CMakeFiles/jxl_tool.dir/codec_config.cc.o
+[294/300] Building CXX object tools/CMakeFiles/jxl_tool.dir/tool_version.cc.o
+[295/300] Building CXX object tools/CMakeFiles/jxl_tool.dir/speed_stats.cc.o
+[296/300] Building CXX object tools/CMakeFiles/jxl_tool.dir/tracking_memory_manager.cc.o
+[297/300] Linking CXX static library tools/libjxl_tool.a
+[298/300] Linking CXX executable tools/cjpegli
+[299/300] Building CXX object tools/CMakeFiles/djpegli.dir/djpegli.cc.o
+[300/300] Linking CXX executable tools/djpegli
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The C compiler identification is AppleClang 21.0.0.21000401
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- CMAKE_BUILD_TYPE = Release
+-- VERSION = 4.1.5, BUILD = 20261128
+-- 64-bit build (arm64)
+-- CMAKE_INSTALL_PREFIX = /opt/mozjpeg
+-- CMAKE_INSTALL_BINDIR = bin (/opt/mozjpeg/bin)
+-- CMAKE_INSTALL_DATAROOTDIR =  (/opt/mozjpeg)
+-- CMAKE_INSTALL_DOCDIR = doc (/opt/mozjpeg/doc)
+-- CMAKE_INSTALL_INCLUDEDIR = include (/opt/mozjpeg/include)
+-- CMAKE_INSTALL_LIBDIR = lib (/opt/mozjpeg/lib)
+-- CMAKE_INSTALL_MANDIR = man (/opt/mozjpeg/man)
+-- Shared libraries disabled (ENABLE_SHARED = 0)
+-- Static libraries enabled (ENABLE_STATIC = 1)
+-- 12-bit JPEG support disabled (WITH_12BIT = 0)
+-- Arithmetic decoding support disabled (WITH_ARITH_DEC = 0)
+-- Arithmetic encoding support disabled (WITH_ARITH_ENC = 0)
+-- TurboJPEG API library enabled (WITH_TURBOJPEG = 1)
+-- TurboJPEG Java wrapper disabled (WITH_JAVA = 0)
+-- In-memory source/destination managers enabled (WITH_MEM_SRCDST = 1)
+-- Emulating libjpeg API/ABI v6.2 (WITH_JPEG7 = 0, WITH_JPEG8 = 0)
+-- libjpeg API shared library version = 62.3.0
+-- Compiler flags = -I/Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/third_party/libpng -I/Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/third_party/zlib -O3 -DNDEBUG
+-- Linker flags =  
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of size_t
+-- Check size of size_t - done
+-- Check size of unsigned long
+-- Check size of unsigned long - done
+-- Performing Test HAVE_BUILTIN_CTZL
+-- Performing Test HAVE_BUILTIN_CTZL - Success
+-- Performing Test RIGHT_SHIFT_IS_UNSIGNED
+-- Performing Test RIGHT_SHIFT_IS_UNSIGNED - Failed
+-- Performing Test INLINE_WORKS
+-- Performing Test INLINE_WORKS - Success
+-- INLINE = __inline__ __attribute__((always_inline)) (FORCE_INLINE = 1)
+-- Performing Test HAVE_THREAD_LOCAL
+-- Performing Test HAVE_THREAD_LOCAL - Success
+-- THREAD_LOCAL = __thread
+-- CMAKE_EXECUTABLE_SUFFIX = 
+-- Performing Test HAVE_VLD1_S16_X3
+-- Performing Test HAVE_VLD1_S16_X3 - Success
+-- Performing Test HAVE_VLD1_U16_X2
+-- Performing Test HAVE_VLD1_U16_X2 - Success
+-- Performing Test HAVE_VLD1Q_U8_X4
+-- Performing Test HAVE_VLD1Q_U8_X4 - Success
+-- Use full Neon SIMD intrinsics implementation (NEON_INTRINSICS = ON)
+-- SIMD extensions: arm64 (WITH_SIMD = 1)
+-- PNG reading support enabled (PNG_SUPPORTED = 1)
+-- Found ZLIB: /Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/third_party/zlib/libz.a (found version "1.3.1")
+-- Found PNG: /Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/third_party/libpng/libpng16.a (found suitable version "1.6.40", minimum required is "1.6")
+-- FLOATTEST = fp-contract
+-- Configuring done (2.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/josh/d/img/.work/bench/decode/jpeg/moz-local
+[0/1] Re-running CMake...
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- CMAKE_BUILD_TYPE = Release
+-- VERSION = 4.1.5, BUILD = 20261128
+-- 64-bit build (arm64)
+-- CMAKE_INSTALL_PREFIX = /opt/mozjpeg
+-- CMAKE_INSTALL_BINDIR = bin (/opt/mozjpeg/bin)
+-- CMAKE_INSTALL_DATAROOTDIR =  (/opt/mozjpeg)
+-- CMAKE_INSTALL_DOCDIR = doc (/opt/mozjpeg/doc)
+-- CMAKE_INSTALL_INCLUDEDIR = include (/opt/mozjpeg/include)
+-- CMAKE_INSTALL_LIBDIR = lib (/opt/mozjpeg/lib)
+-- CMAKE_INSTALL_MANDIR = man (/opt/mozjpeg/man)
+-- Shared libraries disabled (ENABLE_SHARED = 0)
+-- Static libraries enabled (ENABLE_STATIC = 1)
+-- 12-bit JPEG support disabled (WITH_12BIT = 0)
+-- Arithmetic decoding support disabled (WITH_ARITH_DEC = 0)
+-- Arithmetic encoding support disabled (WITH_ARITH_ENC = 0)
+-- TurboJPEG API library enabled (WITH_TURBOJPEG = 1)
+-- TurboJPEG Java wrapper disabled (WITH_JAVA = 0)
+-- In-memory source/destination managers enabled (WITH_MEM_SRCDST = 1)
+-- Emulating libjpeg API/ABI v6.2 (WITH_JPEG7 = 0, WITH_JPEG8 = 0)
+-- libjpeg API shared library version = 62.3.0
+-- Compiler flags = -I/Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/third_party/libpng -I/Users/josh/d/img/.work/bench/decode/jpeg/jxl-build/third_party/zlib -O3 -DNDEBUG
+-- Linker flags =  
+-- INLINE = __inline__ __attribute__((always_inline)) (FORCE_INLINE = 1)
+-- THREAD_LOCAL = __thread
+-- CMAKE_EXECUTABLE_SUFFIX = 
+-- Use full Neon SIMD intrinsics implementation (NEON_INTRINSICS = ON)
+-- SIMD extensions: arm64 (WITH_SIMD = 1)
+-- PNG reading support enabled (PNG_SUPPORTED = 1)
+-- FLOATTEST = fp-contract
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/josh/d/img/.work/bench/decode/jpeg/moz-local
+[1/165] Building C object simd/CMakeFiles/simd.dir/arm/jcsample-neon.c.o
+[2/165] Building C object simd/CMakeFiles/simd.dir/arm/jcphuff-neon.c.o
+[3/165] Building C object simd/CMakeFiles/simd.dir/arm/jcgray-neon.c.o
+[4/165] Building C object simd/CMakeFiles/simd.dir/arm/jdsample-neon.c.o
+[5/165] Building C object simd/CMakeFiles/simd.dir/arm/jfdctfst-neon.c.o
+[6/165] Building C object simd/CMakeFiles/simd.dir/arm/jdmerge-neon.c.o
+[7/165] Building C object simd/CMakeFiles/simd.dir/arm/jidctred-neon.c.o
+[8/165] Building C object simd/CMakeFiles/simd.dir/arm/jquanti-neon.c.o
+[9/165] Building C object simd/CMakeFiles/simd.dir/arm/jidctint-neon.c.o
+[10/165] Building C object simd/CMakeFiles/simd.dir/arm/jidctfst-neon.c.o
+[11/165] Building C object simd/CMakeFiles/simd.dir/arm/jccolor-neon.c.o
+[12/165] Building C object simd/CMakeFiles/simd.dir/arm/jfdctint-neon.c.o
+[13/165] Building C object simd/CMakeFiles/simd.dir/arm/aarch64/jchuff-neon.c.o
+[14/165] Building C object CMakeFiles/jpeg-static.dir/jcapistd.c.o
+[15/165] Building C object CMakeFiles/jpeg-static.dir/jcapimin.c.o
+[16/165] Building C object simd/CMakeFiles/simd.dir/arm/aarch64/jsimd.c.o
+[17/165] Building C object simd/CMakeFiles/simd.dir/arm/jdcolor-neon.c.o
+[18/165] Building C object CMakeFiles/jpeg-static.dir/jccoefct.c.o
+[19/165] Building C object CMakeFiles/jpeg-static.dir/jcext.c.o
+[20/165] Building C object CMakeFiles/jpeg-static.dir/jccolor.c.o
+[21/165] Building C object CMakeFiles/jpeg-static.dir/jcicc.c.o
+[22/165] Building C object CMakeFiles/jpeg-static.dir/jcinit.c.o
+[23/165] Building C object CMakeFiles/jpeg-static.dir/jcmainct.c.o
+[24/165] Building C object CMakeFiles/jpeg-static.dir/jcdctmgr.c.o
+[25/165] Building C object CMakeFiles/jpeg-static.dir/jcomapi.c.o
+[26/165] Building C object CMakeFiles/jpeg-static.dir/jcmarker.c.o
+[27/165] Building C object CMakeFiles/jpeg-static.dir/jcmaster.c.o
+[28/165] Building C object CMakeFiles/jpeg-static.dir/jcprepct.c.o
+[29/165] Building C object CMakeFiles/jpeg-static.dir/jcphuff.c.o
+[30/165] Building C object CMakeFiles/jpeg-static.dir/jcparam.c.o
+[31/165] Building C object CMakeFiles/jpeg-static.dir/jctrans.c.o
+[32/165] Building C object CMakeFiles/jpeg-static.dir/jcsample.c.o
+[33/165] Building C object CMakeFiles/jpeg-static.dir/jdapimin.c.o
+[34/165] Building C object CMakeFiles/jpeg-static.dir/jdatadst.c.o
+[35/165] Building C object CMakeFiles/jpeg-static.dir/jdatasrc.c.o
+[36/165] Building C object CMakeFiles/jpeg-static.dir/jdapistd.c.o
+[37/165] Building C object CMakeFiles/jpeg-static.dir/jddctmgr.c.o
+[38/165] Building C object CMakeFiles/jpeg-static.dir/jdcoefct.c.o
+[39/165] Building C object CMakeFiles/jpeg-static.dir/jdicc.c.o
+[40/165] Building C object CMakeFiles/jpeg-static.dir/jdcolor.c.o
+[41/165] Building C object CMakeFiles/jpeg-static.dir/jdinput.c.o
+[42/165] Building C object CMakeFiles/jpeg-static.dir/jdhuff.c.o
+[43/165] Building C object CMakeFiles/jpeg-static.dir/jdmainct.c.o
+[44/165] Building C object CMakeFiles/jpeg-static.dir/jdmaster.c.o
+[45/165] Building C object CMakeFiles/jpeg-static.dir/jchuff.c.o
+[46/165] Building C object CMakeFiles/jpeg-static.dir/jdmarker.c.o
+[47/165] Building C object CMakeFiles/jpeg-static.dir/jdphuff.c.o
+[48/165] Building C object CMakeFiles/jpeg-static.dir/jdpostct.c.o
+[49/165] Building C object CMakeFiles/jpeg-static.dir/jdmerge.c.o
+[50/165] Building C object CMakeFiles/jpeg-static.dir/jdtrans.c.o
+[51/165] Building C object CMakeFiles/jpeg-static.dir/jerror.c.o
+[52/165] Building C object CMakeFiles/jpeg-static.dir/jdsample.c.o
+[53/165] Building C object CMakeFiles/jpeg-static.dir/jfdctflt.c.o
+[54/165] Building C object CMakeFiles/jpeg-static.dir/jfdctfst.c.o
+[55/165] Building C object CMakeFiles/jpeg-static.dir/jfdctint.c.o
+[56/165] Building C object CMakeFiles/jpeg-static.dir/jidctflt.c.o
+[57/165] Building C object CMakeFiles/jpeg-static.dir/jidctfst.c.o
+[58/165] Building C object CMakeFiles/jpeg-static.dir/jidctred.c.o
+[59/165] Building C object CMakeFiles/jpeg-static.dir/jutils.c.o
+[60/165] Building C object CMakeFiles/jpeg-static.dir/jquant1.c.o
+[61/165] Building C object CMakeFiles/jpeg-static.dir/jmemnobs.c.o
+[62/165] Building C object CMakeFiles/jpeg-static.dir/jmemmgr.c.o
+[63/165] Building C object CMakeFiles/jpeg-static.dir/jquant2.c.o
+[64/165] Building C object CMakeFiles/turbojpeg-static.dir/jcapimin.c.o
+[65/165] Building C object CMakeFiles/turbojpeg-static.dir/jcapistd.c.o
+[66/165] Building C object CMakeFiles/jpeg-static.dir/jidctint.c.o
+[67/165] Linking C static library libjpeg.a
+[68/165] Building C object CMakeFiles/turbojpeg-static.dir/jccoefct.c.o
+[69/165] Building C object CMakeFiles/turbojpeg-static.dir/jcext.c.o
+[70/165] Building C object CMakeFiles/turbojpeg-static.dir/jccolor.c.o
+[71/165] Building C object CMakeFiles/turbojpeg-static.dir/jcicc.c.o
+[72/165] Building C object CMakeFiles/turbojpeg-static.dir/jcinit.c.o
+[73/165] Building C object CMakeFiles/turbojpeg-static.dir/jcmainct.c.o
+[74/165] Building C object CMakeFiles/turbojpeg-static.dir/jcdctmgr.c.o
+[75/165] Building C object CMakeFiles/turbojpeg-static.dir/jcomapi.c.o
+[76/165] Building C object CMakeFiles/turbojpeg-static.dir/jcmarker.c.o
+[77/165] Building C object CMakeFiles/turbojpeg-static.dir/jcmaster.c.o
+[78/165] Building C object CMakeFiles/turbojpeg-static.dir/jcprepct.c.o
+[79/165] Building C object CMakeFiles/turbojpeg-static.dir/jcphuff.c.o
+[80/165] Building C object CMakeFiles/turbojpeg-static.dir/jcparam.c.o
+[81/165] Building C object CMakeFiles/turbojpeg-static.dir/jcsample.c.o
+[82/165] Building C object CMakeFiles/turbojpeg-static.dir/jctrans.c.o
+[83/165] Building C object CMakeFiles/turbojpeg-static.dir/jdatadst.c.o
+[84/165] Building C object CMakeFiles/turbojpeg-static.dir/jdapimin.c.o
+[85/165] Building C object CMakeFiles/turbojpeg-static.dir/jdapistd.c.o
+[86/165] Building C object CMakeFiles/turbojpeg-static.dir/jdatasrc.c.o
+[87/165] Building C object CMakeFiles/turbojpeg-static.dir/jddctmgr.c.o
+[88/165] Building C object CMakeFiles/turbojpeg-static.dir/jdcoefct.c.o
+[89/165] Building C object CMakeFiles/turbojpeg-static.dir/jdicc.c.o
+[90/165] Building C object CMakeFiles/turbojpeg-static.dir/jdinput.c.o
+[91/165] Building C object CMakeFiles/turbojpeg-static.dir/jdcolor.c.o
+[92/165] Building C object CMakeFiles/turbojpeg-static.dir/jdhuff.c.o
+[93/165] Building C object CMakeFiles/turbojpeg-static.dir/jdmainct.c.o
+[94/165] Building C object CMakeFiles/turbojpeg-static.dir/jdmaster.c.o
+[95/165] Building C object CMakeFiles/turbojpeg-static.dir/jdmarker.c.o
+[96/165] Building C object CMakeFiles/turbojpeg-static.dir/jdphuff.c.o
+[97/165] Building C object CMakeFiles/turbojpeg-static.dir/jdpostct.c.o
+[98/165] Building C object CMakeFiles/turbojpeg-static.dir/jdmerge.c.o
+[99/165] Building C object CMakeFiles/turbojpeg-static.dir/jchuff.c.o
+[100/165] Building C object CMakeFiles/turbojpeg-static.dir/jdtrans.c.o
+[101/165] Building C object CMakeFiles/turbojpeg-static.dir/jerror.c.o
+[102/165] Building C object CMakeFiles/turbojpeg-static.dir/jdsample.c.o
+[103/165] Building C object CMakeFiles/turbojpeg-static.dir/jfdctflt.c.o
+[104/165] Building C object CMakeFiles/turbojpeg-static.dir/jfdctfst.c.o
+[105/165] Building C object CMakeFiles/turbojpeg-static.dir/jfdctint.c.o
+[106/165] Building C object CMakeFiles/turbojpeg-static.dir/jidctflt.c.o
+[107/165] Building C object CMakeFiles/turbojpeg-static.dir/jidctfst.c.o
+[108/165] Building C object CMakeFiles/turbojpeg-static.dir/jidctred.c.o
+[109/165] Building C object CMakeFiles/turbojpeg-static.dir/jutils.c.o
+[110/165] Building C object CMakeFiles/turbojpeg-static.dir/jquant1.c.o
+[111/165] Building C object CMakeFiles/turbojpeg-static.dir/jmemnobs.c.o
+[112/165] Building C object CMakeFiles/turbojpeg-static.dir/jmemmgr.c.o
+[113/165] Building C object CMakeFiles/turbojpeg-static.dir/jquant2.c.o
+[114/165] Building C object CMakeFiles/turbojpeg-static.dir/jidctint.c.o
+[115/165] Building C object CMakeFiles/turbojpeg-static.dir/jdatadst-tj.c.o
+[116/165] Building C object CMakeFiles/turbojpeg-static.dir/jdatasrc-tj.c.o
+[117/165] Building C object CMakeFiles/turbojpeg-static.dir/rdbmp.c.o
+[118/165] Building C object CMakeFiles/turbojpeg-static.dir/rdppm.c.o
+[119/165] Building C object CMakeFiles/turbojpeg-static.dir/wrbmp.c.o
+[120/165] Building C object CMakeFiles/turbojpeg-static.dir/wrppm.c.o
+[121/165] Building C object CMakeFiles/turbojpeg-static.dir/turbojpeg.c.o
+[122/165] Building C object CMakeFiles/tjunittest-static.dir/tjutil.c.o
+[123/165] Building C object CMakeFiles/tjunittest-static.dir/md5/md5.c.o
+[124/165] Building C object CMakeFiles/tjunittest-static.dir/md5/md5hl.c.o
+[125/165] Building C object CMakeFiles/tjbench-static.dir/tjutil.c.o
+[126/165] Building C object CMakeFiles/tjunittest-static.dir/tjunittest.c.o
+[127/165] Building C object CMakeFiles/cjpeg-static.dir/cjpeg.c.o
+[128/165] Building C object CMakeFiles/cjpeg-static.dir/cdjpeg.c.o
+[129/165] Building C object CMakeFiles/turbojpeg-static.dir/transupp.c.o
+[130/165] Building C object CMakeFiles/cjpeg-static.dir/rdgif.c.o
+[131/165] Building C object CMakeFiles/tjbench-static.dir/tjbench.c.o
+[132/165] Building C object CMakeFiles/cjpeg-static.dir/rdjpeg.c.o
+[133/165] Linking C static library libturbojpeg.a
+[134/165] Building C object CMakeFiles/cjpeg-static.dir/rdswitch.c.o
+[135/165] Linking C executable tjunittest-static
+[136/165] Building C object CMakeFiles/cjpeg-static.dir/rdppm.c.o
+[137/165] Linking C executable tjbench-static
+[138/165] Building C object CMakeFiles/cjpeg-static.dir/rdpng.c.o
+[139/165] Building C object CMakeFiles/cjpeg-static.dir/rdtarga.c.o
+[140/165] Building C object CMakeFiles/cjpeg-static.dir/rdbmp.c.o
+[141/165] Building C object CMakeFiles/djpeg-static.dir/cdjpeg.c.o
+[142/165] Building C object CMakeFiles/djpeg-static.dir/djpeg.c.o
+[143/165] Linking C executable cjpeg-static
+[144/165] Building C object CMakeFiles/djpeg-static.dir/rdcolmap.c.o
+[145/165] Building C object CMakeFiles/djpeg-static.dir/wrgif.c.o
+[146/165] Building C object CMakeFiles/djpeg-static.dir/rdswitch.c.o
+[147/165] Building C object CMakeFiles/djpeg-static.dir/wrppm.c.o
+[148/165] Building C object CMakeFiles/djpeg-static.dir/wrbmp.c.o
+[149/165] Building C object CMakeFiles/jpegtran-static.dir/cdjpeg.c.o
+[150/165] Building C object CMakeFiles/djpeg-static.dir/wrtarga.c.o
+[151/165] Building C object CMakeFiles/jpegtran-static.dir/jpegtran.c.o
+[152/165] Linking C executable djpeg-static
+[153/165] Building C object CMakeFiles/jpegtran-static.dir/rdswitch.c.o
+[154/165] Building C object CMakeFiles/strtest.dir/strtest.c.o
+[155/165] Building C object CMakeFiles/rdjpgcom.dir/rdjpgcom.c.o
+[156/165] Building C object CMakeFiles/wrjpgcom.dir/wrjpgcom.c.o
+[157/165] Linking C executable strtest
+[158/165] Linking C executable rdjpgcom
+[159/165] Linking C executable wrjpgcom
+[160/165] Building C object md5/CMakeFiles/md5cmp.dir/md5cmp.c.o
+[161/165] Building C object md5/CMakeFiles/md5cmp.dir/md5.c.o
+[162/165] Building C object md5/CMakeFiles/md5cmp.dir/md5hl.c.o
+[163/165] Linking C executable md5/md5cmp
+[164/165] Building C object CMakeFiles/jpegtran-static.dir/transupp.c.o
+[165/165] Linking C executable jpegtran-static
+run build jpeg harness: JPEG_SCRATCH=/Users/josh/d/img/.work/bench/decode/jpeg IMG_BASE=/Users/josh/d/img/.work/wt/bench-base-ca30d348ca53 sh /Users/josh/d/img/benchmarks/codecs/jpeg/decode-build.sh
+    Updating crates.io index
+warning: patch `fast-ssim2 v0.9.1 (/Users/josh/d/img/vendor/fast-ssim2)` was not used in the crate graph
+warning: patch `libdeflate-sys v1.26.1 (/Users/josh/d/img/vendor/libdeflate-sys)` was not used in the crate graph
+warning: patch `libdeflater v1.26.1 (/Users/josh/d/img/vendor/libdeflater)` was not used in the crate graph
+warning: patch `oxipng v10.2.1 (/Users/josh/d/img/vendor/oxipng)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+     Locking 12 packages to highest Rust 1.102.0-nightly compatible versions
+      Adding aligned-vec v0.6.4
+ Downgrading cc v1.5.1 -> v1.4.7 (available: v1.12.0)
+      Adding crunchy v0.2.4
+      Adding equator v0.4.2
+      Adding equator-macro v0.4.2
+      Adding half v2.7.1
+      Adding imgref v1.12.3
+      Adding tinyvec v1.13.3
+      Adding ultrahdr-core v0.4.1
+      Adding zenjpeg v0.8.4
+      Adding zerocopy v0.8.66
+      Adding zerocopy-derive v0.8.66
+ Downloading crates ...
+  Downloaded cc v1.4.7
+  Downloaded zerocopy-derive v0.8.66
+  Downloaded zerocopy v0.8.66
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.26
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.14
+   Compiling cfg-if v1.0.5
+   Compiling cc v1.4.7
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling simd-adler32 v0.3.10
+   Compiling syn v3.0.6
+   Compiling syn v2.0.119
+   Compiling bytemuck_derive v1.12.1
+   Compiling bytemuck v1.25.2
+   Compiling num-traits v0.2.19
+   Compiling zerocopy v0.8.66
+   Compiling adler2 v2.0.1
+   Compiling crc32fast v1.5.2
+   Compiling rustversion v1.0.23
+   Compiling cmake v0.1.58
+   Compiling archmage-macros v0.9.31
+   Compiling safe_unaligned_simd v0.2.5
+   Compiling thiserror v2.0.21
+   Compiling enough v0.4.5
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/codecs/libjpeg-turbo-sys)
+   Compiling miniz_oxide v0.9.1
+   Compiling rgb v0.8.53
+   Compiling zerocopy-derive v0.8.66
+   Compiling archmage v0.9.31
+   Compiling equator-macro v0.4.2
+   Compiling thiserror-impl v2.0.21
+   Compiling whereat v0.1.5
+   Compiling imgref v1.12.3
+   Compiling equator v0.4.2
+   Compiling zenpixels v0.2.16
+   Compiling magetypes v0.9.31
+   Compiling flate2 v1.1.11
+   Compiling almost-enough v0.4.5
+   Compiling miniz_oxide v0.8.9
+   Compiling wide v1.7.1
+   Compiling fdeflate v0.3.7
+   Compiling bitflags v2.13.2
+   Compiling half v2.7.1
+   Compiling png v0.18.1
+   Compiling linear-srgb v0.6.12
+   Compiling zencodec v0.1.26
+   Compiling aligned-vec v0.6.4
+   Compiling yuv v0.8.20
+   Compiling jpeg-decode-loop v0.1.0 (/Users/josh/d/img/.work/bench/decode/jpeg/decode-loop)
+   Compiling tinyvec v1.13.3
+   Compiling ultrahdr-core v0.4.1
+   Compiling zune-core v0.5.1
+   Compiling zune-jpeg v0.5.15
+   Compiling img v0.14.0 (/Users/josh/d/img)
+   Compiling zenjpeg v0.8.4
+error[E0433]: cannot find `still` in `img`
+  --> /kache/home/d/img/benchmarks/codecs/jpeg/decode-loop.rs:46:66
+   |
+46 | fn img(data: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> { Ok(img::still::StillImage::decode(data)?.samples()) }
+   |                                                                  ^^^^^ could not find `still` in `img`
+   |
+note: found an item that was configured out
+  --> /kache/workspace/src/lib.rs:50:6
+   |
+   = note: the item is gated behind the `native-codecs` feature
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+  --> /kache/home/d/img/benchmarks/codecs/jpeg/decode-loop.rs:20:12
+   |
+20 |         Ok(libjpeg_turbo_sys::decode(data, width, height, gray, usize::MAX >> 1)?)
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^-------------------------------------------- argument #6 of type `&_` is missing
+   |
+note: function defined here
+  --> /kache/workspace/src/lib.rs:24:7
+help: provide the argument
+   |
+20 |         Ok(libjpeg_turbo_sys::decode(data, width, height, gray, usize::MAX >> 1, /* cancelled */)?)
+   |                                                                                +++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error: `Failure: std::error::Error` is not satisfied
+  --> /kache/home/d/img/benchmarks/codecs/jpeg/decode-loop.rs:20:81
+   |
+18 |     pub fn turbo(data: &[u8]) -> Result<Vec<u8>, Box<dyn Error>> {
+   |                                  ------------------------------- required `Failure: std::error::Error` because of this
+19 |         let (width, height, gray) = header(data)?;
+20 |         Ok(libjpeg_turbo_sys::decode(data, width, height, gray, usize::MAX >> 1)?)
+   |            ---------------------------------------------------------------------^ the trait `std::error::Error` is not implemented for `Failure`
+   |            |
+   |            this has type `Result<_, Failure>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = note: required for `std::boxed::Box<dyn std::error::Error>` to implement `From<Failure>`
+
+Some errors have detailed explanations: E0061, E0277, E0433.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `jpeg-decode-loop` (bin "jpeg-decode-loop") due to 3 previous errors
+Traceback (most recent call last):
+  File "/Users/josh/d/img/benchmarks/codecs/decode-prepare", line 105, in <module>
+    run('build jpeg harness', ['sh', script / 'decode-build.sh'], build_env, not a.dry_run and harness_ok(harness, fixture, fmt, 'img') and (not base or harness_ok(baseline, fixture, fmt, 'img')))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/josh/d/img/benchmarks/codecs/decode-prepare", line 26, in run
+    subprocess.run(command, cwd=root, env={**env, **changes}, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/josh/.local/share/buildlib/cache/cpython/81b336d7f1813fac0803316c150b67de295880c4eebb22755fb1e186f5bd5ef2/lib/python3.15/subprocess.py", line 692, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['sh', '/Users/josh/d/img/benchmarks/codecs/jpeg/decode-build.sh'] returned non-zero exit status 101.

@@ -1,0 +1,28 @@
+/Users/josh/d/img/.work/tmp/webp-parity/development-deep-reference/texture-18-z6.webp
+448x256, header 29041 bits, cache 2, groups 6, group bits Some(3)
+subtract green
+predictor 3, modes [3, 221, 255, 216, 216, 46, 33, 21, 32, 19, 680, 49, 0, 1, 0, 0]
+cross color 3, nonzero 1792/1792
+19/114688 pixels in 9 copies using 231 bits, 1532424 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/development-deep-reference/texture-18-z9.webp
+448x256, header 31827 bits, cache 2, groups 9, group bits Some(3)
+subtract green
+predictor 3, modes [3, 221, 255, 216, 216, 46, 33, 21, 32, 19, 680, 49, 0, 1, 0, 0]
+cross color 3, nonzero 1792/1792
+19/114688 pixels in 9 copies using 222 bits, 1513273 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/development-deep-reference/texture-18-0-5-4-1.webp
+448x256, header 64691 bits, cache 0, groups 159, group bits Some(4)
+subtract green
+cross color 5, nonzero 112/112
+0/114688 pixels in 0 copies using 0 bits, 1627894 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/development-deep-reference/camera-z9.webp
+512x512, header 15296 bits, cache 0, groups 11, group bits Some(4)
+subtract green
+predictor 3, modes [0, 225, 152, 51, 9, 580, 117, 1846, 153, 99, 390, 200, 87, 187, 0, 0]
+17605/262144 pixels in 3364 copies using 26631 bits, 974290 data bits overall
+/Users/josh/d/img/.work/tmp/webp-parity/development-deep-reference/coffee-z9.webp
+600x400, header 38481 bits, cache 0, groups 17, group bits Some(4)
+subtract green
+predictor 3, modes [0, 304, 152, 776, 53, 835, 65, 784, 88, 298, 108, 47, 11, 229, 0, 0]
+cross color 4, nonzero 943/950
+1118/240000 pixels in 218 copies using 4854 bits, 2649592 data bits overall

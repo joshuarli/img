@@ -1,0 +1,40 @@
+diff --git a/src/optimizer.rs b/src/optimizer.rs
+index 9f7cba0..92150e9 100644
+--- a/src/optimizer.rs
++++ b/src/optimizer.rs
+@@ -286,7 +286,7 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
+         image = image.strip_metadata(if matches!(request.fidelity,Fidelity::Lossless) { SamplePreservation::Exact } else { SamplePreservation::AllowReorientation })?;
+     }
+     if let Some(dimension) = request.max_dimension { image = image.resize_to_fit(dimension)?; }
+-    let metric = match request.fidelity { Fidelity::Score(_) => Some(PerceptualReference::new_cancellable(&image,request.scoring_memory,cancelled)?), Fidelity::Lossless | Fidelity::Quality(_) => None };
++    let mut metric = match request.fidelity { Fidelity::Score(_) => Some(PerceptualReference::new_cancellable(&image,request.scoring_memory,cancelled)?), Fidelity::Lossless | Fidelity::Quality(_) => None };
+     let identity_score = metric.as_ref().map(|_|100.0);
+     let optimize = matches!(request.operation, Operation::Optimize(_));
+     let formats = match request.operation {
+@@ -367,6 +367,9 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
+         let start=Instant::now();
+         let incumbent = best.as_ref().map(|b| b.bytes.len());
+         let deferred_lossless = from_deferred && format == Format::Webp && quality.is_none();
++        if fast_defer && deferred_lossless && formats == [Format::Webp] {
++            drop(metric.take());
++        }
+         let fast_floor_probe = deferred_lossless && request.effort == Effort::Fast && incumbent.is_some()
+             && image.bit_depth() == 8 && {
+                 let bpp = if image.is_grayscale() { if image.has_alpha() { 2 } else { 1 } } else if image.has_alpha() { 4 } else { 3 };
+@@ -425,7 +428,15 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
+                         Ok(None)
+                     } else {
+                         let reused=if repack_attempt { repack_reference.take().map(|(reference,score)| StillImage::decode_cancellable(&reference,cancelled).map(|r| samples_equal(&r,&candidate).then_some(score))).transpose()?.flatten() } else { None };
+-                        let score=match reused { Some(score)=>score, None=>if samples_equal(&image,&candidate) {100.0} else {metric.as_ref().unwrap().score_decoded(&candidate)?} };
++                        let score = match reused {
++                            Some(score) => score,
++                            None if samples_equal(&image, &candidate) => 100.0,
++                            None => match &metric {
++                                Some(reference) => reference.score_decoded(&candidate)?,
++                                None => PerceptualReference::new_cancellable(&image, request.scoring_memory, cancelled)?
++                                    .score_decoded(&candidate)?,
++                            },
++                        };
+                         evaluation.score=Some(score);
+                         if let Fidelity::Score(target)=request.fidelity && score < target.value() { return Err(Error::new(ErrorKind::Score,"candidate is below requested score")); }
+                         Ok(Some(score))

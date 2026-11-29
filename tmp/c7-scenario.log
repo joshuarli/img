@@ -1,0 +1,14 @@
+host gate: ready
+preflight ok for: harness(edit), png-encode(scenario), score-exact(change), workflow-scored(scenario), workflow-lossless(scenario), batch(scenario), jpeg-decode(scenario)
+excluded avif-decode: lowest tier full is above the --tier scenario ceiling
+excluded png-decode: lowest tier full is above the --tier scenario ceiling
+excluded historical: lowest tier full is above the --tier scenario ceiling
+ok         harness            edit          18.7s  no budget      no timing rounds
+ok         png-encode         scenario     382.5s  within budget  run.json: 5 rounds kept, 10 discarded
+ok         score-exact        change         5.0s  within budget  no timing rounds
+ok         workflow-scored    scenario    2051.2s  within budget  run.json: 5 rounds kept, 1 discarded (discarded: overlapped cargo (pid 24164))
+ok         workflow-lossless  scenario    1478.7s  within budget  run.json: 5 rounds kept, 0 discarded
+FAIL       batch              scenario      65.5s  within budget  jpeg90.json: 3 rounds kept, 1 discarded (discarded: host busy after the round); lossless.json: 3 rounds kept, 0 discarded
+ok         jpeg-decode        scenario     471.6s  no budget      run.json: 9 rounds kept, 0 discarded
+budgets in benchmarks/budgets.json; "within budget" needs every metric CI at or below its budget, single-round tiers are often inconclusive; workloads without a budget only prove completion
+summary /Users/josh/d/img/.work/bench/runs/20261128T184710Z-scenario/summary.json

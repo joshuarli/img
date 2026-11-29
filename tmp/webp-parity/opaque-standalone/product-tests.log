@@ -1,0 +1,188 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.26
+   Compiling libc v0.2.189
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.14
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.6
+   Compiling jobserver v0.1.35
+   Compiling cc v1.5.1
+   Compiling bytemuck_derive v1.12.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling bytemuck v1.25.2
+   Compiling cmake v0.1.58
+   Compiling archmage-macros v0.9.31
+   Compiling rustversion v1.0.23
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/vendor/libdeflate-sys)
+   Compiling radium v0.7.0
+   Compiling thiserror v2.0.21
+   Compiling crc32fast v1.5.2
+   Compiling zmij v1.0.23
+   Compiling thiserror-impl v2.0.21
+   Compiling syn v2.0.119
+   Compiling by_address v1.2.1
+   Compiling ref-cast v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling palette_derive v0.7.7
+   Compiling ref-cast-impl v1.0.27
+   Compiling version_check v0.9.5
+   Compiling either v1.18.0
+   Compiling simd-adler32 v0.3.10
+   Compiling cfg-if v1.0.5
+   Compiling rayon v1.12.0
+   Compiling generic-array v0.14.7
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/codecs/libavif-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/codecs/jpegli-sys)
+   Compiling safe_unaligned_simd v0.2.5
+   Compiling litrs v1.0.0
+   Compiling adler2 v2.0.1
+   Compiling serde_json v1.0.154
+   Compiling bitflags v2.13.2
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/vendor/fast-ssim2)
+   Compiling document-features v0.2.12
+   Compiling archmage v0.9.31
+   Compiling typenum v1.20.1
+   Compiling rand_core v0.10.1
+   Compiling whereat v0.1.5
+   Compiling enough v0.4.5
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling zenpixels v0.2.16
+   Compiling magetypes v0.9.31
+   Compiling objc2-core-foundation v0.3.2
+   Compiling miniz_oxide v0.9.1
+   Compiling palette_math v0.7.7
+   Compiling glob v0.3.4
+   Compiling memchr v2.8.3
+   Compiling funty v2.0.0
+   Compiling zune-core v0.5.1
+   Compiling pkg-config v0.3.34
+   Compiling itoa v1.0.19
+   Compiling hashbrown v0.17.1
+   Compiling mutate_once v0.1.2
+   Compiling equivalent v1.0.2
+   Compiling dunce v1.0.5
+   Compiling lcms2-sys v4.0.7
+   Compiling indexmap v2.14.2
+   Compiling kamadak-exif v0.6.1
+   Compiling zune-jpeg v0.5.15
+   Compiling bitvec v1.1.1
+   Compiling libwebp-sys v0.9.6
+   Compiling objc2-io-kit v0.3.2
+   Compiling palette v0.7.7
+   Compiling flate2 v1.1.11
+   Compiling linear-srgb v0.6.12
+   Compiling almost-enough v0.4.5
+   Compiling rand v0.10.3
+   Compiling rand_xoshiro v0.8.1
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/vendor/libdeflater)
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling ordered-float v5.5.1
+   Compiling wide v1.7.1
+   Compiling rgb v0.8.53
+   Compiling jpeg-encoder v0.7.1
+   Compiling rustc-hash v2.1.3
+   Compiling pxfm v0.1.30
+   Compiling quick-error v2.0.1
+   Compiling log v0.4.34
+   Compiling byteorder-lite v0.1.0
+   Compiling deser-core v0.10.2
+   Compiling image-webp v0.2.4
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/vendor/oxipng)
+   Compiling moxcms v0.8.1
+   Compiling zune-image v0.5.0
+   Compiling quantette v0.6.0
+   Compiling png v0.18.1
+   Compiling zencodec v0.1.26
+   Compiling sysinfo v0.39.6
+   Compiling fast_image_resize v6.1.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone/codecs/webpkit)
+   Compiling yuv v0.8.20
+   Compiling foreign-types-macros v0.2.4
+   Compiling deser-derive v0.10.2
+   Compiling lexopt v0.3.2
+   Compiling quantizr v1.4.3
+   Compiling foreign-types-shared v0.3.1
+   Compiling foreign-types v0.5.0
+   Compiling deser v0.10.2
+   Compiling digest v0.10.7
+   Compiling deser-json v0.10.2
+   Compiling cpufeatures v0.2.17
+   Compiling rustybench-macros v0.5.0
+   Compiling arrayvec v0.7.8
+   Compiling regex-lite v0.1.9
+   Compiling zenavif-serialize v0.1.4
+   Compiling rustybench v0.5.0
+   Compiling sha2 v0.10.9
+   Compiling webp v0.3.1
+   Compiling lcms2 v6.2.0
+   Compiling filetime v0.2.29
+   Compiling yuvutils-rs v0.8.3
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-opaque-sample-standalone)
+    Finished `dist` profile [optimized] target(s) in 1m 25s
+     Running tests/codec_boundary.rs (/Users/josh/d/img/.work/tmp/webp-parity/opaque-standalone/product-tests/dist/build/img/fca5cd78dc0f0b56/out/codec_boundary-fca5cd78dc0f0b56)
+
+running 13 tests
+test container_signatures_are_matched_whole ... ok
+test cancelled_publication_has_no_visible_destination ... ok
+test replacement_lock_is_released_when_its_process_exits ... ok
+test input_cap_is_mandatory_for_streams ... ok
+test destination_key_resolves_missing_ancestors_without_creating_them ... ok
+test read_directory_returns_sorted_native_entries_without_following_links ... ok
+test no_clobber_is_atomic_under_competing_writers ... ok
+test unwritable_destination_fails_without_residue ... ok
+test bounded_still_adapter_checks_actual_samples ... ok
+test create_parent_makes_every_ancestor_and_tolerates_existing_ones ... ok
+test replacement_requires_unchanged_open_source ... ok
+test symlinks_directories_aliases_and_native_names_are_safe ... ok
+test read_bounded_accepts_exactly_the_cap_and_refuses_one_more_byte ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/optimizer.rs (/Users/josh/d/img/.work/tmp/webp-parity/opaque-standalone/product-tests/dist/build/img/d6c3271db435a617/out/optimizer-d6c3271db435a617)
+
+running 17 tests
+test jpeg_identity_cannot_bypass_stripping_private_app_zero_data ... ok
+test direct_quality_is_refused_for_a_lossless_only_png_representation ... ok
+test jpeg_strip_cannot_copy_late_segments_or_trailing_payloads ... ok
+test direct_quality_does_not_score_candidates ... ok
+test sample_equality_expands_layouts_and_alpha_without_changing_meaning ... ok
+test direct_quality_converts_even_when_larger_and_cancellation_prevents_work ... ok
+test fast_jpeg_score_search_publishes_a_progressive_repack_of_the_sequential_winner ... ok
+test strict_lossless_preserves_hidden_rgb_depth_and_jpeg_identity ... ok
+test fast_progressive_repack_reports_the_score_of_its_own_bytes ... ok
+test original_fallback_is_explicit_and_cannot_bypass_stripping ... ok
+test search_finishes_coarse_grid_before_refining_and_does_not_assume_monotonicity ... ok
+test quantized_score_searches_stop_once_adjacent_controls_straddle_the_target ... ok
+test lossless_cross_format_cannot_discard_hdr_color_signaling ... ok
+test score_search_selects_the_deep_lossless_candidate_when_lossy_cannot_qualify ... ok
+test score_search_defers_exact_candidates_behind_the_quality_grid_when_budget_allows ... ok
+test no_op_resize_keeps_the_original_eligible ... ok
+test global_budget_smallest_evaluated_winner_and_repeatability ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+     Running tests/webp_codec.rs (/Users/josh/d/img/.work/tmp/webp-parity/opaque-standalone/product-tests/dist/build/img/da3aa9be49b937c0/out/webp_codec-da3aa9be49b937c0)
+
+running 7 tests
+test lossy_webp_preserves_actual_alpha_and_refuses_precision_reduction ... ok
+test lossless_webp_round_trips_icc_exif_orientation_and_xmp ... ok
+test decoded_untagged_png_samples_can_be_encoded_without_color_conversion ... ok
+test exact_webp_preserves_hidden_rgb_and_alpha_with_independent_decode ... ok
+test animated_webp_is_rejected_before_frame_extraction ... ok
+test gray_alpha_webp_expands_luminance_and_preserves_every_alpha_value ... ok
+test rgb_and_explicit_gray_conversion_are_exact ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

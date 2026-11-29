@@ -1,0 +1,4 @@
+{"parser": "optimal-quad", "bins": "0", "allowance": null, "bytes": 30050, "exact": true}
+{"parser": "optimal-quad", "bins": "0", "allowance": "256", "bytes": 29966, "exact": true}
+{"parser": "optimal-quad", "bins": "8", "allowance": null, "bytes": 31184, "exact": true}
+{"parser": "optimal-quad", "bins": "8", "allowance": "256", "bytes": 31106, "exact": true}

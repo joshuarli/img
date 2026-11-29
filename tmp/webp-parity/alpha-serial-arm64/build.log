@@ -1,0 +1,32 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded either v1.19.0
+  Downloaded rayon-core v1.13.0
+  Downloaded rayon v1.12.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling webpkit v0.1.0 (/repo/.work/wt/webp-alpha-lazy-only/codecs/webpkit)
+warning: function `sweep_blue` is never used
+   --> /proc/self/cwd/src/lossless/transform/cross_color.rs:231:4
+    |
+231 | fn sweep_blue(
+    |    ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `encode` is never used
+  --> /proc/self/cwd/src/lossless/vp8l/encode.rs:86:15
+   |
+86 | pub(crate) fn encode(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+   |               ^^^^^^
+
+warning: `webpkit` (lib) generated 2 warnings
+   Compiling webp-pam-direct v0.0.0 (/repo/.work/tmp/webp-parity/alpha-serial-arm64/direct)
+    Finished `dist` profile [optimized] target(s) in 19.12s

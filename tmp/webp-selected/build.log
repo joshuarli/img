@@ -1,0 +1,9 @@
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/codecs/jpegli-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/codecs/libavif-sys)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img)
+    Finished `dist` profile [optimized] target(s) in 1m 11s
+f7f9e6c7a91639666e43f99045975b77d0eb61757b899d2f2a203d5ae8fcbdc8  /Users/josh/d/img/.work/tmp/webp-selected/img
+warning: "cross-format metadata loss: PNG pHYs"

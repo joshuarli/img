@@ -1,0 +1,47 @@
+cargo test --locked --all-features --test benchmark_verify
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/vendor/libdeflate-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/codecs/libavif-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/codecs/jpegli-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/vendor/fast-ssim2)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/vendor/libdeflater)
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/vendor/oxipng)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-recon_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/1cede288400f87df/out/libdav1d_sys-1cede288400f87df.rlib(2f30a406e3aabef6-recon_tmpl.o)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 46.29s
+     Running tests/benchmark_verify.rs (.work/tmp/webp-parity/photopea-hop-screen/product-target/debug/build/img/38502fd7c3e01728/out/benchmark_verify-38502fd7c3e01728)
+
+running 3 tests
+test scored_webp_optimize_record_requires_an_identity_or_size_reduction ... ok
+test saved_schema_and_gate_arithmetic_reject_fake_work_and_regressions ... ok
+test licensed_corpus_and_actual_quality_sample_constraints ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.81s
+

@@ -1,0 +1,662 @@
+[
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/coffee.png",
+    "tool": "img-direct",
+    "quality": 85,
+    "bytes": [
+      13004800,
+      12914688,
+      12705792
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/coffee.png",
+    "tool": "img-direct",
+    "quality": 90,
+    "bytes": [
+      12935168,
+      12746752,
+      12701696
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/coffee.png",
+    "tool": "cwebp-m4",
+    "quality": 85,
+    "bytes": [
+      3497984,
+      3497984,
+      3502080
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/coffee.png",
+    "tool": "cwebp-m4",
+    "quality": 90,
+    "bytes": [
+      3768320,
+      3497984,
+      3764224
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/coffee.png",
+    "tool": "cwebp-m6",
+    "quality": 85,
+    "bytes": [
+      3235840,
+      3502080,
+      3497984
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/coffee.png",
+    "tool": "cwebp-m6",
+    "quality": 90,
+    "bytes": [
+      3764224,
+      3768320,
+      3764224
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/generated/large.png",
+    "tool": "img-direct",
+    "quality": 90,
+    "bytes": [
+      45015040,
+      45350912,
+      45375488
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/generated/large.png",
+    "tool": "img-direct",
+    "quality": 95,
+    "bytes": [
+      45318144,
+      45580288,
+      45719552
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/generated/large.png",
+    "tool": "cwebp-m4",
+    "quality": 80,
+    "bytes": [
+      11358208,
+      11329536,
+      11329536
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/generated/large.png",
+    "tool": "cwebp-m4",
+    "quality": 85,
+    "bytes": [
+      11616256,
+      11616256,
+      11612160
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/generated/large.png",
+    "tool": "cwebp-m6",
+    "quality": 80,
+    "bytes": [
+      11612160,
+      11620352,
+      11132928
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/generated/large.png",
+    "tool": "cwebp-m6",
+    "quality": 85,
+    "bytes": [
+      11333632,
+      11354112,
+      11333632
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "img-direct",
+    "quality": 75,
+    "bytes": [
+      10260480,
+      12562432,
+      12668928
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "img-direct",
+    "quality": 80,
+    "bytes": [
+      12320768,
+      10010624,
+      12439552
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "img-direct",
+    "quality": 85,
+    "bytes": [
+      12578816,
+      12472320,
+      12267520
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "img-direct",
+    "quality": 90,
+    "bytes": [
+      12431360,
+      12492800,
+      12505088
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "img-direct",
+    "quality": 95,
+    "bytes": [
+      12423168,
+      12431360,
+      12607488
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "img-direct",
+    "quality": 100,
+    "bytes": [
+      12685312,
+      12292096,
+      12402688
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m4",
+    "quality": 55,
+    "bytes": [
+      3665920,
+      3514368,
+      3657728
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m4",
+    "quality": 60,
+    "bytes": [
+      4018176,
+      4018176,
+      4022272
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m4",
+    "quality": 85,
+    "bytes": [
+      4296704,
+      4370432,
+      4517888
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m4",
+    "quality": 90,
+    "bytes": [
+      5337088,
+      5066752,
+      5369856
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m4",
+    "quality": 95,
+    "bytes": [
+      5414912,
+      5529600,
+      5529600
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m4",
+    "quality": 100,
+    "bytes": [
+      6643712,
+      6381568,
+      6684672
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m6",
+    "quality": 60,
+    "bytes": [
+      4022272,
+      3792896,
+      3649536
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m6",
+    "quality": 65,
+    "bytes": [
+      3571712,
+      4022272,
+      3760128
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m6",
+    "quality": 85,
+    "bytes": [
+      4567040,
+      4825088,
+      4849664
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m6",
+    "quality": 90,
+    "bytes": [
+      5332992,
+      5373952,
+      5074944
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m6",
+    "quality": 95,
+    "bytes": [
+      5541888,
+      5857280,
+      5853184
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/grass.png",
+    "tool": "cwebp-m6",
+    "quality": 100,
+    "bytes": [
+      6152192,
+      6176768,
+      6098944
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "img-direct",
+    "quality": 80,
+    "bytes": [
+      12468224,
+      12398592,
+      10477568
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "img-direct",
+    "quality": 85,
+    "bytes": [
+      12382208,
+      12394496,
+      12427264
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "img-direct",
+    "quality": 95,
+    "bytes": [
+      12468224,
+      10522624,
+      12607488
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "img-direct",
+    "quality": 100,
+    "bytes": [
+      10424320,
+      10227712,
+      12333056
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m4",
+    "quality": 80,
+    "bytes": [
+      3235840,
+      3235840,
+      2711552
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m4",
+    "quality": 85,
+    "bytes": [
+      3108864,
+      2916352,
+      2805760
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m4",
+    "quality": 95,
+    "bytes": [
+      3518464,
+      3686400,
+      3796992
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m4",
+    "quality": 100,
+    "bytes": [
+      4456448,
+      4325376,
+      3944448
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m6",
+    "quality": 80,
+    "bytes": [
+      2973696,
+      2973696,
+      2711552
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m6",
+    "quality": 85,
+    "bytes": [
+      3006464,
+      2949120,
+      3416064
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m6",
+    "quality": 95,
+    "bytes": [
+      3940352,
+      3940352,
+      3686400
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/camera.png",
+    "tool": "cwebp-m6",
+    "quality": 100,
+    "bytes": [
+      4177920,
+      4132864,
+      4206592
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "img-direct",
+    "quality": 80,
+    "bytes": [
+      10563584,
+      10649600,
+      10895360
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "img-direct",
+    "quality": 85,
+    "bytes": [
+      10665984,
+      10625024,
+      10838016
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "img-direct",
+    "quality": 95,
+    "bytes": [
+      10616832,
+      10805248,
+      10829824
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "img-direct",
+    "quality": 100,
+    "bytes": [
+      10522624,
+      10559488,
+      10993664
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m4",
+    "quality": 80,
+    "bytes": [
+      2838528,
+      2834432,
+      2711552
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m4",
+    "quality": 85,
+    "bytes": [
+      2449408,
+      2834432,
+      2834432
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m4",
+    "quality": 90,
+    "bytes": [
+      2711552,
+      2834432,
+      2830336
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m4",
+    "quality": 95,
+    "bytes": [
+      3035136,
+      3362816,
+      3354624
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m6",
+    "quality": 80,
+    "bytes": [
+      2711552,
+      2711552,
+      2711552
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m6",
+    "quality": 85,
+    "bytes": [
+      2449408,
+      2838528,
+      2711552
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m6",
+    "quality": 90,
+    "bytes": [
+      2711552,
+      2711552,
+      3100672
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/chelsea.png",
+    "tool": "cwebp-m6",
+    "quality": 95,
+    "bytes": [
+      3149824,
+      3358720,
+      2916352
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+    "tool": "img-direct",
+    "quality": 50,
+    "bytes": [
+      194117632,
+      194854912,
+      194215936
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+    "tool": "img-direct",
+    "quality": 55,
+    "bytes": [
+      194646016,
+      194068480,
+      193679360
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+    "tool": "cwebp-m4",
+    "quality": 50,
+    "bytes": [
+      134717440,
+      132370432,
+      132632576
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+    "tool": "cwebp-m4",
+    "quality": 55,
+    "bytes": [
+      132370432,
+      132632576,
+      134348800
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+    "tool": "cwebp-m6",
+    "quality": 50,
+    "bytes": [
+      156610560,
+      157274112,
+      156581888
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/mm-logo-alpha.png",
+    "tool": "cwebp-m6",
+    "quality": 55,
+    "bytes": [
+      158593024,
+      156844032,
+      158158848
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/photopea-ui.png",
+    "tool": "img-direct",
+    "quality": 65,
+    "bytes": [
+      41402368,
+      41869312,
+      42389504
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/photopea-ui.png",
+    "tool": "img-direct",
+    "quality": 70,
+    "bytes": [
+      42905600,
+      39759872,
+      43642880
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/photopea-ui.png",
+    "tool": "cwebp-m4",
+    "quality": 75,
+    "bytes": [
+      12079104,
+      11767808,
+      12079104
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/photopea-ui.png",
+    "tool": "cwebp-m4",
+    "quality": 80,
+    "bytes": [
+      12079104,
+      11587584,
+      11673600
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/photopea-ui.png",
+    "tool": "cwebp-m6",
+    "quality": 75,
+    "bytes": [
+      11763712,
+      12079104,
+      12079104
+    ]
+  },
+  {
+    "source": "/home/josh/repos/joshuarli/img/benchmarks/corpus/validation/photopea-ui.png",
+    "tool": "cwebp-m6",
+    "quality": 80,
+    "bytes": [
+      12075008,
+      11563008,
+      11882496
+    ]
+  }
+]

@@ -1,0 +1,166 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.26
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.14
+   Compiling libm v0.2.16
+   Compiling cc v1.5.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.6
+   Compiling crossbeam-epoch v0.9.21
+   Compiling bytemuck_derive v1.12.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling bytemuck v1.25.2
+   Compiling rayon-core v1.13.0
+   Compiling cmake v0.1.58
+   Compiling simd-adler32 v0.3.10
+   Compiling rustversion v1.0.23
+   Compiling either v1.18.0
+   Compiling archmage-macros v0.9.31
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/vendor/libdeflate-sys)
+   Compiling libc v0.2.189
+   Compiling rayon v1.12.0
+   Compiling crc32fast v1.5.2
+   Compiling cfg-if v1.0.5
+   Compiling thiserror v2.0.21
+   Compiling bitflags v2.13.2
+   Compiling safe_unaligned_simd v0.2.5
+   Compiling adler2 v2.0.1
+   Compiling radium v0.7.0
+   Compiling archmage v0.9.31
+   Compiling thiserror-impl v2.0.21
+   Compiling syn v2.0.119
+   Compiling ref-cast v1.0.27
+   Compiling rand_core v0.10.1
+   Compiling tap v1.0.1
+   Compiling enough v0.4.5
+   Compiling serde_core v1.0.229
+   Compiling whereat v0.1.5
+   Compiling by_address v1.2.1
+   Compiling zmij v1.0.23
+   Compiling palette_derive v0.7.7
+   Compiling zenpixels v0.2.16
+   Compiling wyz v0.5.1
+   Compiling magetypes v0.9.31
+   Compiling miniz_oxide v0.9.1
+   Compiling objc2-core-foundation v0.3.2
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/libavif-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/libjpeg-turbo-sys)
+   Compiling ref-cast-impl v1.0.27
+   Compiling palette_math v0.7.7
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/dav1d-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/vendor/fast-ssim2)
+   Compiling hashbrown v0.17.1
+   Compiling mutate_once v0.1.2
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling litrs v1.0.0
+   Compiling funty v2.0.0
+   Compiling equivalent v1.0.2
+   Compiling zune-core v0.5.1
+   Compiling indexmap v2.14.2
+   Compiling bitvec v1.1.1
+   Compiling document-features v0.2.12
+   Compiling kamadak-exif v0.6.1
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/vendor/libdeflater)
+error: failed to run custom build command for `libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/libavif-sys)`
+
+Caused by:
+  process didn't exit successfully: `/Users/josh/d/img/.work/tmp/webp-parity/native-photo-product/target/dist/build/libavif-sys/70594110987b9e3a/out/build_script_build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/libavif-sys/../../vendor/libaom
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/libavif-sys/../../vendor/libavif
+  cargo:rerun-if-changed=shim.c
+  CMAKE_TOOLCHAIN_FILE_aarch64-apple-darwin = None
+  CMAKE_TOOLCHAIN_FILE_aarch64_apple_darwin = None
+  HOST_CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_GENERATOR_aarch64-apple-darwin = None
+  CMAKE_GENERATOR_aarch64_apple_darwin = None
+  HOST_CMAKE_GENERATOR = None
+  CMAKE_GENERATOR = None
+  CMAKE_PREFIX_PATH_aarch64-apple-darwin = None
+  CMAKE_PREFIX_PATH_aarch64_apple_darwin = None
+  HOST_CMAKE_PREFIX_PATH = None
+  CMAKE_PREFIX_PATH = None
+  CMAKE_aarch64-apple-darwin = None
+  CMAKE_aarch64_apple_darwin = None
+  HOST_CMAKE = None
+  CMAKE = None
+
+  --- stderr
+  running: cd "/Users/josh/d/img/.work/tmp/webp-parity/native-photo-product/target/dist/build/libavif-sys/31c35587d1367223/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/libavif-sys/../../vendor/libaom" "-B" "/Users/josh/d/img/.work/tmp/webp-parity/native-photo-product/target/dist/build/libavif-sys/31c35587d1367223/out/build" "-DCMAKE_OSX_ARCHITECTURES=arm64" "-DBUILD_SHARED_LIBS=OFF" "-DCONFIG_AV1_ENCODER=1" "-DCONFIG_AV1_DECODER=0" "-DENABLE_NASM=ON" "-DENABLE_TESTS=0" "-DENABLE_EXAMPLES=0" "-DENABLE_TOOLS=0" "-DENABLE_DOCS=0" "-DCONFIG_LIBYUV=0" "-DCONFIG_WEBM_IO=0" "-DCMAKE_INSTALL_PREFIX=/Users/josh/d/img/.work/tmp/webp-parity/native-photo-product/target/dist/build/libavif-sys/31c35587d1367223/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_C_COMPILER=/Users/josh/.local/bin/cargo-wrapper-cc" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_CXX_COMPILER=/Users/josh/.local/bin/cargo-wrapper-cxx" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_ASM_COMPILER=/Users/josh/.local/bin/cargo-wrapper-cc" "-DCMAKE_BUILD_TYPE=Release"
+
+  thread 'main' (15322196) panicked at /kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:
+
+  failed to execute command: No such file or directory (os error 2)
+  is `cmake` not installed?
+
+  build script failed, must exit now
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...
+warning: jpegli-sys@0.1.0: error: unrecognized subcommand 'cargo-wrapper-cxx'
+warning: jpegli-sys@0.1.0: 
+warning: jpegli-sys@0.1.0:   tip: a similar subcommand exists: 'cargo'
+warning: jpegli-sys@0.1.0: 
+warning: jpegli-sys@0.1.0: Usage: kache [OPTIONS] [COMMAND]
+warning: jpegli-sys@0.1.0: 
+warning: jpegli-sys@0.1.0: For more information, try '--help'.
+error: failed to run custom build command for `jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys)`
+
+Caused by:
+  process didn't exit successfully: `/Users/josh/d/img/.work/tmp/webp-parity/native-photo-product/target/dist/build/jpegli-sys/7cb1b9d1b8ca3946/out/build_script_build` (exit status: 1)
+  --- stdout
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys/../../vendor/libjxl
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys/../../vendor/highway
+  cargo:rerun-if-changed=shim.cc
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CXX_aarch64-apple-darwin
+  CXX_aarch64-apple-darwin = None
+  cargo:rerun-if-env-changed=CXX_aarch64_apple_darwin
+  CXX_aarch64_apple_darwin = None
+  cargo:rerun-if-env-changed=HOST_CXX
+  HOST_CXX = Some(cargo-wrapper-cxx)
+  cargo:rerun-if-env-changed=CC_KNOWN_WRAPPER_CUSTOM
+  CC_KNOWN_WRAPPER_CUSTOM = Some(kache)
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET
+  MACOSX_DEPLOYMENT_TARGET = None
+  cargo:rerun-if-env-changed=CXXFLAGS
+  CXXFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CXXFLAGS
+  HOST_CXXFLAGS = None
+  cargo:rerun-if-env-changed=CXXFLAGS_aarch64_apple_darwin
+  CXXFLAGS_aarch64_apple_darwin = None
+  cargo:rerun-if-env-changed=CXXFLAGS_aarch64-apple-darwin
+  CXXFLAGS_aarch64-apple-darwin = None
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CXXFLAGS
+  CXXFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CXXFLAGS
+  HOST_CXXFLAGS = None
+  cargo:rerun-if-env-changed=CXXFLAGS_aarch64_apple_darwin
+  CXXFLAGS_aarch64_apple_darwin = None
+  cargo:rerun-if-env-changed=CXXFLAGS_aarch64-apple-darwin
+  CXXFLAGS_aarch64-apple-darwin = None
+  cargo:warning=error: unrecognized subcommand 'cargo-wrapper-cxx'
+  cargo:warning=
+  cargo:warning=  tip: a similar subcommand exists: 'cargo'
+  cargo:warning=
+  cargo:warning=Usage: kache [OPTIONS] [COMMAND]
+  cargo:warning=
+  cargo:warning=For more information, try '--help'.
+
+  --- stderr
+
+
+  error occurred in cc-rs: command did not execute successfully (status code exit status: 2): env -u IPHONEOS_DEPLOYMENT_TARGET LC_ALL="C" "/Users/josh/.cargo/bin/kache" "cargo-wrapper-cxx" "-O3" "-ffunction-sections" "-fdata-sections" "-fPIC" "--target=arm64-apple-macosx" "-mmacosx-version-min=27.2" "-std=c++17" "-I" "/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys/../../vendor/libjxl" "-I" "/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys/../../vendor/libjxl/lib/include" "-I" "/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys/../../vendor/highway" "-I" "/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys/../../vendor/libjxl/third_party/libjpeg-turbo" "-I" "/Users/josh/d/img/.work/tmp/webp-parity/native-photo-product/target/dist/build/jpegli-sys/f6077e125d676594/out" "-w" "-fno-rtti" "-DHWY_STATIC_DEFINE" "-DHWY_DISABLED_TARGETS=(HWY_SSSE3|HWY_AVX3|HWY_AVX3_SPR|HWY_AVX3_ZEN4|HWY_SVE|HWY_SVE2|HWY_SVE_256|HWY_SVE2_128|HWY_RVV)" "-o" "/Users/josh/d/img/.work/tmp/webp-parity/native-photo-product/target/dist/build/jpegli-sys/f6077e125d676594/out/1acbd57a0fda47a4-adaptive_quantization.o" "-c" "/Users/josh/d/img/.work/wt/webp-native-photo-modes/codecs/jpegli-sys/../../vendor/libjxl/lib/jpegli/adaptive_quantization.cc"
+
+

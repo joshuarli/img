@@ -1,0 +1,37 @@
+diff --git a/examples/benchmark.rs b/examples/benchmark.rs
+index 7139485..39bd959 100644
+--- a/examples/benchmark.rs
++++ b/examples/benchmark.rs
+@@ -18,6 +18,8 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
+     }
+     if mode!="run"&&mode!="capture" {return Err("expected run, capture or preparation-probe".into());}
+     let timed=mode=="run";
++    let peak_rss=std::env::var_os("IMG_BENCH_PEAK_CHILD_RSS").is_some();
++    if peak_rss && !cfg!(target_os="macos") {return Err("peak child RSS requires macOS time -l".into());}
+     if timed && !Command::new("perf-gate-ready").status()?.success() {return Err("perf gate deferred: host busy".into());}
+     let repository=Path::new(env!("CARGO_MANIFEST_DIR"));let benchmark=support::root();let output_dir=benchmark.join("results");fs::create_dir_all(&output_dir)?;
+     let scratch=repository.join(format!(".work/tmp/benchmark-capture-{}",std::process::id()));fs::create_dir_all(&scratch)?;
+@@ -93,7 +95,22 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
+                                 _=>{command.args(["-quiet","-q",&quality.to_string(),"-m","4","-alpha_q","100","-exact","-metadata","all"]).arg(&input).arg("-o").arg(&candidate);},
+                             }
+                             let invocation=std::iter::once(command.get_program()).chain(command.get_args()).map(|arg|arg.to_string_lossy().into_owned()).collect::<Vec<_>>();
+-                            let output=command.output().map_err(|e|format!("tool unavailable: {e}"))?;
++                            let result=if peak_rss {
++                                let mut measured=Command::new("/usr/bin/time");
++                                measured.arg("-l").arg(command.get_program()).args(command.get_args());
++                                for (key,value) in command.get_envs() {
++                                    if let Some(value)=value {measured.env(key,value);} else {measured.env_remove(key);}
++                                }
++                                measured.env("LC_ALL","C").output()
++                            } else {command.output()};
++                            let output=result.map_err(|e|format!("tool unavailable: {e}"))?;
++                            if peak_rss {
++                                let stderr=String::from_utf8_lossy(&output.stderr);
++                                let rss=stderr.lines().find(|line|line.ends_with(" maximum resident set size"))
++                                    .and_then(|line|line.split_whitespace().next()).and_then(|value|value.parse::<u64>().ok())
++                                    .ok_or("missing peak child RSS")?;
++                                record["peakChildRssBytes"]=json!(record["peakChildRssBytes"].as_u64().unwrap_or(0).max(rss));
++                            }
+                             record["attempts"].as_array_mut().unwrap().push(json!({"quality":if kind.ends_with("png")||*kind=="cwebp-lossless" {None} else {Some(quality)},"command":invocation,"exitCode":output.status.code(),"stderr":String::from_utf8_lossy(&output.stderr)}));
+                             if !output.status.success() {continue;}
+                             let bytes=fs::read(&candidate).map_err(|e|e.to_string())?;let decoded=StillImage::decode(&bytes).map_err(|e|e.to_string())?;

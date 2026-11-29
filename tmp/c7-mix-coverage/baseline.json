@@ -1,0 +1,288 @@
+{
+  "failures": [
+    {
+      "exitCode": 3,
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-04.jpg",
+      "kind": "input.unsupported",
+      "message": "color transform leaves the SDR sRGB gamut: 1.0045048",
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/photo-04.optimized.jpg"
+    },
+    {
+      "exitCode": 3,
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-10.jpg",
+      "kind": "input.unsupported",
+      "message": "color transform leaves the SDR sRGB gamut: 1.0001744",
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/photo-10.optimized.jpg"
+    },
+    {
+      "exitCode": 3,
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-original-02.jpg",
+      "kind": "input.unsupported",
+      "message": "color transform leaves the SDR sRGB gamut: 1.0001357",
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/ui-text-original-02.optimized.jpg"
+    },
+    {
+      "exitCode": 3,
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-original-05.jpg",
+      "kind": "input.unsupported",
+      "message": "color transform leaves the SDR sRGB gamut: 1.0001357",
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/ui-text-original-05.optimized.jpg"
+    }
+  ],
+  "results": [
+    {
+      "elapsedMs": 15177.250959,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/generated-alpha-900.png",
+      "inputBytes": 1960333,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/generated-alpha-900.optimized.png",
+      "outputBytes": 77142,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 24841.952708,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/generated-alpha-901.png",
+      "inputBytes": 2918219,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/generated-alpha-901.optimized.png",
+      "outputBytes": 217279,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 26.2925,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/grayscale-16.png",
+      "inputBytes": 110608,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/grayscale-16.optimized.png",
+      "outputBytes": 80010,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 1917.646208,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/grayscale-original-01.jpg",
+      "inputBytes": 2332673,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/grayscale-original-01.optimized.jpg",
+      "outputBytes": 1324113,
+      "score": 90.12893327837266,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 367.57162500000004,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/grayscale-original-07.jpg",
+      "inputBytes": 555304,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/grayscale-original-07.optimized.jpg",
+      "outputBytes": 220116,
+      "score": 90.13202135517632,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 6253.469,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-01.jpg",
+      "inputBytes": 3094702,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/photo-01.optimized.jpg",
+      "outputBytes": 3094702,
+      "score": 100.0,
+      "status": "unchanged",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 33790.761458,
+      "format": "avif",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-03.avif",
+      "inputBytes": 1090033,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/photo-03.optimized.avif",
+      "outputBytes": 936598,
+      "score": 90.25176791081826,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 297.704125,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-18.jpg",
+      "inputBytes": 134827,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/photo-18.optimized.jpg",
+      "outputBytes": 134827,
+      "score": 100.0,
+      "status": "unchanged",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 667.46125,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-21.jpg",
+      "inputBytes": 113495,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/photo-21.optimized.jpg",
+      "outputBytes": 94196,
+      "score": 90.02204544707365,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 6005.393541,
+      "format": "avif",
+      "input": "/Users/josh/d/img/.work/sets/mix/photo-22.avif",
+      "inputBytes": 151020,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/photo-22.optimized.avif",
+      "outputBytes": 116478,
+      "score": 90.64416619716268,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 37.435708,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-00.png",
+      "inputBytes": 7101,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/synthetic-00.optimized.png",
+      "outputBytes": 862,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 606.346208,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-04.png",
+      "inputBytes": 225794,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/synthetic-04.optimized.png",
+      "outputBytes": 5812,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 310.680833,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-09.png",
+      "inputBytes": 118790,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/synthetic-09.optimized.png",
+      "outputBytes": 4200,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 564.430917,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-12.png",
+      "inputBytes": 240402,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/synthetic-12.optimized.png",
+      "outputBytes": 5141,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 334.455375,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/synthetic-13.png",
+      "inputBytes": 134184,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/synthetic-13.optimized.png",
+      "outputBytes": 4965,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 80.842666,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-15.png",
+      "inputBytes": 71160,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/texture-15.optimized.png",
+      "outputBytes": 57941,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 279.501125,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-24.png",
+      "inputBytes": 289173,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/texture-24.optimized.png",
+      "outputBytes": 223298,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 3795.8622499999997,
+      "format": "avif",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-27.avif",
+      "inputBytes": 250184,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/texture-27.optimized.avif",
+      "outputBytes": 235043,
+      "score": 90.68931636068234,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 5794.343916,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-original-00.jpg",
+      "inputBytes": 2684859,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/texture-original-00.optimized.jpg",
+      "outputBytes": 2333761,
+      "score": 90.08398543043529,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 736.456584,
+      "format": "jpg",
+      "input": "/Users/josh/d/img/.work/sets/mix/texture-original-04.jpg",
+      "inputBytes": 770423,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/texture-original-04.optimized.jpg",
+      "outputBytes": 682234,
+      "score": 90.0620372739388,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 17.551958,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-10.png",
+      "inputBytes": 296,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/ui-text-10.optimized.png",
+      "outputBytes": 219,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 138.085083,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-12.png",
+      "inputBytes": 1858,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/ui-text-12.optimized.png",
+      "outputBytes": 683,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    },
+    {
+      "elapsedMs": 47.806875,
+      "format": "png",
+      "input": "/Users/josh/d/img/.work/sets/mix/ui-text-25.png",
+      "inputBytes": 1043,
+      "output": "/Users/josh/d/img/.work/tmp/c7-mix-coverage/baseline/ui-text-25.optimized.png",
+      "outputBytes": 564,
+      "score": 100.0,
+      "status": "written",
+      "warnings": []
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -1,0 +1,46 @@
+ Documenting img v0.14.0 (/Users/josh/d/img)
+warning: public documentation for `per_image_bytes` links to private item `FALLBACK_PER_IMAGE_BYTES`
+   --> src/limits.rs:331:25
+    |
+331 |     /// Falls back to [`FALLBACK_PER_IMAGE_BYTES`] when the machine could not be
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^ this item is private
+    |
+    = note: this link will resolve properly if you pass `--document-private-items`
+    = note: `#[warn(rustdoc::private_intra_doc_links)]` on by default
+
+warning: redundant explicit link target
+   --> src/error.rs:215:21
+    |
+215 |     /// [`Display`](std::fmt::Display).
+    |          ---------  ^^^^^^^^^^^^^^^^^ explicit target is redundant
+    |          |
+    |          because label contains path that resolves to same destination
+    |
+    = note: when a link's destination is not specified,
+            the label is used to resolve intra-doc links
+    = note: `#[warn(rustdoc::redundant_explicit_links)]` on by default
+help: remove explicit link target
+    |
+215 -     /// [`Display`](std::fmt::Display).
+215 +     /// [`Display`].
+    |
+
+warning: redundant explicit link target
+   --> src/error.rs:336:45
+    |
+336 |     /// The message line is the [`Display`](std::fmt::Display) text — which
+    |                                  ---------  ^^^^^^^^^^^^^^^^^ explicit target is redundant
+    |                                  |
+    |                                  because label contains path that resolves to same destination
+    |
+    = note: when a link's destination is not specified,
+            the label is used to resolve intra-doc links
+help: remove explicit link target
+    |
+336 -     /// The message line is the [`Display`](std::fmt::Display) text — which
+336 +     /// The message line is the [`Display`] text — which
+    |
+
+warning: `img` (lib doc) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+   Generated /Users/josh/d/img/target/doc/img/index.html

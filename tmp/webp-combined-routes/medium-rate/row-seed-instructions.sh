@@ -1,0 +1,32 @@
+set -eu
+root="$HOME/repos/joshuarli/img"
+run="$root/.work/tmp/webp-row-seed"
+source="$root/.work/tmp/webp-photopea-long-guard/ordinary-z6/measured.pam"
+export TMPDIR="$root/.work/tmp"
+export WEBP_PHOTO_COMPOSITION=0-0-sg WEBP_PHOTO_PARSE=optimal-quad WEBP_PHOTO_META_BITS=5 WEBP_PHOTO_CACHE=7
+export WEBP_ENTROPY_MAP_LABELS=reverse WEBP_PARSE_ENTROPY_MAP=1 WEBP_COPY_INTERVALS=both RAYON_NUM_THREADS=1
+mkdir -p "$run/instructions"
+out="$run/instructions"
+report="$out/counts.tsv"
+printf 'round\tmode\tinstructions\n' > "$report"
+for round in 0 1 2 3 4 5; do
+  if [ "$((round%2))" -eq 0 ]; then order="control rle lookahead extended wide"; else order="wide extended lookahead rle control"; fi
+  for mode in $order; do
+    seed="$mode"
+    case "$mode" in
+      control) seed=""; hop=8; stride=32; expected="$run/rate/control.webp" ;;
+      rle|lookahead|extended) hop=8; stride=4; expected="$run/rate/$seed-$hop-$stride.webp" ;;
+      wide) seed=extended; hop=16; stride=32; expected="$run/rate/$seed-$hop-$stride.webp" ;;
+    esac
+    artifact="$out/$mode.webp"
+    stats="$out/$mode.perf"
+    WEBP_TRIAL_ROW_SEED="$seed" WEBP_PHOTO_CHAIN_CAP="$hop" WEBP_TRIAL_FLAT_RUN_STRIDE="$stride" \
+      taskset -c 0-3 perf stat --no-big-num -x, -e instructions:u -o "$stats" -- \
+      "$run/direct/target/dist/webp-pam-direct" "$source" 1 "$artifact"
+    cmp "$artifact" "$expected"
+    count=$(awk -F, '$3=="instructions:u" && $1 ~ /^[0-9]+$/ {print $1}' "$stats")
+    test -n "$count"
+    printf '%s\t%s\t%s\n' "$round" "$mode" "$count" >> "$report"
+  done
+done
+cat "$report"

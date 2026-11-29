@@ -1,0 +1,12 @@
+{"parser": "optimal", "bins": "0", "allowance": null, "bytes": 30448, "exact": true}
+{"parser": "optimal", "bins": "0", "allowance": "0", "bytes": 30372, "exact": true}
+{"parser": "optimal", "bins": "0", "allowance": "256", "bytes": 30368, "exact": true}
+{"parser": "optimal", "bins": "8", "allowance": null, "bytes": 31534, "exact": true}
+{"parser": "optimal", "bins": "8", "allowance": "0", "bytes": 31444, "exact": true}
+{"parser": "optimal", "bins": "8", "allowance": "256", "bytes": 31444, "exact": true}
+{"parser": "optimal-quad", "bins": "0", "allowance": null, "bytes": 30050, "exact": true}
+{"parser": "optimal-quad", "bins": "0", "allowance": "0", "bytes": 29972, "exact": true}
+{"parser": "optimal-quad", "bins": "0", "allowance": "256", "bytes": 29968, "exact": true}
+{"parser": "optimal-quad", "bins": "8", "allowance": null, "bytes": 31188, "exact": true}
+{"parser": "optimal-quad", "bins": "8", "allowance": "0", "bytes": 31110, "exact": true}
+{"parser": "optimal-quad", "bins": "8", "allowance": "256", "bytes": 31106, "exact": true}

@@ -1,0 +1,16 @@
+[
+ {
+  "metric": "score_ms",
+  "n": 5,
+  "geomean": 0.7038,
+  "ci": [
+   0.6051,
+   0.7674
+  ],
+  "budget": 1.05,
+  "status": "within",
+  "cases_over": [],
+  "dispositions": {},
+  "undisposed": []
+ }
+]

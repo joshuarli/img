@@ -1,0 +1,42 @@
+[
+ {
+  "file": "photo-16.jpg",
+  "candidate": "jpeg",
+  "base_score": "87.16006519868764713",
+  "new_score": "87.16006519868764713",
+  "base_ms": 68.5748,
+  "new_ms": 35.8833
+ },
+ {
+  "file": "ui-text-07.png",
+  "candidate": "jpeg",
+  "base_score": "88.28034980266014031",
+  "new_score": "88.28034980266014031",
+  "base_ms": 6.5979,
+  "new_ms": 4.9463
+ },
+ {
+  "file": "synthetic-04.png",
+  "candidate": "webp",
+  "base_score": "63.84071877557677510",
+  "new_score": "63.84071877557677510",
+  "base_ms": 10.8228,
+  "new_ms": 8.2343
+ },
+ {
+  "file": "grayscale-16.png",
+  "candidate": "jpeg",
+  "base_score": "89.31158294837084100",
+  "new_score": "89.31158294837084100",
+  "base_ms": 5.1686,
+  "new_ms": 3.8465
+ },
+ {
+  "file": "texture-15.png",
+  "candidate": "jpeg",
+  "base_score": "75.93298604575178956",
+  "new_score": "75.93298604575178956",
+  "base_ms": 1.3165,
+  "new_ms": 1.0237
+ }
+]

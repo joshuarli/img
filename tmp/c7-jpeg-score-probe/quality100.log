@@ -1,0 +1,3 @@
+{"source":"/Users/josh/d/img/.work/bench/sets/dev-dev/synthetic-19.png","output":"/Users/josh/d/img/.work/tmp/c7-jpeg-score-probe/fast.jpg","requirement":"90","exact":false,"score":94.60111333762127117,"accepted":true,"error":null}
+{"source":"/Users/josh/d/img/.work/bench/sets/dev-dev/synthetic-19.png","output":"/Users/josh/d/img/.work/tmp/c7-jpeg-score-probe/balanced.jpg","requirement":"90","exact":false,"score":94.60111333762127117,"accepted":true,"error":null}
+{"source":"/Users/josh/d/img/.work/bench/sets/dev-dev/synthetic-19.png","output":"/Users/josh/d/img/.work/tmp/c7-jpeg-score-probe/best.jpg","requirement":"90","exact":false,"score":94.60111333762127117,"accepted":true,"error":null}

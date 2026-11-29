@@ -1,0 +1,192 @@
+{
+  "fixture": "photopea-ui",
+  "samples": [
+    {
+      "tool": "candidate",
+      "round": 0,
+      "wall_ms": 41.481125,
+      "encode_ms": 10.116,
+      "elapsed_ms": 33.951042,
+      "stages_ms": {
+        "describe": 0.01,
+        "source_decode": 5.905,
+        "candidate_decode": 4.706,
+        "exact_check": 1.055,
+        "publication": 11.841
+      }
+    },
+    {
+      "tool": "reference",
+      "round": 0,
+      "wall_ms": 38.472125,
+      "verbose_lines": [
+        "Time to read input: 0.020s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic-phases/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "reference",
+      "round": 1,
+      "wall_ms": 37.954125,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic-phases/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "candidate",
+      "round": 1,
+      "wall_ms": 40.48,
+      "encode_ms": 10.117,
+      "elapsed_ms": 32.90725,
+      "stages_ms": {
+        "describe": 0.009,
+        "source_decode": 5.943,
+        "candidate_decode": 4.528,
+        "exact_check": 1.059,
+        "publication": 10.982
+      }
+    },
+    {
+      "tool": "candidate",
+      "round": 2,
+      "wall_ms": 41.305583999999996,
+      "encode_ms": 10.132,
+      "elapsed_ms": 33.501749999999994,
+      "stages_ms": {
+        "describe": 0.01,
+        "source_decode": 5.901,
+        "candidate_decode": 4.763,
+        "exact_check": 1.068,
+        "publication": 11.281
+      }
+    },
+    {
+      "tool": "reference",
+      "round": 2,
+      "wall_ms": 38.239334,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic-phases/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "reference",
+      "round": 3,
+      "wall_ms": 38.544875,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic-phases/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    },
+    {
+      "tool": "candidate",
+      "round": 3,
+      "wall_ms": 41.241958,
+      "encode_ms": 10.218,
+      "elapsed_ms": 32.90725,
+      "stages_ms": {
+        "describe": 0.009,
+        "source_decode": 5.843,
+        "candidate_decode": 4.531,
+        "exact_check": 1.073,
+        "publication": 10.946
+      }
+    },
+    {
+      "tool": "candidate",
+      "round": 4,
+      "wall_ms": 40.031124999999996,
+      "encode_ms": 9.968,
+      "elapsed_ms": 32.996667,
+      "stages_ms": {
+        "describe": 0.009,
+        "source_decode": 5.893,
+        "candidate_decode": 4.625,
+        "exact_check": 1.067,
+        "publication": 11.134
+      }
+    },
+    {
+      "tool": "reference",
+      "round": 4,
+      "wall_ms": 38.451917,
+      "verbose_lines": [
+        "Time to read input: 0.019s",
+        "Saving file '/Users/josh/d/img/.work/tmp/webp-parity/near-parallel-streams/diagnostic-phases/diagnostic-cwebp.webp'",
+        "Time to encode picture: 0.014s",
+        "File:      /Users/josh/d/img/benchmarks/corpus/validation/photopea-ui.png",
+        "Dimension: 1919 x 941",
+        "Output:    35856 bytes (0.16 bpp)",
+        "Lossless-ARGB compressed size: 35856 bytes",
+        "  * Header size: 994 bytes, image data size: 34836",
+        "  * Lossless features used: SUBTRACT-GREEN",
+        "  * Precision Bits: histogram=6 cache=0"
+      ]
+    }
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "discarded: host busy after the round",
+      "round": null
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 6,
+      "disposition": "kept",
+      "round": 4
+    }
+  ]
+}

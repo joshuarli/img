@@ -1,0 +1,370 @@
+{
+  "platform": "Linux-7.2.9-2-stable-x86_64-with-musl1",
+  "threads": "single",
+  "discarded": 141,
+  "cases": [
+    {
+      "name": "coffee.png",
+      "target": 80,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            85,
+            90
+          ],
+          "estimated_bytes": 53048.15698537054,
+          "wall": 0.10640974573245458,
+          "peak_rss_bytes": 12914688
+        },
+        "cwebp-m4": {
+          "quality": [
+            85,
+            90
+          ],
+          "estimated_bytes": 54129.616960853135,
+          "wall": 0.02012138119893239,
+          "peak_rss_bytes": 3764224
+        },
+        "cwebp-m6": {
+          "quality": [
+            85,
+            90
+          ],
+          "estimated_bytes": 52541.35460804044,
+          "wall": 0.046972283798399364,
+          "peak_rss_bytes": 3764224
+        }
+      }
+    },
+    {
+      "name": "large.png",
+      "target": 80,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            90,
+            95
+          ],
+          "estimated_bytes": 21068.375252028127,
+          "wall": 0.20034083912989745,
+          "peak_rss_bytes": 45580288
+        },
+        "cwebp-m4": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 16273.569703157493,
+          "wall": 0.06829303794349147,
+          "peak_rss_bytes": 11616256
+        },
+        "cwebp-m6": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 16273.569703157493,
+          "wall": 0.07191796151389038,
+          "peak_rss_bytes": 11612160
+        }
+      }
+    },
+    {
+      "name": "grass.png",
+      "target": 80,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            75,
+            80
+          ],
+          "estimated_bytes": 68588.07926933699,
+          "wall": 0.12228600449917172,
+          "peak_rss_bytes": 12562432
+        },
+        "cwebp-m4": {
+          "quality": [
+            55,
+            60
+          ],
+          "estimated_bytes": 71292.87888790909,
+          "wall": 0.02143060432346449,
+          "peak_rss_bytes": 4018176
+        },
+        "cwebp-m6": {
+          "quality": [
+            60,
+            65
+          ],
+          "estimated_bytes": 69056.59441725786,
+          "wall": 0.06714188088746362,
+          "peak_rss_bytes": 3792896
+        }
+      }
+    },
+    {
+      "name": "grass.png",
+      "target": 90,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            85,
+            90
+          ],
+          "estimated_bytes": 110143.33188729778,
+          "wall": 0.13174426584490587,
+          "peak_rss_bytes": 12492800
+        },
+        "cwebp-m4": {
+          "quality": [
+            85,
+            90
+          ],
+          "estimated_bytes": 108480.13882736381,
+          "wall": 0.02435460998154613,
+          "peak_rss_bytes": 5337088
+        },
+        "cwebp-m6": {
+          "quality": [
+            85,
+            90
+          ],
+          "estimated_bytes": 107601.04279635854,
+          "wall": 0.07644715985873766,
+          "peak_rss_bytes": 5332992
+        }
+      }
+    },
+    {
+      "name": "grass.png",
+      "target": 95,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            95,
+            100
+          ],
+          "estimated_bytes": 166391.35408059732,
+          "wall": 0.13668070011396166,
+          "peak_rss_bytes": 12431360
+        },
+        "cwebp-m4": {
+          "quality": [
+            95,
+            100
+          ],
+          "estimated_bytes": 160339.94416159362,
+          "wall": 0.02802333820701457,
+          "peak_rss_bytes": 6643712
+        },
+        "cwebp-m6": {
+          "quality": [
+            95,
+            100
+          ],
+          "estimated_bytes": 157600.63373293375,
+          "wall": 0.08126654357359922,
+          "peak_rss_bytes": 6152192
+        }
+      }
+    },
+    {
+      "name": "camera.png",
+      "target": 80,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 33734.259575331926,
+          "wall": 0.08994835174612076,
+          "peak_rss_bytes": 12398592
+        },
+        "cwebp-m4": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 34119.75228471068,
+          "wall": 0.016074264522007706,
+          "peak_rss_bytes": 3235840
+        },
+        "cwebp-m6": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 32818.218888761265,
+          "wall": 0.037411238389942016,
+          "peak_rss_bytes": 3006464
+        }
+      }
+    },
+    {
+      "name": "camera.png",
+      "target": 90,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            95,
+            100
+          ],
+          "estimated_bytes": 79186.16822059706,
+          "wall": 0.10909720160586737,
+          "peak_rss_bytes": 12468224
+        },
+        "cwebp-m4": {
+          "quality": [
+            95,
+            100
+          ],
+          "estimated_bytes": 75709.05303654502,
+          "wall": 0.02012177532412599,
+          "peak_rss_bytes": 4325376
+        },
+        "cwebp-m6": {
+          "quality": [
+            95,
+            100
+          ],
+          "estimated_bytes": 76246.9689828261,
+          "wall": 0.05531435666756444,
+          "peak_rss_bytes": 4177920
+        }
+      }
+    },
+    {
+      "name": "chelsea.png",
+      "target": 80,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 26100.949995007453,
+          "wall": 0.058363884107179166,
+          "peak_rss_bytes": 10665984
+        },
+        "cwebp-m4": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 25758.16143196677,
+          "wall": 0.01113724763980944,
+          "peak_rss_bytes": 2834432
+        },
+        "cwebp-m6": {
+          "quality": [
+            80,
+            85
+          ],
+          "estimated_bytes": 24879.182819924914,
+          "wall": 0.022999275157783383,
+          "peak_rss_bytes": 2711552
+        }
+      }
+    },
+    {
+      "name": "chelsea.png",
+      "target": 90,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            95,
+            100
+          ],
+          "estimated_bytes": 48908.96225602066,
+          "wall": 0.07037139014049654,
+          "peak_rss_bytes": 10805248
+        },
+        "cwebp-m4": {
+          "quality": [
+            90,
+            95
+          ],
+          "estimated_bytes": 49167.670469789344,
+          "wall": 0.01329967680868822,
+          "peak_rss_bytes": 3354624
+        },
+        "cwebp-m6": {
+          "quality": [
+            90,
+            95
+          ],
+          "estimated_bytes": 48007.90587222045,
+          "wall": 0.03185081873070537,
+          "peak_rss_bytes": 3149824
+        }
+      }
+    },
+    {
+      "name": "mm-logo-alpha.png",
+      "target": 80,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            50,
+            55
+          ],
+          "estimated_bytes": 76422.9426880313,
+          "wall": 12.131393778760643,
+          "peak_rss_bytes": 194215936
+        },
+        "cwebp-m4": {
+          "quality": [
+            50,
+            55
+          ],
+          "estimated_bytes": 64140.50167046334,
+          "wall": 0.22235920938370735,
+          "peak_rss_bytes": 132632576
+        },
+        "cwebp-m6": {
+          "quality": [
+            50,
+            55
+          ],
+          "estimated_bytes": 61071.96485808491,
+          "wall": 1.8447261767734249,
+          "peak_rss_bytes": 158158848
+        }
+      }
+    },
+    {
+      "name": "photopea-ui.png",
+      "target": 80,
+      "tools": {
+        "img-direct": {
+          "quality": [
+            65,
+            70
+          ],
+          "estimated_bytes": 23236.72716763951,
+          "wall": 0.13746632617835278,
+          "peak_rss_bytes": 42905600
+        },
+        "cwebp-m4": {
+          "quality": [
+            75,
+            80
+          ],
+          "estimated_bytes": 18910.33728932994,
+          "wall": 0.06335543242542045,
+          "peak_rss_bytes": 12079104
+        },
+        "cwebp-m6": {
+          "quality": [
+            75,
+            80
+          ],
+          "estimated_bytes": 18663.136073576487,
+          "wall": 0.07528144681138077,
+          "peak_rss_bytes": 12079104
+        }
+      }
+    }
+  ]
+}

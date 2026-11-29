@@ -1,0 +1,103 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.26
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.14
+   Compiling libm v0.2.16
+   Compiling cc v1.5.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.6
+   Compiling crossbeam-epoch v0.9.21
+   Compiling bytemuck_derive v1.12.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling bytemuck v1.25.2
+   Compiling rayon-core v1.13.0
+   Compiling cmake v0.1.58
+   Compiling rustversion v1.0.23
+   Compiling either v1.18.0
+   Compiling simd-adler32 v0.3.10
+   Compiling archmage-macros v0.9.31
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-palette-bounded/vendor/libdeflate-sys)
+   Compiling safe_unaligned_simd v0.2.5
+   Compiling adler2 v2.0.1
+   Compiling rayon v1.12.0
+   Compiling radium v0.7.0
+   Compiling libc v0.2.189
+   Compiling crc32fast v1.5.2
+   Compiling cfg-if v1.0.5
+   Compiling thiserror v2.0.21
+   Compiling bitflags v2.13.2
+   Compiling archmage v0.9.31
+   Compiling thiserror-impl v2.0.21
+   Compiling syn v2.0.119
+   Compiling enough v0.4.5
+   Compiling serde_core v1.0.229
+   Compiling whereat v0.1.5
+   Compiling by_address v1.2.1
+   Compiling zmij v1.0.23
+   Compiling ref-cast v1.0.27
+   Compiling rand_core v0.10.1
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling palette_derive v0.7.7
+   Compiling zenpixels v0.2.16
+   Compiling magetypes v0.9.31
+   Compiling objc2-core-foundation v0.3.2
+   Compiling miniz_oxide v0.9.1
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-palette-bounded/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-palette-bounded/codecs/libavif-sys)
+   Compiling palette_math v0.7.7
+   Compiling ref-cast-impl v1.0.27
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-palette-bounded/codecs/jpegli-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-palette-bounded/codecs/dav1d-sys)
+   Compiling hashbrown v0.17.1
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling litrs v1.0.0
+   Compiling mutate_once v0.1.2
+   Compiling funty v2.0.0
+   Compiling equivalent v1.0.2
+   Compiling zune-core v0.5.1
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-palette-bounded/vendor/fast-ssim2)
+   Compiling indexmap v2.14.2
+   Compiling bitvec v1.1.1
+   Compiling kamadak-exif v0.6.1
+   Compiling document-features v0.2.12
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-palette-bounded/vendor/libdeflater)
+   Compiling palette v0.7.7
+   Compiling objc2-io-kit v0.3.2
+   Compiling flate2 v1.1.11
+   Compiling linear-srgb v0.6.12
+   Compiling rand v0.10.3
+   Compiling rand_xoshiro v0.8.1
+   Compiling almost-enough v0.4.5
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling ordered-float v5.5.1
+   Compiling wide v1.7.1
+   Compiling rgb v0.8.53
+   Compiling log v0.4.34
+   Compiling byteorder-lite v0.1.0
+   Compiling pxfm v0.1.30
+   Compiling itoa v1.0.19
+   Compiling quick-error v2.0.1
+   Compiling rustc-hash v2.1.3
+   Compiling image-webp v0.2.4
+   Compiling moxcms v0.8.1
+   Compiling quantette v0.6.0
+   Compiling png v0.18.1
+   Compiling zencodec v0.1.26
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-palette-bounded/vendor/oxipng)
+   Compiling sysinfo v0.39.6
+   Compiling fast_image_resize v6.1.0
+   Compiling zune-image v0.5.0
+   Compiling zune-jpeg v0.5.15
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-palette-bounded/codecs/webpkit)
+   Compiling yuv v0.8.20
+   Compiling quantizr v1.4.3
+   Compiling lexopt v0.3.2
+   Compiling glob v0.3.4
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-palette-bounded)
+    Finished `dist` profile [optimized] target(s) in 1m 19s

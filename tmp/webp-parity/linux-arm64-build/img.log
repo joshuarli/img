@@ -1,0 +1,25 @@
+workers=2 requested=2 memoryBudgetBytes=419430400 decodedQueue=0
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: admitted
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: admitted
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(95.0) sampling=None bytes=Some(77974) score=Some(85.32676478952999) encodeMs=47.005 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(50.0) sampling=None bytes=Some(22718) score=Some(58.83854219604311) encodeMs=36.787 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(0.0) sampling=None bytes=Some(2866) score=Some(-40.27218884475013) encodeMs=21.751 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(100.0) sampling=None bytes=Some(114830) score=Some(87.54979388416447) encodeMs=50.395 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(75.0) sampling=None bytes=Some(32150) score=Some(69.56876083860791) encodeMs=36.741 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(25.0) sampling=None bytes=Some(14700) score=Some(42.8485381749045) encodeMs=29.337 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(85.0) sampling=None bytes=Some(47064) score=Some(78.26913753102032) encodeMs=37.165 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(80.0) sampling=None bytes=Some(38168) score=Some(73.46892737774334) encodeMs=34.790 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=Some(77.5) sampling=None bytes=Some(36172) score=Some(72.3618202989143) encodeMs=35.832 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: Webp quality=None sampling=None bytes=Some(343298) score=Some(100.0) encodeMs=1640.138 failure=None
+.work/tmp/webp-parity/score-reference/inputs/coffee-vp8l.webp: published .work/tmp/webp-parity/linux-arm64-build/img-output/coffee-vp8l.optimized.webp
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(95.0) sampling=None bytes=Some(10818) score=Some(90.43714037876796) encodeMs=13.247 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(50.0) sampling=None bytes=Some(5106) score=Some(79.17816216533244) encodeMs=14.144 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(0.0) sampling=None bytes=Some(1718) score=Some(17.547687028027084) encodeMs=13.354 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(100.0) sampling=None bytes=Some(13930) score=Some(92.27127565532406) encodeMs=14.636 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(75.0) sampling=None bytes=Some(6714) score=Some(83.39805129870695) encodeMs=12.677 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(25.0) sampling=None bytes=Some(4262) score=Some(70.81379660478302) encodeMs=12.108 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(85.0) sampling=None bytes=Some(8226) score=Some(86.91539101916783) encodeMs=13.094 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(80.0) sampling=None bytes=Some(7406) score=Some(84.94570962586502) encodeMs=12.535 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=Some(77.5) sampling=None bytes=Some(7058) score=Some(84.90492081011992) encodeMs=11.584 failure=Some("candidate is below requested score")
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: Webp quality=None sampling=None bytes=Some(38688) score=Some(100.0) encodeMs=242.269 failure=None
+.work/tmp/webp-parity/batch-reference-macos/ui-text-21-vp8.webp: published .work/tmp/webp-parity/linux-arm64-build/img-output/ui-text-21-vp8.optimized.webp

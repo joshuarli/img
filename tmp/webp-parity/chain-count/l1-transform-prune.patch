@@ -1,0 +1,18 @@
+diff --git a/codecs/webpkit/src/lossless/vp8l/encode.rs b/codecs/webpkit/src/lossless/vp8l/encode.rs
+index c5a7c41..cdf084d 100644
+--- a/codecs/webpkit/src/lossless/vp8l/encode.rs
++++ b/codecs/webpkit/src/lossless/vp8l/encode.rs
+@@ -2098,8 +2098,12 @@ fn encode_best_breadth(
+     argb: &[u32],
+ ) -> Vec<u8> {
+     let alpha_used = argb.iter().any(|&p| p >> 24 != 0xff);
++    let mut tasks = build_best_tasks(breadth);
++    if level == 1 && argb.len() >= DEEP_CHAIN_MIN_PIXELS {
++        tasks.retain(|task| !matches!(task, BestTask::PredictorCross(..)));
++    }
+     evaluate_best_tasks(
+-        build_best_tasks(breadth),
++        tasks,
+         breadth,
+         width,
+         height,

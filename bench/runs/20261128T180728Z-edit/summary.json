@@ -1,0 +1,27 @@
+{
+ "started": "20261128T180728Z",
+ "tier": "edit",
+ "split": "dev",
+ "commit": "26ac3ecda68a5237548c05ac1e1da0f32e2a1b93",
+ "dirty": false,
+ "base": "ca30d34",
+ "base_sha": "ca30d348ca53adc4c539352e5398cac60b3a3331",
+ "new_binary_sha256": null,
+ "base_binary_sha256": null,
+ "corpus_manifest_sha256": "7f586f653859a1707a569d68dc0b59f9464323272eb7c617afa8cfbafcf575d1",
+ "excluded": [],
+ "workloads": [
+  {
+   "name": "harness",
+   "level": "edit",
+   "exit": 1,
+   "outcome": "FAIL",
+   "budget": "no budget",
+   "verdicts": [],
+   "seconds": 25.4,
+   "validity": [],
+   "log": "/Users/josh/d/img/.work/bench/runs/20261128T180728Z-edit/harness/log.txt"
+  }
+ ],
+ "verdict": "budgets in benchmarks/budgets.json; \"within budget\" needs every metric CI at or below its budget, single-round tiers are often inconclusive; workloads without a budget only prove completion"
+}

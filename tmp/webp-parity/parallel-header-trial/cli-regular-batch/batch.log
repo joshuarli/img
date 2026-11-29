@@ -1,0 +1,11 @@
+round 1
+round 2
+round 3
+round 4
+round 5
+verified 2/2 distinct outputs covering 10/10 timed outputs
+webp95 -j 1 img: attempted 0.53 img/s, successful 0.53 img/s, coverage 1/1, peak RSS 136 MiB, bytes 28794
+webp95 -j 1 cwebp-search-optimize: attempted 0.67 img/s, successful 0.67 img/s, coverage 1/1, peak RSS 262 MiB, bytes 28792
+VERDICT seconds_per_image regression   geomean 1.269 [1.269, 1.269] budget 1.05; 1 cases over 1.1 (1 undisposed): webp95 -j 1 1.269
+  UNDISPOSED seconds_per_image webp95 -j 1: add a reason under BENCH_DISPOSITIONS
+VERDICT peak_rss_bytes  within       geomean 0.531 [0.531, 0.531] budget 1.05

@@ -1,0 +1,861 @@
+{
+  "samples": 8129,
+  "total_weight": 8129000000,
+  "symbols": [
+    {
+      "symbol": "trellis_quantize_block [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 1618000000,
+      "share": 0.1990404723828269
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy7trellis16block_token_cost [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 848000000,
+      "share": 0.10431787427727887
+    },
+    {
+      "symbol": "bit_cost [/kache/workspace/src/lossy/prob_opt.rs]",
+      "weight": 545000000,
+      "share": 0.06704391684093984
+    },
+    {
+      "symbol": "store [/kache/workspace/src/lossy/idct.rs]",
+      "weight": 516000000,
+      "share": 0.06347644236683479
+    },
+    {
+      "symbol": "quantize_block [/kache/workspace/src/lossy/quant.rs]",
+      "weight": 479000000,
+      "share": 0.05892483700332144
+    },
+    {
+      "symbol": "put_bool [/kache/workspace/src/lossy/bool_enc.rs]",
+      "weight": 460000000,
+      "share": 0.05658752614097675
+    },
+    {
+      "symbol": "next&lt;i32&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 250000000,
+      "share": 0.030754090294009103
+    },
+    {
+      "symbol": "search_luma_i4x4 [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 180000000,
+      "share": 0.022142945011686555
+    },
+    {
+      "symbol": "fdct4x4 [/kache/workspace/src/lossy/fdct.rs]",
+      "weight": 162000000,
+      "share": 0.019928650510517898
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy10perceptual10ttransform [/kache/workspace/src/lossy/perceptual.rs]",
+      "weight": 132000000,
+      "share": 0.016238159675236806
+    },
+    {
+      "symbol": "_platform_memmove [libsystem_platform.dylib]",
+      "weight": 128000000,
+      "share": 0.01574609423053266
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy4idct13transform_one [/kache/workspace/src/lossy/idct.rs]",
+      "weight": 121000000,
+      "share": 0.014884979702300407
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy10perceptual7gather4 [/kache/workspace/src/lossy/perceptual.rs]",
+      "weight": 112000000,
+      "share": 0.013777832451716078
+    },
+    {
+      "symbol": "spec_next&lt;usize&gt; [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 109000000,
+      "share": 0.013408783368187968
+    },
+    {
+      "symbol": "push_mut&lt;u8, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 109000000,
+      "share": 0.013408783368187968
+    },
+    {
+      "symbol": "quantize_sharpened [/kache/workspace/src/lossy/quant.rs]",
+      "weight": 100000000,
+      "share": 0.012301636117603642
+    },
+    {
+      "symbol": "backtrack [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 90000000,
+      "share": 0.011071472505843278
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy11loop_filter11filter_loop [/kache/workspace/src/lossy/loop_filter.rs]",
+      "weight": 87000000,
+      "share": 0.010702423422315168
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy6tokens10put_coeffs [/kache/workspace/src/lossy/tokens.rs]",
+      "weight": 85000000,
+      "share": 0.010456390699963096
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy6tokens12count_coeffs [/kache/workspace/src/lossy/tokens.rs]",
+      "weight": 85000000,
+      "share": 0.010456390699963096
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame22encode_luma16_residual [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 81000000,
+      "share": 0.009964325255258949
+    },
+    {
+      "symbol": "spec_next&lt;usize&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/range.rs]",
+      "weight": 81000000,
+      "share": 0.009964325255258949
+    },
+    {
+      "symbol": "abs [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/int_macros.rs]",
+      "weight": 81000000,
+      "share": 0.009964325255258949
+    },
+    {
+      "symbol": "slot&lt;webpkit::lossy::trellis::{impl#0}::rate::{closure_env#0}&gt; [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 80000000,
+      "share": 0.009841308894082914
+    },
+    {
+      "symbol": "put [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 78000000,
+      "share": 0.00959527617173084
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame14residual_block [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 72000000,
+      "share": 0.008857178004674622
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame13i4_bmode_cost [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 71000000,
+      "share": 0.008734161643498585
+    },
+    {
+      "symbol": "index&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 67000000,
+      "share": 0.00824209619879444
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame12quantize_one [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 62000000,
+      "share": 0.007627014392914257
+    },
+    {
+      "symbol": "insert_tail&lt;(i64, u8), core::slice::{impl#0}::sort_unstable_by_key::{closure_env#0}&lt;(i64, u8), (i64, u8), webpkit::lossy::frame::search_luma_i4x4::{closure_env#0}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/sort/shared/smallsort.rs]",
+      "weight": 60000000,
+      "share": 0.007380981670562185
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy7predict13predict_luma4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 59000000,
+      "share": 0.0072579653093861485
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame9sse_block [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 57000000,
+      "share": 0.007011932587034075
+    },
+    {
+      "symbol": "insert_tail&lt;(i64, u8, [i16; 16]), alloc::slice::{impl#0}::sort_by_key::{closure_env#0}&lt;(i64, u8, [i16; 16]), i64, webpkit::lossy::frame::search_luma_i4x4::{closure_env#1}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/sort/shared/smallsort.rs]",
+      "weight": 51000000,
+      "share": 0.006273834419977857
+    },
+    {
+      "symbol": "next&lt;core::slice::iter::Iter&lt;usize&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/take.rs]",
+      "weight": 51000000,
+      "share": 0.006273834419977857
+    },
+    {
+      "symbol": "_platform_memset [libsystem_platform.dylib]",
+      "weight": 41000000,
+      "share": 0.005043670808217493
+    },
+    {
+      "symbol": "min [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 35000000,
+      "share": 0.004305572641161275
+    },
+    {
+      "symbol": "copy_nonoverlapping&lt;(i64, u8)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 29000000,
+      "share": 0.003567474474105056
+    },
+    {
+      "symbol": "_platform_memset_pattern16 [libsystem_platform.dylib]",
+      "weight": 28000000,
+      "share": 0.0034444581129290195
+    },
+    {
+      "symbol": "__psynch_cvbroad [libsystem_kernel.dylib]",
+      "weight": 25000000,
+      "share": 0.0030754090294009104
+    },
+    {
+      "symbol": "sse_block [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 24000000,
+      "share": 0.0029523926682248737
+    },
+    {
+      "symbol": "max [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 24000000,
+      "share": 0.0029523926682248737
+    },
+    {
+      "symbol": "slot&lt;webpkit::lossy::trellis::{impl#0}::large_rate::{closure_env#0}&gt; [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 24000000,
+      "share": 0.0029523926682248737
+    },
+    {
+      "symbol": "checked_sub [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 23000000,
+      "share": 0.0028293763070488375
+    },
+    {
+      "symbol": "swtch_pri [libsystem_kernel.dylib]",
+      "weight": 22000000,
+      "share": 0.0027063599458728013
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame23encode_chroma8_residual [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 22000000,
+      "share": 0.0027063599458728013
+    },
+    {
+      "symbol": "{closure#0} [/kache/workspace/src/lossy/rgb_to_yuv.rs]",
+      "weight": 22000000,
+      "share": 0.0027063599458728013
+    },
+    {
+      "symbol": "fold&lt;core::slice::iter::Iter&lt;u8&gt;, core::slice::iter::Iter&lt;u8&gt;, i32, core::iter::adapters::map::map_fold::{closure_env#0}&lt;(&amp;u8, &amp;u8), i32, i32, webpkit::lossy::frame::sse_block::{closure_env#0}, core::iter::traits::accum::{impl#12}::sum::{closure_env#0}&lt;core::iter::adapters::map::Map&lt;core::iter::adapters::zip::Zip&lt;core::slice::iter::Iter&lt;u8&gt;, core::slice::iter::Iter&lt;u8&gt;&gt;, webpkit::lossy::frame::sse_block::{closure_env#0}&gt;&gt;&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/zip.rs]",
+      "weight": 21000000,
+      "share": 0.0025833435846967646
+    },
+    {
+      "symbol": "ve4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 20000000,
+      "share": 0.0024603272235207284
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame17luma16_token_bits [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 20000000,
+      "share": 0.0024603272235207284
+    },
+    {
+      "symbol": "needs_filter2 [/kache/workspace/src/lossy/loop_filter.rs]",
+      "weight": 19000000,
+      "share": 0.0023373108623446917
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy7predict11true_motion [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 19000000,
+      "share": 0.0023373108623446917
+    },
+    {
+      "symbol": "copy_nonoverlapping&lt;(i64, u8, [i16; 16])&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 17000000,
+      "share": 0.002091278139992619
+    },
+    {
+      "symbol": "hd4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 17000000,
+      "share": 0.002091278139992619
+    },
+    {
+      "symbol": "rd4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 16000000,
+      "share": 0.0019682617788165826
+    },
+    {
+      "symbol": "emit_intra_modes [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 15000000,
+      "share": 0.0018452454176405462
+    },
+    {
+      "symbol": "tdisto4 [/kache/workspace/src/lossy/perceptual.rs]",
+      "weight": 15000000,
+      "share": 0.0018452454176405462
+    },
+    {
+      "symbol": "__psynch_cvwait [libsystem_kernel.dylib]",
+      "weight": 15000000,
+      "share": 0.0018452454176405462
+    },
+    {
+      "symbol": "from_rgba [/kache/workspace/src/lossy/rgb_to_yuv.rs]",
+      "weight": 14000000,
+      "share": 0.0017222290564645098
+    },
+    {
+      "symbol": "hu4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 14000000,
+      "share": 0.0017222290564645098
+    },
+    {
+      "symbol": "dc4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 14000000,
+      "share": 0.0017222290564645098
+    },
+    {
+      "symbol": "he4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 13000000,
+      "share": 0.0015992126952884733
+    },
+    {
+      "symbol": "spec_fill [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/specialize.rs]",
+      "weight": 13000000,
+      "share": 0.0015992126952884733
+    },
+    {
+      "symbol": "mb_activity [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 12000000,
+      "share": 0.0014761963341124369
+    },
+    {
+      "symbol": "put_large_value [/kache/workspace/src/lossy/tokens.rs]",
+      "weight": 12000000,
+      "share": 0.0014761963341124369
+    },
+    {
+      "symbol": "capacity&lt;alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 12000000,
+      "share": 0.0014761963341124369
+    },
+    {
+      "symbol": "copy_nonoverlapping&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 12000000,
+      "share": 0.0014761963341124369
+    },
+    {
+      "symbol": "ld4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 12000000,
+      "share": 0.0014761963341124369
+    },
+    {
+      "symbol": "vr4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 11000000,
+      "share": 0.0013531799729364006
+    },
+    {
+      "symbol": "clamp [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 11000000,
+      "share": 0.0013531799729364006
+    },
+    {
+      "symbol": "vl4 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 10000000,
+      "share": 0.0012301636117603642
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame26chroma8_reconstruction_sse [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 10000000,
+      "share": 0.0012301636117603642
+    },
+    {
+      "symbol": "put_bmode [/kache/workspace/src/lossy/tokens.rs]",
+      "weight": 10000000,
+      "share": 0.0012301636117603642
+    },
+    {
+      "symbol": "ctx_of [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 10000000,
+      "share": 0.0012301636117603642
+    },
+    {
+      "symbol": "read&lt;(i64, u8, [i16; 16])&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 9000000,
+      "share": 0.0011071472505843278
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy7predict15predict_chroma8 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 9000000,
+      "share": 0.0011071472505843278
+    },
+    {
+      "symbol": "next&lt;core::slice::iter::Iter&lt;(i64, u8, [i16; 16])&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/take.rs]",
+      "weight": 8000000,
+      "share": 0.0009841308894082913
+    },
+    {
+      "symbol": "any&lt;i16, webpkit::lossy::reconstruct::add_residual::{closure_env#0}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 8000000,
+      "share": 0.0009841308894082913
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy11reconstruct12add_residual [/kache/workspace/src/lossy/reconstruct.rs]",
+      "weight": 7000000,
+      "share": 0.0008611145282322549
+    },
+    {
+      "symbol": "{closure#0} [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 7000000,
+      "share": 0.0008611145282322549
+    },
+    {
+      "symbol": "transform_dc [/kache/workspace/src/lossy/idct.rs]",
+      "weight": 6000000,
+      "share": 0.0007380981670562184
+    },
+    {
+      "symbol": "disto16 [/kache/workspace/src/lossy/perceptual.rs]",
+      "weight": 6000000,
+      "share": 0.0007380981670562184
+    },
+    {
+      "symbol": "next&lt;[u8; 4]&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 6000000,
+      "share": 0.0007380981670562184
+    },
+    {
+      "symbol": "index_mut&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/index.rs]",
+      "weight": 6000000,
+      "share": 0.0007380981670562184
+    },
+    {
+      "symbol": "get_alpha [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 6000000,
+      "share": 0.0007380981670562184
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame25luma16_reconstruction_sse [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 6000000,
+      "share": 0.0007380981670562184
+    },
+    {
+      "symbol": "DYLD-STUB$$memcpy [webp-w1-profile]",
+      "weight": 6000000,
+      "share": 0.0007380981670562184
+    },
+    {
+      "symbol": "next&lt;core::slice::iter::IterMut&lt;u8&gt;, core::slice::iter::Iter&lt;u8&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/zip.rs]",
+      "weight": 5000000,
+      "share": 0.0006150818058801821
+    },
+    {
+      "symbol": "any&lt;i16, webpkit::lossy::frame::luma16_reconstruction_sse::{closure_env#0}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 5000000,
+      "share": 0.0006150818058801821
+    },
+    {
+      "symbol": "lt&lt;i64, u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/tuple.rs]",
+      "weight": 5000000,
+      "share": 0.0006150818058801821
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy7predict14predict_luma16 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 5000000,
+      "share": 0.0006150818058801821
+    },
+    {
+      "symbol": "select_luma16_mode_rd [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 5000000,
+      "share": 0.0006150818058801821
+    },
+    {
+      "symbol": "lt [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/cmp.rs]",
+      "weight": 5000000,
+      "share": 0.0006150818058801821
+    },
+    {
+      "symbol": "reseed_mini_planes [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 4000000,
+      "share": 0.0004920654447041457
+    },
+    {
+      "symbol": "from [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/convert/num.rs]",
+      "weight": 4000000,
+      "share": 0.0004920654447041457
+    },
+    {
+      "symbol": "luma16_lambda [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 4000000,
+      "share": 0.0004920654447041457
+    },
+    {
+      "symbol": "any&lt;i16, webpkit::lossy::frame::chroma8_reconstruction_sse::{closure_env#1}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 4000000,
+      "share": 0.0004920654447041457
+    },
+    {
+      "symbol": "read&lt;&amp;alloc::vec::Vec&lt;u8, alloc::alloc::Global&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 4000000,
+      "share": 0.0004920654447041457
+    },
+    {
+      "symbol": "next&lt;core::slice::iter::Iter&lt;(i64, u8)&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/take.rs]",
+      "weight": 4000000,
+      "share": 0.0004920654447041457
+    },
+    {
+      "symbol": "y_stride [/kache/workspace/src/lossy/rgb_to_yuv.rs]",
+      "weight": 4000000,
+      "share": 0.0004920654447041457
+    },
+    {
+      "symbol": "DYLD-STUB$$bzero [webp-w1-profile]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "copy_nonoverlapping&lt;i16&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "__bzero [libsystem_platform.dylib]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "any&lt;i16, webpkit::lossy::frame::chroma8_reconstruction_sse::{closure_env#0}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "_xzm_free [libsystem_malloc.dylib]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "fill_square [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "emit_mb_residuals [/kache/workspace/src/lossy/tokens.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "mach_absolute_time [libsystem_kernel.dylib]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "dc16_both [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame11plan_one_mb [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "any&lt;[u8; 4], webpkit::lossy::alpha::alph_chunk_rgba::{closure_env#0}&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "transform_wht [/kache/workspace/src/lossy/idct.rs]",
+      "weight": 3000000,
+      "share": 0.0003690490835281092
+    },
+    {
+      "symbol": "select_chroma8_mode_rd [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "next&lt;core::slice::iter::Iter&lt;i64&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/adapters/take.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "madvise [libsystem_kernel.dylib]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "hev [/kache/workspace/src/lossy/loop_filter.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "dc8_both [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "fwht [/kache/workspace/src/lossy/fdct.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "large_value_rate [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "run_mb_planning [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "spec_next_back&lt;usize&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/range.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "pthread_mutex_lock [libsystem_pthread.dylib]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "non_null&lt;alloc::alloc::Global, u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/raw_vec/mod.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "ve8 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "large_rate [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "increment_len [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/set_len_on_drop.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "read_compressed [/kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fdeflate-0.3.7/src/decompress.rs]",
+      "weight": 2000000,
+      "share": 0.00024603272235207283
+    },
+    {
+      "symbol": "(no symbol)",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "write&lt;(usize, webpkit::lossy::frame::MbPlan, webpkit::lossy::frame::ReconBlocks)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_pthread_cond_wait [libsystem_pthread.dylib]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame15emit_partitions [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "new&lt;rayon::iter::collect::consumer::CollectResult&lt;(usize, webpkit::lossy::frame::MbPlan, webpkit::lossy::frame::ReconBlocks)&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/mem/manually_drop.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "next&lt;u8&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/iter/macros.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "pop&lt;rayon_core::job::JobRef&gt; [/kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.8/src/deque.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy5frame23luma16_perceptual_disto [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "add&lt;(usize, webpkit::lossy::frame::MbPlan)&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/ptr/const_ptr.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "avg3 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "cluster_sums [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "wrapping_abs [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/int_macros.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "h_filter16i [/kache/workspace/src/lossy/loop_filter.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "new [/kache/workspace/src/lossy/perceptual.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "{closure#1} [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/std/src/sys/thread_local/native/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "insert_tail&lt;(i64, u8), alloc::slice::{impl#0}::sort_by_key::{closure_env#0}&lt;(i64, u8), i64, webpkit::lossy::frame::select_luma16_mode_rd::{closure_env#0}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/sort/shared/smallsort.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "reconstruct_mb_at [/kache/workspace/src/lossy/reconstruct.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "unchecked_add [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "push_mut&lt;i64, alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/mod.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "count_mb_residuals [/kache/workspace/src/lossy/tokens.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "__xzm_xzone_free_to_freelist_chunk [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "clip_uv_sum [/kache/workspace/src/lossy/rgb_to_yuv.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "next&lt;(usize, webpkit::lossy::frame::MbPlan, webpkit::lossy::frame::ReconBlocks), alloc::alloc::Global&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/alloc/src/vec/into_iter.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_tlv_get_addr [libdyld.dylib]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_RNvNtNtCs30QtpVPqwqO_7webpkit5lossy7trellis16large_value_rate [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "reseed_mini_src [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "he16 [/kache/workspace/src/lossy/predict.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "then_some&lt;webpkit::lossy::frame::I4x4Luma&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/bool.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "value_rate [/kache/workspace/src/lossy/trellis.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "is_skippable [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "__psynch_cvsignal [libsystem_kernel.dylib]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "{closure#0}&lt;core::iter::adapters::map::Map&lt;core::iter::adapters::zip::Zip&lt;core::slice::iter::Iter&lt;u8&gt;, core::slice::iter::Iter&lt;u8&gt;&gt;, webpkit::lossy::frame::sse_block::{closure_env#0}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/iter/traits/accum.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "assign_nearest [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "{closure#1} [/kache/workspace/src/lossy/frame.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "sort4_stable&lt;(usize, webpkit::lossy::frame::MbPlan), alloc::slice::{impl#0}::sort_by_key::{closure_env#0}&lt;(usize, webpkit::lossy::frame::MbPlan), usize, webpkit::lossy::frame::run_mb_planning::{closure_env#1}&gt;&gt; [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/slice/sort/shared/smallsort.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "DYLD-STUB$$memset_pattern16 [webp-w1-profile]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_xzm_chunk_list_pop [libsystem_malloc.dylib]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "DYLD-STUB$$pthread_mutex_unlock [webp-w1-profile]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "wrapping_add [/rustc/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/library/core/src/num/uint_macros.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_RNvMs6_NtCs3m2peTVOmVs_3img5stillNtB5_10StillImage18decode_cancellable [/kache/workspace/src/still.rs]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "_kernelrpc_mach_vm_protect_trap [dyld]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "map_images_nolock [libobjc.A.dylib]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "lsl::Allocator::aligned_alloc(unsigned long long, unsigned long long) [dyld]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "mach_o::GenericTrie::find(CString, bool) const [dyld]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    },
+    {
+      "symbol": "0x1889e0cfd [dyld]",
+      "weight": 1000000,
+      "share": 0.00012301636117603641
+    }
+  ]
+}

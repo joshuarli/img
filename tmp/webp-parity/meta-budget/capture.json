@@ -1,0 +1,341 @@
+[
+  {
+    "fixture": "camera",
+    "level": 6,
+    "samples": [
+      {
+        "tool": "base",
+        "wall": 2.23714775,
+        "rss": 221118464,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 0
+      },
+      {
+        "tool": "trial",
+        "wall": 2.018748125,
+        "rss": 227147776,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 0
+      },
+      {
+        "tool": "trial",
+        "wall": 2.047270042,
+        "rss": 224493568,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 1
+      },
+      {
+        "tool": "base",
+        "wall": 2.143066209,
+        "rss": 212746240,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 1
+      },
+      {
+        "tool": "base",
+        "wall": 2.1851581660000003,
+        "rss": 214712320,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 2.037476125,
+        "rss": 217399296,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 2.0002715,
+        "rss": 227983360,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 3
+      },
+      {
+        "tool": "base",
+        "wall": 2.038096916,
+        "rss": 221675520,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 3
+      },
+      {
+        "tool": "base",
+        "wall": 2.085552125,
+        "rss": 229392384,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 4
+      },
+      {
+        "tool": "trial",
+        "wall": 1.9901050420000002,
+        "rss": 230801408,
+        "bytes": 126604,
+        "hash": "39b3cffdce315b90ad0cf91e9eb7a20654a183e2f8dac96bf329b68a51dd4c14",
+        "round": 4
+      }
+    ],
+    "dispositions": [
+      {
+        "attempt": 1,
+        "disposition": "kept",
+        "round": 0
+      },
+      {
+        "attempt": 2,
+        "disposition": "kept",
+        "round": 1
+      },
+      {
+        "attempt": 3,
+        "disposition": "kept",
+        "round": 2
+      },
+      {
+        "attempt": 4,
+        "disposition": "kept",
+        "round": 3
+      },
+      {
+        "attempt": 5,
+        "disposition": "kept",
+        "round": 4
+      }
+    ]
+  },
+  {
+    "fixture": "coffee",
+    "level": 6,
+    "samples": [
+      {
+        "tool": "base",
+        "wall": 1.3819593330000002,
+        "rss": 266108928,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 0
+      },
+      {
+        "tool": "trial",
+        "wall": 1.151034209,
+        "rss": 265371648,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 0
+      },
+      {
+        "tool": "trial",
+        "wall": 1.297301084,
+        "rss": 257638400,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 1
+      },
+      {
+        "tool": "base",
+        "wall": 1.267580791,
+        "rss": 261849088,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 1
+      },
+      {
+        "tool": "base",
+        "wall": 1.3087159160000001,
+        "rss": 262602752,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 1.2101862920000002,
+        "rss": 261586944,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 1.151574833,
+        "rss": 261603328,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 3
+      },
+      {
+        "tool": "base",
+        "wall": 1.32279925,
+        "rss": 263913472,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 3
+      },
+      {
+        "tool": "base",
+        "wall": 1.2766570830000001,
+        "rss": 261275648,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 4
+      },
+      {
+        "tool": "trial",
+        "wall": 1.136315208,
+        "rss": 262766592,
+        "bytes": 343298,
+        "hash": "0a95eff90a2991e89162ff96a7b0e9456f2d012fcbbed03405e7506bb250810d",
+        "round": 4
+      }
+    ],
+    "dispositions": [
+      {
+        "attempt": 1,
+        "disposition": "kept",
+        "round": 0
+      },
+      {
+        "attempt": 2,
+        "disposition": "kept",
+        "round": 1
+      },
+      {
+        "attempt": 3,
+        "disposition": "kept",
+        "round": 2
+      },
+      {
+        "attempt": 4,
+        "disposition": "kept",
+        "round": 3
+      },
+      {
+        "attempt": 5,
+        "disposition": "kept",
+        "round": 4
+      }
+    ]
+  },
+  {
+    "fixture": "texture-18",
+    "level": 9,
+    "samples": [
+      {
+        "tool": "base",
+        "wall": 1.200295833,
+        "rss": 265453568,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 0
+      },
+      {
+        "tool": "trial",
+        "wall": 1.2019111660000001,
+        "rss": 267829248,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 0
+      },
+      {
+        "tool": "trial",
+        "wall": 1.21172725,
+        "rss": 260784128,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 1
+      },
+      {
+        "tool": "base",
+        "wall": 1.2201736250000002,
+        "rss": 257261568,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 1
+      },
+      {
+        "tool": "base",
+        "wall": 1.203455584,
+        "rss": 261914624,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 1.180291125,
+        "rss": 245039104,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 2
+      },
+      {
+        "tool": "trial",
+        "wall": 1.2077813750000002,
+        "rss": 241319936,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 3
+      },
+      {
+        "tool": "base",
+        "wall": 1.2125589170000002,
+        "rss": 251035648,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 3
+      },
+      {
+        "tool": "base",
+        "wall": 1.2222813750000001,
+        "rss": 255279104,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 4
+      },
+      {
+        "tool": "trial",
+        "wall": 1.2620192080000001,
+        "rss": 258883584,
+        "bytes": 246450,
+        "hash": "65f11f3ea854884d8473872b3ca75e20054739176056e4b8cb9350d4ad211922",
+        "round": 4
+      }
+    ],
+    "dispositions": [
+      {
+        "attempt": 1,
+        "disposition": "kept",
+        "round": 0
+      },
+      {
+        "attempt": 2,
+        "disposition": "kept",
+        "round": 1
+      },
+      {
+        "attempt": 3,
+        "disposition": "kept",
+        "round": 2
+      },
+      {
+        "attempt": 4,
+        "disposition": "kept",
+        "round": 3
+      },
+      {
+        "attempt": 5,
+        "disposition": "kept",
+        "round": 4
+      }
+    ]
+  }
+]

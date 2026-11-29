@@ -1,0 +1,20 @@
+warning: "cross-format metadata loss: PNG pHYs"
+warning: "cross-format metadata loss: PNG tIME"
+        1.76 real         8.70 user         0.10 sys
+           248856576  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               49480  page reclaims
+                  91  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   7  voluntary context switches
+                4558  involuntary context switches
+         94727253763  instructions retired
+         25371336278  cycles elapsed
+           243745440  peak memory footprint

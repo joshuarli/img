@@ -1,0 +1,266 @@
+{
+  "all": [
+    {
+      "input": "camera-vp8.webp",
+      "img": 25320,
+      "earlier": 25320,
+      "cwebp": 25320,
+      "score": 100.0
+    },
+    {
+      "input": "camera-vp8l.webp",
+      "img": 123522,
+      "earlier": 123530,
+      "cwebp": 123720,
+      "score": 100.0
+    },
+    {
+      "input": "chelsea-vp8.webp",
+      "img": 19992,
+      "earlier": 19992,
+      "cwebp": 19992,
+      "score": 100.0
+    },
+    {
+      "input": "chelsea-vp8l.webp",
+      "img": 159606,
+      "earlier": 159616,
+      "cwebp": 159700,
+      "score": 100.0
+    },
+    {
+      "input": "coffee-vp8.webp",
+      "img": 31288,
+      "earlier": 31288,
+      "cwebp": 31288,
+      "score": 100.0
+    },
+    {
+      "input": "coffee-vp8l.webp",
+      "img": 335766,
+      "earlier": 335804,
+      "cwebp": 336030,
+      "score": 100.0
+    },
+    {
+      "input": "grass-vp8.webp",
+      "img": 82802,
+      "earlier": 82802,
+      "cwebp": 82802,
+      "score": 100.0
+    },
+    {
+      "input": "grass-vp8l.webp",
+      "img": 165462,
+      "earlier": 165462,
+      "cwebp": 176330,
+      "score": 95.21664543044903
+    },
+    {
+      "input": "large-vp8.webp",
+      "img": 10554,
+      "earlier": 10554,
+      "cwebp": 10554,
+      "score": 100.0
+    },
+    {
+      "input": "large-vp8l.webp",
+      "img": 2804,
+      "earlier": 2836,
+      "cwebp": 4668,
+      "score": 100.0
+    },
+    {
+      "input": "mm-logo-alpha-vp8.webp",
+      "img": 67296,
+      "earlier": 67296,
+      "cwebp": 67296,
+      "score": 100.0
+    },
+    {
+      "input": "mm-logo-alpha-vp8l.webp",
+      "img": 23596,
+      "earlier": 23656,
+      "cwebp": 23696,
+      "score": 100.0
+    },
+    {
+      "input": "photo-01-vp8.webp",
+      "img": 334042,
+      "earlier": 334042,
+      "cwebp": 334042,
+      "score": 100.0
+    },
+    {
+      "input": "photo-01-vp8l.webp",
+      "img": 6813418,
+      "earlier": 6813990,
+      "cwebp": 6868670,
+      "score": 100.0
+    },
+    {
+      "input": "photopea-ui-vp8.webp",
+      "img": 18486,
+      "earlier": 18486,
+      "cwebp": 18486,
+      "score": 100.0
+    },
+    {
+      "input": "photopea-ui-vp8l.webp",
+      "img": 28792,
+      "earlier": 30052,
+      "cwebp": 28792,
+      "score": 100.0
+    },
+    {
+      "input": "synthetic-04-vp8.webp",
+      "img": 20220,
+      "earlier": 20220,
+      "cwebp": 20220,
+      "score": 100.0
+    },
+    {
+      "input": "synthetic-04-vp8l.webp",
+      "img": 3150,
+      "earlier": 3184,
+      "cwebp": 4308,
+      "score": 100.0
+    },
+    {
+      "input": "synthetic-12-vp8.webp",
+      "img": 13526,
+      "earlier": 13526,
+      "cwebp": 13526,
+      "score": 100.0
+    },
+    {
+      "input": "synthetic-12-vp8l.webp",
+      "img": 2742,
+      "earlier": 2756,
+      "cwebp": 2762,
+      "score": 100.0
+    },
+    {
+      "input": "texture-18-vp8.webp",
+      "img": 65720,
+      "earlier": 65720,
+      "cwebp": 65720,
+      "score": 100.0
+    },
+    {
+      "input": "texture-18-vp8l.webp",
+      "img": 193142,
+      "earlier": 193150,
+      "cwebp": 193158,
+      "score": 100.0
+    },
+    {
+      "input": "ui-text-10-vp8.webp",
+      "img": 920,
+      "earlier": 920,
+      "cwebp": 920,
+      "score": 100.0
+    },
+    {
+      "input": "ui-text-10-vp8l.webp",
+      "img": 186,
+      "earlier": 188,
+      "cwebp": 188,
+      "score": 100.0
+    },
+    {
+      "input": "ui-text-21-vp8.webp",
+      "img": 6092,
+      "earlier": 6092,
+      "cwebp": 6092,
+      "score": 100.0
+    },
+    {
+      "input": "ui-text-21-vp8l.webp",
+      "img": 526,
+      "earlier": 526,
+      "cwebp": 530,
+      "score": 100.0
+    }
+  ],
+  "changed": [
+    {
+      "input": "camera-vp8l.webp",
+      "img": 123522,
+      "earlier": 123530,
+      "cwebp": 123720,
+      "score": 100.0
+    },
+    {
+      "input": "chelsea-vp8l.webp",
+      "img": 159606,
+      "earlier": 159616,
+      "cwebp": 159700,
+      "score": 100.0
+    },
+    {
+      "input": "coffee-vp8l.webp",
+      "img": 335766,
+      "earlier": 335804,
+      "cwebp": 336030,
+      "score": 100.0
+    },
+    {
+      "input": "large-vp8l.webp",
+      "img": 2804,
+      "earlier": 2836,
+      "cwebp": 4668,
+      "score": 100.0
+    },
+    {
+      "input": "mm-logo-alpha-vp8l.webp",
+      "img": 23596,
+      "earlier": 23656,
+      "cwebp": 23696,
+      "score": 100.0
+    },
+    {
+      "input": "photo-01-vp8l.webp",
+      "img": 6813418,
+      "earlier": 6813990,
+      "cwebp": 6868670,
+      "score": 100.0
+    },
+    {
+      "input": "photopea-ui-vp8l.webp",
+      "img": 28792,
+      "earlier": 30052,
+      "cwebp": 28792,
+      "score": 100.0
+    },
+    {
+      "input": "synthetic-04-vp8l.webp",
+      "img": 3150,
+      "earlier": 3184,
+      "cwebp": 4308,
+      "score": 100.0
+    },
+    {
+      "input": "synthetic-12-vp8l.webp",
+      "img": 2742,
+      "earlier": 2756,
+      "cwebp": 2762,
+      "score": 100.0
+    },
+    {
+      "input": "texture-18-vp8l.webp",
+      "img": 193142,
+      "earlier": 193150,
+      "cwebp": 193158,
+      "score": 100.0
+    },
+    {
+      "input": "ui-text-10-vp8l.webp",
+      "img": 186,
+      "earlier": 188,
+      "cwebp": 188,
+      "score": 100.0
+    }
+  ],
+  "larger": []
+}

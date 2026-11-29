@@ -1,0 +1,52 @@
+diff a/codecs/webpkit/src/lossless/vp8l/encode.rs b/codecs/webpkit/src/lossless/vp8l/encode.rs	(rejected hunks)
+@@ -2181,17 +2181,24 @@ fn evaluate_best_tasks(
+ /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
+ #[must_use]
+ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
++    #[cfg(feature = "std")]
+     if photo_trial_enabled(width, height, argb) {
+         return encode_photo_trial_at(level, width, height, argb);
+     }
+-    let mut best = encode_at_with_existing_search(level, width, height, argb);
+-    if let Some(profile) = ContextTrial::for_image(level, width, height, argb) {
++    let best = encode_at_with_existing_search(level, width, height, argb);
++    #[cfg(feature = "std")]
++    let best = if let Some(profile) = ContextTrial::for_image(level, width, height, argb) {
++        let mut best = best;
+         keep_smaller(&mut best, profile.encode(width, height, argb));
+-    }
++        best
++    } else {
++        best
++    };
+     best
+ }
+ 
+ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
++    #[cfg(feature = "std")]
+     if level == 1 && let Ok(setting) = std::env::var("WEBP_PHOTO_COMPOSITION") {
+         let mut fields = setting.split('-');
+         let predictor_bits = fields.next().unwrap().parse::<u32>().unwrap();
+@@ -2463,6 +2470,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
+     }
+ }
+ 
++#[cfg(feature = "std")]
+ fn photo_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
+     if std::env::var_os("WEBP_EXPERIMENTAL_PHOTO_ROUTE").is_none()
+         || argb.len() < DEEP_CHAIN_MIN_PIXELS || width < 2 || height < 2
+@@ -2539,12 +2548,14 @@ fn encode_photo_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+     stream
+ }
+ 
++#[cfg(feature = "std")]
+ enum ContextTrial {
+     Gray,
+     Color,
+     Texture,
+ }
+ 
++#[cfg(feature = "std")]
+ impl ContextTrial {
+     fn for_image(level: u8, width: u32, height: u32, argb: &[u32]) -> Option<Self> {
+         if std::env::var_os("WEBP_EXPERIMENTAL_CONTEXT_ROUTE").is_none()

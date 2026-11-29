@@ -1,0 +1,12 @@
+{"pred": 2, "cross": 4, "meta": 3, "cache": 4, "bins": 6, "mask": 16383, "bytes": 154304, "exact": true}
+{"pred": 2, "cross": 4, "meta": 3, "cache": 4, "bins": 6, "mask": 16382, "bytes": 154304, "exact": true}
+{"pred": 2, "cross": 4, "meta": 3, "cache": 4, "bins": 7, "mask": 16383, "bytes": 154320, "exact": true}
+{"pred": 2, "cross": 4, "meta": 3, "cache": 4, "bins": 7, "mask": 16382, "bytes": 154320, "exact": true}
+{"pred": 2, "cross": 4, "meta": 3, "cache": 4, "bins": 8, "mask": 16383, "bytes": 154222, "exact": true}
+{"pred": 2, "cross": 4, "meta": 3, "cache": 4, "bins": 8, "mask": 16382, "bytes": 154222, "exact": true}
+{"pred": 3, "cross": 4, "meta": 3, "cache": 4, "bins": 6, "mask": 16383, "bytes": 153518, "exact": true}
+{"pred": 3, "cross": 4, "meta": 3, "cache": 4, "bins": 6, "mask": 16382, "bytes": 153518, "exact": true}
+{"pred": 3, "cross": 4, "meta": 3, "cache": 4, "bins": 7, "mask": 16383, "bytes": 153616, "exact": true}
+{"pred": 3, "cross": 4, "meta": 3, "cache": 4, "bins": 7, "mask": 16382, "bytes": 153616, "exact": true}
+{"pred": 3, "cross": 4, "meta": 3, "cache": 4, "bins": 8, "mask": 16383, "bytes": 153512, "exact": true}
+{"pred": 3, "cross": 4, "meta": 3, "cache": 4, "bins": 8, "mask": 16382, "bytes": 153512, "exact": true}

@@ -1,0 +1,34 @@
+--- a/codecs/webpkit/src/lossless/vp8l/encode.rs
++++ b/codecs/webpkit/src/lossless/vp8l/encode.rs
+@@ -2480,30 +2480,8 @@
+ fn emit_subimage(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
+     write_color_cache(bw, 0);
+     let literals: Vec<Token> = pixels.iter().map(|&p| Token::Literal(p)).collect();
+-    let (lz77, chain) = parse_lz77(pixels);
+-    let mut options = vec![literals];
+-    if lz77.iter().any(|t| matches!(t, Token::Copy { .. })) {
+-        options.push(parse_optimal(pixels, width, &lz77, &chain, MAX_CHAIN));
+-        options.push(lz77);
+-    }
+-    let tokens = options
+-        .iter()
+-        .min_by_key(|tokens| subimage_bits(width, pixels, tokens))
+-        .expect("the literal candidate is always present");
+-    let model = RefModel::new(tokens, pixels, width);
++    let model = RefModel::new(&literals, pixels, width);
+     emit_coded_pixels(bw, 0, &model, &model.histogram(0));
+-}
+-
+-/// The exact bit count [`emit_subimage`] would write for one token stream,
+-/// measured by emitting into a scratch writer — backward references are legal
+-/// in sub-images, and the literal/LZ77 pick is floored on real bytes rather
+-/// than a cost model.
+-fn subimage_bits(width: u32, pixels: &[u32], tokens: &[Token]) -> u64 {
+-    let mut scratch = BitWriter::new();
+-    write_color_cache(&mut scratch, 0);
+-    let model = RefModel::new(tokens, pixels, width);
+-    emit_coded_pixels(&mut scratch, 0, &model, &model.histogram(0));
+-    scratch.bit_len()
+ }
+ 
+ /// Write the fixed VP8L header: signature, `width - 1`, `height - 1`, the

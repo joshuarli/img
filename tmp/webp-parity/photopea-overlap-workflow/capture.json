@@ -1,0 +1,503 @@
+{
+ "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "mode": "webp95",
+ "files": [
+  {
+   "path": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+   "sha256": "6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318"
+  }
+ ],
+ "memory_budget_bytes": 4294967296,
+ "available_cores": 10,
+ "tools": [
+  {
+   "label": "img-fast",
+   "binary": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/target/dist/img",
+   "sha256": "ccd566dbe99e9fafaee01bf009e51f4d0dbb3bf19ee129b3c84ee49e0b141c16"
+  },
+  {
+   "label": "img-overlap",
+   "binary": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/target/dist/img",
+   "sha256": "ccd566dbe99e9fafaee01bf009e51f4d0dbb3bf19ee129b3c84ee49e0b141c16"
+  },
+  {
+   "label": "cwebp-search-optimize",
+   "binary": "/Users/josh/d/img/.work/tmp/webp-parity/batch-reference-macos/reference",
+   "sha256": "4163b7723d0defad3584210d85f4aa21621b3f15bc5eb24facb76e214da46d3b"
+  }
+ ],
+ "verifier": {
+  "path": "/Users/josh/d/img/.work/tmp/webp-parity/parallel-header-trial/cli-batch/verify-exact",
+  "sha256": "55a40ef2d850b374f76cda530eb4dc10ab58c3ddbe3b415806a0fa1caee685ac"
+ },
+ "rounds": 6,
+ "discarded_rounds": 0,
+ "dispositions": [
+  {
+   "attempt": 1,
+   "disposition": "kept",
+   "round": 0
+  },
+  {
+   "attempt": 2,
+   "disposition": "kept",
+   "round": 1
+  },
+  {
+   "attempt": 3,
+   "disposition": "kept",
+   "round": 2
+  },
+  {
+   "attempt": 4,
+   "disposition": "kept",
+   "round": 3
+  },
+  {
+   "attempt": 5,
+   "disposition": "kept",
+   "round": 4
+  },
+  {
+   "attempt": 6,
+   "disposition": "kept",
+   "round": 5
+  }
+ ],
+ "verification": [
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+   "requirement": "95",
+   "accepted": true,
+   "exact": true,
+   "score": 100.0,
+   "error": null
+  },
+  {
+   "source": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+   "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+   "requirement": "95",
+   "accepted": true,
+   "exact": true,
+   "score": 100.0,
+   "error": null
+  }
+ ],
+ "samples": [
+  {
+   "round": 0,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5324484999873675,
+   "peak_rss_bytes": 141279232,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 0,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 0.8582163339597173,
+   "peak_rss_bytes": 195067904,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 0,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5319362910231575,
+   "peak_rss_bytes": 258457600,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.3321110830293037,
+   "peak_rss_bytes": 140410880,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5383129580295645,
+   "peak_rss_bytes": 258375680,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 0.8833234580233693,
+   "peak_rss_bytes": 199131136,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 0.8885120829800144,
+   "peak_rss_bytes": 200212480,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.2902267500176094,
+   "peak_rss_bytes": 140476416,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.4988901250180788,
+   "peak_rss_bytes": 260096000,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 0.855759666999802,
+   "peak_rss_bytes": 196820992,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.4949211669736542,
+   "peak_rss_bytes": 264175616,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.286414792004507,
+   "peak_rss_bytes": 140574720,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.490173958009109,
+   "peak_rss_bytes": 257327104,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.2815702910302207,
+   "peak_rss_bytes": 140115968,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 0.8335186669719405,
+   "peak_rss_bytes": 199770112,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 5,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.4909056659671478,
+   "peak_rss_bytes": 260849664,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 5,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 0.8524169590091333,
+   "peak_rss_bytes": 197640192,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 5,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.2876506249886006,
+   "peak_rss_bytes": 140312576,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp",
+     "output": "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/Users/josh/d/img/.work/tmp/webp-parity/photopea-overlap-workflow/inputs/photopea-ui-vp8l.webp"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+W2 scenario idle, held=36254
+round 1
+round 2
+attempt 3 discarded: overlapped cargo (pid 53133)
+round 3
+round 4
+round 5
+verified 7/7 distinct outputs covering 70/70 timed samples
+All 70 outputs verified and all 35 pairs are byte-identical
+7 cases both completed, identical outputs 7, gated True, discarded rounds 1
+  attempt 3: discarded: overlapped cargo (pid 53133)
+  candidate: attempted 7, succeeded 7 (exit 0 and verified)
+  baseline: attempted 7, succeeded 7 (exit 0 and verified)
+webp
+  wall            n=  7 geomean 1.058 [1.045, 1.072] p95 1.090 worst 1.090 ('mm-logo-alpha.png', 'webp', 'lossless')
+  peak_rss_bytes  n=  7 geomean 0.997 [0.994, 1.001] p95 1.006 worst 1.006 ('large.png', 'webp', 'lossless')
+  bytes           n=  7 geomean 1.000 [1.000, 1.000] p95 1.000 worst 1.000 ('chelsea.png', 'webp', 'lossless')
+all
+  wall            n=  7 geomean 1.058 [1.045, 1.072] p95 1.090 worst 1.090 ('mm-logo-alpha.png', 'webp', 'lossless')
+  peak_rss_bytes  n=  7 geomean 0.997 [0.994, 1.001] p95 1.006 worst 1.006 ('large.png', 'webp', 'lossless')
+  bytes           n=  7 geomean 1.000 [1.000, 1.000] p95 1.000 worst 1.000 ('chelsea.png', 'webp', 'lossless')
+VERDICT wall            inconclusive geomean 1.058 [1.045, 1.072] budget 1.05
+VERDICT peak_rss_bytes  within       geomean 0.998 [0.994, 1.001] budget 1.05
+VERDICT bytes           within       geomean 1.000 [1.000, 1.000] budget 1.002
+C7 scenario resumed

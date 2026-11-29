@@ -1,0 +1,86 @@
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/vendor/libdeflate-sys)
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/codecs/libjpeg-turbo-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/codecs/libavif-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/codecs/jpegli-sys)
+   Compiling fast-ssim2 v0.9.1 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/vendor/fast-ssim2)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/vendor/libdeflater)
+   Compiling oxipng v10.2.1 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/vendor/oxipng)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-borrow-entropy/codecs/webpkit)
+   Compiling img v0.14.0 (/Users/josh/d/img/.work/wt/webp-borrow-entropy)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-recon_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-recon_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-cdef_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-cdef_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-fg_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-filmgrain_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-ipred_prepare_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-ipred_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-itx_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-lf_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-loopfilter_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-looprestoration_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-lr_apply_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-mc_tmpl.o)
+warning: (arm64)  skipping debug map object with duplicate name and timestamp: 1969-12-31 16:00:00.000000000 build/dav1d-sys/5be30f75bff0e9c4/out/libdav1d_sys-5be30f75bff0e9c4.rlib(2f30a406e3aabef6-recon_tmpl.o)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.76s
+     Running tests/optimizer.rs (/Users/josh/d/img/target/debug/build/img/42c0b26db9279f0c/out/optimizer-42c0b26db9279f0c)
+
+running 17 tests
+test direct_quality_is_refused_for_a_lossless_only_png_representation ... ok
+test jpeg_strip_cannot_copy_late_segments_or_trailing_payloads ... ok
+test jpeg_identity_cannot_bypass_stripping_private_app_zero_data ... ok
+test direct_quality_does_not_score_candidates ... ok
+test sample_equality_expands_layouts_and_alpha_without_changing_meaning ... ok
+test direct_quality_converts_even_when_larger_and_cancellation_prevents_work ... ok
+test no_op_resize_keeps_the_original_eligible ... ok
+test fast_jpeg_score_search_publishes_a_progressive_repack_of_the_sequential_winner ... ok
+test original_fallback_is_explicit_and_cannot_bypass_stripping ... ok
+test fast_progressive_repack_reports_the_score_of_its_own_bytes ... ok
+test strict_lossless_preserves_hidden_rgb_depth_and_jpeg_identity ... ok
+test quantized_score_searches_stop_once_adjacent_controls_straddle_the_target ... ok
+test search_finishes_coarse_grid_before_refining_and_does_not_assume_monotonicity ... ok
+test score_search_selects_the_deep_lossless_candidate_when_lossy_cannot_qualify ... ok
+test score_search_defers_exact_candidates_behind_the_quality_grid_when_budget_allows ... ok
+test lossless_cross_format_cannot_discard_hdr_color_signaling ... ok
+test global_budget_smallest_evaluated_winner_and_repeatability ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests/webp_codec.rs (/Users/josh/d/img/target/debug/build/img/38c3578502ea6fe3/out/webp_codec-38c3578502ea6fe3)
+
+running 7 tests
+test lossy_webp_preserves_actual_alpha_and_refuses_precision_reduction ... ok
+test decoded_untagged_png_samples_can_be_encoded_without_color_conversion ... ok
+test lossless_webp_round_trips_icc_exif_orientation_and_xmp ... ok
+test animated_webp_is_rejected_before_frame_extraction ... ok
+test exact_webp_preserves_hidden_rgb_and_alpha_with_independent_decode ... ok
+test gray_alpha_webp_expands_luminance_and_preserves_every_alpha_value ... ok
+test rgb_and_explicit_gray_conversion_are_exact ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+

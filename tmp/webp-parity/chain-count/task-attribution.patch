@@ -1,0 +1,24 @@
+diff --git a/codecs/webpkit/src/lossless/vp8l/encode.rs b/codecs/webpkit/src/lossless/vp8l/encode.rs
+index c5a7c41..9275fb8 100644
+--- a/codecs/webpkit/src/lossless/vp8l/encode.rs
++++ b/codecs/webpkit/src/lossless/vp8l/encode.rs
+@@ -2014,7 +2014,8 @@ fn evaluate_best_tasks(
+             let (keep, spec_masks) =
+                 final_keep(&tasks, level, pixels, &cheap, &spec_ests, &spec_covs);
+             tasks
+-                .into_par_iter()
++                .par_iter()
++                .copied()
+                 .zip(keep)
+                 .zip(spec_masks)
+                 .enumerate()
+@@ -2045,6 +2046,9 @@ fn evaluate_best_tasks(
+     if !minima.is_empty() {
+         minima[0] = floor_min;
+     }
++    for (task, stream) in tasks.iter().zip(&minima) {
++        eprintln!("{task:?}\t{:?}", stream.as_ref().map(Vec::len));
++    }
+     reduce_task_minima(minima)
+ }
+ 

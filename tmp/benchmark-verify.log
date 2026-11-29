@@ -1,0 +1,1143 @@
+cargo test --locked --all-features --test benchmark_verify
+    Blocking waiting for file lock on build directory
+   Compiling libdeflate-sys v1.26.1 (/Users/josh/d/img/.work/tmp/archived-checkout/vendor/libdeflate-sys)
+   Compiling dav1d-sys v0.1.0 (/Users/josh/d/img/.work/tmp/archived-checkout/codecs/dav1d-sys)
+   Compiling jpegli-sys v0.1.0 (/Users/josh/d/img/.work/tmp/archived-checkout/codecs/jpegli-sys)
+   Compiling libavif-sys v0.1.0 (/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libavif-sys)
+   Compiling libdeflater v1.26.1 (/Users/josh/d/img/.work/tmp/archived-checkout/vendor/libdeflater)
+   Compiling objc2-io-kit v0.3.2
+   Compiling flate2 v1.1.11
+   Compiling libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libjpeg-turbo-sys)
+error: failed to run custom build command for `libavif-sys v0.1.0 (/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libavif-sys)`
+
+Caused by:
+  process didn't exit successfully: `/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libavif-sys/7a9380251357fb47/out/build_script_build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libavif-sys/../../vendor/libaom
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libavif-sys/../../vendor/libavif
+  cargo:rerun-if-changed=shim.c
+  CMAKE_TOOLCHAIN_FILE_aarch64-apple-darwin = None
+  CMAKE_TOOLCHAIN_FILE_aarch64_apple_darwin = None
+  HOST_CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_GENERATOR_aarch64-apple-darwin = None
+  CMAKE_GENERATOR_aarch64_apple_darwin = None
+  HOST_CMAKE_GENERATOR = None
+  CMAKE_GENERATOR = None
+  CMAKE_PREFIX_PATH_aarch64-apple-darwin = None
+  CMAKE_PREFIX_PATH_aarch64_apple_darwin = None
+  HOST_CMAKE_PREFIX_PATH = None
+  CMAKE_PREFIX_PATH = None
+  CMAKE_aarch64-apple-darwin = None
+  CMAKE_aarch64_apple_darwin = None
+  HOST_CMAKE = None
+  CMAKE = None
+  -- Configuring done (0.6s)
+  -- The C compiler identification is AppleClang 21.0.0.21000401
+  -- The CXX compiler identification is AppleClang 21.0.0.21000401
+  -- Detecting C compiler ABI info
+  -- Detecting C compiler ABI info - done
+  -- Check for working C compiler: /usr/bin/clang - skipped
+  -- Detecting C compile features
+  -- Detecting C compile features - done
+  -- Detecting CXX compiler ABI info
+  -- Detecting CXX compiler ABI info - done
+  -- Check for working CXX compiler: /usr/bin/clang++ - skipped
+  -- Detecting CXX compile features
+  -- Detecting CXX compile features - done
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+  -- Found Threads: TRUE
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Failed
+  -- The ASM compiler identification is AppleClang
+  -- Found assembler: /usr/bin/clang
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Failed
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test C_TEST_COMPILED
+  -- Performing Test C_TEST_COMPILED - Success
+  -- Performing Test CXX_TEST_COMPILED
+  -- Performing Test CXX_TEST_COMPILED - Success
+  -- Performing Test HAVE_C_FLAG
+  -- Performing Test HAVE_C_FLAG - Success
+  -- Performing Test HAVE_CXX_FLAG
+  -- Performing Test HAVE_CXX_FLAG - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Failed
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Failed
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Failed
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Failed
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Performing Test C_FLAG_SUPPORTED
+  -- Performing Test C_FLAG_SUPPORTED - Success
+  -- Performing Test CXX_FLAG_SUPPORTED
+  -- Performing Test CXX_FLAG_SUPPORTED - Success
+  -- Found Git: /usr/bin/git (found version "2.54.0 (Apple Git-157)")
+  -- Found Perl: /usr/bin/perl (found version "5.34.1")
+  -- Configuring incomplete, errors occurred!
+
+  --- stderr
+  running: cd "/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libavif-sys/cc33dc5a8a2d9b4c/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libavif-sys/../../vendor/libaom" "-B" "/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libavif-sys/cc33dc5a8a2d9b4c/out/build" "-DCMAKE_OSX_ARCHITECTURES=arm64" "-DBUILD_SHARED_LIBS=OFF" "-DCONFIG_AV1_ENCODER=1" "-DCONFIG_AV1_DECODER=0" "-DENABLE_NASM=ON" "-DENABLE_TESTS=0" "-DENABLE_EXAMPLES=0" "-DENABLE_TOOLS=0" "-DENABLE_DOCS=0" "-DCONFIG_LIBYUV=0" "-DCONFIG_WEBM_IO=0" "-DCMAKE_INSTALL_PREFIX=/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libavif-sys/cc33dc5a8a2d9b4c/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_C_COMPILER=/usr/bin/clang" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_CXX_COMPILER=/usr/bin/clang++" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_ASM_COMPILER=/usr/bin/clang" "-DCMAKE_BUILD_TYPE=Release"
+  --- aom_configure: Detected CPU: arm64
+  You have changed variables that require your cache to be deleted.
+  Configure will be re-run and you may have to reset some variables.
+  The following variables have changed:
+  CMAKE_C_COMPILER= /usr/bin/clang
+  CMAKE_CXX_COMPILER= /usr/bin/clang++
+  CMAKE_ASM_COMPILER= /usr/bin/clang
+
+  --- aom_configure: Detected CPU: arm64
+  Running C compiler test: pie_check
+  C Compiler test pie_check failed.
+  Running C compiler test: unistd_check
+  Running CXX compiler test: unistd_check
+  Running C compiler test: fenv_check
+  C Compiler test fenv_check failed.
+  Running C compiler test: arm_feature_flag_neon_available
+  Running CXX compiler test: arm_feature_flag_neon_available
+  Running C compiler test: arm_feature_flag_arm_crc32_available
+  Running CXX compiler test: arm_feature_flag_arm_crc32_available
+  Running C compiler test: arm_feature_flag_neon_dotprod_available
+  Running CXX compiler test: arm_feature_flag_neon_dotprod_available
+  Running C compiler test: arm_feature_flag_neon_i8mm_available
+  Running CXX compiler test: arm_feature_flag_neon_i8mm_available
+  Running C compiler test: arm_feature_flag_sve_available
+  Running CXX compiler test: arm_feature_flag_sve_available
+  Running C compiler test: arm_feature_flag_sve2_available
+  Running CXX compiler test: arm_feature_flag_sve2_available
+  Running C compiler test: arm_neon_sve_bridge_available
+  Running CXX compiler test: arm_neon_sve_bridge_available
+  Running C compiler test: arm_sve_preserve
+  Running CXX compiler test: arm_sve_preserve
+  Checking C compiler flag support for: -std=c99
+  Checking C++ compiler flag support for: -std=c++17
+  Checking C compiler flag support for: -Wall
+  Checking C++ compiler flag support for: -Wall
+  Checking C compiler flag support for: -Wdisabled-optimization
+  Checking C++ compiler flag support for: -Wdisabled-optimization
+  Checking C compiler flag support for: -Wextra
+  Checking C++ compiler flag support for: -Wextra
+  Checking C compiler flag support for: -Wextra-semi
+  Checking C++ compiler flag support for: -Wextra-semi
+  Checking C compiler flag support for: -Wextra-semi-stmt
+  Checking C++ compiler flag support for: -Wextra-semi-stmt
+  Checking C compiler flag support for: -Wfloat-conversion
+  Checking C++ compiler flag support for: -Wfloat-conversion
+  Checking C compiler flag support for: -Wformat=2
+  Checking C++ compiler flag support for: -Wformat=2
+  Checking C compiler flag support for: -Wimplicit-function-declaration
+  Checking C compiler flag support for: -Wlogical-op
+  Checking C++ compiler flag support for: -Wlogical-op
+  Checking C compiler flag support for: -Wmissing-declarations
+  Checking C++ compiler flag support for: -Wmissing-declarations
+  Checking C compiler flag support for: -Wmissing-prototypes
+  Checking C++ compiler flag support for: -Wmissing-prototypes
+  Checking C compiler flag support for: -Wpointer-arith
+  Checking C++ compiler flag support for: -Wpointer-arith
+  Checking C compiler flag support for: -Wshadow
+  Checking C++ compiler flag support for: -Wshadow
+  Checking C compiler flag support for: -Wshorten-64-to-32
+  Checking C++ compiler flag support for: -Wshorten-64-to-32
+  Checking C compiler flag support for: -Wsign-compare
+  Checking C++ compiler flag support for: -Wsign-compare
+  Checking C compiler flag support for: -Wstring-conversion
+  Checking C++ compiler flag support for: -Wstring-conversion
+  Checking C compiler flag support for: -Wtype-limits
+  Checking C++ compiler flag support for: -Wtype-limits
+  Checking C compiler flag support for: -Wundef
+  Checking C++ compiler flag support for: -Wundef
+  Checking C compiler flag support for: -Wuninitialized
+  Checking C++ compiler flag support for: -Wuninitialized
+  Checking C compiler flag support for: -Wunreachable-code-aggressive
+  Checking C++ compiler flag support for: -Wunreachable-code-aggressive
+  Checking C compiler flag support for: -Wunused
+  Checking C++ compiler flag support for: -Wunused
+  Checking C compiler flag support for: -Wvla
+  Checking C++ compiler flag support for: -Wvla
+  Checking C++ compiler flag support for: -Wc++20-extensions
+  Checking C++ compiler flag support for: -Wc++23-extensions
+  Checking C compiler flag support for: -Wstack-usage=100000
+  Checking C++ compiler flag support for: -Wstack-usage=240000
+  Checking C++ compiler flag support for: -Wno-psabi
+  Checking C compiler flag support for: -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
+  Checking C++ compiler flag support for: -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
+  Checking C compiler flag support for: -D_LARGEFILE_SOURCE
+  Checking C++ compiler flag support for: -D_LARGEFILE_SOURCE
+  Checking C compiler flag support for: -D_FILE_OFFSET_BITS=64
+  Checking C++ compiler flag support for: -D_FILE_OFFSET_BITS=64
+  Checking C compiler flag support for: -flax-vector-conversions=none
+  Checking C++ compiler flag support for: -flax-vector-conversions=none
+  CMake Error at test/test_data_util.cmake:601 (message):
+    Test info file missing or empty
+    (/Users/josh/d/img/.work/tmp/archived-checkout/vendor/libaom/test/test-data.sha1)
+  Call Stack (most recent call first):
+    test/test.cmake:546 (make_test_data_lists)
+    CMakeLists.txt:844 (setup_aom_test_targets)
+
+
+
+  thread 'main' (9468146) panicked at /kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:
+
+  command did not execute successfully, got: exit status: 1
+
+  build script failed, must exit now
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...
+error: failed to run custom build command for `libjpeg-turbo-sys v0.1.0 (/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libjpeg-turbo-sys)`
+
+Caused by:
+  process didn't exit successfully: `/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/7c7c058db9b46c1a/out/build_script_build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-changed=/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libjpeg-turbo-sys/../../vendor/libjpeg-turbo
+  cargo:rerun-if-changed=shim.c
+  CMAKE_TOOLCHAIN_FILE_aarch64-apple-darwin = None
+  CMAKE_TOOLCHAIN_FILE_aarch64_apple_darwin = None
+  HOST_CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_GENERATOR_aarch64-apple-darwin = None
+  CMAKE_GENERATOR_aarch64_apple_darwin = None
+  HOST_CMAKE_GENERATOR = None
+  CMAKE_GENERATOR = None
+  CMAKE_PREFIX_PATH_aarch64-apple-darwin = None
+  CMAKE_PREFIX_PATH_aarch64_apple_darwin = None
+  HOST_CMAKE_PREFIX_PATH = None
+  CMAKE_PREFIX_PATH = None
+  CMAKE_aarch64-apple-darwin = None
+  CMAKE_aarch64_apple_darwin = None
+  HOST_CMAKE = None
+  CMAKE = None
+  -- CMAKE_BUILD_TYPE = Release
+  -- VERSION = 3.2.1, BUILD = 20261128
+  -- 64-bit build (arm64)
+  -- CMAKE_INSTALL_PREFIX = /Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out
+  -- CMAKE_INSTALL_BINDIR = bin (/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/bin)
+  -- CMAKE_INSTALL_DATAROOTDIR = share (/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/share)
+  -- CMAKE_INSTALL_DOCDIR = share/doc/libjpeg-turbo (/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/share/doc/libjpeg-turbo)
+  -- CMAKE_INSTALL_INCLUDEDIR = include (/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/include)
+  -- CMAKE_INSTALL_LIBDIR = lib (/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/lib)
+  -- CMAKE_INSTALL_MANDIR = share/man (/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/share/man)
+  -- Shared libraries disabled (ENABLE_SHARED = 0)
+  -- Static libraries enabled (ENABLE_STATIC = 1)
+  -- Arithmetic decoding support disabled (WITH_ARITH_DEC = 0)
+  -- Arithmetic encoding support disabled (WITH_ARITH_ENC = 0)
+  -- TurboJPEG API library disabled (WITH_TURBOJPEG = 0)
+  -- TurboJPEG Java Native Access interfaces (TurboJPEG/JNA) disabled
+     (WITH_JNA = )
+  -- Command-line tools disabled (WITH_TOOLS = 0)
+  -- Regression tests disabled (WITH_TESTS = 0)
+  -- Emulating libjpeg API/ABI v6.2 (WITH_JPEG7 = 0, WITH_JPEG8 = 0)
+  -- libjpeg API shared library version = 62.4.0
+  -- Compiler flags =  -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w -O3 -DNDEBUG
+  -- Linker flags =  
+  -- Right shift is signed
+  -- HIDDEN = __attribute__((visibility("hidden")))
+  -- INLINE = __inline__ __attribute__((always_inline)) (FORCE_INLINE = 1)
+  -- THREAD_LOCAL = __thread
+  -- CMAKE_EXECUTABLE_SUFFIX = 
+  -- SIMD extensions: ARM64 (WITH_SIMD = 1)
+  -- Configuring done (0.4s)
+  -- The C compiler identification is AppleClang 21.0.0.21000401
+  -- Detecting C compiler ABI info
+  -- Detecting C compiler ABI info - done
+  -- Check for working C compiler: /usr/bin/clang - skipped
+  -- Detecting C compile features
+  -- Detecting C compile features - done
+  -- CMAKE_BUILD_TYPE = Release
+  -- VERSION = 3.2.1, BUILD = 20261128
+  -- 64-bit build (arm64)
+  -- CMAKE_INSTALL_PREFIX = /opt/libjpeg-turbo
+  -- CMAKE_INSTALL_BINDIR = bin (/opt/libjpeg-turbo/bin)
+  -- CMAKE_INSTALL_DATAROOTDIR =  (/opt/libjpeg-turbo)
+  -- CMAKE_INSTALL_DOCDIR = doc (/opt/libjpeg-turbo/doc)
+  -- CMAKE_INSTALL_INCLUDEDIR = include (/opt/libjpeg-turbo/include)
+  -- CMAKE_INSTALL_LIBDIR = lib (/opt/libjpeg-turbo/lib)
+  -- CMAKE_INSTALL_MANDIR = man (/opt/libjpeg-turbo/man)
+  -- Shared libraries enabled (ENABLE_SHARED = 1)
+  -- Static libraries enabled (ENABLE_STATIC = 1)
+  -- Arithmetic decoding support enabled (WITH_ARITH_DEC = 1)
+  -- Arithmetic encoding support enabled (WITH_ARITH_ENC = 1)
+  -- TurboJPEG API library enabled (WITH_TURBOJPEG = 1)
+  -- TurboJPEG Java Native Access interfaces (TurboJPEG/JNA) disabled
+     (WITH_JNA = )
+  -- Command-line tools enabled (WITH_TOOLS = 1)
+  -- Regression tests enabled (WITH_TESTS = 1)
+  -- Emulating libjpeg API/ABI v6.2 (WITH_JPEG7 = 0, WITH_JPEG8 = 0)
+  -- libjpeg API shared library version = 62.4.0
+  -- Compiler flags =  -O3 -DNDEBUG
+  -- Linker flags =  
+  -- Looking for sys/types.h
+  -- Looking for sys/types.h - found
+  -- Looking for stdint.h
+  -- Looking for stdint.h - found
+  -- Looking for stddef.h
+  -- Looking for stddef.h - found
+  -- Check size of size_t
+  -- Check size of size_t - done
+  -- Check size of unsigned long
+  -- Check size of unsigned long - done
+  -- Performing Test HAVE_BUILTIN_CTZL
+  -- Performing Test HAVE_BUILTIN_CTZL - Success
+  -- Right shift is signed
+  -- Performing Test HIDDEN_WORKS
+  -- Performing Test HIDDEN_WORKS - Success
+  -- HIDDEN = __attribute__((visibility("hidden")))
+  -- Performing Test INLINE_WORKS
+  -- Performing Test INLINE_WORKS - Success
+  -- INLINE = __inline__ __attribute__((always_inline)) (FORCE_INLINE = 1)
+  -- Performing Test HAVE_THREAD_LOCAL
+  -- Performing Test HAVE_THREAD_LOCAL - Success
+  -- THREAD_LOCAL = __thread
+  -- CMAKE_EXECUTABLE_SUFFIX = 
+  -- Performing Test HAVE_VLD1_S16_X3
+  -- Performing Test HAVE_VLD1_S16_X3 - Success
+  -- Performing Test HAVE_VLD1_U16_X2
+  -- Performing Test HAVE_VLD1_U16_X2 - Success
+  -- Performing Test HAVE_VLD1Q_U8_X4
+  -- Performing Test HAVE_VLD1Q_U8_X4 - Success
+  -- SIMD extensions: ARM64 (WITH_SIMD = 1)
+  -- System-supplied libspng disabled (WITH_SYSTEM_SPNG = 0)
+  -- System-supplied zlib disabled (WITH_SYSTEM_ZLIB = 0)
+  -- Looking for fmemopen
+  -- Looking for fmemopen - found
+  -- FLOATTEST8 = fp-contract
+  -- FLOATTEST12 = fp-contract
+  -- Configuring done (3.1s)
+  -- Generating done (0.3s)
+  -- Build files have been written to: /Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/build
+  gmake[1]: Entering directory '/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/build'
+  [  0%] Building C object src/spng/CMakeFiles/spng-static.dir/spng.c.o
+  [  0%] Building C object CMakeFiles/rdjpgcom.dir/src/rdjpgcom.c.o
+  [  0%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/adler32.c.o
+  [  0%] Building C object simd/CMakeFiles/simd.dir/arm/jccolor-neon.c.o
+  [  0%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/compress.c.o
+  [  1%] Linking C executable rdjpgcom
+  [  2%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/crc32.c.o
+  [  2%] Built target rdjpgcom
+  [  3%] Building C object CMakeFiles/wrjpgcom.dir/src/wrjpgcom.c.o
+  [  3%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/deflate.c.o
+  [  3%] Linking C executable wrjpgcom
+  [  3%] Building C object simd/CMakeFiles/simd.dir/arm/jcgray-neon.c.o
+  [  3%] Built target wrjpgcom
+  [  3%] Building C object CMakeFiles/strtest.dir/src/strtest.c.o
+  [  3%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/inffast.c.o
+  [  3%] Building C object simd/CMakeFiles/simd.dir/arm/aarch64/jchuff-neon.c.o
+  [  3%] Linking C executable strtest
+  [  3%] Built target strtest
+  [  3%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/inflate.c.o
+  [  4%] Building C object sharedlib/spng/CMakeFiles/spng.dir/__/__/src/spng/spng.c.o
+  [  4%] Building C object simd/CMakeFiles/simd.dir/arm/jcphuff-neon.c.o
+  [  4%] Built target spng-static
+  [  4%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/inftrees.c.o
+  [  4%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/adler32.c.o
+  [  4%] Building C object simd/CMakeFiles/simd.dir/arm/jcsample-neon.c.o
+  [  4%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/compress.c.o
+  [  4%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/trees.c.o
+  [  4%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/crc32.c.o
+  [  4%] Building C object simd/CMakeFiles/simd.dir/arm/jdcolor-neon.c.o
+  [  4%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/deflate.c.o
+  [  5%] Building C object src/spng/CMakeFiles/zlib-static.dir/zlib/zutil.c.o
+  [  5%] Built target zlib-static
+  [  5%] Building C object src/md5/CMakeFiles/md5cmp.dir/md5cmp.c.o
+  [  6%] Building C object simd/CMakeFiles/simd.dir/arm/jdmerge-neon.c.o
+  [  6%] Building C object src/md5/CMakeFiles/md5cmp.dir/md5.c.o
+  [  6%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/inffast.c.o
+  [  6%] Building C object src/md5/CMakeFiles/md5cmp.dir/md5hl.c.o
+  [  6%] Built target spng
+  [  6%] Building C object src/md5/CMakeFiles/md5sum.dir/md5sum.c.o
+  [  7%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/inflate.c.o
+  [  8%] Linking C executable ../../test/md5cmp
+  [  8%] Building C object src/md5/CMakeFiles/md5sum.dir/md5.c.o
+  [  8%] Built target md5cmp
+  [  8%] Building C object simd/CMakeFiles/simd.dir/arm/jdsample-neon.c.o
+  [  8%] Building C object src/md5/CMakeFiles/md5sum.dir/md5hl.c.o
+  [  8%] Building C object simd/CMakeFiles/simd.dir/arm/jfdctfst-neon.c.o
+  [  8%] Linking C executable ../../test/md5sum
+  [  8%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/inftrees.c.o
+  [  8%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/trees.c.o
+  [  8%] Built target md5sum
+  [  8%] Building C object sharedlib/spng/CMakeFiles/zlib.dir/__/__/src/spng/zlib/zutil.c.o
+  [  8%] Building C object simd/CMakeFiles/simd.dir/arm/jfdctint-neon.c.o
+  [  8%] Building C object simd/CMakeFiles/simd.dir/arm/jidctfst-neon.c.o
+  [  8%] Building C object simd/CMakeFiles/simd.dir/arm/jidctint-neon.c.o
+  [  8%] Built target zlib
+  [  9%] Building C object simd/CMakeFiles/simd.dir/arm/jidctred-neon.c.o
+  [  9%] Building C object simd/CMakeFiles/simd.dir/arm/jquanti-neon.c.o
+  [  9%] Building C object simd/CMakeFiles/simd.dir/arm/aarch64/jsimdcpu.c.o
+  [  9%] Building C object simd/CMakeFiles/simd.dir/jsimd.c.o
+  [  9%] Built target simd
+  [ 10%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcapimin.c.o
+  [ 10%] Building C object CMakeFiles/turbojpeg.dir/src/jcapimin.c.o
+  [ 10%] Building C object CMakeFiles/jpeg-static.dir/src/jcapimin.c.o
+  [ 11%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcapimin.c.o
+  [ 12%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcapistd-8.c.o
+  [ 12%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcapistd-8.c.o
+  [ 12%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcapistd-8.c.o
+  [ 13%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcapistd-8.c.o
+  [ 13%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcapistd-12.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcapistd-12.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcapistd-12.c.o
+  [ 13%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcapistd-12.c.o
+  [ 13%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcapistd-16.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcapistd-16.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcapistd-16.c.o
+  [ 13%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcapistd-16.c.o
+  [ 13%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jccoefct-8.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jccoefct-8.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jccoefct-8.c.o
+  [ 13%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jccoefct-8.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jccoefct-12.c.o
+  [ 13%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jccoefct-12.c.o
+  [ 13%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jccoefct-12.c.o
+  [ 13%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jccoefct-12.c.o
+  [ 15%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jccolor-8.c.o
+  [ 15%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jccolor-8.c.o
+  [ 15%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jccolor-8.c.o
+  [ 15%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jccolor-8.c.o
+  [ 16%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jccolor-12.c.o
+  [ 16%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jccolor-12.c.o
+  [ 16%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jccolor-12.c.o
+  [ 16%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jccolor-12.c.o
+  [ 16%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jccolor-16.c.o
+  [ 16%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jccolor-16.c.o
+  [ 16%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jccolor-16.c.o
+  [ 17%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jccolor-16.c.o
+  [ 17%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcdctmgr-8.c.o
+  [ 17%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcdctmgr-8.c.o
+  [ 17%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcdctmgr-8.c.o
+  [ 17%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcdctmgr-8.c.o
+  [ 17%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcdctmgr-12.c.o
+  [ 17%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcdctmgr-12.c.o
+  [ 17%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcdctmgr-12.c.o
+  [ 17%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcdctmgr-12.c.o
+  [ 17%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcdiffct-8.c.o
+  [ 17%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcdiffct-8.c.o
+  [ 17%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcdiffct-8.c.o
+  [ 17%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcdiffct-8.c.o
+  [ 18%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcdiffct-12.c.o
+  [ 18%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcdiffct-12.c.o
+  [ 18%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcdiffct-12.c.o
+  [ 18%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcdiffct-12.c.o
+  [ 19%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcdiffct-16.c.o
+  [ 19%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcdiffct-16.c.o
+  [ 20%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcdiffct-16.c.o
+  [ 20%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcdiffct-16.c.o
+  [ 20%] Building C object CMakeFiles/turbojpeg.dir/src/jchuff.c.o
+  [ 20%] Building C object CMakeFiles/jpeg-static.dir/src/jchuff.c.o
+  [ 20%] Building C object CMakeFiles/turbojpeg-static.dir/src/jchuff.c.o
+  [ 21%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jchuff.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcicc.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg.dir/src/jcicc.c.o
+  [ 21%] Building C object CMakeFiles/jpeg-static.dir/src/jcicc.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcinit.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg.dir/src/jcinit.c.o
+  [ 21%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcicc.c.o
+  [ 21%] Building C object CMakeFiles/jpeg-static.dir/src/jcinit.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg-static.dir/src/jclhuff.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg.dir/src/jclhuff.c.o
+  [ 21%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcinit.c.o
+  [ 21%] Building C object CMakeFiles/jpeg-static.dir/src/jclhuff.c.o
+  [ 21%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jclhuff.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jclossls-8.c.o
+  [ 21%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jclossls-8.c.o
+  [ 21%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jclossls-8.c.o
+  [ 21%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jclossls-8.c.o
+  [ 22%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jclossls-12.c.o
+  [ 23%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jclossls-12.c.o
+  [ 23%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jclossls-12.c.o
+  [ 23%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jclossls-16.c.o
+  [ 23%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jclossls-16.c.o
+  [ 23%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jclossls-12.c.o
+  [ 24%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jclossls-16.c.o
+  [ 24%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcmainct-8.c.o
+  [ 24%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcmainct-8.c.o
+  [ 25%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jclossls-16.c.o
+  [ 25%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcmainct-8.c.o
+  [ 25%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcmainct-12.c.o
+  [ 25%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcmainct-12.c.o
+  [ 25%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcmainct-12.c.o
+  [ 25%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcmainct-8.c.o
+  [ 25%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcmainct-16.c.o
+  [ 25%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcmainct-16.c.o
+  [ 25%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcmainct-16.c.o
+  [ 25%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcmainct-12.c.o
+  [ 25%] Building C object CMakeFiles/turbojpeg.dir/src/jcmarker.c.o
+  [ 25%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcmarker.c.o
+  [ 25%] Building C object CMakeFiles/jpeg-static.dir/src/jcmarker.c.o
+  [ 25%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcmainct-16.c.o
+  [ 25%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcmarker.c.o
+  [ 26%] Building C object CMakeFiles/turbojpeg.dir/src/jcmaster.c.o
+  [ 27%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcmaster.c.o
+  [ 27%] Building C object CMakeFiles/jpeg-static.dir/src/jcmaster.c.o
+  [ 27%] Building C object CMakeFiles/turbojpeg.dir/src/jcomapi.c.o
+  [ 27%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcmaster.c.o
+  [ 27%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcomapi.c.o
+  [ 28%] Building C object CMakeFiles/jpeg-static.dir/src/jcomapi.c.o
+  [ 28%] Building C object CMakeFiles/turbojpeg.dir/src/jcparam.c.o
+  [ 28%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcparam.c.o
+  [ 28%] Building C object CMakeFiles/jpeg-static.dir/src/jcparam.c.o
+  [ 28%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcomapi.c.o
+  [ 29%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcparam.c.o
+  [ 29%] Building C object CMakeFiles/turbojpeg.dir/src/jcphuff.c.o
+  [ 29%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcphuff.c.o
+  [ 29%] Building C object CMakeFiles/jpeg-static.dir/src/jcphuff.c.o
+  [ 29%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcprepct-8.c.o
+  [ 29%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcprepct-8.c.o
+  [ 29%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcphuff.c.o
+  [ 29%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcprepct-8.c.o
+  [ 29%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcprepct-12.c.o
+  [ 29%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcprepct-12.c.o
+  [ 29%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcprepct-12.c.o
+  [ 29%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcprepct-8.c.o
+  [ 30%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcprepct-16.c.o
+  [ 30%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcprepct-16.c.o
+  [ 30%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcprepct-16.c.o
+  [ 30%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcsample-8.c.o
+  [ 30%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcprepct-12.c.o
+  [ 31%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcsample-8.c.o
+  [ 32%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcsample-8.c.o
+  [ 32%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcprepct-16.c.o
+  [ 32%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcsample-12.c.o
+  [ 32%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcsample-12.c.o
+  [ 32%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcsample-12.c.o
+  [ 32%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcsample-8.c.o
+  [ 32%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jcsample-16.c.o
+  [ 32%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jcsample-16.c.o
+  [ 32%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jcsample-16.c.o
+  [ 33%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcsample-12.c.o
+  [ 33%] Building C object CMakeFiles/turbojpeg.dir/src/jctrans.c.o
+  [ 33%] Building C object CMakeFiles/turbojpeg-static.dir/src/jctrans.c.o
+  [ 33%] Building C object CMakeFiles/jpeg-static.dir/src/jctrans.c.o
+  [ 33%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jcsample-16.c.o
+  [ 33%] Building C object CMakeFiles/turbojpeg.dir/src/jdapimin.c.o
+  [ 33%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdapimin.c.o
+  [ 33%] Building C object CMakeFiles/jpeg-static.dir/src/jdapimin.c.o
+  [ 33%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdapistd-8.c.o
+  [ 33%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdapistd-8.c.o
+  [ 33%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdapistd-8.c.o
+  [ 33%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jctrans.c.o
+  [ 34%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdapistd-12.c.o
+  [ 35%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdapistd-12.c.o
+  [ 35%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdapimin.c.o
+  [ 35%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdapistd-12.c.o
+  [ 35%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdapistd-8.c.o
+  [ 35%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdapistd-16.c.o
+  [ 35%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdapistd-16.c.o
+  [ 36%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdapistd-16.c.o
+  [ 36%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatadst.c.o
+  [ 36%] Building C object CMakeFiles/turbojpeg.dir/src/jdatadst.c.o
+  [ 36%] Building C object CMakeFiles/jpeg-static.dir/src/jdatadst.c.o
+  [ 36%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdapistd-12.c.o
+  [ 36%] Building C object CMakeFiles/turbojpeg.dir/src/jdatasrc.c.o
+  [ 36%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatasrc.c.o
+  [ 36%] Building C object CMakeFiles/jpeg-static.dir/src/jdatasrc.c.o
+  [ 36%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdcoefct-8.c.o
+  [ 37%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdapistd-16.c.o
+  [ 37%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdcoefct-8.c.o
+  [ 37%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdcoefct-8.c.o
+  [ 37%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdatadst.c.o
+  [ 37%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdatasrc.c.o
+  [ 37%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdcoefct-12.c.o
+  [ 37%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdcoefct-12.c.o
+  [ 37%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdcoefct-12.c.o
+  [ 37%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdcoefct-8.c.o
+  [ 39%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdcolor-8.c.o
+  [ 39%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdcolor-8.c.o
+  [ 39%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdcolor-8.c.o
+  [ 39%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdcoefct-12.c.o
+  [ 39%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdcolor-8.c.o
+  [ 39%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdcolor-12.c.o
+  [ 39%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdcolor-12.c.o
+  [ 40%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdcolor-12.c.o
+  [ 40%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdcolor-12.c.o
+  [ 40%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdcolor-16.c.o
+  [ 40%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdcolor-16.c.o
+  [ 40%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdcolor-16.c.o
+  [ 40%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jddctmgr-8.c.o
+  [ 40%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jddctmgr-8.c.o
+  [ 41%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jddctmgr-8.c.o
+  [ 41%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdcolor-16.c.o
+  [ 41%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jddctmgr-12.c.o
+  [ 41%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jddctmgr-12.c.o
+  [ 41%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jddctmgr-12.c.o
+  [ 41%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jddiffct-8.c.o
+  [ 41%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jddiffct-8.c.o
+  [ 41%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jddiffct-8.c.o
+  [ 41%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jddiffct-12.c.o
+  [ 42%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jddiffct-12.c.o
+  [ 42%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jddctmgr-8.c.o
+  [ 42%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jddiffct-12.c.o
+  [ 43%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jddiffct-16.c.o
+  [ 43%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jddiffct-16.c.o
+  [ 43%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jddctmgr-12.c.o
+  [ 44%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jddiffct-16.c.o
+  [ 44%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdhuff.c.o
+  [ 44%] Building C object CMakeFiles/turbojpeg.dir/src/jdhuff.c.o
+  [ 44%] Building C object CMakeFiles/jpeg-static.dir/src/jdhuff.c.o
+  [ 44%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jddiffct-8.c.o
+  [ 44%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jddiffct-12.c.o
+  [ 44%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdicc.c.o
+  [ 44%] Building C object CMakeFiles/turbojpeg.dir/src/jdicc.c.o
+  [ 44%] Building C object CMakeFiles/jpeg-static.dir/src/jdicc.c.o
+  [ 44%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdinput.c.o
+  [ 44%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jddiffct-16.c.o
+  [ 44%] Building C object CMakeFiles/turbojpeg.dir/src/jdinput.c.o
+  [ 44%] Building C object CMakeFiles/jpeg-static.dir/src/jdinput.c.o
+  [ 44%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdlhuff.c.o
+  [ 45%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdhuff.c.o
+  [ 45%] Building C object CMakeFiles/turbojpeg.dir/src/jdlhuff.c.o
+  [ 45%] Building C object CMakeFiles/jpeg-static.dir/src/jdlhuff.c.o
+  [ 45%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdlossls-8.c.o
+  [ 45%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdlossls-8.c.o
+  [ 45%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdlossls-8.c.o
+  [ 46%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdlossls-12.c.o
+  [ 47%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdlossls-12.c.o
+  [ 47%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdicc.c.o
+  [ 47%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdlossls-12.c.o
+  [ 47%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdlossls-16.c.o
+  [ 47%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdlossls-16.c.o
+  [ 47%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdinput.c.o
+  [ 48%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdlossls-16.c.o
+  [ 48%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdmainct-8.c.o
+  [ 48%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdmainct-8.c.o
+  [ 48%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdlhuff.c.o
+  [ 48%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdmainct-8.c.o
+  [ 48%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdmainct-12.c.o
+  [ 48%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdlossls-8.c.o
+  [ 48%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdmainct-12.c.o
+  [ 48%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdmainct-12.c.o
+  [ 48%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdmainct-16.c.o
+  [ 48%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdlossls-12.c.o
+  [ 48%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdmainct-16.c.o
+  [ 48%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdmainct-16.c.o
+  [ 48%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdmarker.c.o
+  [ 49%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdlossls-16.c.o
+  [ 49%] Building C object CMakeFiles/turbojpeg.dir/src/jdmarker.c.o
+  [ 49%] Building C object CMakeFiles/jpeg-static.dir/src/jdmarker.c.o
+  [ 49%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdmainct-8.c.o
+  [ 50%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdmaster.c.o
+  [ 50%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdmainct-12.c.o
+  [ 51%] Building C object CMakeFiles/turbojpeg.dir/src/jdmaster.c.o
+  [ 51%] Building C object CMakeFiles/jpeg-static.dir/src/jdmaster.c.o
+  [ 51%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdmerge-8.c.o
+  [ 51%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdmainct-16.c.o
+  [ 51%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdmerge-8.c.o
+  [ 52%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdmerge-8.c.o
+  [ 52%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdmarker.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdmerge-12.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdmerge-12.c.o
+  [ 52%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdmerge-12.c.o
+  [ 52%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdmaster.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdphuff.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg.dir/src/jdphuff.c.o
+  [ 52%] Building C object CMakeFiles/jpeg-static.dir/src/jdphuff.c.o
+  [ 52%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdmerge-8.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdpostct-8.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdpostct-8.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdpostct-12.c.o
+  [ 52%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdpostct-12.c.o
+  [ 53%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdmerge-12.c.o
+  [ 53%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdpostct-8.c.o
+  [ 54%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdpostct-16.c.o
+  [ 54%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdpostct-16.c.o
+  [ 54%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdpostct-12.c.o
+  [ 54%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdsample-8.c.o
+  [ 55%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdsample-8.c.o
+  [ 55%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdpostct-16.c.o
+  [ 55%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdphuff.c.o
+  [ 56%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdsample-8.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdsample-12.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdsample-12.c.o
+  [ 56%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdsample-12.c.o
+  [ 56%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdpostct-8.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jdsample-16.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jdsample-16.c.o
+  [ 56%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdpostct-12.c.o
+  [ 56%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jdsample-16.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdtrans.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg.dir/src/jdtrans.c.o
+  [ 56%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdpostct-16.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg-static.dir/src/jerror.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg.dir/src/jerror.c.o
+  [ 56%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdsample-8.c.o
+  [ 56%] Building C object CMakeFiles/jpeg-static.dir/src/jdtrans.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg-static.dir/src/jfdctflt.c.o
+  [ 56%] Building C object CMakeFiles/turbojpeg.dir/src/jfdctflt.c.o
+  [ 56%] Building C object CMakeFiles/jpeg-static.dir/src/jerror.c.o
+  [ 57%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdsample-12.c.o
+  [ 58%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jfdctfst-8.c.o
+  [ 59%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jfdctfst-8.c.o
+  [ 59%] Building C object CMakeFiles/jpeg-static.dir/src/jfdctflt.c.o
+  [ 59%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jfdctfst-12.c.o
+  [ 59%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jfdctfst-8.c.o
+  [ 59%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jfdctfst-12.c.o
+  [ 59%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jdsample-16.c.o
+  [ 59%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jfdctint-8.c.o
+  [ 59%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jfdctint-8.c.o
+  [ 60%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jfdctfst-12.c.o
+  [ 60%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jfdctint-8.c.o
+  [ 60%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jfdctint-12.c.o
+  [ 60%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jfdctint-12.c.o
+  [ 60%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdtrans.c.o
+  [ 60%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctflt-8.c.o
+  [ 60%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jfdctint-12.c.o
+  [ 60%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctflt-8.c.o
+  [ 60%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jerror.c.o
+  [ 60%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctflt-8.c.o
+  [ 60%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctflt-12.c.o
+  [ 60%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctflt-12.c.o
+  [ 60%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jfdctflt.c.o
+  [ 61%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctflt-12.c.o
+  [ 61%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctfst-8.c.o
+  [ 62%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctfst-8.c.o
+  [ 62%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jfdctfst-8.c.o
+  [ 62%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctfst-8.c.o
+  [ 62%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctfst-12.c.o
+  [ 62%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctfst-12.c.o
+  [ 63%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jfdctfst-12.c.o
+  [ 64%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctfst-12.c.o
+  [ 64%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctint-8.c.o
+  [ 64%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctint-8.c.o
+  [ 64%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jfdctint-8.c.o
+  [ 64%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctint-8.c.o
+  [ 64%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jfdctint-12.c.o
+  [ 64%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctflt-8.c.o
+  [ 64%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctflt-12.c.o
+  [ 64%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctint-12.c.o
+  [ 64%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctint-12.c.o
+  [ 64%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctfst-8.c.o
+  [ 64%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctint-12.c.o
+  [ 64%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctfst-12.c.o
+  [ 65%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctint-8.c.o
+  [ 65%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctred-8.c.o
+  [ 65%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctred-8.c.o
+  [ 65%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctred-8.c.o
+  [ 65%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jidctred-12.c.o
+  [ 65%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jidctred-12.c.o
+  [ 65%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jidctred-12.c.o
+  [ 66%] Building C object CMakeFiles/turbojpeg-static.dir/src/jmemmgr.c.o
+  [ 66%] Building C object CMakeFiles/turbojpeg.dir/src/jmemmgr.c.o
+  [ 66%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctint-12.c.o
+  [ 66%] Building C object CMakeFiles/jpeg-static.dir/src/jmemmgr.c.o
+  [ 66%] Building C object CMakeFiles/turbojpeg.dir/src/jmemnobs.c.o
+  [ 67%] Building C object CMakeFiles/turbojpeg-static.dir/src/jmemnobs.c.o
+  [ 67%] Building C object CMakeFiles/turbojpeg.dir/src/jpeg_nbits.c.o
+  [ 67%] Building C object CMakeFiles/turbojpeg-static.dir/src/jpeg_nbits.c.o
+  [ 68%] Building C object CMakeFiles/jpeg-static.dir/src/jmemnobs.c.o
+  [ 68%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jquant1-8.c.o
+  [ 68%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jquant1-8.c.o
+  [ 68%] Building C object CMakeFiles/jpeg-static.dir/src/jpeg_nbits.c.o
+  [ 68%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jquant1-8.c.o
+  [ 68%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctred-8.c.o
+  [ 68%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jquant1-12.c.o
+  [ 68%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jquant1-12.c.o
+  [ 68%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jidctred-12.c.o
+  [ 68%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jquant1-12.c.o
+  [ 68%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jmemmgr.c.o
+  [ 68%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jquant2-8.c.o
+  [ 68%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jquant2-8.c.o
+  [ 68%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jquant2-8.c.o
+  [ 68%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jmemnobs.c.o
+  [ 69%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jpeg_nbits.c.o
+  [ 69%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jquant2-12.c.o
+  [ 69%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jquant2-12.c.o
+  [ 69%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jquant1-8.c.o
+  [ 69%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jquant2-12.c.o
+  [ 69%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jquant1-12.c.o
+  [ 71%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jutils-8.c.o
+  [ 71%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jutils-8.c.o
+  [ 71%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jutils-8.c.o
+  [ 71%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jutils-12.c.o
+  [ 71%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jutils-12.c.o
+  [ 72%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jutils-12.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/jutils-16.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/jutils-16.c.o
+  [ 72%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jquant2-8.c.o
+  [ 72%] Building C object CMakeFiles/jpeg-static.dir/src/wrapper/jutils-16.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg-static.dir/src/jaricom.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg.dir/src/jaricom.c.o
+  [ 72%] Building C object CMakeFiles/jpeg-static.dir/src/jaricom.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg.dir/src/jcarith.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg-static.dir/src/jcarith.c.o
+  [ 72%] Building C object CMakeFiles/jpeg-static.dir/src/jcarith.c.o
+  [ 72%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jquant2-12.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg.dir/src/jdarith.c.o
+  [ 72%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdarith.c.o
+  [ 72%] Building C object CMakeFiles/jpeg-static.dir/src/jdarith.c.o
+  [ 74%] Building C object CMakeFiles/turbojpeg-static.dir/src/turbojpeg.c.o
+  [ 74%] Building C object CMakeFiles/turbojpeg.dir/src/turbojpeg.c.o
+  [ 74%] Linking C static library libjpeg.a
+  [ 74%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jutils-8.c.o
+  [ 74%] Built target jpeg-static
+  [ 74%] Building C object CMakeFiles/turbojpeg-static.dir/src/transupp.c.o
+  [ 75%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jutils-12.c.o
+  [ 75%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/wrapper/jutils-16.c.o
+  [ 75%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jaricom.c.o
+  [ 75%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jcarith.c.o
+  [ 75%] Building C object sharedlib/CMakeFiles/jpeg.dir/__/src/jdarith.c.o
+  [ 75%] Linking C shared library ../libjpeg.dylib
+  [ 75%] Building C object CMakeFiles/turbojpeg.dir/src/transupp.c.o
+  [ 75%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatadst-tj.c.o
+  [ 75%] Building C object CMakeFiles/turbojpeg-static.dir/src/jdatasrc-tj.c.o
+  [ 75%] Built target jpeg
+  [ 75%] Building C object CMakeFiles/cjpeg-static.dir/src/cjpeg.c.o
+  [ 75%] Building C object CMakeFiles/cjpeg-static.dir/src/cdjpeg.c.o
+  [ 75%] Building C object CMakeFiles/turbojpeg-static.dir/src/rdbmp.c.o
+  [ 76%] Building C object CMakeFiles/cjpeg-static.dir/src/rdbmp.c.o
+  [ 76%] Building C object CMakeFiles/cjpeg-static.dir/src/rdgif.c.o
+  [ 76%] Building C object CMakeFiles/cjpeg-static.dir/src/wrapper/rdpng-8.c.o
+  [ 76%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/rdpng-8.c.o
+  [ 76%] Building C object CMakeFiles/cjpeg-static.dir/src/wrapper/rdpng-12.c.o
+  [ 76%] Building C object CMakeFiles/cjpeg-static.dir/src/wrapper/rdpng-16.c.o
+  [ 76%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/rdpng-12.c.o
+  [ 76%] Building C object CMakeFiles/cjpeg-static.dir/src/wrapper/rdppm-8.c.o
+  [ 77%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/rdpng-16.c.o
+  [ 78%] Building C object CMakeFiles/cjpeg-static.dir/src/wrapper/rdppm-12.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg.dir/src/jdatadst-tj.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg.dir/src/jdatasrc-tj.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg.dir/src/rdbmp.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/rdppm-8.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/rdppm-12.c.o
+  [ 78%] Building C object CMakeFiles/cjpeg-static.dir/src/wrapper/rdppm-16.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/rdpng-8.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/rdppm-16.c.o
+  [ 78%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrbmp.c.o
+  [ 78%] Building C object CMakeFiles/cjpeg-static.dir/src/rdswitch.c.o
+  [ 79%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/rdpng-12.c.o
+  [ 79%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/wrpng-8.c.o
+  [ 79%] Building C object CMakeFiles/cjpeg-static.dir/src/rdtarga.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/wrpng-12.c.o
+  [ 80%] Linking C executable cjpeg-static
+  [ 80%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/wrpng-16.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/rdpng-16.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/rdppm-8.c.o
+  [ 80%] Built target cjpeg-static
+  [ 80%] Building C object CMakeFiles/djpeg-static.dir/src/djpeg.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/wrppm-8.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/rdppm-12.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/rdppm-16.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/wrppm-12.c.o
+  [ 80%] Building C object CMakeFiles/djpeg-static.dir/src/cdjpeg.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg-static.dir/src/wrapper/wrppm-16.c.o
+  [ 80%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/rdcolmap-8.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg.dir/src/wrbmp.c.o
+  [ 80%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/wrpng-8.c.o
+  [ 80%] Linking C static library libturbojpeg.a
+  [ 80%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/rdcolmap-12.c.o
+  [ 81%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/wrpng-12.c.o
+  [ 81%] Built target turbojpeg-static
+  [ 82%] Building C object CMakeFiles/djpeg-static.dir/src/rdswitch.c.o
+  [ 82%] Building C object CMakeFiles/jpegtran-static.dir/src/jpegtran.c.o
+  [ 82%] Building C object CMakeFiles/example-static.dir/src/example.c.o
+  [ 82%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/wrpng-16.c.o
+  [ 82%] Building C object CMakeFiles/djpeg-static.dir/src/wrbmp.c.o
+  [ 82%] Linking C executable example-static
+  [ 83%] Building C object CMakeFiles/jpegtran-static.dir/src/cdjpeg.c.o
+  [ 83%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/wrppm-8.c.o
+  [ 83%] Building C object CMakeFiles/jpegtran-static.dir/src/rdswitch.c.o
+  [ 83%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrgif-8.c.o
+  [ 83%] Built target example-static
+  [ 83%] Building C object CMakeFiles/bmpsizetest-static.dir/src/bmpsizetest.c.o
+  [ 83%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/wrppm-12.c.o
+  [ 83%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrgif-12.c.o
+  [ 83%] Building C object CMakeFiles/jpegtran-static.dir/src/transupp.c.o
+  [ 83%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrpng-8.c.o
+  [ 83%] Building C object CMakeFiles/turbojpeg.dir/src/wrapper/wrppm-16.c.o
+  [ 83%] Building C object CMakeFiles/bmpsizetest-static.dir/src/rdbmp.c.o
+  [ 83%] Linking C shared library libturbojpeg.dylib
+  [ 83%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrpng-12.c.o
+  [ 83%] Built target turbojpeg
+  [ 83%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrpng-16.c.o
+  [ 83%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrbmp.c.o
+  [ 83%] Building C object simd/CMakeFiles/simdcoverage.dir/simdcoverage.c.o
+  [ 84%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrppm-8.c.o
+  [ 84%] Building C object CMakeFiles/bmpsizetest-static.dir/src/rdgif.c.o
+  [ 84%] Linking C executable simdcoverage
+  [ 84%] Built target simdcoverage
+  [ 84%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrppm-12.c.o
+  [ 85%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrgif-8.c.o
+  [ 85%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/cjpeg.c.o
+  [ 85%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrgif-12.c.o
+  [ 85%] Building C object CMakeFiles/djpeg-static.dir/src/wrapper/wrppm-16.c.o
+  [ 85%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/cdjpeg.c.o
+  [ 85%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/rdpng-8.c.o
+  [ 85%] Building C object CMakeFiles/djpeg-static.dir/src/wrtarga.c.o
+  [ 85%] Linking C executable jpegtran-static
+  [ 86%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/rdbmp.c.o
+  [ 86%] Linking C executable djpeg-static
+  [ 86%] Built target jpegtran-static
+  [ 86%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/djpeg.c.o
+  [ 86%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/rdpng-12.c.o
+  [ 86%] Built target djpeg-static
+  [ 87%] Building C object sharedlib/CMakeFiles/jpegtran.dir/__/src/jpegtran.c.o
+  [ 87%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/rdgif.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/cdjpeg.c.o
+  [ 88%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/rdpng-16.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/wrapper/rdpng-8.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/jpegtran.dir/__/src/cdjpeg.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/rdcolmap-8.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/jpegtran.dir/__/src/rdswitch.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/rdcolmap-12.c.o
+  [ 88%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrpng-8.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/wrapper/rdpng-12.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/jpegtran.dir/__/src/transupp.c.o
+  [ 88%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/rdswitch.c.o
+  [ 89%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrpng-12.c.o
+  [ 89%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/wrapper/rdpng-16.c.o
+  [ 89%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrbmp.c.o
+  [ 89%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrpng-16.c.o
+  [ 89%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrgif-8.c.o
+  [ 89%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/rdppm-8.c.o
+  [ 89%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/wrapper/rdppm-8.c.o
+  [ 89%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrgif-12.c.o
+  [ 90%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrpng-8.c.o
+  [ 90%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/rdppm-12.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/wrapper/rdppm-12.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrpng-12.c.o
+  [ 91%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/rdppm-16.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/wrapper/rdppm-16.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrpng-16.c.o
+  [ 91%] Linking C executable ../jpegtran
+  [ 91%] Built target jpegtran
+  [ 91%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrppm-8.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrppm-12.c.o
+  [ 91%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrppm-8.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/rdswitch.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrapper/wrppm-16.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/example.dir/__/src/example.c.o
+  [ 91%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrppm-12.c.o
+  [ 91%] Building C object sharedlib/CMakeFiles/cjpeg.dir/__/src/rdtarga.c.o
+  [ 92%] Building C object sharedlib/CMakeFiles/djpeg.dir/__/src/wrtarga.c.o
+  [ 93%] Linking C executable ../example
+  [ 94%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrapper/wrppm-16.c.o
+  [ 94%] Linking C executable ../cjpeg
+  [ 94%] Linking C executable ../djpeg
+  [ 94%] Built target example
+  [ 94%] Building C object CMakeFiles/bmpsizetest-static.dir/src/rdtarga.c.o
+  [ 94%] Building C object sharedlib/CMakeFiles/jcstest.dir/__/src/jcstest.c.o
+  [ 94%] Built target cjpeg
+  [ 94%] Building C object CMakeFiles/bmpsizetest-static.dir/src/wrtarga.c.o
+  [ 94%] Built target djpeg
+  [ 94%] Linking C executable ../jcstest
+  [ 94%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/bmpsizetest.c.o
+  [ 94%] Building C object CMakeFiles/tjunittest.dir/src/tjunittest.c.o
+  [ 94%] Linking C executable bmpsizetest-static
+  [ 94%] Built target jcstest
+  [ 94%] Built target bmpsizetest-static
+  [ 94%] Building C object CMakeFiles/tjcomp.dir/src/tjcomp.c.o
+  [ 94%] Building C object CMakeFiles/tjdecomp.dir/src/tjdecomp.c.o
+  [ 94%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/rdbmp.c.o
+  [ 94%] Linking C executable tjcomp
+  [ 95%] Linking C executable tjdecomp
+  [ 95%] Built target tjcomp
+  [ 95%] Building C object CMakeFiles/tjtran.dir/src/tjtran.c.o
+  [ 95%] Built target tjdecomp
+  [ 95%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrbmp.c.o
+  [ 95%] Building C object CMakeFiles/tjbench.dir/src/tjbench.c.o
+  [ 95%] Linking C executable tjtran
+  [ 95%] Building C object CMakeFiles/tjunittest.dir/src/tjutil.c.o
+  [ 95%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/rdgif.c.o
+  [ 95%] Building C object CMakeFiles/tjunittest.dir/src/md5/md5.c.o
+  [ 95%] Built target tjtran
+  [ 95%] Building C object CMakeFiles/tjbench.dir/src/tjutil.c.o
+  [ 96%] Building C object CMakeFiles/tjunittest.dir/src/md5/md5hl.c.o
+  [ 96%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrgif-8.c.o
+  [ 96%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrgif-12.c.o
+  [ 96%] Linking C executable tjunittest
+  [ 97%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/rdpng-8.c.o
+  [ 97%] Building C object CMakeFiles/tjunittest-static.dir/src/tjunittest.c.o
+  [ 97%] Built target tjunittest
+  [ 97%] Linking C executable tjbench
+  [ 98%] Building C object CMakeFiles/tjbench-static.dir/src/tjbench.c.o
+  [ 98%] Built target tjbench
+  [ 98%] Building C object CMakeFiles/tjbench-static.dir/src/tjutil.c.o
+  [ 98%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/rdpng-12.c.o
+  [ 98%] Building C object CMakeFiles/tjunittest-static.dir/src/tjutil.c.o
+  [ 98%] Building C object CMakeFiles/tjunittest-static.dir/src/md5/md5.c.o
+  [ 98%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/rdpng-16.c.o
+  [ 98%] Building C object CMakeFiles/tjunittest-static.dir/src/md5/md5hl.c.o
+  [ 98%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrpng-8.c.o
+  [ 98%] Linking C executable tjunittest-static
+  [ 98%] Linking C executable tjbench-static
+  [ 98%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrpng-12.c.o
+  [ 98%] Built target tjunittest-static
+  [ 98%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrpng-16.c.o
+  [ 98%] Built target tjbench-static
+  [ 99%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/rdppm-8.c.o
+  [ 99%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/rdppm-12.c.o
+  [ 99%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/rdppm-16.c.o
+  [ 99%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrppm-8.c.o
+  [ 99%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrppm-12.c.o
+  [ 99%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrapper/wrppm-16.c.o
+  [ 99%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/rdtarga.c.o
+  [100%] Building C object sharedlib/CMakeFiles/bmpsizetest.dir/__/src/wrtarga.c.o
+  [100%] Linking C executable ../bmpsizetest
+  [100%] Built target bmpsizetest
+  Install the project...
+  -- Install configuration: "Release"
+  gmake[1]: Leaving directory '/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/build'
+
+  --- stderr
+  running: cd "/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/Users/josh/d/img/.work/tmp/archived-checkout/codecs/libjpeg-turbo-sys/../../vendor/libjpeg-turbo" "-B" "/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/build" "-DCMAKE_OSX_ARCHITECTURES=arm64" "-DENABLE_SHARED=OFF" "-DENABLE_STATIC=ON" "-DREQUIRE_SIMD=ON" "-DWITH_TURBOJPEG=OFF" "-DWITH_TOOLS=OFF" "-DWITH_TESTS=OFF" "-DWITH_ARITH_DEC=OFF" "-DWITH_ARITH_ENC=OFF" "-DCMAKE_POSITION_INDEPENDENT_CODE=ON" "-DCMAKE_INSTALL_LIBDIR=lib" "-DCMAKE_INSTALL_PREFIX=/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_C_COMPILER=/usr/bin/clang" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_CXX_COMPILER=/usr/bin/clang++" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC --target=arm64-apple-macosx -mmacosx-version-min=27.2 -w" "-DCMAKE_ASM_COMPILER=/usr/bin/clang" "-DCMAKE_BUILD_TYPE=Release"
+  You have changed variables that require your cache to be deleted.
+  Configure will be re-run and you may have to reset some variables.
+  The following variables have changed:
+  CMAKE_C_COMPILER= /usr/bin/clang
+
+  CMake Warning:
+    Manually-specified variables were not used by the project:
+
+      CMAKE_ASM_COMPILER
+      CMAKE_CXX_COMPILER
+
+
+  running: cd "/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/build" && LC_ALL="C" "cmake" "--build" "/Users/josh/d/img/.work/tmp/archived-checkout/target/debug/build/libjpeg-turbo-sys/b53f8092e653c86f/out/build" "--target" "install" "--config" "Release" "--parallel" "4"
+  CMake Error at sharedlib/cmake_install.cmake:46 (file):
+    file cannot create directory: /opt/libjpeg-turbo/lib.  Maybe need
+    administrative privileges.
+  Call Stack (most recent call first):
+    cmake_install.cmake:52 (include)
+
+
+  gmake[1]: *** [Makefile:110: install] Error 1
+
+  thread 'main' (9471430) panicked at /kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:
+
+  command did not execute successfully, got: exit status: 2
+
+  build script failed, must exit now
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+make: *** [benchmark-verify] Error 101

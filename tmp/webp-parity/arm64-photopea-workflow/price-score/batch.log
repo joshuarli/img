@@ -1,0 +1,12 @@
+round 1
+round 2
+round 3
+round 4
+round 5
+round 6
+verified 2/2 distinct outputs covering 18/18 timed outputs
+webp95 -j 1 img-fast: attempted 0.60 img/s, successful 0.60 img/s, coverage 1/1, peak RSS 126 MiB, bytes 28792
+webp95 -j 1 img-price: attempted 0.61 img/s, successful 0.61 img/s, coverage 1/1, peak RSS 126 MiB, bytes 28792
+webp95 -j 1 cwebp-search-optimize: attempted 0.63 img/s, successful 0.63 img/s, coverage 1/1, peak RSS 186 MiB, bytes 28792
+1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9  /probe/price-score/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp
+1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2  /probe/price-score/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp

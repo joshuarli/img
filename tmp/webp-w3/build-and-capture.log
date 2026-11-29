@@ -1,0 +1,156 @@
+coffee.png L1: current=346048 subimage-greedy=346066 subimage-literal=346116 keep-merged-clusters=346052 cwebp=355726
+coffee.png L6: current=343296 subimage-greedy=343298 subimage-literal=343298 keep-merged-clusters=343312 cwebp=339206
+coffee.png L9: current=340156 subimage-greedy=340164 subimage-literal=340246 keep-merged-clusters=340272 cwebp=336030
+large.png L1: current=4358 subimage-greedy=4358 subimage-literal=4358 keep-merged-clusters=4358 cwebp=13442
+large.png L6: current=4358 subimage-greedy=4358 subimage-literal=4358 keep-merged-clusters=4358 cwebp=6124
+large.png L9: current=3980 subimage-greedy=3980 subimage-literal=3980 keep-merged-clusters=3980 cwebp=4668
+grass.png L1: current=212100 subimage-greedy=212100 subimage-literal=212100 keep-merged-clusters=212118 cwebp=213430
+grass.png L6: current=212100 subimage-greedy=212100 subimage-literal=212100 keep-merged-clusters=212118 cwebp=212560
+grass.png L9: current=211716 subimage-greedy=211716 subimage-literal=211716 keep-merged-clusters=211764 cwebp=211134
+camera.png L1: current=132356 subimage-greedy=132362 subimage-literal=132368 keep-merged-clusters=132362 cwebp=137196
+camera.png L6: current=126584 subimage-greedy=126584 subimage-literal=126604 keep-merged-clusters=126582 cwebp=126758
+camera.png L9: current=124614 subimage-greedy=124620 subimage-literal=124762 keep-merged-clusters=124674 cwebp=123720
+chelsea.png L1: current=155476 subimage-greedy=155480 subimage-literal=155484 keep-merged-clusters=155476 cwebp=160410
+chelsea.png L6: current=155476 subimage-greedy=155480 subimage-literal=155484 keep-merged-clusters=155476 cwebp=153628
+chelsea.png L9: current=154112 subimage-greedy=154116 subimage-literal=154136 keep-merged-clusters=154148 cwebp=153422
+mm-logo-alpha.png L1: current=24720 subimage-greedy=24720 subimage-literal=24722 keep-merged-clusters=24720 cwebp=24624
+mm-logo-alpha.png L6: current=24720 subimage-greedy=24720 subimage-literal=24722 keep-merged-clusters=24720 cwebp=25886
+mm-logo-alpha.png L9: current=24520 subimage-greedy=24520 subimage-literal=24572 keep-merged-clusters=24526 cwebp=23696
+photopea-ui.png L1: current=31502 subimage-greedy=31506 subimage-literal=31508 keep-merged-clusters=31502 cwebp=35856
+photopea-ui.png L6: current=31502 subimage-greedy=31506 subimage-literal=31508 keep-merged-clusters=31502 cwebp=30052
+photopea-ui.png L9: current=31118 subimage-greedy=31126 subimage-literal=31152 keep-merged-clusters=31120 cwebp=28792
+AVIF timing completed
+Paired timing for chelsea.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for grass.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for large.png L1
+round 1
+round 2
+round 3
+round 4
+attempt 5 discarded: overlapped cargo (pid 89912)
+round 5
+Paired timing for coffee.png L1
+attempt 1 discarded: overlapped cargo (pid 95413)
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for mm-logo-alpha.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for camera.png L1
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for photopea-ui.png L1
+round 1
+round 2
+round 3
+attempt 4 discarded: host busy after the round
+round 4
+round 5
+Paired timing for chelsea.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for grass.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for large.png L6
+round 1
+attempt 2 discarded: overlapped cargo (pid 33778)
+round 2
+round 3
+attempt 5 discarded: overlapped cargo (pid 47124)
+round 4
+round 5
+Paired timing for coffee.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for mm-logo-alpha.png L6
+attempt 1 discarded: overlapped cargo (pid 73758)
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for camera.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for photopea-ui.png L6
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for chelsea.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for grass.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for large.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for coffee.png L9
+Continuing L9 with the literal-only candidate, current and cwebp; retained paired source groups are preserved.
+Paired timing for coffee.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for mm-logo-alpha.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for camera.png L9
+round 1
+round 2
+round 3
+round 4
+round 5
+Paired timing for photopea-ui.png L9
+round 1
+round 2
+round 3
+round 4
+round 5

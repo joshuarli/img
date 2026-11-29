@@ -1,0 +1,1485 @@
+{
+ "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "rounds": 5,
+ "discarded_rounds": 10,
+ "tools": [
+  {
+   "label": "new",
+   "binary": "/Users/josh/d/img/.work/bench/loops/target-img/release/png-encode-loop",
+   "sha256": "0873d09b09701f92514eb17af5f323a7ab482da36a94ff0e40848e346c4f1eb0"
+  },
+  {
+   "label": "base",
+   "binary": "/Users/josh/d/img/.work/bench/loops/target-base/release/png-encode-loop",
+   "sha256": "417db0a571dde5906b6b4625084508569cbce5e76fca8ae170725245b814e199"
+  }
+ ],
+ "files": [
+  {
+   "path": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "sha256": "d57d349ffed2bbd5008a7a11147c76aae290fabffd490df42f741d4b07dac2d5"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "sha256": "bdb80739095a0af97838eb58cd93c30d2397bb518f95a78b034a190ea0fe4952"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "sha256": "fedb1f92559aea42cbac7cf2d0f12b497df222aa5faf2ba3f565f27ae1517cdc"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "sha256": "fbf88c63980d8279129e1a0cb165c2d6948e5b3362dcadd0750098839b41ac9c"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "sha256": "7dfcbfd3033256819ba0b774c725bc287e5be93c14731b7d08952659f53b9055"
+  },
+  {
+   "path": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "sha256": "4cb5dbad80098e4006bf558a9daa607a9be9ae769a994613912883cbd508741b"
+  }
+ ],
+ "samples": [
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 1177,
+   "encode_ms": 2.058
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 1177,
+   "encode_ms": 2.095
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 767,
+   "encode_ms": 2.308
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 767,
+   "encode_ms": 2.323
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 710,
+   "encode_ms": 10.506
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 710,
+   "encode_ms": 10.478
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 6669,
+   "encode_ms": 6.32
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 6669,
+   "encode_ms": 2.339
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 5812,
+   "encode_ms": 8.311
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 5812,
+   "encode_ms": 4.476
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 5293,
+   "encode_ms": 35.132
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 5293,
+   "encode_ms": 34.716
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 4.231
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 5.397
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 5.35
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 6.481
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 80284,
+   "encode_ms": 19.948
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 80284,
+   "encode_ms": 20.201
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 57935,
+   "encode_ms": 1.638
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 57935,
+   "encode_ms": 0.932
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 57941,
+   "encode_ms": 2.475
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 57941,
+   "encode_ms": 1.763
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 48023,
+   "encode_ms": 5.791
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 48023,
+   "encode_ms": 5.702
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 917,
+   "encode_ms": 0.095
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 917,
+   "encode_ms": 0.155
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 862,
+   "encode_ms": 0.214
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 862,
+   "encode_ms": 0.279
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 761,
+   "encode_ms": 1.409
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 761,
+   "encode_ms": 1.411
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 8536,
+   "encode_ms": 7.463
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 8536,
+   "encode_ms": 3.558
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 7893,
+   "encode_ms": 10.344
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 7893,
+   "encode_ms": 6.437
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 7513,
+   "encode_ms": 68.659
+  },
+  {
+   "round": 0,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 7513,
+   "encode_ms": 67.76
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 1177,
+   "encode_ms": 2.017
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 1177,
+   "encode_ms": 1.977
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 767,
+   "encode_ms": 2.217
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 767,
+   "encode_ms": 2.2
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 710,
+   "encode_ms": 10.124
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 710,
+   "encode_ms": 10.08
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 6669,
+   "encode_ms": 2.261
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 6669,
+   "encode_ms": 5.995
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 5812,
+   "encode_ms": 4.281
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 5812,
+   "encode_ms": 8.031
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 5293,
+   "encode_ms": 33.777
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 5293,
+   "encode_ms": 33.691
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 5.349
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 4.211
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 6.427
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 5.297
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 80284,
+   "encode_ms": 20.221
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 80284,
+   "encode_ms": 19.941
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 57935,
+   "encode_ms": 0.932
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 57935,
+   "encode_ms": 1.644
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 57941,
+   "encode_ms": 1.77
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 57941,
+   "encode_ms": 2.471
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 48023,
+   "encode_ms": 5.687
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 48023,
+   "encode_ms": 5.783
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 917,
+   "encode_ms": 0.156
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 917,
+   "encode_ms": 0.094
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 862,
+   "encode_ms": 0.278
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 862,
+   "encode_ms": 0.219
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 761,
+   "encode_ms": 1.408
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 761,
+   "encode_ms": 1.406
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 8536,
+   "encode_ms": 3.582
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 8536,
+   "encode_ms": 7.472
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 7893,
+   "encode_ms": 6.436
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 7893,
+   "encode_ms": 10.46
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 7513,
+   "encode_ms": 67.905
+  },
+  {
+   "round": 1,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 7513,
+   "encode_ms": 68.272
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 1177,
+   "encode_ms": 2.023
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 1177,
+   "encode_ms": 1.993
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 767,
+   "encode_ms": 2.233
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 767,
+   "encode_ms": 2.234
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 710,
+   "encode_ms": 10.126
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 710,
+   "encode_ms": 10.145
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 6669,
+   "encode_ms": 6.017
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 6669,
+   "encode_ms": 2.259
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 5812,
+   "encode_ms": 8.042
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 5812,
+   "encode_ms": 4.304
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 5293,
+   "encode_ms": 33.938
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 5293,
+   "encode_ms": 33.825
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 4.223
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 5.495
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 5.517
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 6.619
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 80284,
+   "encode_ms": 20.286
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 80284,
+   "encode_ms": 20.246
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 57935,
+   "encode_ms": 1.653
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 57935,
+   "encode_ms": 0.937
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 57941,
+   "encode_ms": 2.484
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 57941,
+   "encode_ms": 1.769
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 48023,
+   "encode_ms": 5.795
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 48023,
+   "encode_ms": 5.742
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 917,
+   "encode_ms": 0.095
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 917,
+   "encode_ms": 0.159
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 862,
+   "encode_ms": 0.22
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 862,
+   "encode_ms": 0.278
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 761,
+   "encode_ms": 1.418
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 761,
+   "encode_ms": 1.411
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 8536,
+   "encode_ms": 7.487
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 8536,
+   "encode_ms": 3.582
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 7893,
+   "encode_ms": 10.36
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 7893,
+   "encode_ms": 6.456
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 7513,
+   "encode_ms": 68.549
+  },
+  {
+   "round": 2,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 7513,
+   "encode_ms": 68.111
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 1177,
+   "encode_ms": 1.994
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 1177,
+   "encode_ms": 1.981
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 767,
+   "encode_ms": 2.241
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 767,
+   "encode_ms": 2.218
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 710,
+   "encode_ms": 10.155
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 710,
+   "encode_ms": 10.155
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 6669,
+   "encode_ms": 2.317
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 6669,
+   "encode_ms": 6.142
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 5812,
+   "encode_ms": 4.311
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 5812,
+   "encode_ms": 8.203
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 5293,
+   "encode_ms": 33.637
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 5293,
+   "encode_ms": 33.794
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 5.372
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 4.227
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 6.468
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 5.343
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 80284,
+   "encode_ms": 20.153
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 80284,
+   "encode_ms": 20.017
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 57935,
+   "encode_ms": 0.937
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 57935,
+   "encode_ms": 1.647
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 57941,
+   "encode_ms": 1.767
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 57941,
+   "encode_ms": 2.472
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 48023,
+   "encode_ms": 5.71
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 48023,
+   "encode_ms": 5.802
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 917,
+   "encode_ms": 0.157
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 917,
+   "encode_ms": 0.095
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 862,
+   "encode_ms": 0.28
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 862,
+   "encode_ms": 0.215
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 761,
+   "encode_ms": 1.417
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 761,
+   "encode_ms": 1.409
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 8536,
+   "encode_ms": 3.568
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 8536,
+   "encode_ms": 7.552
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 7893,
+   "encode_ms": 6.442
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 7893,
+   "encode_ms": 10.361
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 7513,
+   "encode_ms": 68.095
+  },
+  {
+   "round": 3,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 7513,
+   "encode_ms": 68.373
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 1177,
+   "encode_ms": 1.977
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 1177,
+   "encode_ms": 2.014
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 767,
+   "encode_ms": 2.212
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 767,
+   "encode_ms": 2.222
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 710,
+   "encode_ms": 10.127
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/ui-text-07.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 710,
+   "encode_ms": 10.283
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 6669,
+   "encode_ms": 6.092
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 6669,
+   "encode_ms": 2.283
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 5812,
+   "encode_ms": 8.073
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 5812,
+   "encode_ms": 4.314
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 5293,
+   "encode_ms": 33.722
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-04.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 5293,
+   "encode_ms": 33.621
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 4.237
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 5.37
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 80010,
+   "encode_ms": 5.352
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 80010,
+   "encode_ms": 6.488
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 80284,
+   "encode_ms": 20.067
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/grayscale-16.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 80284,
+   "encode_ms": 20.273
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 57935,
+   "encode_ms": 1.653
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 57935,
+   "encode_ms": 0.943
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 57941,
+   "encode_ms": 2.477
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 57941,
+   "encode_ms": 1.764
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 48023,
+   "encode_ms": 5.835
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/texture-15.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 48023,
+   "encode_ms": 5.726
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 917,
+   "encode_ms": 0.095
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 917,
+   "encode_ms": 0.156
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 862,
+   "encode_ms": 0.215
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 862,
+   "encode_ms": 0.278
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 761,
+   "encode_ms": 1.418
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-00.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 761,
+   "encode_ms": 1.412
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "base",
+   "bytes": 8536,
+   "encode_ms": 7.469
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "fast",
+   "tool": "new",
+   "bytes": 8536,
+   "encode_ms": 3.591
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "base",
+   "bytes": 7893,
+   "encode_ms": 10.411
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "balanced",
+   "tool": "new",
+   "bytes": 7893,
+   "encode_ms": 6.422
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "base",
+   "bytes": 7513,
+   "encode_ms": 68.458
+  },
+  {
+   "round": 4,
+   "file": "/Users/josh/d/img/.work/qcorpus/synthetic-01.png",
+   "effort": "best",
+   "tool": "new",
+   "bytes": 7513,
+   "encode_ms": 67.957
+  }
+ ]
+}

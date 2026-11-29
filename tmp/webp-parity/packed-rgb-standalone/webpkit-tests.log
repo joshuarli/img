@@ -1,0 +1,67 @@
+   Compiling libc v0.2.191
+   Compiling rand_core v0.10.1
+   Compiling cfg-if v1.0.5
+   Compiling getrandom v0.4.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling rustix v1.1.6
+   Compiling crossbeam-epoch v0.9.21
+   Compiling bitflags v2.13.2
+   Compiling errno v0.3.15
+   Compiling crossbeam-deque v0.8.8
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling rayon-core v1.13.0
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.10.2
+   Compiling quick-error v1.2.3
+   Compiling fnv v1.0.7
+   Compiling bit-set v0.11.1
+   Compiling rusty-fork v0.3.1
+   Compiling rand v0.10.4
+   Compiling rand_xorshift v0.5.0
+   Compiling chacha20 v0.10.2
+   Compiling either v1.19.0
+   Compiling unarray v0.1.4
+   Compiling regex-syntax v0.8.11
+   Compiling core_detect v1.0.0
+   Compiling rayon v1.12.0
+   Compiling webpkit-samples v0.1.0 (/Users/josh/d/img/.work/wt/webp-packed-rgb/codecs/webpkit-samples)
+   Compiling proptest v1.12.0
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-packed-rgb/codecs/webpkit)
+    Finished `release` profile [optimized] target(s) in 16.97s
+     Running unittests src/lib.rs (/Users/josh/d/img/.work/tmp/webp-parity/packed-rgb-standalone/codec-tests/release/build/webpkit/0f45779ce3552c26/out/webpkit-0f45779ce3552c26)
+
+running 27 tests
+test lossless::tests::decode_alpha_with_rejects_before_alloc ... ok
+test lossless::tests::image_ref_rejects_length_mismatch ... ok
+test lossless::tests::decode_rejects_non_webp_input ... ok
+test lossless::tests::decode_alpha_with_allows_exactly_the_limit ... ok
+test lossless::tests::encode_alpha_round_trips_through_decode_alpha ... ok
+test lossless::tests::round_trips_a_1x1_pixel ... ok
+test lossless::tests::round_trips_a_non_rgba_layout ... ok
+test lossless::tests::round_trips_a_small_gradient ... ok
+test lossless::tests::round_trips_a_solid_block ... ok
+test lossless::tests::round_trips_metadata_via_vp8x ... ok
+test lossless::transform::near_lossless::tests::bits_follow_the_quality_ramp ... ok
+test lossless::transform::near_lossless::tests::discretized_argb_processes_every_lane ... ok
+test lossless::transform::near_lossless::tests::discretized_snaps_to_the_grid_and_clamps_255 ... ok
+test lossless::transform::near_lossless::tests::is_near_is_per_channel_abs_diff ... ok
+test lossless::transform::near_lossless::tests::level_100_is_a_no_op_on_a_large_image ... ok
+test lossless::transform::near_lossless::tests::opaque_alpha_is_preserved ... ok
+test lossless::transform::near_lossless::tests::per_channel_error_within_bound ... ok
+test lossless::transform::near_lossless::tests::small_image_is_left_untouched ... ok
+test lossless::tests::packed_rgb_matches_opaque_rgba ... ok
+test lossless::tests::near_lossless_disabled_is_byte_identical_to_plain ... ok
+test lossless::tests::encode_image_strip_private_keeps_icc_only ... ok
+test lossless::tests::near_lossless_shrinks_a_photo_and_stays_within_bound ... ok
+test lossless::tests::encode_image_preserves_metadata_by_default ... ok
+test lossless::tests::low_effort_still_round_trips ... ok
+test lossless::tests::encode_to_writes_the_encode_bytes ... ok
+test lossless::tests::encode_image_no_metadata_is_byte_identical_to_encode ... ok
+test lossless::tests::encode_image_config_override_wins ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 904 filtered out; finished in 1.08s
+

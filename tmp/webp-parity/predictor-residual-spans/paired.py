@@ -1,0 +1,51 @@
+from pathlib import Path
+import json,os,subprocess,sys,time
+root=Path(sys.argv[1])
+sys.path.insert(0,str(root/"benchmarks/codecs"))
+from evidence import gated,run_rounds,sha256
+assert gated()
+out=root/".work/tmp/webp-parity/predictor-residual-spans"
+inputs=root/".work/tmp/webp-parity/l1-neighborhood-current/inputs"
+pin=root/".work/tmp/c7-webp-reference/libwebp-1.6.0-mac-arm64/bin"
+def samples(p):
+    head,pixels=p.read_bytes().split(b"ENDHDR\n",1)
+    fields=tuple(line for line in head.splitlines() if line.startswith((b"WIDTH ",b"HEIGHT ",b"DEPTH ",b"MAXVAL ")))
+    return fields,pixels
+capture=[]
+for mode in ("one","default"):
+    env=dict(os.environ,LC_ALL="C")
+    env.pop("RAYON_NUM_THREADS",None)
+    if mode=="one":
+        env["RAYON_NUM_THREADS"]="1"
+    for fixture in ("large","mm-logo-alpha","photopea-ui"):
+        src=inputs/f"{fixture}.source.pam"
+        original=samples(src)
+        keys=("base","trial","cwebp")
+        targets={k:out/f"{fixture}-{k}.webp" for k in keys}
+        def encode(key,timed):
+            dst=targets[key]
+            mt=["-mt"] if mode=="default" else []
+            cmd=[pin/"cwebp","-quiet","-z","1","-exact",*mt,src,"-o",dst] if key=="cwebp" else [out/key/"target/dist/webp-pam-direct",src,"1",dst]
+            if timed:
+                cmd=["/usr/bin/time","-l",*cmd]
+            start=time.perf_counter_ns()
+            p=subprocess.run(cmd,env=env,capture_output=True,check=True)
+            wall=(time.perf_counter_ns()-start)*1e-9
+            rss=next((int(line.split()[0]) for line in p.stderr.splitlines() if line.rstrip().endswith(b"maximum resident set size")),None)
+            assert not timed or rss is not None
+            return {"tool":key,"wall":wall,"rss":rss,"bytes":dst.stat().st_size,"hash":sha256(dst)}
+        proof={key:encode(key,False)["hash"] for key in keys}
+        assert proof["base"]==proof["trial"],(mode,fixture)
+        for dst in targets.values():
+            pam=out/"decoded.pam"
+            subprocess.run([pin/"dwebp",dst,"-pam","-o",pam],check=True,capture_output=True)
+            assert original==samples(pam),fixture
+        print(mode,fixture,flush=True)
+        def pair(index):
+            shift=index%len(keys)
+            rows=[dict(encode(key,True),round=index) for key in keys[shift:]+keys[:shift]]
+            assert all(row["hash"]==proof[row["tool"]] for row in rows)
+            return rows
+        samples_kept,dispositions=run_rounds(6,pair,wait=10)
+        capture.append({"fixture":fixture,"mode":mode,"samples":[row for group in samples_kept for row in group],"dispositions":dispositions})
+        (out/"capture.json").write_text(json.dumps(capture,indent=2)+"\n")

@@ -1,0 +1,7 @@
+{"cap": 4, "bytes": 12998, "exact": true}
+{"cap": 8, "bytes": 12998, "exact": true}
+{"cap": 16, "bytes": 12998, "exact": true}
+{"cap": 32, "bytes": 12772, "exact": true}
+{"cap": 64, "bytes": 11220, "exact": true}
+{"cap": 128, "bytes": 7092, "exact": true}
+{"cap": 256, "bytes": 2836, "exact": true}

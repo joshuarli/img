@@ -1,0 +1,41 @@
+   Compiling webpkit-samples v0.1.0 (/Users/josh/d/img/.work/wt/webp-large-coverage-band/codecs/webpkit-samples)
+   Compiling webpkit v0.1.0 (/Users/josh/d/img/.work/wt/webp-large-coverage-band/codecs/webpkit)
+    Finished `release` profile [optimized] target(s) in 15.68s
+     Running unittests src/lib.rs (/Users/josh/d/img/.work/tmp/webp-parity/optimal-chain-reuse/webpkit-target/release/build/webpkit/363b03c34ab67e5d/out/webpkit-363b03c34ab67e5d)
+
+running 32 tests
+test lossless::vp8l::encode::tests::cross_color_transform_tile_bits_field_round_trips ... ok
+test lossless::vp8l::encode::tests::cross_color_streams_are_nonempty_and_round_trip ... ok
+test lossless::vp8l::encode::tests::emit_meta_two_groups_round_trips ... ok
+test lossless::vp8l::encode::tests::cost_model_enables_cache_for_a_scattered_palette ... ok
+test lossless::vp8l::encode::tests::alpha_stream_round_trips_headerless ... ok
+test lossless::vp8l::encode::tests::forced_cache_stream_round_trips ... ok
+test lossless::vp8l::encode::tests::encode_output_is_byte_stable ... ok
+test lossless::vp8l::encode::tests::emit_meta_varying_alpha_round_trips ... ok
+test lossless::vp8l::encode::tests::lz77_shrinks_a_repeating_pattern ... ok
+test lossless::vp8l::encode::tests::predictor_subimage_stream_round_trips ... ok
+test lossless::vp8l::encode::tests::round_trips_a_1x1_pixel ... ok
+test lossless::vp8l::encode::tests::round_trips_a_gradient ... ok
+test lossless::vp8l::encode::tests::never_regresses_the_literal_baseline ... ok
+test lossless::vp8l::encode::tests::round_trips_a_single_row ... ok
+test lossless::vp8l::encode::tests::round_trips_a_single_column ... ok
+test lossless::vp8l::encode::tests::emit_meta_cache_reference_uses_the_correct_symbol ... ok
+test lossless::vp8l::encode::tests::round_trips_all_transparent_preserving_rgb ... ok
+test lossless::vp8l::encode::tests::search_lz77_returns_the_literal_cache_winner ... ok
+test lossless::vp8l::encode::tests::solid_image_has_empty_pixel_data ... ok
+test lossless::vp8l::encode::tests::task_minima_fold_is_index_canonical ... ok
+test lossless::vp8l::encode::tests::tier0_chosen_when_only_green_varies ... ok
+test lossless::vp8l::encode::tests::tier1_chosen_when_subtract_green_shrinks ... ok
+test lossless::vp8l::encode::tests::transform_selection_keeps_family_best_and_respects_bands ... ok
+test lossless::vp8l::encode::tests::search_lz77_best_meta_shot_shrinks_a_bimodal_image ... ok
+test lossless::vp8l::encode::tests::best_cross_color_helps_a_correlated_image ... ok
+test lossless::vp8l::encode::tests::encode_best_output_is_byte_stable ... ok
+test lossless::vp8l::encode::tests::best_never_regresses_the_floor ... ok
+test lossless::vp8l::encode::tests::level_nine_is_full_breadth ... ok
+test lossless::vp8l::encode::tests::best_palette_beats_the_literal_baseline_on_a_small_palette ... ok
+test lossless::vp8l::encode::tests::best_predictor_shrinks_a_smooth_gradient ... ok
+test lossless::vp8l::encode::tests::encode_best_at_is_monotone_and_floored ... ok
+test lossless::vp8l::encode::tests::serial_and_parallel_evaluation_agree ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 901 filtered out; finished in 0.18s
+

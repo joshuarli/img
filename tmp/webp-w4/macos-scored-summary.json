@@ -1,0 +1,324 @@
+[
+  {
+    "threads": "default",
+    "attempts": 210,
+    "completed": [
+      {
+        "tool": "cwebp",
+        "total": 105,
+        "passed": 55
+      },
+      {
+        "tool": "img",
+        "total": 105,
+        "passed": 105
+      }
+    ],
+    "cases": [
+      {
+        "file": "camera.png",
+        "target": 80.0,
+        "wall": 2.094737208752659,
+        "rss": 11.733542319749215,
+        "bytes": 0.5736295012993441,
+        "img_ms": 526.676291,
+        "cwebp_ms": 251.53133300000002,
+        "img_score": 82.038657730975,
+        "cwebp_score": 89.20482159432272,
+        "img_bytes": 37084,
+        "cwebp_bytes": 64648
+      },
+      {
+        "file": "camera.png",
+        "target": 90.0,
+        "wall": 2.1563063652423664,
+        "rss": 11.785488958990536,
+        "bytes": 0.9612338001316416,
+        "img_ms": 540.7927080000001,
+        "cwebp_ms": 251.24216700000002,
+        "img_score": 90.46158158427411,
+        "cwebp_score": 90.89207841513218,
+        "img_bytes": 84702,
+        "cwebp_bytes": 88118
+      },
+      {
+        "file": "chelsea.png",
+        "target": 80.0,
+        "wall": 1.709593375318025,
+        "rss": 9.748175182481752,
+        "bytes": 0.5452953351377169,
+        "img_ms": 298.58270799999997,
+        "cwebp_ms": 175.21724999999998,
+        "img_score": 81.67223036504079,
+        "cwebp_score": 90.25559794028258,
+        "img_bytes": 27400,
+        "cwebp_bytes": 50248
+      },
+      {
+        "file": "chelsea.png",
+        "target": 90.0,
+        "wall": 1.7279953562907588,
+        "rss": 9.701818181818181,
+        "bytes": 0.960675051743353,
+        "img_ms": 305.145041,
+        "cwebp_ms": 176.615709,
+        "img_score": 90.05395219386133,
+        "cwebp_score": 90.25559794028258,
+        "img_bytes": 48272,
+        "cwebp_bytes": 50248
+      },
+      {
+        "file": "coffee.png",
+        "target": 80.0,
+        "wall": 1.6941565691017635,
+        "rss": 10.699088145896656,
+        "bytes": 0.6156887842563599,
+        "img_ms": 472.519625,
+        "cwebp_ms": 278.842916,
+        "img_score": 80.42107842828253,
+        "cwebp_score": 85.82117945823111,
+        "img_bytes": 53874,
+        "cwebp_bytes": 87502
+      },
+      {
+        "file": "grass.png",
+        "target": 80.0,
+        "wall": 1.6231711029531177,
+        "rss": 8.018218623481781,
+        "bytes": 0.9084321634743122,
+        "img_ms": 579.269458,
+        "cwebp_ms": 356.993458,
+        "img_score": 82.1878685318908,
+        "cwebp_score": 84.18511686324169,
+        "img_bytes": 75220,
+        "cwebp_bytes": 82802
+      },
+      {
+        "file": "grass.png",
+        "target": 90.0,
+        "wall": 1.666157244504289,
+        "rss": 8.222672064777328,
+        "bytes": 0.770531170266472,
+        "img_ms": 594.724,
+        "cwebp_ms": 357.249333,
+        "img_score": 90.54226275179877,
+        "cwebp_score": 94.37072969593568,
+        "img_bytes": 112946,
+        "cwebp_bytes": 146582
+      },
+      {
+        "file": "grass.png",
+        "target": 95.0,
+        "wall": 1.742435296883465,
+        "rss": 8.107070707070706,
+        "bytes": 0.9383655645664379,
+        "img_ms": 621.695542,
+        "cwebp_ms": 356.309667,
+        "img_score": 95.21664543044903,
+        "cwebp_score": 95.73136416177124,
+        "img_bytes": 165462,
+        "cwebp_bytes": 176330
+      },
+      {
+        "file": "large.png",
+        "target": 80.0,
+        "wall": 4.3618166979613875,
+        "rss": 43.698780487804875,
+        "bytes": 0.10368290826037305,
+        "img_ms": 4423.090083,
+        "cwebp_ms": 1013.460375,
+        "img_score": 100.0,
+        "cwebp_score": 84.07749714420495,
+        "img_bytes": 4358,
+        "cwebp_bytes": 42032
+      },
+      {
+        "file": "mm-logo-alpha.png",
+        "target": 80.0,
+        "wall": 16.849894708493366,
+        "rss": 10.145783543871628,
+        "bytes": 0.3673621017593913,
+        "img_ms": 45157.715791999995,
+        "cwebp_ms": 2679.966875,
+        "img_score": 100.0,
+        "cwebp_score": 84.50009105600529,
+        "img_bytes": 24722,
+        "cwebp_bytes": 67296
+      },
+      {
+        "file": "photopea-ui.png",
+        "target": 80.0,
+        "wall": 4.471102598942548,
+        "rss": 38.40386940749698,
+        "bytes": 0.6699189876411803,
+        "img_ms": 3927.7606670000005,
+        "cwebp_ms": 879.05875,
+        "img_score": 80.45904652235308,
+        "cwebp_score": 83.676406227283,
+        "img_bytes": 22658,
+        "cwebp_bytes": 33822
+      }
+    ]
+  },
+  {
+    "threads": "single",
+    "attempts": 210,
+    "completed": [
+      {
+        "tool": "cwebp",
+        "total": 105,
+        "passed": 55
+      },
+      {
+        "tool": "img",
+        "total": 105,
+        "passed": 105
+      }
+    ],
+    "cases": [
+      {
+        "file": "camera.png",
+        "target": 80.0,
+        "wall": 4.587123142988503,
+        "rss": 7.5251572327044025,
+        "bytes": 0.5736295012993441,
+        "img_ms": 1171.688625,
+        "cwebp_ms": 255.48170799999997,
+        "img_score": 82.038657730975,
+        "cwebp_score": 89.20482159432272,
+        "img_bytes": 37084,
+        "cwebp_bytes": 64648
+      },
+      {
+        "file": "camera.png",
+        "target": 90.0,
+        "wall": 4.8002517957027635,
+        "rss": 7.375394321766562,
+        "bytes": 0.9612338001316416,
+        "img_ms": 1222.284958,
+        "cwebp_ms": 254.73170899999997,
+        "img_score": 90.46158158427411,
+        "cwebp_score": 90.89207841513218,
+        "img_bytes": 84702,
+        "cwebp_bytes": 88118
+      },
+      {
+        "file": "chelsea.png",
+        "target": 80.0,
+        "wall": 3.3845136609623094,
+        "rss": 6.829090909090909,
+        "bytes": 0.5452953351377169,
+        "img_ms": 596.854541,
+        "cwebp_ms": 176.411584,
+        "img_score": 81.67223036504079,
+        "cwebp_score": 90.25559794028258,
+        "img_bytes": 27400,
+        "cwebp_bytes": 50248
+      },
+      {
+        "file": "chelsea.png",
+        "target": 90.0,
+        "wall": 3.5427507998825676,
+        "rss": 6.585454545454546,
+        "bytes": 0.960675051743353,
+        "img_ms": 625.025083,
+        "cwebp_ms": 176.220709,
+        "img_score": 90.05395219386133,
+        "cwebp_score": 90.25559794028258,
+        "img_bytes": 48272,
+        "cwebp_bytes": 50248
+      },
+      {
+        "file": "coffee.png",
+        "target": 80.0,
+        "wall": 3.607571182043113,
+        "rss": 7.475609756097561,
+        "bytes": 0.6156887842563599,
+        "img_ms": 1019.377709,
+        "cwebp_ms": 282.30645799999996,
+        "img_score": 80.42107842828253,
+        "cwebp_score": 85.82117945823111,
+        "img_bytes": 53874,
+        "cwebp_bytes": 87502
+      },
+      {
+        "file": "grass.png",
+        "target": 80.0,
+        "wall": 3.7513318663545316,
+        "rss": 4.977777777777778,
+        "bytes": 0.9084321634743122,
+        "img_ms": 1350.122917,
+        "cwebp_ms": 359.960666,
+        "img_score": 82.1878685318908,
+        "cwebp_score": 84.18511686324169,
+        "img_bytes": 75220,
+        "cwebp_bytes": 82802
+      },
+      {
+        "file": "grass.png",
+        "target": 90.0,
+        "wall": 3.8346363523788978,
+        "rss": 4.975806451612903,
+        "bytes": 0.770531170266472,
+        "img_ms": 1378.0053329999998,
+        "cwebp_ms": 360.127166,
+        "img_score": 90.54226275179877,
+        "cwebp_score": 94.37072969593568,
+        "img_bytes": 112946,
+        "cwebp_bytes": 146582
+      },
+      {
+        "file": "grass.png",
+        "target": 95.0,
+        "wall": 3.9260045147419493,
+        "rss": 4.886868686868687,
+        "bytes": 0.9383655645664379,
+        "img_ms": 1410.021416,
+        "cwebp_ms": 359.350417,
+        "img_score": 95.21664543044903,
+        "cwebp_score": 95.73136416177124,
+        "img_bytes": 165462,
+        "cwebp_bytes": 176330
+      },
+      {
+        "file": "large.png",
+        "target": 80.0,
+        "wall": 16.215066623896046,
+        "rss": 23.064555420219246,
+        "bytes": 0.10368290826037305,
+        "img_ms": 17210.693583,
+        "cwebp_ms": 1059.527875,
+        "img_score": 100.0,
+        "cwebp_score": 84.07749714420495,
+        "img_bytes": 4358,
+        "cwebp_bytes": 42032
+      },
+      {
+        "file": "mm-logo-alpha.png",
+        "target": 80.0,
+        "wall": 20.792141231677693,
+        "rss": 6.199609285221788,
+        "bytes": 0.3673621017593913,
+        "img_ms": 69909.671167,
+        "cwebp_ms": 3362.31225,
+        "img_score": 100.0,
+        "cwebp_score": 84.50009105600529,
+        "img_bytes": 24722,
+        "cwebp_bytes": 67296
+      },
+      {
+        "file": "photopea-ui.png",
+        "target": 80.0,
+        "wall": 17.30436573525125,
+        "rss": 19.032569360675513,
+        "bytes": 0.6699189876411803,
+        "img_ms": 15786.160958,
+        "cwebp_ms": 911.914708,
+        "img_score": 80.45904652235308,
+        "cwebp_score": 83.676406227283,
+        "img_bytes": 22658,
+        "cwebp_bytes": 33822
+      }
+    ]
+  }
+]

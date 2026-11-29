@@ -1,0 +1,22 @@
+Waiting for C7 scenario and WebP W3 before taking paired JPEG batch measurements
+attempt 7 discarded: overlapped cargo (pid 87533), rustc (pid 88897)
+attempt 8 discarded: overlapped cargo (pid 91275), rustc (pid 91294)
+round 1
+round 2
+round 3
+attempt 1: not started: host busy before the round
+attempt 2: not started: host busy before the round
+attempt 3: not started: host busy before the round
+attempt 4: not started: host busy before the round
+attempt 5: not started: host busy before the round
+attempt 6: not started: host busy before the round
+attempt 7: discarded: overlapped cargo (pid 87533), rustc (pid 88897)
+attempt 8: discarded: overlapped cargo (pid 91275), rustc (pid 91294)
+attempt 9: not started: host busy before the round
+verified 48/48 distinct outputs covering 348/348 timed outputs
+jpeg90 -j 1 new: attempted 16.17 img/s, successful 16.17 img/s, coverage 29/29, peak RSS 28 MiB, bytes 2719463
+jpeg90 -j 1 base: attempted 13.25 img/s, successful 13.25 img/s, coverage 29/29, peak RSS 52 MiB, bytes 2753274
+jpeg90 -j 4 new: attempted 52.07 img/s, successful 52.07 img/s, coverage 29/29, peak RSS 64 MiB, bytes 2719463
+jpeg90 -j 4 base: attempted 43.04 img/s, successful 43.04 img/s, coverage 29/29, peak RSS 120 MiB, bytes 2753274
+VERDICT seconds_per_image within       geomean 0.823 [0.819, 0.827] budget 1.05
+VERDICT peak_rss_bytes  within       geomean 0.560 [0.554, 0.567] budget 1.05

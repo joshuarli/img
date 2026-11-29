@@ -1,0 +1,57 @@
+== .work/tmp/webp-parity/dual-chain-cap/size/mm-logo-alpha-1.reference.webp: 3583x1318, payload 24603 B (196824 bits)
+   header+tables end at bit 3677 (1.9% of stream)
+   transform palette bits=0 entries=256
+   cache_bits=0 groups=12 working_width=3583
+   meta-huffman bits=8 cols=14x56218? data=84
+== .work/tmp/webp-parity/dual-chain-cap/size/mm-logo-alpha-6.reference.webp: 3583x1318, payload 25866 B (206928 bits)
+   header+tables end at bit 3844 (1.9% of stream)
+   transform palette bits=0 entries=256
+   cache_bits=6 groups=5 working_width=3583
+   meta-huffman bits=6 cols=56x4015? data=1176
+== .work/tmp/webp-parity/dual-chain-cap/size/mm-logo-alpha-9.reference.webp: 3583x1318, payload 23675 B (189400 bits)
+   header+tables end at bit 5617 (3.0% of stream)
+   transform palette bits=0 entries=256
+   cache_bits=0 groups=15 working_width=3583
+   meta-huffman bits=6 cols=56x4015? data=1176
+== .work/tmp/webp-parity/dual-chain-cap/size/photopea-ui-1.reference.webp: 1919x941, payload 35835 B (286680 bits)
+   header+tables end at bit 7989 (2.8% of stream)
+   transform subtract-green
+   cache_bits=0 groups=8 working_width=1919
+   meta-huffman bits=6 cols=30x4012? data=450
+== .work/tmp/webp-parity/dual-chain-cap/size/photopea-ui-6.reference.webp: 1919x941, payload 30031 B (240248 bits)
+   header+tables end at bit 7499 (3.1% of stream)
+   transform subtract-green
+   cache_bits=8 groups=5 working_width=1919
+   meta-huffman bits=5 cols=60x1003? data=1800
+== .work/tmp/webp-parity/dual-chain-cap/size/photopea-ui-9.reference.webp: 1919x941, payload 28772 B (230176 bits)
+   header+tables end at bit 9986 (4.3% of stream)
+   transform subtract-green
+   cache_bits=0 groups=13 working_width=1919
+   meta-huffman bits=5 cols=60x1003? data=1800
+== .work/tmp/webp-parity/large-coverage-band/mm-logo-alpha-baseline.webp: 3583x1318, payload 24702 B (197616 bits)
+   header+tables end at bit 6680 (3.4% of stream)
+   cache_bits=7 groups=17 working_width=3583
+   meta-huffman bits=8 cols=14x56218? data=84
+== .work/tmp/webp-parity/large-coverage-band/photopea-ui-baseline.webp: 1919x941, payload 31488 B (251904 bits)
+   header+tables end at bit 25496 (10.1% of stream)
+   transform subtract-green
+   cache_bits=11 groups=15 working_width=1919
+   meta-huffman bits=7 cols=15x15048? data=120
+== .work/tmp/webp-parity/nested-rle/baseline-streams/mm-logo-alpha-baseline.webp: 3583x1318, payload 24551 B (196408 bits)
+   header+tables end at bit 7492 (3.8% of stream)
+   cache_bits=7 groups=19 working_width=3583
+   meta-huffman bits=7 cols=28x15332? data=308
+== .work/tmp/webp-parity/nested-rle/baseline-streams/mm-logo-alpha-l6.webp: 3583x1318, payload 24702 B (197616 bits)
+   header+tables end at bit 6680 (3.4% of stream)
+   cache_bits=7 groups=17 working_width=3583
+   meta-huffman bits=8 cols=14x56218? data=84
+== .work/tmp/webp-parity/nested-rle/baseline-streams/photopea-ui-baseline.webp: 1919x941, payload 31131 B (249048 bits)
+   header+tables end at bit 28334 (11.4% of stream)
+   transform subtract-green
+   cache_bits=11 groups=19 working_width=1919
+   meta-huffman bits=6 cols=30x4012? data=450
+== .work/tmp/webp-parity/nested-rle/baseline-streams/photopea-ui-l6.webp: 1919x941, payload 31488 B (251904 bits)
+   header+tables end at bit 25496 (10.1% of stream)
+   transform subtract-green
+   cache_bits=11 groups=15 working_width=1919
+   meta-huffman bits=7 cols=15x15048? data=120

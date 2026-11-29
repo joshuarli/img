@@ -1,0 +1,274 @@
+{
+  "gated": true,
+  "rounds": [
+    [
+      {
+        "label": "cap257",
+        "mode": "default",
+        "wall": 0.6117330779961776,
+        "rss": 57253888,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "split257",
+        "mode": "default",
+        "wall": 0.6109663889947115,
+        "rss": 57069568,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "fine257",
+        "mode": "default",
+        "wall": 0.6214302040025359,
+        "rss": 57225216,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cap279",
+        "mode": "default",
+        "wall": 0.6372761720122071,
+        "rss": 57810944,
+        "bytes": 28772,
+        "digest": "3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.453387561996351,
+        "rss": 105320448,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      }
+    ],
+    [
+      {
+        "label": "split257",
+        "mode": "default",
+        "wall": 0.6255128740012879,
+        "rss": 56913920,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "fine257",
+        "mode": "default",
+        "wall": 0.6125988650019281,
+        "rss": 57184256,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cap279",
+        "mode": "default",
+        "wall": 0.6326124960032757,
+        "rss": 57851904,
+        "bytes": 28772,
+        "digest": "3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.45404427200264763,
+        "rss": 105586688,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "cap257",
+        "mode": "default",
+        "wall": 0.614130310001201,
+        "rss": 57348096,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "fine257",
+        "mode": "default",
+        "wall": 0.6131815150001785,
+        "rss": 57262080,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cap279",
+        "mode": "default",
+        "wall": 0.6345788489998085,
+        "rss": 57589760,
+        "bytes": 28772,
+        "digest": "3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.45224278399837203,
+        "rss": 105590784,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "cap257",
+        "mode": "default",
+        "wall": 0.6159460159979062,
+        "rss": 56725504,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "split257",
+        "mode": "default",
+        "wall": 0.6134312499925727,
+        "rss": 57565184,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "cap279",
+        "mode": "default",
+        "wall": 0.6412972649995936,
+        "rss": 57331712,
+        "bytes": 28772,
+        "digest": "3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4.webp"
+      },
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.45441897500131745,
+        "rss": 105783296,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "cap257",
+        "mode": "default",
+        "wall": 0.6270105239964323,
+        "rss": 57327616,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "split257",
+        "mode": "default",
+        "wall": 0.6136327940039337,
+        "rss": 57364480,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "fine257",
+        "mode": "default",
+        "wall": 0.6198190470022382,
+        "rss": 57184256,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      }
+    ],
+    [
+      {
+        "label": "cwebp",
+        "mode": "default",
+        "wall": 0.4536520359979477,
+        "rss": 105410560,
+        "bytes": 28792,
+        "digest": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp"
+      },
+      {
+        "label": "cap257",
+        "mode": "default",
+        "wall": 0.6130273099988699,
+        "rss": 57274368,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "split257",
+        "mode": "default",
+        "wall": 0.6042944209912093,
+        "rss": 57221120,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "fine257",
+        "mode": "default",
+        "wall": 0.5963895559980301,
+        "rss": 56897536,
+        "bytes": 28792,
+        "digest": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp"
+      },
+      {
+        "label": "cap279",
+        "mode": "default",
+        "wall": 0.6460984529985581,
+        "rss": 57618432,
+        "bytes": 28772,
+        "digest": "3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4",
+        "retained": "/home/josh/repos/joshuarli/img/.work/tmp/webp-photopea-hop-screen/measured/3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4.webp"
+      }
+    ]
+  ],
+  "dispositions": [
+    {
+      "attempt": 1,
+      "disposition": "kept",
+      "round": 0
+    },
+    {
+      "attempt": 2,
+      "disposition": "kept",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "disposition": "kept",
+      "round": 2
+    },
+    {
+      "attempt": 4,
+      "disposition": "kept",
+      "round": 3
+    },
+    {
+      "attempt": 5,
+      "disposition": "kept",
+      "round": 4
+    }
+  ],
+  "verified": {
+    "cap257": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "split257": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "fine257": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+    "cap279": "3d3c9b6bb8147a14948903379aa545161a3211950c029249748d113dbe23f2a4",
+    "cwebp": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9"
+  }
+}

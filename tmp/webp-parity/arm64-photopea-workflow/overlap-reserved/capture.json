@@ -1,0 +1,503 @@
+{
+ "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-musl1",
+ "mode": "webp95",
+ "files": [
+  {
+   "path": "/probe/inputs/photopea-ui-vp8l.webp",
+   "sha256": "6b52b04477d7d6d79be4161a0948b7a70da655f6df8db0bf2e4b90c516bee318"
+  }
+ ],
+ "memory_budget_bytes": 4294967296,
+ "available_cores": 4,
+ "tools": [
+  {
+   "label": "img-fast",
+   "binary": "/probe/tools/img-overlap",
+   "sha256": "e16c1070bd7d39fc322494f10cd61e17466bc22cdfd180cd9752c09e4e5b9a01"
+  },
+  {
+   "label": "img-overlap",
+   "binary": "/probe/tools/img-overlap",
+   "sha256": "e16c1070bd7d39fc322494f10cd61e17466bc22cdfd180cd9752c09e4e5b9a01"
+  },
+  {
+   "label": "cwebp-search-optimize",
+   "binary": "/probe/tools/reference",
+   "sha256": "c5ef197efca30a7c53811522fc6d08a8d2e20c33958f18a2a713e305b1dffcd9"
+  }
+ ],
+ "verifier": {
+  "path": "/probe/tools/verify",
+  "sha256": "69b082c63d0b58706bf515cc270e0976f7ff31ce7696e898ce06f7503223398b"
+ },
+ "rounds": 6,
+ "discarded_rounds": 0,
+ "dispositions": [
+  {
+   "attempt": 1,
+   "disposition": "kept",
+   "round": 0
+  },
+  {
+   "attempt": 2,
+   "disposition": "kept",
+   "round": 1
+  },
+  {
+   "attempt": 3,
+   "disposition": "kept",
+   "round": 2
+  },
+  {
+   "attempt": 4,
+   "disposition": "kept",
+   "round": 3
+  },
+  {
+   "attempt": 5,
+   "disposition": "kept",
+   "round": 4
+  },
+  {
+   "attempt": 6,
+   "disposition": "kept",
+   "round": 5
+  }
+ ],
+ "verification": [
+  {
+   "source": "/probe/inputs/photopea-ui-vp8l.webp",
+   "output": "/probe/overlap-reserved/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  },
+  {
+   "source": "/probe/inputs/photopea-ui-vp8l.webp",
+   "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+   "requirement": "95",
+   "exact": true,
+   "score": 100.0,
+   "accepted": true,
+   "error": null
+  }
+ ],
+ "samples": [
+  {
+   "round": 0,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.6344531399663538,
+   "peak_rss_bytes": 131870720,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 0,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.1938364999950863,
+   "peak_rss_bytes": 179908608,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 0,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.571195536002051,
+   "peak_rss_bytes": 194539520,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.612869756994769,
+   "peak_rss_bytes": 131854336,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5805462240241468,
+   "peak_rss_bytes": 194387968,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 1,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.1198665799456649,
+   "peak_rss_bytes": 180355072,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.1741482460056432,
+   "peak_rss_bytes": 180715520,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5920294590177946,
+   "peak_rss_bytes": 131993600,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 2,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5679878210066818,
+   "peak_rss_bytes": 194269184,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.1301494359504431,
+   "peak_rss_bytes": 179171328,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5683233210002072,
+   "peak_rss_bytes": 194408448,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 3,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5950913410051726,
+   "peak_rss_bytes": 131796992,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.559057175007183,
+   "peak_rss_bytes": 194465792,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.5800710979965515,
+   "peak_rss_bytes": 131809280,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 4,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.1224174609524198,
+   "peak_rss_bytes": 180948992,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 5,
+   "tool": "cwebp-search-optimize",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.65497581200907,
+   "peak_rss_bytes": 194514944,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9.webp",
+     "sha256": "1cc145784ac0dc94b0ee1561de9c48669d6ec5e1cb90aa6d5c3ab03566901bc9",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 5,
+   "tool": "img-overlap",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.1692878599860705,
+   "peak_rss_bytes": 180678656,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  },
+  {
+   "round": 5,
+   "tool": "img-fast",
+   "jobs": 1,
+   "exit": 0,
+   "wall": 1.6342919309972785,
+   "peak_rss_bytes": 131837952,
+   "attempted": 1,
+   "results": [
+    {
+     "input": "/probe/inputs/photopea-ui-vp8l.webp",
+     "output": "/probe/overlap-reserved/batch-out/retained/1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2.webp",
+     "sha256": "1daf6f6e47fb026803a372ad87f8188a6163b76b374723bdac327987eb16ede2",
+     "bytes": 28792,
+     "format": "webp",
+     "verified": true
+    }
+   ],
+   "failures": [],
+   "succeeded": [
+    "/probe/inputs/photopea-ui-vp8l.webp"
+   ]
+  }
+ ]
+}
