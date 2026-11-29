@@ -1546,6 +1546,38 @@ measured against the prior img build at quality 90. A
 matched-score timing and RSS comparison, production
 alpha coverage and the holdout remain open.
 
+### Replay the logo at matched score with codec level 9
+
+Screen the parser-menu build at qualities 45, 50, 55, 60
+and 65 on native x86-64. Sharp YUV, segment smoothing,
+filter strength zero, frequency sharpening, a second
+entropy pass, and sharp YUV with filtering disabled each
+left the estimated score-80 size above both references or
+failed to bracket the score. Explicit codec effort 9
+bracketed score 80 at qualities 55 and 60. Its estimated
+size was 63,909 bytes, down from 76,125 at automatic
+effort in the same build.
+
+Replay the six bracketing encodes using the same prepared
+RGBA PAM and CPUs 0–3 with default threads. Rotate each
+encode through every order position in six admitted
+rounds. The cwebp PAM output hashes matched the previously
+scored PNG-source outputs. Independent dwebp verified
+the source alpha in all six preflight files. Every timed
+output matched its preflight hash. Interpolate wall
+within each score bracket before taking the median
+paired ratio. Take the greater of the two bracket
+medians for each tool's peak RSS.
+
+| Reference | Trial / reference bytes | Wall ratio | Wall range | Peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Method 4 | 63,909 / 64,141 | 10.590 | 10.516–10.651 | 0.663 |
+| Method 6 | 63,909 / 61,072 | 0.733 | 0.729–0.742 | 0.574 |
+
+For the logo at score 80, the method 4 wall target and
+method 6 byte target remain open. This is a direct
+single-fixture result.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
