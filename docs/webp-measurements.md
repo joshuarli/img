@@ -1547,6 +1547,8 @@ winner sizes. Img completed 0.688 images/s versus
 (0.466–0.518), and the paired peak RSS ratio was
 0.704 (0.684–0.718). The highest peaks were
 1,379 MiB and 1,963 MiB respectively.
+The Linux ARM64 and native x86-64 artifact stores
+reproduced the same set of 39 SHA-256 hashes.
 
 #### Refresh the native low-effort Photopea baseline
 
@@ -1631,6 +1633,18 @@ samples, match search 16.1%, and suffix minimum insertion
 14.8%. The length-prefix loop is the next target for
 this smaller search.
 
+At [`0621d42`][copy-prefix-trial], precompute the last
+length and extra-bit count for each copy prefix. Six
+admitted native pairs per thread mode preserved the
+29,594-byte stream. The paired wall ratio against the
+preceding interval parser was 0.956 (0.938–0.970) at
+default threads and 0.952 (0.948–0.959) at one thread.
+Peak RSS ratios were 1.003 and 1.000. The trial still
+took 3.963× and 3.949× the cwebp reference wall time.
+The 257-hop grouped configuration also reproduced
+its exact 28,792-byte stream in both modes. The 36
+back-reference tests and the alloc-only check passed.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
@@ -1651,6 +1665,7 @@ decodes. The configured `std` encoder reproduced the
 [overlap-trial]: https://github.com/joshuarli/img/tree/380f1a07ba9ab6cfedceeecb4dbe07ed6e93e330
 [overlap-fallback-trial]: https://github.com/joshuarli/img/tree/b62722f851801b61afba929cc100e6e3ed40869a
 [combined-route-trial]: https://github.com/joshuarli/img/tree/066da68385d517e2bc276f450671c449db0a94cf
+[copy-prefix-trial]: https://github.com/joshuarli/img/tree/0621d42ed1349e58b38e7392fc3355e49349868c
 
 ### Bound the palette eligibility scan
 

@@ -41,7 +41,9 @@ The alloc-only follow-up compiles and reproduces exact streams.
 Ordinary lossless level 1 matches the native default-thread
 targets on Photopea. Its single-thread wall median remains
 above cwebp. The native level 6 baseline trails on bytes,
-wall and peak RSS in both thread modes.
+wall and peak RSS in both thread modes. A short exact
+parse meets the size and peak RSS targets for Photopea
+on native x86-64, with wall time still near 4× cwebp.
 [Low-effort measurements](webp-measurements.md#refresh-the-native-low-effort-photopea-baseline) [Medium-effort measurements](webp-measurements.md#establish-the-native-medium-effort-photopea-gap)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
