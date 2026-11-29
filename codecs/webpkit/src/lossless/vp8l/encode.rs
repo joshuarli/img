@@ -2191,6 +2191,9 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
     if gradient_trial_enabled(width, height, argb) {
         keep_smaller(&mut best, encode_gradient_trial(width, height, argb));
     }
+    if vertical_alpha_trial_enabled(width, height, argb) {
+        keep_smaller(&mut best, encode_vertical_alpha_trial(width, height, argb));
+    }
     best
 }
 
@@ -2312,6 +2315,58 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
             best
         }
     }
+}
+
+fn vertical_alpha_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
+    if std::env::var_os("WEBP_EXPERIMENTAL_ALPHA_VERTICAL_ROUTE").is_none()
+        || !(65_536..=262_144).contains(&argb.len()) || width < 2 || height < 2
+    {
+        return false;
+    }
+    let (w, h) = (width as usize, height as usize);
+    let (tw, th) = (64.min(w - 1), 8.min(h - 1));
+    let mut nonopaque = 0;
+    let mut smooth = 0;
+    let mut identical = 0;
+    for by in 0..3 {
+        let y0 = 1 + by * (h - th - 1) / 2;
+        for bx in 0..3 {
+            let x0 = 1 + bx * (w - tw - 1) / 2;
+            for y in y0..y0 + th {
+                for x in x0..x0 + tw {
+                    let i = y * w + x;
+                    let (pixel, top) = (argb[i], argb[i - w]);
+                    nonopaque += usize::from(pixel >> 24 != 255);
+                    identical += usize::from(pixel == top);
+                    smooth += usize::from(pixel.to_le_bytes().into_iter().zip(top.to_le_bytes())
+                        .all(|(a, b)| a.wrapping_sub(b).min(b.wrapping_sub(a)) <= 3));
+                }
+            }
+        }
+    }
+    let sampled = 9 * tw * th;
+    nonopaque * 4 >= sampled * 3 && smooth * 4 >= sampled * 3 && identical * 16 < sampled
+}
+
+fn encode_vertical_alpha_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    const PREDICTOR_BITS: u32 = 7;
+    const CACHE_BITS: u32 = 4;
+    const GROUP_BITS: u32 = 6;
+    let (pixels, tile_data) = predictor::forward_with_selection(
+        argb, width, height, PREDICTOR_BITS, 14, false, Some(0), 1 << 2,
+    );
+    let (greedy, chain) = parse_lz77(&pixels);
+    let tokens = parse_optimal(&pixels, width, &greedy, &chain, MAX_CHAIN_OPTIMAL);
+    let model = RefModel::new(&tokens, &pixels, width);
+    let histogram = model.histogram(CACHE_BITS);
+    let plans = [TransformPlan::Predictor { bits: PREDICTOR_BITS, tile_data }];
+    let mut stream = emit_stream(width, height, true, &plans, CACHE_BITS, &model, &histogram);
+    if let Some(plan) = meta::plan_with_bins(
+        model.tokens(), &pixels, width, height, CACHE_BITS, GROUP_BITS, None, 0,
+    ) {
+        keep_smaller(&mut stream, emit_stream_meta(width, height, true, &plans, CACHE_BITS, &model, &plan));
+    }
+    stream
 }
 
 fn gradient_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
