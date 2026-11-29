@@ -272,10 +272,6 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
         };
         keep_smaller(&mut best, candidate);
     }
-    let mut transformed = pixels.to_vec();
-    subtract_green::forward(&mut transformed);
-    replace_alpha_literals(&mut parses, &transformed);
-    keep_smaller(&mut best, encode(&parses, &summaries, &transformed, width, &[TransformPlan::SubtractGreen]));
     Some(best)
 }
 
