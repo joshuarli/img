@@ -2118,6 +2118,84 @@ In one-thread mode, coffee, camera and texture wall
 ratios against cwebp were 1.770, 1.694 and 1.829.
 Their peak RSS ratios were 1.069, 1.202 and 1.121.
 
+Repeat the five-finalist comparison in the Alpine ARM64
+benchmark container under OrbStack. Pin one-thread runs
+to CPU 0 and default-thread runs to CPUs 0–3. The physical
+host passed its pre- and post-session checks. Each fixture
+and thread mode kept five pairs. The tested cwebp and trial
+files matched their macOS hashes and independently decoded
+to exact RGBA.
+
+| Fixture | Threads | Wall ratio | Wall range | Peak RSS ratio |
+| --- | --- | ---: | ---: | ---: |
+| photo-01 | One | 0.984 | 0.917–0.991 | 0.542 |
+| photo-01 | Default | 0.703 | 0.663–0.724 | 0.541 |
+| coffee | One | 2.906 | 0.957–3.009 | 0.831 |
+| camera | One | 1.872 | 0.899–2.743 | 0.904 |
+| texture-18 | One | 2.169 | 0.943–3.985 | 0.687 |
+
+The large photo meets all three direct L1 gates in both
+thread modes. The smaller fixtures' paired wall ranges
+leave those gates open.
+
+### Measure the combined build at score 95
+
+On native Linux x86-64, run the combined dist CLI through
+`benchmarks/codecs/batch.py` with the frozen 26 prepared
+WebPs, reference search and standalone verifier. Use
+CPUs 0–3, two workers and `IMG_MEMORY_BUDGET=4294967296`.
+The gated run kept one of the five required pairs before
+its time limit. A separate full pair measured coverage,
+bytes and peak RSS with the load gate disabled. The
+verifier accepted all 39 distinct outputs, covering all
+52 results, including unchanged sources.
+
+| Encoder | Verified inputs | Total bytes | Peak RSS |
+| --- | ---: | ---: | ---: |
+| Combined img | 26/26 | 8,603,210 | 1,215 MiB |
+| cwebp search | 26/26 | 8,618,810 | 1,223 MiB |
+
+Nine VP8L inputs still produced larger files. The
+three largest absolute gaps were coffee (3,176 bytes),
+camera (2,884), and texture (2,046). The fixed-budget
+throughput gate remains deferred until five pairs pass
+the load checks.
+
+### Choose cross-color multipliers from a residual histogram
+
+Inspect the direct texture-18 VP8L streams. cwebp and
+the earlier img candidates encoded no copied pixels.
+The reference used subtract-green, 64-pixel predictor
+and cross-color tiles, a 64-pixel Huffman grid and no
+color cache. The prior photo trial wrote 277,400 bytes.
+
+Rank cross-color multipliers by the combined entropy of
+tile and accumulated residuals, with a bias toward small
+residuals and nearby tiles' multipliers. Use subtract-green,
+32-pixel cross-color tiles and a 32-pixel Huffman grid.
+The texture trial skips prediction and the color cache
+and writes 224,352 bytes against cwebp's 256,428.
+Independent dwebp decoded exact source RGBA. Five paired
+macOS rounds per thread mode put texture's wall ratio at
+1.122 for one thread and 1.128 for default threads. Peak
+RSS ratios were 1.218 and 1.222.
+
+For coffee and camera, apply the 32-pixel predictor and
+use 16-pixel cross-color tiles with the same histogram
+cost. Their exact streams wrote 343,648 and 126,040
+bytes. One-thread wall ratios were 2.184 and 1.993.
+Their one-thread RSS ratios were 1.062 and 1.122.
+
+Sample every second or fourth row and column to select
+the cross-color multipliers. Apply the selected transform
+to every pixel. On texture, a 64-pixel Huffman grid with
+every second row and column selected wrote 248,070 bytes.
+Sampling every fourth row and column wrote 254,234 bytes.
+At the earlier 32-pixel grid, that spacing wrote 232,634
+bytes. Independent dwebp recovered exact RGBA for all 18
+grid and sampling combinations on texture, coffee and
+camera.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
