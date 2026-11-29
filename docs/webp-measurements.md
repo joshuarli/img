@@ -2074,6 +2074,32 @@ run. With default threads, the borrowed stream's paired
 wall and RSS ratios against cwebp were 0.815 and 0.603.
 Its one-thread wall ratio against cwebp was 1.246.
 
+Choose the cache width using the first 2,048 consecutive
+transformed pixels in every 8,192, then rebuild the
+winning histogram over the full stream. That sample
+produced byte-identical WebPs on all four fixtures.
+With wider spacing, the texture output grew by 2,026
+bytes. dwebp recovered exact RGBA at every spacing.
+
+In the instrumented one-thread photo trial, predictor
+selection and residual formation took about 710 ms.
+Sampling cut the cache-selection stage from about
+340 ms to 112 ms, and grouped Huffman work took longer
+in the sampled run. The predictor is the largest
+remaining stage in both runs.
+
+Rank predictor modes using every second row and column
+within each 16-pixel tile. Score the highest-ranked
+modes over every interior pixel, then emit residuals
+for the complete image. With five finalists, the exact
+streams were 6,935,798 bytes for photo-01, 350,694 for
+coffee, 131,574 for camera, and 277,400 for texture-18.
+The first three remain smaller than cwebp. Three
+finalists left the large photo just 10,406 bytes below
+cwebp, so use five for the wall-time trial. dwebp
+recovered exact RGBA in all 16 tests with three, five,
+seven or 14 finalists.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
