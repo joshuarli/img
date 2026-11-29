@@ -14,11 +14,11 @@ def output(*args):
 
 assert output(str(binary), '--version').startswith('img ')
 if target.endswith('-linux-musl'):
-    header = output('readelf', '-hW', str(binary))
+    header = output('llvm-readelf', '-hW', str(binary))
     expected = 'AArch64' if target.startswith('aarch64-') else 'Advanced Micro Devices X86-64'
     assert expected in header, header
-    assert 'INTERP' not in output('readelf', '-lW', str(binary))
-    assert 'NEEDED' not in output('readelf', '-dW', str(binary))
+    assert 'INTERP' not in output('llvm-readelf', '-lW', str(binary))
+    assert 'NEEDED' not in output('llvm-readelf', '-dW', str(binary))
 elif target == 'aarch64-apple-darwin':
     assert 'arm64' in output('file', '-b', str(binary))
     for line in output('otool', '-L', str(binary)).splitlines()[1:]:
