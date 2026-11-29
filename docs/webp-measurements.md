@@ -827,3 +827,22 @@ dwebp ranged from 1.080× to 1.369× and peak RSS from 0.824× to
 1.194×. The archive reduced the VP8L wall ratio on the gradient
 to 0.941×, compared with 1.128× for the bundled build using the
 same borrowed output.
+
+A second x86-64 archive build uses `WebPDecoderConfig` with an
+external packed output buffer. Set `options.use_threads` for the
+default-thread run. Pin the same four CPUs and keep nine pairs per
+fixture and mode. All 540 timed outputs matched and no rounds were
+discarded. With default threads, the coffee, grass and Photopea VP8
+wall ratios against the single-thread native build were 0.754×,
+0.857× and 0.894×, respectively.
+
+| VP8 fixture | Threaded trial / dwebp wall | Threaded trial / dwebp peak RSS |
+| --- | ---: | ---: |
+| coffee | 1.036× | 1.171× |
+| grass | 1.061× | 1.263× |
+| large | 1.239× | 0.873× |
+| mm-logo-alpha | 0.988× | 1.012× |
+| photopea-ui | 1.187× | 0.865× |
+
+The wall and memory ratios are fixture-level paired medians.
+Every VP8 fixture still has at least one open gate in this build.
