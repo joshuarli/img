@@ -99,6 +99,18 @@ pub(crate) fn parse_lz77(pixels: &[u32]) -> (Vec<Token>, HashChain) {
 /// else a literal. Mirrors libwebp's `BackwardReferencesRle` candidate, which
 /// wins on run-heavy content where cheap near distances beat longer far ones.
 pub(crate) fn parse_rle(pixels: &[u32], width: u32) -> Vec<Token> {
+    parse_runs(pixels, width, match_length)
+}
+
+pub(crate) fn parse_alpha_runs(pixels: &[u32], width: u32) -> Vec<Token> {
+    parse_runs(pixels, width, alpha_match_length)
+}
+
+fn parse_runs(
+    pixels: &[u32],
+    width: u32,
+    match_prefix: impl Fn(&[u32], usize, usize, usize) -> usize,
+) -> Vec<Token> {
     let n = pixels.len();
     if n < MIN_MATCH as usize {
         return pixels.iter().map(|&p| Token::Literal(p)).collect();
@@ -110,9 +122,9 @@ pub(crate) fn parse_rle(pixels: &[u32], width: u32) -> Vec<Token> {
     let mut i = 1usize;
     while i < n {
         let max_len = (n - i).min(MAX_COPY_LENGTH as usize);
-        let rle_len = match_length(pixels, i, i - 1, max_len);
-        let row_len = if row_distance.is_some() && i >= w {
-            match_length(pixels, i, i - w, max_len)
+        let rle_len = match_prefix(pixels, i - 1, i, max_len);
+        let row_len = if rle_len < max_len && row_distance.is_some() && i >= w {
+            match_prefix(pixels, i - w, i, max_len)
         } else {
             0
         };
@@ -159,7 +171,7 @@ pub(crate) fn parse_near(pixels: &[u32], width: u32, mode: u8) -> Vec<Token> {
             if (1..=i.min(WINDOW_SIZE as usize)).contains(&d) && pixels[i - d] == pixels[i] {
                 starts |= 1 << index;
                 if pixels[i - d + best.0] == pixels[i + best.0] {
-                    let len = match_length(pixels, i - d, i, cap);
+                    let len = alpha_match_length(pixels, i - d, i, cap);
                     if len > best.0 {
                         best = (len, d);
                     }
@@ -174,7 +186,7 @@ pub(crate) fn parse_near(pixels: &[u32], width: u32, mode: u8) -> Vec<Token> {
                 if (1..=i.min(WINDOW_SIZE as usize)).contains(&d)
                     && pixels[i - d + best.0] == pixels[i + best.0]
                 {
-                    let len = match_length(pixels, i - d, i, cap);
+                    let len = alpha_match_length(pixels, i - d, i, cap);
                     if len > best.0 {
                         best = (len, d);
                     }
@@ -198,7 +210,7 @@ pub(crate) fn parse_near(pixels: &[u32], width: u32, mode: u8) -> Vec<Token> {
                     starts & (1 << index) == 0
                         && (1..=next.min(WINDOW_SIZE as usize)).contains(&d)
                         && pixels[next - d + threshold] == pixels[next + threshold]
-                        && match_length(pixels, next - d, next, cap) > threshold
+                        && alpha_match_length(pixels, next - d, next, cap) > threshold
                 })
         };
         if len >= MIN_MATCH as usize && !defer {
@@ -210,6 +222,21 @@ pub(crate) fn parse_near(pixels: &[u32], width: u32, mode: u8) -> Vec<Token> {
         }
     }
     tokens
+}
+
+fn alpha_match_length(pixels: &[u32], src: usize, dst: usize, cap: usize) -> usize {
+    let left = &pixels[src..src + cap];
+    let right = &pixels[dst..dst + cap];
+    let (left_blocks, left_tail) = left.as_chunks::<16>();
+    let (right_blocks, right_tail) = right.as_chunks::<16>();
+    let mut matched = 0;
+    for (a, b) in left_blocks.iter().zip(right_blocks) {
+        if a != b {
+            return matched + a.iter().zip(b).take_while(|(p, q)| p == q).count();
+        }
+        matched += a.len();
+    }
+    matched + left_tail.iter().zip(right_tail).take_while(|(p, q)| p == q).count()
 }
 
 /// The greedy one-step-lazy match loop of [`parse`], factored out so the same code

@@ -225,7 +225,7 @@ fn common_alpha_prefix(a: &[u8], b: &[u8]) -> usize {
 }
 
 fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<Vec<u8>> {
-    let run_tokens = parse_rle(pixels, width);
+    let run_tokens = super::backref::parse_alpha_runs(pixels, width);
     let copied: usize = run_tokens.iter().map(|token| match token {
         Token::Copy { length, .. } => *length as usize,
         Token::Literal(_) => 0,
@@ -264,7 +264,7 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
             encode(&parses, &summaries, &palette.bundled, working_width, &[plan])
         } else {
             let bundled = &palette.bundled;
-            let palette_parses = alpha_copy_parses(parse_rle(bundled, working_width), bundled, working_width);
+            let palette_parses = alpha_copy_parses(super::backref::parse_alpha_runs(bundled, working_width), bundled, working_width);
             let palette_summaries = core::array::from_fn(|index| {
                 AlphaCopyCache::new(&palette_parses[index], bundled, working_width)
             });
