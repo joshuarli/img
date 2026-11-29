@@ -14,6 +14,9 @@ fn exact_webp_preserves_hidden_rgb_and_alpha_with_independent_decode() {
     let output = StillImage::decode(&bytes).unwrap();
     assert_eq!(output.dimensions(), (32, 24));
     assert_eq!(output.samples(), samples);
+    let packed = output.sample_bytes();
+    assert!(matches!(packed, std::borrow::Cow::Borrowed(_)));
+    assert_eq!(packed.as_ref(), samples);
     let independent = webp::Decoder::new(&bytes).decode().unwrap();
     assert_eq!((independent.width(), independent.height()), (32, 24));
     assert_eq!(&*independent, samples);

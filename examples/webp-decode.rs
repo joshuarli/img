@@ -13,14 +13,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let image = StillImage::decode(&bytes)?;
     let (width, height) = image.dimensions();
-    let samples = image.samples();
+    let samples = image.sample_bytes();
     let mut output = BufWriter::new(fs::File::create(output)?);
     write!(
         output,
         "P7\nWIDTH {width}\nHEIGHT {height}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n",
     )?;
     if image.has_alpha() {
-        output.write_all(&samples)?;
+        output.write_all(samples.as_ref())?;
     } else {
         let width = usize::try_from(width)?;
         let mut row = vec![255; width * 4];

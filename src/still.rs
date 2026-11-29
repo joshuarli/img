@@ -263,7 +263,12 @@ impl StillImage {
     pub fn format(&self) -> Format { self.format }
     /// Packed decoded samples, including hidden RGB and alpha.
     pub fn samples(&self) -> Vec<u8> { self.pixels.copy_to_contiguous_bytes() }
-    pub(crate) fn sample_bytes(&self) -> Cow<'_, [u8]> { self.pixels.as_contiguous_bytes().map_or_else(|| Cow::Owned(self.samples()), Cow::Borrowed) }
+    /// Packed decoded samples in stored orientation, including hidden RGB and alpha.
+    ///
+    /// Borrows tightly packed rows and returns an owned copy when rows have padding.
+    pub fn sample_bytes(&self) -> Cow<'_, [u8]> {
+        self.pixels.as_contiguous_bytes().map_or_else(|| Cow::Owned(self.samples()), Cow::Borrowed)
+    }
     /// Whether decoded samples contain an alpha channel.
     pub fn has_alpha(&self) -> bool { self.pixels.has_alpha() }
     /// Whether decoded samples are grayscale.
