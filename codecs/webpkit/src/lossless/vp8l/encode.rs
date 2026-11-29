@@ -526,6 +526,13 @@ fn meta_shot(
     working_width: u32,
     ysize: u32,
 ) {
+    let cache_bits = if pixels.len() >= DEEP_CHAIN_MIN_PIXELS
+        && matches!(plans, [] | [TransformPlan::SubtractGreen] | [TransformPlan::ColorIndexing { .. }])
+    {
+        cache_bits.min(8)
+    } else {
+        cache_bits
+    };
     let mut candidates = meta::bits_candidates(working_width, ysize, finer);
     let base_len = meta::bits_candidates(working_width, ysize, false).len();
     debug_assert!(candidates.len() == base_len || candidates.len() == base_len + 1);
