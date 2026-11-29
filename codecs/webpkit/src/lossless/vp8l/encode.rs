@@ -2449,6 +2449,7 @@ fn encode_photo_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
 enum ContextTrial {
     Gray,
     Color,
+    SmoothColor,
     Texture,
 }
 
@@ -2497,6 +2498,8 @@ impl ContextTrial {
             None
         } else if gray && repeated * 5 >= sampled && steep * 4 < sampled {
             Some(Self::Gray)
+        } else if !gray && steep * 12 < sampled {
+            Some(Self::SmoothColor)
         } else if !gray && steep * 4 < sampled {
             Some(Self::Color)
         } else {
@@ -2508,6 +2511,7 @@ impl ContextTrial {
         let (predictor_bits, cross_bits, group_bits, cache_bits, bonus, mask, bins) = match self {
             Self::Gray => (4, 0, 4, 0, 15, 0x3fff, None),
             Self::Color => (3, 4, 4, 0, 0, 0x3fff, None),
+            Self::SmoothColor => (3, 4, 3, 3, 10, 0x3fff, Some(8)),
             Self::Texture => (3, 4, 3, 4, 0, 0x3ffe, Some(8)),
         };
         let mut source = argb.to_vec();
