@@ -2481,6 +2481,53 @@ local predictor alone wrote 124,264, 354,318 and 214,264
 bytes respectively. These are rate trials. Timing and
 peak RSS at the deeper operating points remain open.
 
+### Bound fine-grid Huffman clustering
+
+On texture, omit predictor mode 0 from the contextual
+ranker. With 8-pixel predictor and Huffman grids and
+16-pixel cross-color tiles, the unbinned search wrote
+192,084 bytes. Seed the merge by per-channel block
+entropy using up to eight bins per channel. Reassign
+original blocks against the merged groups and rebuild
+their histograms before writing. With four color-cache
+bits the binned stream wrote 193,150 bytes.
+
+On macOS, five paired rounds per thread mode reproduced
+the same files and exact source RGBA. The same binned
+configuration was used for all comparisons.
+
+| Reference effort | Reference bytes | One wall ratio | Default wall ratio | One peak RSS ratio | Default peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `-z6` | 195,204 | 0.428 | 0.434 | 0.936 | 0.938 |
+| `-z9` | 193,158 | 0.0073 | 0.0116 | 0.529 | 0.351 |
+
+The binned trial took about 75 ms in either mode. The
+unbinned trial took about 1.48 s and peaked near 98 MiB.
+The binned trial meets the deeper direct texture targets
+on this host. The normal effort schedule and other hosts
+remain open.
+
+### Try contextual streams in scored optimize
+
+On native x86-64, use `optimize --score 95 --effort fast -j 1`
+on the prepared VP8L inputs with a 4 GiB cap. Run each
+input separately and select its contextual trial for
+lossless candidates above the probe effort.
+The independent verifier recovered exact source RGBA and
+score 100 for all four results.
+
+| Input | Combined batch winner | Scored contextual trial | cwebp search winner |
+| --- | ---: | ---: | ---: |
+| Camera | 126,604 | 123,530 | 123,720 |
+| Coffee | 339,206 | 335,804 | 336,030 |
+| Texture, binned | 195,204 | 195,204 | 193,158 |
+| Texture, unbinned | 195,204 | 195,204 | 193,158 |
+
+Both texture runs retained the original. The direct
+texture files are smaller, so trace which encode paths
+the scored optimizer exercises before adding the binned
+candidate to the batch.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
