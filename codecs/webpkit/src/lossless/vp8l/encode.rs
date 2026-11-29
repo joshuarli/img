@@ -2200,7 +2200,11 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
         };
         drop(source);
         plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
-        let (stored, cross_tiles) = if quick {
+        let (stored, cross_tiles) = if let Ok(value) = std::env::var("WEBP_PHOTO_MULTIPLIER_STEP") {
+            cross_color::forward_photo_search(
+                &predictor_pixels, width, height, cross_bits, value.parse().unwrap(),
+            )
+        } else if quick {
             let sample_step = std::env::var("WEBP_PHOTO_SAMPLE")
                 .ok()
                 .and_then(|value| value.parse::<usize>().ok())

@@ -415,6 +415,39 @@ pub(crate) fn forward_sampled(
     forward_impl(argb, width, height, bits, 4, 1, sample_step)
 }
 
+pub(crate) fn forward_photo_search(
+    argb: &[u32],
+    width: u32,
+    height: u32,
+    bits: u32,
+    multiplier_step: usize,
+) -> (Vec<u32>, Vec<u32>) {
+    #[cfg(feature = "rayon")]
+    if argb.len() >= 1 << 20 && rayon::current_num_threads() > 1 {
+        use rayon::prelude::*;
+
+        let band = 1usize << bits;
+        let width = width as usize;
+        let mut stored = vec![0u32; argb.len()];
+        let cols = subsample_size(width as u32, bits) as usize;
+        let rows = subsample_size(height, bits) as usize;
+        let mut tiles = vec![0u32; cols * rows];
+        argb.par_chunks(width * band)
+            .zip(stored.par_chunks_mut(width * band))
+            .zip(tiles.par_chunks_mut(cols))
+            .for_each(|((input, output), tile_row)| {
+                let (band_pixels, band_tiles) = forward_impl(
+                    input, width as u32, (input.len() / width) as u32, bits,
+                    multiplier_step, 1, 1,
+                );
+                output.copy_from_slice(&band_pixels);
+                tile_row.copy_from_slice(&band_tiles);
+            });
+        return (stored, tiles);
+    }
+    forward_impl(argb, width, height, bits, multiplier_step, 1, 1)
+}
+
 fn forward_impl(
     argb: &[u32],
     width: u32,
