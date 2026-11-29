@@ -236,7 +236,28 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
     let encode = |tokens: &[Token], summary: &AlphaCopyCache, pixels: &[u32], working_width, plans: &[TransformPlan]| {
         let model = RefModel::for_alpha(tokens, pixels, working_width, summary);
         let (cache_bits, histogram) = best_cache_bits(&model);
+        #[cfg(feature = "std")]
+        let (cache_bits, histogram) = match std::env::var("WEBP_ALPHA_CACHE_BITS").ok()
+            .and_then(|value| value.parse::<u32>().ok())
+            .filter(|&bits| bits <= MAX_CACHE_BITS)
+        {
+            Some(bits) => (bits, model.histogram(bits)),
+            None => (cache_bits, histogram),
+        };
         let mut stream = emit_stream(width, height, true, plans, cache_bits, &model, &histogram);
+        #[cfg(feature = "std")]
+        if let Some(bits) = std::env::var("WEBP_ALPHA_META_BITS").ok()
+            .and_then(|value| value.parse::<u32>().ok())
+            .filter(|&bits| (2..=9).contains(&bits))
+            .filter(|&bits| subsample_size(working_width, bits) * subsample_size(height, bits) <= 1536)
+        {
+            if let Some(plan) = meta::plan_at_bits(tokens, pixels, working_width, height, cache_bits, bits) {
+                keep_smaller(&mut stream, emit_stream_meta(
+                    width, height, true, plans, cache_bits, &model, &plan,
+                ));
+            }
+            return stream;
+        }
         meta_shot(
             &mut stream, width, height, true, plans, cache_bits, &model, false, pixels, working_width, height,
         );
