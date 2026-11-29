@@ -1106,6 +1106,20 @@ from the prepared PAM screen.
 | Alpha logo | 0.588 | 0.582–0.666 | 0.599 |
 | Photopea UI | 1.320 | 1.282–1.441 | 0.955 |
 
+The same revision also met the direct level 1 targets on
+Linux ARM64 under OrbStack. Build for
+`aarch64-unknown-linux-musl` and run both tools in the same
+guest on CPUs 0–3, with default threads and GNU time's
+peak RSS measurement. Each fixture retained five alternating
+pairs. Independent Linux ARM64 dwebp recovered the source,
+and each candidate file matched its macOS trial byte for byte.
+
+| Fixture | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | ---: | ---: | ---: |
+| Gradient | 0.493 | 0.488–0.494 | 0.958 |
+| Alpha logo | 0.380 | 0.376–0.458 | 0.670 |
+| Photopea UI | 0.787 | 0.776–0.894 | 0.916 |
+
 ### Reuse histogram entropy totals across group comparisons
 
 At `ee1e627`, keep each channel's total, support size and
