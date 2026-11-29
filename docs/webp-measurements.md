@@ -954,6 +954,43 @@ These targeted parsers close both level 1 UI size and RSS gaps
 in this screen. Photopea wall and Linux logo wall remain open.
 The selection is fixed per fixture in this diagnostic.
 
+### Cut short-copy lookahead and cache scans
+
+At `3f92804`, skip a candidate distance once the current match
+reaches the copy cap. Test the pixel at the current best length
+before rescanning a weaker candidate. For the alpha-logo lazy
+parse, a match already starting at the current pixel cannot
+improve when shifted one pixel ahead. Only examine distances
+that lacked a match at the current pixel and can beat the
+defer threshold. These checks preserved all twelve rate-screen
+files byte for byte on macOS ARM64.
+
+The native x86-64 cap and guard trial retained five direct PAM
+pairs per case on CPUs 0–3, with dwebp-exact source pixels. It
+preserved the chosen output at each stage of reducing cache
+choices. Cache size zero remains in each trial.
+
+| Variant | Alpha logo median wall / RSS | Photopea UI median wall / RSS |
+| --- | ---: | ---: |
+| Cap and guard | 1.222 / 0.663 | 1.762 / 0.903 |
+| Cap and guard, odd cache sizes | 0.934 / 0.669 | 1.519 / 0.904 |
+| Cap and guard, cache sizes 7 and 11 | 0.718 / 0.668 | 1.302 / 0.902 |
+
+Ratios compare to `cwebp -z 1 -exact -mt`. The two-cache trial's
+wall ranges were 0.698–0.729 for the logo and 1.267–1.329 for
+Photopea. The logo met the native level 1 targets on this
+fixed parser choice. Photopea wall remains above the reference.
+
+Profile the odd-cache build on Linux x86-64 with line tables,
+frame pointers and no stripping. Record user-space samples
+with `perf record -e cpu-clock:u -F 997 --call-graph fp` across
+40 direct encodes per fixture on CPUs 0–3. On admitted profiles
+matching the same output bytes, `RefModel::accumulate_into`
+accounted for 25.2% of 536 Photopea samples and 42.7% of 846
+alpha-logo samples. Photopea's `merge_delta` accounted for 9.7%.
+These are samples for attribution. The wall comparison above
+uses the uninstrumented builds.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
