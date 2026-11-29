@@ -2315,34 +2315,43 @@ impl AlphaCopyCache {
         let plane_map = PlaneCodeMap::new(width);
         ends.push(0);
         let mut pos = 0;
-        for &token in tokens {
+        let mut copy_start = 0;
+        for (index, &token) in tokens.iter().enumerate() {
             match token {
-                Token::Literal(_) => pos += 1,
-                Token::Copy { length, distance } => {
-                    costs.push(CopyCost::new(length, distance, &plane_map));
-                    let count = length.min(distance) as usize;
-                    pos += length as usize;
-                    let suffix = &pixels[pos - count..pos];
-                    if suffix.len() <= 2 {
-                        positions.extend(pos - count..pos);
-                    } else {
+                Token::Literal(_) => {
+                    let copies = &tokens[copy_start..index];
+                    if !copies.is_empty() {
                         let start = positions.len();
                         let mut seen = [0u64; 4];
-                        for (index, &pixel) in suffix.iter().enumerate().rev() {
-                            let green = ((pixel >> 8) & 0xff) as usize;
-                            let bit = 1u64 << (green % 64);
-                            let word = &mut seen[green / 64];
-                            if *word & bit == 0 {
-                                *word |= bit;
-                                positions.push(pos - count + index);
+                        let mut end = pos;
+                        for &token in copies.iter().rev() {
+                            let Token::Copy { length, distance } = token else { unreachable!() };
+                            let suffix = end - length.min(distance) as usize;
+                            for (offset, &pixel) in pixels[suffix..end].iter().enumerate().rev() {
+                                let green = ((pixel >> 8) & 0xff) as usize;
+                                let bit = 1u64 << (green % 64);
+                                let word = &mut seen[green / 64];
+                                if *word & bit == 0 {
+                                    *word |= bit;
+                                    positions.push(suffix + offset);
+                                }
                             }
+                            end -= length as usize;
                         }
                         positions[start..].reverse();
+                        ends.resize(ends.len() + copies.len() - 1, start);
+                        ends.push(positions.len());
                     }
-                    ends.push(positions.len());
+                    copy_start = index + 1;
+                    pos += 1;
+                },
+                Token::Copy { length, distance } => {
+                    costs.push(CopyCost::new(length, distance, &plane_map));
+                    pos += length as usize;
                 },
             }
         }
+        ends.resize(costs.len() + 1, positions.len());
         Self { ends, positions, costs }
     }
 
