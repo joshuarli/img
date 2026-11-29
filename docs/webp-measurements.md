@@ -1679,6 +1679,31 @@ stream and the 28,792-byte 257-hop stream remained
 byte-identical and decoded to exact RGBA. All 36
 back-reference tests and the alloc-only check passed.
 
+At [`9d0d346`][flat-run-trial], set
+`WEBP_TRIAL_FLAT_RUN_STRIDE` on the short interval search.
+Between stride positions in a flat run, price a literal
+and one exact distance-one copy. Keep the full lookup at
+stride positions and at changes. Run the size screen on
+the same Photopea PAM with hop caps 3, 4 and 8 and strides
+1, 2, 4, 8, 16, 32 and 64. Pinned dwebp recovered exact RGBA
+for all 21 streams. Four hops with stride 4 gave 29,948
+bytes. Eight hops with stride 32 gave 29,970 bytes and
+used the shorter search at 92.7% of positions.
+
+On native x86-64 CPUs 0–3, six alternating single-thread
+runs with `perf stat -e instructions:u` reproduced the
+verified streams. The eight-hop trial retired 1.408 billion
+instructions at stride 32, versus 3.076 billion with the
+full interval search and 0.561 billion for cwebp
+`-z 6 -exact`. Host load prevented admitted wall pairs. All 37
+back-reference tests and the alloc-only check passed.
+
+In a separate 32-encode profile, the stride-32 trial
+reproduced the same bytes. Among 2,494 user-space
+instruction samples, the optimal parse accounted for
+32.6% of leaf samples, suffix minimum insertion 16.3%,
+match search 15.1%, and chain rebuild 10.2%.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
@@ -1702,6 +1727,7 @@ decodes. The configured `std` encoder reproduced the
 [combined-compact-trial]: https://github.com/joshuarli/img/tree/c344c5e8f7602e02ff94e4bb28e99650c9b181e6
 [copy-prefix-trial]: https://github.com/joshuarli/img/tree/0621d42ed1349e58b38e7392fc3355e49349868c
 [suffix-offset-trial]: https://github.com/joshuarli/img/tree/3f7d1c74c1e98174a1d6bacaf15c9d7fce424b3a
+[flat-run-trial]: https://github.com/joshuarli/img/tree/9d0d346a82dcdb8d6f619d92acb05a0cf5d5bed6
 
 ### Bound the palette eligibility scan
 
