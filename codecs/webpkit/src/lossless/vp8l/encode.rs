@@ -916,7 +916,7 @@ fn task_specs(
 /// breadth that hands over `breadth_cap`: large images always get the deep walk.
 fn effective_chain_cap(breadth_cap: u32, pixels: usize) -> u32 {
     if pixels >= DEEP_CHAIN_MIN_PIXELS {
-        MAX_CHAIN_OPTIMAL
+        MAX_CHAIN_OPTIMAL.min(breadth_cap * 2)
     } else {
         breadth_cap
     }
