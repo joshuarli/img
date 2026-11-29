@@ -349,6 +349,14 @@ pub fn encode_image(image: &Image, config: &LossyConfig) -> Result<Vec<u8>> {
 /// identical to the pre-metadata encoder); alpha and/or metadata upgrade it to the
 /// extended `VP8X` form, whose chunk order and flags [`wrap_vp8_extended`] sets.
 fn assemble(argb: &[u32], dims: Dimensions, config: &LossyConfig, metadata: &Metadata) -> Vec<u8> {
+    #[cfg(feature = "rayon")]
+    if parallel_alpha(dims, config) && image::argb_has_alpha(argb) {
+        let (vp8, alph) = rayon::join(
+            || encode_vp8_argb(argb, dims, config),
+            || crate::lossy::alpha::alph_chunk(argb, dims, alpha_tuning(*config.tuning())),
+        );
+        return finish(&vp8, alph.as_deref(), dims, metadata);
+    }
     let vp8 = encode_vp8_argb(argb, dims, config);
     // Alpha is the top byte of each native-ARGB pixel; an all-opaque plane needs no
     // ALPH chunk. `alph_chunk` probes without allocating and only materializes the
@@ -366,9 +374,24 @@ fn assemble_rgba(
     config: &LossyConfig,
     metadata: &Metadata,
 ) -> Vec<u8> {
+    #[cfg(feature = "rayon")]
+    if parallel_alpha(dims, config) && rgba.as_chunks::<4>().0.iter().any(|px| px[3] != 0xff) {
+        let (vp8, alph) = rayon::join(
+            || frame_encode(rgba, dims, config),
+            || crate::lossy::alpha::alph_chunk_rgba(rgba, dims, alpha_tuning(*config.tuning())),
+        );
+        return finish(&vp8, alph.as_deref(), dims, metadata);
+    }
     let vp8 = frame_encode(rgba, dims, config);
     let alph = crate::lossy::alpha::alph_chunk_rgba(rgba, dims, alpha_tuning(*config.tuning()));
     finish(&vp8, alph.as_deref(), dims, metadata)
+}
+
+#[cfg(feature = "rayon")]
+fn parallel_alpha(dims: Dimensions, config: &LossyConfig) -> bool {
+    u64::from(dims.width()) * u64::from(dims.height()) >= 1 << 20
+        && matches!(config.tuning().alpha_filter(), crate::lossy::tuning::AlphaFilterMode::Fast)
+        && rayon::current_num_threads() > 1
 }
 
 /// The shared container tail: a bare `VP8 ` file for an opaque frame with empty
@@ -853,6 +876,25 @@ mod tests {
         assert_eq!(&file[12..16], b"VP8 ");
         assert!(!file.windows(4).any(|w| w == b"VP8X"));
         assert!(!file.windows(4).any(|w| w == b"ALPH"));
+    }
+
+    #[cfg(feature = "rayon")]
+    #[test]
+    fn parallel_alpha_matches_serial_at_the_container_boundary() {
+        let dims = Dimensions::new(1024, 1024).unwrap();
+        let rgba: Vec<_> = (0..1024 * 1024)
+            .flat_map(|pos| [25, 50, 100, if pos % 1024 < 420 { 64 } else { 255 }])
+            .collect();
+        let argb = super::image::unpack_pixels(PixelLayout::Rgba8, &rgba);
+        let config = LossyConfig::new()
+            .with_effort(Effort::level(1))
+            .with_tuning(LossyTuning::new().with_alpha_filter(crate::AlphaFilterMode::Fast));
+        let metadata = super::Metadata::none();
+        let serial = rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap();
+        let parallel = rayon::ThreadPoolBuilder::new().num_threads(4).build().unwrap();
+        let expected = serial.install(|| super::assemble_rgba(&rgba, dims, &config, &metadata));
+        assert_eq!(parallel.install(|| super::assemble_rgba(&rgba, dims, &config, &metadata)), expected);
+        assert_eq!(parallel.install(|| super::assemble(&argb, dims, &config, &metadata)), expected);
     }
 
     #[test]
