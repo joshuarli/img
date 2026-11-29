@@ -1137,35 +1137,60 @@ const COPY_LENGTH_RANGES: [(u32, u32); NUM_LENGTH_CODES] = {
     ranges
 };
 
-struct SuffixMinima(Vec<[(u64, usize); INTERVAL_LEVELS]>);
+struct SuffixMinima {
+    costs: Vec<[u64; INTERVAL_LEVELS]>,
+    offsets: Vec<[u16; INTERVAL_LEVELS]>,
+}
 
 impl SuffixMinima {
     fn new(end: usize) -> Self {
-        let mut table = Self(vec![[(u64::MAX, 0); INTERVAL_LEVELS]; INTERVAL_RING]);
+        let mut table = Self {
+            costs: vec![[u64::MAX; INTERVAL_LEVELS]; INTERVAL_RING],
+            offsets: vec![[0; INTERVAL_LEVELS]; INTERVAL_RING],
+        };
         table.insert(end, 0, end);
         table
     }
 
     fn insert(&mut self, at: usize, cost: u64, end: usize) {
         let index = at & (INTERVAL_RING - 1);
-        self.0[index][0] = (cost, at);
+        self.costs[index][0] = cost;
         for level in 1..INTERVAL_LEVELS {
             if (1 << level) > end - at + 1 {
                 break;
             }
-            let right = (at + (1 << (level - 1))) & (INTERVAL_RING - 1);
-            self.0[index][level] = self.0[index][level - 1].min(self.0[right][level - 1]);
+            let half_width = 1u16 << (level - 1);
+            let right = (at + usize::from(half_width)) & (INTERVAL_RING - 1);
+            let left_cost = self.costs[index][level - 1];
+            let right_cost = self.costs[right][level - 1];
+            let (cost, offset) = if left_cost <= right_cost {
+                (left_cost, self.offsets[index][level - 1])
+            } else {
+                (right_cost, half_width + self.offsets[right][level - 1])
+            };
+            self.costs[index][level] = cost;
+            self.offsets[index][level] = offset;
         }
     }
 
     fn full_interval_minimum(&self, first: usize, extra_bits: u32) -> (u64, usize) {
-        self.0[first & (INTERVAL_RING - 1)][extra_bits as usize]
+        let index = first & (INTERVAL_RING - 1);
+        let level = extra_bits as usize;
+        (self.costs[index][level], first + usize::from(self.offsets[index][level]))
     }
 
     fn minimum(&self, first: usize, last: usize) -> (u64, usize) {
         let level = (last - first + 1).ilog2() as usize;
-        self.0[first & (INTERVAL_RING - 1)][level]
-            .min(self.0[(last + 1 - (1 << level)) & (INTERVAL_RING - 1)][level])
+        let left = first & (INTERVAL_RING - 1);
+        let right_first = last + 1 - (1 << level);
+        let right = right_first & (INTERVAL_RING - 1);
+        let left_cost = self.costs[left][level];
+        let right_cost = self.costs[right][level];
+        if left_cost <= right_cost {
+            (left_cost, first + usize::from(self.offsets[left][level]))
+        } else {
+            (right_cost, right_first + usize::from(self.offsets[right][level]))
+        }
     }
 }
 
