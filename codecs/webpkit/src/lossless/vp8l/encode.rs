@@ -3509,10 +3509,23 @@ fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&Met
         combined.add_assign(&plan.group_histograms[right]);
         group_code_bits(&combined) as i64 - (sizes[left] + sizes[right]) as i64
     };
-    for (left, row) in deltas.iter_mut().enumerate() {
+    let price_row = |(left, row): (usize, &mut Vec<i64>)| {
         for (right, value) in row.iter_mut().enumerate().skip(left + 1) {
             *value = delta(plan, &sizes, left, right);
         }
+    };
+    #[cfg(feature = "rayon")]
+    let parallel = rayon::current_num_threads() > 1
+        && crate::lossless::huffman::serialize::allow_alternate_headers();
+    #[cfg(not(feature = "rayon"))]
+    let parallel = false;
+    #[cfg(feature = "rayon")]
+    if parallel && count >= 6 {
+        use rayon::prelude::*;
+        deltas.par_iter_mut().enumerate().for_each(price_row);
+    }
+    if !parallel || count < 6 {
+        deltas.iter_mut().enumerate().for_each(price_row);
     }
     while deltas.len() > 2 {
         let mut best = None;
@@ -3532,6 +3545,23 @@ fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&Met
         sizes[left] = group_code_bits(&plan.group_histograms[left]);
         for row in &mut deltas {
             row.remove(right);
+        }
+        #[cfg(feature = "rayon")]
+        if parallel && deltas.len() >= 6 {
+            use rayon::prelude::*;
+            let refreshed: Vec<_> = (0..deltas.len())
+                .into_par_iter()
+                .filter(|&other| other != left)
+                .map(|other| {
+                    let low = left.min(other);
+                    let high = left.max(other);
+                    (low, high, delta(plan, &sizes, low, high))
+                })
+                .collect();
+            for (low, high, cost) in refreshed {
+                deltas[low][high] = cost;
+            }
+            continue;
         }
         for other in 0..deltas.len() {
             if other == left {
