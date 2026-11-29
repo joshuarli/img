@@ -68,6 +68,26 @@ replay covers fixtures that can allocate the cross-color cache. At L6
 and L9, large and mm-logo-alpha exceed the cache's pixel budget and
 therefore use the same uncached path in both builds.
 
+### Borrow packed RGBA during encode
+
+The trial uses `StillImage::sample_bytes` in the WebP encoder adapter.
+It borrows packed RGBA and expands RGB or gray input into owned RGBA.
+The candidate passed all seven native WebP integration tests.
+
+Three fresh-process pairs on native Linux x86-64 pinned CPUs 0–3.
+Fast quality 75 and Fast lossless produced byte-identical files
+across all 36 encodes. The ratios compare candidate and baseline
+median peak RSS. This capture contains no wall results.
+
+| Fixture | Quality 75 peak RSS | Lossless peak RSS |
+| --- | ---: | ---: |
+| coffee | 1.023× | 0.994× |
+| mm-logo-alpha | 0.905× | 0.998× |
+| photopea-ui | 0.826× | 0.978× |
+
+The coffee measurements overlap across the two builds. The candidate
+remains isolated pending gated wall comparisons.
+
 The 2026-11-15 matched-score capture deepened the optimal-parse chain walk to 256 and reduced large.png lossless output from 12,682 to 4,846 bytes. Its wall rose from 8,640 to 40,385 ms. The captured destination gate remained unmet.
 
 The 2026-11-18 lossless comparison recorded camera L9 at 124,614 bytes versus cwebp -z9 at 123,720, coffee L9 at 340,156 versus 336,030, and mm-logo-alpha L1 at 24,720 versus 23,696. These cases do not bound the corpus.
