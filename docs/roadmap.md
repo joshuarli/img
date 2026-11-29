@@ -5,9 +5,11 @@
 WebP parity is the active performance campaign. The development inputs,
 prepared optimize sources, and cwebp search are frozen. The first
 fixed-budget batch trails cwebp in successful throughput, peak RSS, and
-total output bytes. Extend the scored optimize and batch baselines to all
-26 prepared sources. Reduce lossless matching and parse costs while
-preserving size and effort monotonicity. The alpha-only Webpkit decode
+total output bytes. All 26 prepared sources pass the untimed score-95
+check at 4 GiB on Linux x86-64, with eight VP8L size gaps. Complete
+the full-matrix timing and RSS checks. The two-input Linux ARM64 pilot
+still trails the reference. Reduce lossless matching and parse costs
+while preserving size and effort monotonicity. The alpha-only Webpkit decode
 trial still trails dwebp in wall time. [Measurements](webp-measurements.md#reopened-qualification-set) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
 
 ## Performance policy — 2026-11-28

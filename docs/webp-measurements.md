@@ -125,6 +125,34 @@ To reproduce, prepare the two named sources with cwebp 1.6.0 and run the
 batch JSON confirmed the requested cap. Use the independent score
 verifier built from `benchmarks/codecs/verify.rs`. [Batch command and preparation](../BENCHMARKS.md#running-benchmarks)
 
+#### Development batch coverage
+
+Both tools completed all 26 prepared sources at score 95 on native
+Linux x86-64 with CPUs 0–3, two workers, and a 4 GiB admission cap.
+The independent verifier accepted all 52 outputs. Img wrote
+8,601,818 bytes and the reference wrote 8,618,810 bytes. Img was
+smaller on four inputs and matched on 14, including every VP8
+source. Eight VP8L sources still exceeded the reference's size.
+
+| Prepared VP8L source | Img bytes | Reference bytes |
+| --- | ---: | ---: |
+| camera | 126,604 | 123,720 |
+| chelsea | 159,906 | 159,700 |
+| coffee | 339,206 | 336,030 |
+| mm-logo-alpha | 24,722 | 23,696 |
+| photopea-ui | 30,052 | 28,792 |
+| synthetic-04 | 4,576 | 4,308 |
+| synthetic-12 | 2,872 | 2,762 |
+| texture-18 | 195,204 | 193,158 |
+
+For this check, use the `4ea1194` dist binaries with
+`IMG_MEMORY_BUDGET=4294967296` and the same commands as `webp95`.
+Run each tool once on the full prepared directory with separate
+output directories. Pass every published source and destination
+pair to `verify` at 95. Four earlier full-matrix rounds overlapped
+builds and were discarded. This separate coverage check provides
+output and admission evidence. Full-matrix throughput remains open.
+
 ### Reference tooling across platforms
 
 The official Linux ARM64 libwebp 1.6.0 tools ran in the Alpine ARM64
@@ -132,6 +160,26 @@ guest. The three `-z 1 -exact` reference encodes of coffee, large and
 mm-logo-alpha produced matching sizes and decoded RGBA bytes on Linux
 ARM64 and macOS ARM64. This check used the reference tools and did not
 measure wall time. [Pinned reference downloads](https://developers.google.com/speed/webp/download)
+
+The scored optimize smoke also ran on Linux ARM64. Use the pinned
+Dockerfile on an ARM64 host and build the `dist` img and in-process
+reference from `f6fde47` with four Cargo build jobs. The coffee and UI
+batch at score 95 with two workers and a 400 MiB cap produced the same
+winner hashes as x86-64. The pinned ARM64 dwebp confirmed the
+reference's 336,030-byte coffee winner decoded exactly to the source.
+
+The Linux ARM64 pilot kept five pairs in the Alpine guest on the
+M1 Max, pinned to guest CPUs 0–3 with default codec threads. All 20
+timed outputs matched the checked smoke hashes. At two image workers,
+median successful throughput was 0.58 images/s for img and 0.62 for
+the reference. Maximum whole-process RSS was 108 MiB and 66 MiB.
+The paired wall ratios ranged from 1.053× to 1.168×.
+
+Reproduce with the same binaries, sources, cap and commands as the
+smoke. Put `perf-gate-ready` on the guest PATH with procps, expose the
+guest process table for build-overlap checks, and alternate tool order
+across five admitted pairs. Compare each completed output's SHA-256
+to its separately verified smoke result.
 
 ### Scored convert with the combined reference
 
@@ -296,6 +344,11 @@ The gradient and alpha logo both reduced peak RSS across every pair.
 The photo's paired RSS ratios ranged from 0.942× to 1.012×.
 The three workloads retain their existing bytes and still need
 independent cwebp parity qualification.
+
+In three interleaved memory-only pairs per fixture on native Linux
+x86-64 CPUs 0–3, the median peak RSS ratios were 0.904× for large and
+0.902× for the alpha logo. Both matched the baseline WebP bytes and
+independently decoded RGBA. These runs supply no wall measurements.
 
 ### Bitmask indexing for optimal-parse costs
 
