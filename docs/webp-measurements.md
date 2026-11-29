@@ -1296,8 +1296,98 @@ timed output hash. The match finder had 29.5% of 809 leaf
 samples, the contextual encoder had 14.0%, and the seed
 parser had 13.2%.
 
+#### Skip longer runs of failed match guards
+
+At `ddb306d`, encode a consecutive predecessor implicitly.
+Store the capped chain run and equal-sample run in that link
+word. A failed guard proves that the same sample value at
+earlier positions also fails. Skip those positions within
+the chain run, history window and remaining hop budget.
+Keep the short scan when those run lengths cannot prove
+the skip. The candidate-list oracle passed at hop limits
+up to 512, and all 36 focused back-reference tests passed.
+
+Five admitted pairs per row use the same 257-hop trial
+configuration and cwebp 1.6.0 `-z 9 -exact`. The two
+28,792-byte files decoded to exact RGBA in dwebp. One ARM64
+Linux default-thread capture failed the physical Mac's
+post-run load check. The two-configuration retry passed.
+
+| Host and threads | Paired wall vs cwebp | Paired peak RSS vs cwebp |
+| --- | ---: | ---: |
+| macOS ARM64 default | 0.594 (0.587–0.598) | 0.460 (0.458–0.469) |
+| macOS ARM64 single | 0.424 (0.421–0.424) | 0.854 (0.837–0.862) |
+| Linux ARM64 default | 0.763 (0.743–0.799) | 0.485 (0.485–0.487) |
+| Linux ARM64 single | 0.445 (0.442–0.447) | 0.902 (0.901–0.902) |
+| Linux x86-64 default | 0.979 (0.975–0.986) | 0.544 (0.544–0.547) |
+| Linux x86-64 single | 0.665 (0.660–0.669) | 0.917 (0.908–0.929) |
+
+The native default-thread wall ratio against the combined
+distance-prefix trial was 0.928 (0.909–0.934). A separate
+four-pixel guard scan preserved the file and landed at
+0.977 (0.975–0.997) against that trial. Its 1.032× wall
+against cwebp left the native default-thread gate open.
+[Long guard trial source][long-guard-trial]
+
+An eleven-pair native default-thread confirmation used
+only the trial and `cwebp -z 9 -exact -mt`. Paired wall was
+0.988 (0.968–1.013) and paired peak RSS was 0.546
+(0.542–0.553). The native wall median stayed below 1.00,
+with individual pairs on either side of it.
+
+A separate native effort screen kept the img configuration
+fixed. Its 28,792 bytes are smaller than cwebp's 35,856 at
+`-z 1` and 30,052 at `-z 6`. Across five admitted runs per
+mode, its wall ratios at those two reference settings were
+38.11 and 15.90 at default threads, and 47.77 and 19.61 at
+one thread. Peak RSS also exceeded the two lower-effort
+references. This search serves the high-compression point.
+
+#### Replay the long guard trial in Fast optimize
+
+Run the same 257-hop build through the full score-95 Fast
+optimize workflow, with the prepared Photopea VP8L, one
+worker and a 4 GiB memory budget. Freeze the in-process
+cwebp search. Both tools wrote 28,792 bytes at score 100
+on all three hosts. Pin Linux to CPUs 0–3. The two
+distinct dwebp-verified outputs covered all ten timed
+files on each host.
+
+| Host | Paired wall vs cwebp | Paired peak RSS vs cwebp |
+| --- | ---: | ---: |
+| macOS ARM64 | 0.870 (0.862–0.880) | 0.539 (0.532–0.543) |
+| Linux ARM64 | 1.044 (1.031–1.059) | 0.678 (0.677–0.679) |
+| Linux x86-64 | 0.951 (0.941–0.989) | 0.735 (0.731–0.737) |
+
+One ungated macOS capture and a later build-overlap round
+were excluded. Each row has five admitted pairs. On Linux
+ARM64, a separate verbose run spent 670 ms encoding the
+exact winner and 427 ms encoding nine lossy candidates.
+Their highest decoded score was 85.24. The complete job
+took 1.645 s in that diagnostic run.
+
+Selecting the compact score reference at the same 4 GiB
+budget preserved both winner hashes and score 100. Five
+admitted Linux ARM64 pairs gave 1.098× wall (1.092–1.104)
+and 0.392× peak RSS (0.391–0.393) versus cwebp. Keep the
+fast score reference for this wall-time target.
+
+#### Restore alloc-only compilation
+
+At `b1eacb8`, guard process environment and experimental
+routes with `std`. Use the existing environment-off defaults
+for predictor modes, grouping and entropy-map encoding
+under alloc-only. Native x86-64 passed both the alloc-only
+library check and the Rayon check. Release-profile alloc-only
+and `std` encoders produced identical ordinary streams for
+Photopea and the gradient, with exact independent dwebp
+decodes. The configured `std` encoder reproduced the
+28,792-byte trial stream. [Alloc-only trial source][alloc-trial]
+
 [hop-screen]: https://github.com/joshuarli/img/tree/48cd40ca9dbd6f614a45507a3acaf9af36733009
 [distance-prefix-trial]: https://github.com/joshuarli/img/tree/campaign/webp-photopea-distance-prefixes
+[long-guard-trial]: https://github.com/joshuarli/img/tree/ddb306d25ce4af2207c0434a845d56743b4ff546
+[alloc-trial]: https://github.com/joshuarli/img/tree/b1eacb891d998b50123da460f874109a3d10ca17
 
 ### Bound the palette eligibility scan
 

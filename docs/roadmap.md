@@ -11,14 +11,16 @@ peaks at 703 MiB versus 1,189 MiB. Photopea was the sole larger
 winner in those batch captures.
 [Native batch measurements](webp-measurements.md#run-the-alpha-batch-on-native-x86-64) [ARM64 batch measurements](webp-measurements.md#run-the-alpha-batch-on-linux-arm64)
 
-The direct Photopea interval lookup matches cwebp's
-28,792-byte file size at exact RGBA and cuts peak RSS across
-all six host and thread combinations. It beats wall time in
-five. Parallel merge pricing and cached distance prefixes
-bring the native x86-64 default-thread wall ratio to 1.052.
-The macOS Fast optimize replay meets all three targets at
-28,792 bytes, score 100, 0.983× wall and 0.536× peak RSS.
-[Direct measurements](webp-measurements.md#read-complete-length-prefix-intervals-directly) [Workflow measurements](webp-measurements.md#replay-scored-photopea-with-the-direct-interval-lookup)
+The long guard trial matches cwebp's 28,792-byte file size
+at exact RGBA and beats its wall time and peak RSS in all
+six host and thread combinations for Photopea at the
+`-z9 -exact` operating point by paired medians. The native
+default-thread confirmation is 0.988× wall, with individual
+pairs above and below 1.00. The Fast optimize replay meets
+all three targets on macOS and native x86-64. Linux ARM64
+matches size and fidelity and still takes 1.044× wall.
+The alloc-only follow-up compiles and reproduces exact streams.
+[Direct measurements](webp-measurements.md#skip-longer-runs-of-failed-match-guards) [Workflow measurements](webp-measurements.md#replay-the-long-guard-trial-in-fast-optimize) [Alloc-only checks](webp-measurements.md#restore-alloc-only-compilation)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores
