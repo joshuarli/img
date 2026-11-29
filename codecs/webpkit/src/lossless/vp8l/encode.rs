@@ -321,30 +321,24 @@ fn search_lz77_variant(
     // > 0). `plain` and `best` fold the same non-meta candidates in the same
     // order; `best` additionally folds the meta-Huffman shots, so the pair
     // equals the `meta_huffman: false` and `true` results of one shared pass.
-    let literal_best = {
-        let tokens_literal = parse(pixels, false);
-        let model_literal = RefModel::new(&tokens_literal, pixels, working_width);
-        let (cache_literal, hist_literal) = best_cache_bits(&model_literal);
-        let mut best = emit(0, &model_literal, &model_literal.histogram(0));
-        if cache_literal > 0 {
-            keep_smaller(
-                &mut best,
-                emit(cache_literal, &model_literal, &hist_literal),
-            );
-        }
-        best
-    };
-    let mut plain = literal_best.clone();
-    let mut best = literal_best;
-    // The greedy LZ77 stream. Kept alive as the DP seed and the meta-Huffman input;
-    // its hash chain is carried alongside so the DP reuses it instead of rebuilding
-    // the same pure-function-of-pixels chain (byte-identical either way).
     let (tokens_lz77, chain) = parse_lz77(pixels);
     let model_lz77 = RefModel::new(&tokens_lz77, pixels, working_width);
     let (cache_lz77, hist_lz77) = best_cache_bits(&model_lz77);
     let lz77_stream = emit(cache_lz77, &model_lz77, &hist_lz77);
-    keep_smaller(&mut plain, lz77_stream.clone());
-    keep_smaller(&mut best, lz77_stream);
+    let mut plain = if optimal_parse || !meta_huffman {
+        let tokens_literal = parse(pixels, false);
+        let model_literal = RefModel::new(&tokens_literal, pixels, working_width);
+        let (cache_literal, hist_literal) = best_cache_bits(&model_literal);
+        let mut literals = emit(0, &model_literal, &model_literal.histogram(0));
+        if cache_literal > 0 {
+            keep_smaller(&mut literals, emit(cache_literal, &model_literal, &hist_literal));
+        }
+        keep_smaller(&mut literals, lz77_stream);
+        literals
+    } else {
+        lz77_stream
+    };
+    let mut best = plain.clone();
     // libwebp's third candidate family: run-length/previous-row copies only.
     // Cheap near distances beat longer far ones on run-heavy content; the
     // stream is self-floored against the candidates already folded in.
@@ -2064,8 +2058,88 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if argb.len() >= DEEP_CHAIN_MIN_PIXELS && level == 1
+        && let Some(output) = encode_sampled_family(width, height, argb)
+    {
+        return output;
+    }
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
     encode_best_breadth(level, breadth, width, height, argb)
+}
+
+#[derive(Clone, Copy)]
+enum SampleFamily {
+    Raw,
+    SubtractGreen,
+    Predictor,
+    Palette,
+}
+
+fn encode_sample_family(
+    family: SampleFamily,
+    width: u32,
+    height: u32,
+    argb: &[u32],
+) -> Option<Vec<u8>> {
+    let alpha = argb.iter().any(|&pixel| pixel >> 24 != 0xff);
+    let encode = |plans: &[TransformPlan], working_width, pixels: &[u32]| {
+        search_lz77_variant(
+            width, height, alpha, plans, working_width, pixels,
+            false, true, false, false, MAX_CHAIN,
+        ).1
+    };
+    Some(match family {
+        SampleFamily::Raw => encode(&[], width, argb),
+        SampleFamily::SubtractGreen => {
+            let mut pixels = argb.to_vec();
+            subtract_green::forward(&mut pixels);
+            encode(&[TransformPlan::SubtractGreen], width, &pixels)
+        },
+        SampleFamily::Predictor => {
+            let (residual, tile_data) = predictor::forward(argb, width, height, 4);
+            encode(&[TransformPlan::Predictor { bits: 4, tile_data }], width, &residual)
+        },
+        SampleFamily::Palette => {
+            let spec = palette_specs(width, argb).pop()?;
+            encode(&spec.plans, spec.working_width, &spec.pixels)
+        },
+    })
+}
+
+fn encode_sampled_family(width: u32, height: u32, argb: &[u32]) -> Option<Vec<u8>> {
+    let w = width as usize;
+    let h = height as usize;
+    let tile_width = w.min(96);
+    let tile_height = h.min(16);
+    let sample_height = 9 * tile_height;
+    let mut sample = Vec::with_capacity(tile_width * sample_height);
+    for block_y in 0..3 {
+        let y = block_y * (h - tile_height) / 2;
+        for block_x in 0..3 {
+            let x = block_x * (w - tile_width) / 2;
+            for row in argb.chunks_exact(w).skip(y).take(tile_height) {
+                sample.extend_from_slice(&row[x..x + tile_width]);
+            }
+        }
+    }
+
+    let mut ranked = [
+        SampleFamily::Raw, SampleFamily::SubtractGreen, SampleFamily::Predictor, SampleFamily::Palette,
+    ].map(|family| {
+        let bytes = encode_sample_family(family, tile_width as u32, sample_height as u32, &sample)
+            .map_or(usize::MAX, |output| output.len());
+        (bytes, family)
+    });
+    let raw = ranked[0].0;
+    ranked.sort_by_key(|&(bytes, _)| bytes);
+    let best = ranked[0].0;
+    if best > sample.len() / 8 {
+        return None;
+    }
+    if raw - best <= 16.max(best / 32) {
+        return encode_sample_family(SampleFamily::Raw, width, height, argb);
+    }
+    ranked.into_iter().find_map(|(_, family)| encode_sample_family(family, width, height, argb))
 }
 
 /// [`encode_best_at`] for an AUTO-resolved level. AUTO's size cap tops out at
@@ -2245,15 +2319,15 @@ impl<'a> RefModel<'a> {
                     }
                     pos += 1;
                 },
-                Token::Copy { length, .. } => {
+                Token::Copy { length, distance } => {
                     let cost = self.copies[next_copy];
                     next_copy += 1;
                     histogram.add_length(cost.length_symbol, cost.length_bits);
                     histogram.add_distance(cost.dist_symbol, cost.dist_bits);
                     if let Some(cache) = cache.as_deref_mut() {
-                        for pixel in &self.pixels[pos..pos + length as usize] {
-                            cache.insert(*pixel);
-                        }
+                        cache.insert_copy(
+                            &self.pixels[pos..pos + length as usize], distance as usize,
+                        );
                     }
                     pos += length as usize;
                 },
