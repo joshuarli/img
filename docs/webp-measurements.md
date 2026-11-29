@@ -1146,6 +1146,59 @@ the default-thread wall ratios against cwebp were 1.969
 for the gradient, 48.667 for the logo and 37.290 for
 Photopea. This version leaves the L1 wall gap open.
 
+Share the fast stream at L0 and L1 for images admitted by
+the selector and retain it in the deeper search. On native
+Linux x86-64, L0 and L1 were byte-identical in the three
+affected fixtures. L2 produced 4,358 bytes on the gradient,
+24,348 on the logo and 31,508 on Photopea. The timed files
+matched their preflights and independent dwebp recovered
+the original RGBA. Five alternating L1 pairs per fixture
+and thread mode used CPUs 0–3.
+
+| Fixture | L1 trial / cwebp bytes | One-thread wall | Default-thread wall | Default-thread peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 12,998 / 13,442 | 1.497 | 1.466 | 0.934 |
+| Alpha logo | 24,348 / 24,624 | 0.604 | 0.594 | 0.667 |
+| Photopea UI | 35,626 / 35,856 | 1.143 | 1.112 | 0.905 |
+
+The shared floor restores the logo's effort ordering and
+meets its L1 targets with either thread setting. It raises
+Photopea's L0 size from 32,782 to 35,626 bytes. Gradient
+and Photopea still trail cwebp in native wall time. The
+trial is preserved locally at `ac5e003` on
+`campaign/webp-l1-shared-floor`.
+
+Lower the fast selector's minimum from 1,048,576 to 65,536
+pixels and compare the seven medium development inputs
+on native Linux. All output samples matched under dwebp.
+The synthetic-04 and synthetic-12 L1 streams grew from
+4,802 to 5,052 bytes and from 3,074 to 3,276 bytes. The
+other five streams stayed byte-identical, including
+texture-18. The threshold remains unchanged in the
+shared-floor trial.
+
+### Replay the shared floor with parallel predictor work
+
+Combine the shared effort floor with the mode-specific
+predictor loop, residual runs, parallel tile rows and
+fixed-cache stream overlap described below. At levels
+0, 1 and 2 the three native test images reproduced
+the shared-floor hashes. All timed L1 files matched
+their preflights and exact RGBA under dwebp. Five pairs
+per fixture and thread mode used CPUs 0–3.
+
+| Fixture | One-thread wall ratio | Default-thread wall ratio | Default-thread wall range | Default-thread peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 1.010 | 0.571 | 0.567–0.586 | 0.939 |
+| Alpha logo | 0.662 | 0.535 | 0.531–0.547 | 0.666 |
+| Photopea UI | 1.132 | 0.994 | 0.939–1.125 | 0.902 |
+
+The gradient meets the default-thread L1 targets.
+Its one-thread wall range was 1.006–1.014. Photopea
+still has a one-thread wall gap and its default-thread
+wall range crosses 1.00. The code is preserved locally
+at `3a97ea8` on `campaign/webp-l1-parallel-floor`.
+
 ### Reduce the cost of scoring predictor tiles
 
 Profile the automatic selector in an isolated Linux x86-64
@@ -1863,6 +1916,38 @@ Rayon and the decoder oracle and the alloc-only check
 passed. The experimental source is preserved locally
 at `a58a2e2` on `campaign/webp-alpha-serial`.
 
+Repeat the matched brackets on Linux ARM64 under OrbStack
+with the same reduced alpha build and pinned libwebp.
+Use CPU 0 in the one-thread capture and CPUs 0–3 in the
+default capture. Both kept six rounds. The one-thread
+run discarded three rounds after the load check. The
+physical host also passed the checks before and after
+the session. All six preflight files in both modes
+reproduced the native x86-64 hashes and exact source alpha.
+
+| Threads | Trial median wall | Method 4 wall ratio | Method 4 wall range | Method 4 peak RSS ratio | Method 6 wall ratio | Method 6 peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One | 0.251 s | 0.809 | 0.716–0.843 | 0.526 | 0.051 | 0.444 |
+| Default | 0.137 s | 0.776 | 0.649–0.965 | 0.605 | 0.028 | 0.513 |
+
+Replay the four method 4 and trial brackets on macOS
+ARM64 with the same reduced alpha build. Eight rounds
+in each thread mode reproduced the native bracket hashes
+with exact alpha under dwebp. The one-thread capture
+had nine load delays before rounds.
+
+| Threads | Trial median wall | Method 4 wall ratio | Wall range | Method 4 peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| One | 0.242 s | 0.903 | 0.886–0.908 | 0.844 |
+| Default | 0.101 s | 0.665 | 0.654–0.680 | 0.797 |
+
+Against the unmodified Fast alpha path at codec effort 9,
+the reduced search produced smaller files in ten of the
+16 quality-55 and quality-90 comparisons and identical
+files in the other six. The logo saved 6,890 bytes at
+each quality. Both builds preserved source alpha under
+dwebp on all eight fixtures. This was an untimed check.
+
 ### Refine the logo rate sweep
 
 Keep the experimental Fast alpha path and codec effort 9.
@@ -1880,6 +1965,26 @@ The smallest passing trial was 2.1% larger. Interpolating
 the narrower method 6 bracket gives 60,882 bytes at score
 80. This screen measures size and decoded fidelity. The
 wall and RSS captures above used the earlier tuning.
+
+Repeat at qualities 61–65 and 68 with the reduced alpha
+path and the stronger deblock, three-segment tuning.
+Test a second and third entropy pass, sharp YUV, frequency
+sharpening, segment smoothing, and two combinations with
+the second pass. Across the 48 encodes, the smallest file
+to reach score 80 still used 62,336 bytes.
+
+### Combine the lossy and lossless trials
+
+At `fbe6edd` on the local `campaign/webp-combined` branch,
+the reduced alpha encoder and parallel shared effort floor
+use the same row matcher and palette bundler. On native Linux
+x86-64 the combined build reproduced all 16 files from the
+alpha screen with exact source alpha under dwebp. It also
+reproduced the nine previously verified L0, L1 and L2
+files for the gradient, logo and Photopea. All 941 release
+library tests with Rayon and the decoder oracle passed,
+as did the alloc-only build. The timing tables above
+measure the separate trial builds.
 
 ## Lossless search removals
 
