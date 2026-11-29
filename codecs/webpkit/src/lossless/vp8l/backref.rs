@@ -136,6 +136,84 @@ pub(crate) fn parse_rle(pixels: &[u32], width: u32) -> Vec<Token> {
     tokens
 }
 
+pub(crate) fn parse_near(pixels: &[u32], width: u32, mode: u8) -> Vec<Token> {
+    let w = width as usize;
+    let around = [w.saturating_sub(1), w + 1];
+    let rows = [2 * w, 3 * w];
+    let nearby = [2, 3, 4];
+    let extras: &[usize] = match mode {
+        1 | 2 => &around,
+        3 => &rows,
+        6 => &rows[..1],
+        7 => &rows[1..],
+        4 => &nearby,
+        _ => &[],
+    };
+    let distances = if mode == 0 { [w, 1] } else { [1, w] };
+    let at = |i: usize| {
+        let cap = (pixels.len() - i).min(MAX_COPY_LENGTH as usize);
+        let mut best = (0, 1);
+        let mut starts = 0u8;
+        for (index, d) in distances.into_iter().enumerate() {
+            if best.0 == cap {
+                break;
+            }
+            if (1..=i.min(WINDOW_SIZE as usize)).contains(&d) && pixels[i - d] == pixels[i] {
+                starts |= 1 << index;
+                if pixels[i - d + best.0] == pixels[i + best.0] {
+                    let len = match_length(pixels, i - d, i, cap);
+                    if len > best.0 {
+                        best = (len, d);
+                    }
+                }
+            }
+        }
+        if mode != 1 || best.0 < MIN_MATCH as usize {
+            for &d in extras {
+                if best.0 == cap {
+                    break;
+                }
+                if (1..=i.min(WINDOW_SIZE as usize)).contains(&d)
+                    && pixels[i - d + best.0] == pixels[i + best.0]
+                {
+                    let len = match_length(pixels, i - d, i, cap);
+                    if len > best.0 {
+                        best = (len, d);
+                    }
+                }
+            }
+        }
+        (best, starts)
+    };
+    let mut tokens = Vec::new();
+    let mut i = 0;
+    while i < pixels.len() {
+        let ((len, dist), starts) = at(i);
+        let defer = mode == 5 && len >= MIN_MATCH as usize && {
+            let next = i + 1;
+            let cap = (pixels.len() - next).min(MAX_COPY_LENGTH as usize);
+            let threshold = len + 1;
+            threshold < cap
+                && distances.into_iter().enumerate().any(|(index, d)| {
+                    // A nonempty uncapped match at i loses one pixel at i+1.
+                    // A capped one already prevents the strict improvement.
+                    starts & (1 << index) == 0
+                        && (1..=next.min(WINDOW_SIZE as usize)).contains(&d)
+                        && pixels[next - d + threshold] == pixels[next + threshold]
+                        && match_length(pixels, next - d, next, cap) > threshold
+                })
+        };
+        if len >= MIN_MATCH as usize && !defer {
+            tokens.push(Token::Copy { length: len as u32, distance: dist as u32 });
+            i += len;
+        } else {
+            tokens.push(Token::Literal(pixels[i]));
+            i += 1;
+        }
+    }
+    tokens
+}
+
 /// The greedy one-step-lazy match loop of [`parse`], factored out so the same code
 /// serves both the standalone [`parse`] (which builds its own chain) and
 /// [`parse_lz77`] (which returns the chain for reuse). Given a prebuilt `chain`,
