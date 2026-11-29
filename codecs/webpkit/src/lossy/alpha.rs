@@ -122,7 +122,13 @@ fn estimate_filter(plane: &[u8], w: usize, h: usize) -> AlphaFilter {
     let mut best_cost = u64::MAX;
     for &filter in &FILTERS {
         let filtered = alpha::filter_plane(filter, plane, w, h);
-        let cost: u64 = filtered.iter().map(|&d| u64::from(d.min(255 - d))).sum();
+        let cost = if plane.len() >= 1 << 20 {
+            crate::lossless::estimate_alpha_short_copies(
+                &filtered, u32::try_from(w).expect("alpha width comes from WebP dimensions"),
+            )
+        } else {
+            filtered.iter().map(|&d| u64::from(d.min(255 - d))).sum()
+        };
         if cost < best_cost {
             best_cost = cost;
             best = filter;

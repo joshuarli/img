@@ -220,6 +220,8 @@ pub fn encode_alpha(alpha: &[u8], width: u32, height: u32) -> Vec<u8> {
     vp8l::encode::encode_alpha_stream(alpha, width, height)
 }
 
+pub(crate) use vp8l::encode::estimate_alpha_short_copies;
+
 /// Decode a WebP lossless file read from `reader` into an [`Image`].
 ///
 /// # Errors
