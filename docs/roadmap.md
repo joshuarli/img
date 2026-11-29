@@ -2,6 +2,8 @@
 
 ## Status
 
+Winding down the WebP parity campaign on 2026-11-29.
+
 WebP parity is the active performance campaign. The combined
 content-selected trial with production compact scoring passed
 the Linux ARM64 default-thread Fast optimize batch. It matched or
