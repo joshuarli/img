@@ -357,6 +357,21 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
     let fast_defer = request.effort == Effort::Fast && !deferred.is_empty();
     let scored_budget = if fast_defer { cap.saturating_sub(deferred.len()) } else { cap };
     let mut scored_evals = 0usize;
+    let overlap_lossless = std::env::var_os("IMG_TRIAL_OVERLAP_LOSSLESS").is_some()
+        && fast_defer
+        && deferred == [(Format::Webp, None)]
+        && best.as_ref().is_some_and(|winner| winner.unchanged)
+        && image.bit_depth() == 8
+        && std::thread::available_parallelism().is_ok_and(|n| n.get() > 1)
+        && local_delta_entropy_bits(&image.samples(), image.pixels.descriptor().channels()) < 2.2;
+    std::thread::scope(|scope| {
+    let mut background_lossless = overlap_lossless.then(|| {
+        scope.spawn(|| {
+            let started = Instant::now();
+            let result = image.encode_cancellable(Format::Webp, EncodingMode::Lossless, request.effort, cancelled);
+            (result, started.elapsed().as_secs_f64() * 1000.0)
+        })
+    });
     'eval: while evaluations.len() < cap {
         if cancelled.is_cancelled() { return Err(Error::new(ErrorKind::Invalid,"processing cancelled")); }
         let mut repack_attempt = false;
@@ -394,7 +409,11 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
         let mut probe_ms = None;
         let mut probe_bytes;
         let mut encode_ms = 0.0;
-        let encoded = if fast_floor_probe {
+        let encoded = if deferred_lossless && let Some(worker) = background_lossless.take() {
+            let (encoded, elapsed) = worker.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            encode_ms = elapsed;
+            Some(encoded)
+        } else if fast_floor_probe {
             match crate::still::webp::probe(&image,cancelled) {
                 Ok(bytes) => {
                     probe_ms = Some(start.elapsed().as_secs_f64()*1000.0);
@@ -471,6 +490,7 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
     let mut best=best.ok_or_else(|| Error::new(if encoded_any { ErrorKind::Score } else if encode_error { ErrorKind::Encode } else { ErrorKind::Unsupported },format!("no qualifying output: {}",evaluations.iter().filter_map(|e|e.failure.as_deref()).next().unwrap_or("no compatible candidates"))))?;
     best.evaluations=evaluations;
     Ok(best)
+    })
 }
 #[cfg(test)]
 mod tests {
