@@ -1508,6 +1508,15 @@ full batch under a single configuration.
 
 #### Combine the content-selected routes
 
+To regenerate baselines on each host, follow the prepared WebP and
+in-process reference steps in [Running benchmarks](../BENCHMARKS.md#running-benchmarks).
+Use all 26 prepared development WebPs and check their hashes against the
+preparation manifest. Confirm the in-process winners against the external
+cwebp search before timing. Use `batch.py` in `webp95` mode with the
+4 GiB budget below, two image workers and five admitted pairs per thread
+mode. Keep the holdout separate. Recheck physical-host load before and
+after each capture, including guest runs.
+
 At [`066da68`][combined-route-trial], bring the earlier
 photo, contextual, gradient and alpha routes into the
 overlap trial. Use the [257-hop settings](#skip-consecutive-failed-guards-and-screen-the-hop-limit)
@@ -1738,6 +1747,32 @@ Six alternating single-thread native runs retired
 the change. The short, grouped and non-interval streams
 each reproduced their control bytes and exact RGBA.
 All 37 back-reference tests and the alloc-only check passed.
+
+Reusing the preceding hash for identical flat four-pixel
+windows preserved every tested stream. It reduced the
+Photopea count from 1.397 to 1.370 billion instructions.
+On the prepared 8-megapixel photo, use the same parse and
+stride with `WEBP_PHOTO_META_BITS=0`. Its count rose from
+11.227 to 11.317 billion instructions across six alternating
+single-thread runs. Both outputs decoded to exact RGBA.
+Keep direct hashing for the shared path.
+
+At local revision `8958413` on `campaign/webp-row-seed`, set
+`WEBP_TRIAL_ROW_SEED=extended` on the short interval
+trial with 16 hops and stride 32. Use extended row copies
+to seed the symbol costs, then build the optimal chain
+directly. The screen compared RLE, lookahead and extended
+row seeds across four hop caps and three strides. All 36
+files decoded to exact RGBA. The retained setting wrote
+30,018 bytes against the 30,052-byte reference.
+
+Six alternating native single-thread runs reproduced the
+verified files. The extended-row setting retired 1.366
+billion instructions versus 1.397 billion for the eight-hop,
+stride-32 control. The lower-hop row seeds needed a smaller
+stride to fit the reference size and used more instructions.
+The retained setting passed the Rust code review. It still needs
+admitted wall measurements and the final narrow test run.
 
 #### Restore alloc-only compilation
 
