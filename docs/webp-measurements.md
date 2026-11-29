@@ -633,6 +633,35 @@ CPUs 0–3 with default codec threads. Its median wall ratio was
 (0.936–1.076). Each trial output was 8,080 bytes and each baseline
 output was 4,358 bytes. Both recovered the source RGBA.
 
+The native alpha logo kept the baseline's 24,722-byte output
+and exact RGBA. Five admitted pairs gave a median wall ratio of
+0.842 (0.780–0.933) and a median peak RSS ratio of 1.000. The
+Linux Photopea timing check remains open.
+
+### Compress nested lossless grids with short copies
+
+At `7b7c7e8`, compare the literal stream with a distance-one and
+previous-row RLE stream for nonconstant VP8L transform and entropy
+grids. Compare the actual bit count before rounding to a file byte
+boundary and keep literals on ties.
+
+On macOS ARM64, direct levels 1, 6 and 9 recovered exact source RGBA
+under dwebp. The gradient and alpha-logo sizes stayed the same at
+all three efforts. Photopea fell from 31,508 to 31,504 bytes at levels
+1 and 6, and from 31,152 to 31,118 bytes at level 9. The focused Rayon
+suite passed 112 tests and the alloc-only build passed. The small
+rate effect does not close the reference gaps.
+
+The existing `dump_stream_structure` test, with `WEBPKIT_DUMP` set
+to each VP8L file, locates the Photopea level 9 gap. The baseline
+uses subtract-green, 19 Huffman groups and an 11-bit color cache.
+Its headers through the end of the Huffman tables take 28,334 of
+249,048 payload bits. The cwebp reference uses subtract-green,
+13 groups and no cache. Its headers take 9,986 of 230,176 bits.
+The remaining pixel payloads differ by 524 bits. For the alpha
+logo at levels 1 and 9, cwebp uses a 256-entry palette and no cache,
+while img's winner uses no transform and a 7-bit cache.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
