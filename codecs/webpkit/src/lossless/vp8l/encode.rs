@@ -3124,6 +3124,13 @@ fn emit_stream_meta(
     model: &RefModel<'_>,
     plan: &MetaPlan,
 ) -> Vec<u8> {
+    let reordered;
+    let plan = if let Ok(style) = std::env::var("WEBP_ENTROPY_MAP_LABELS") {
+        reordered = relabel_entropy_groups(plan, &style);
+        &reordered
+    } else {
+        plan
+    };
     let mut bw = BitWriter::new();
     write_header(&mut bw, header_width, header_height, alpha_used);
     write_transforms(&mut bw, plans, header_width, header_height);
@@ -3140,6 +3147,31 @@ fn emit_stream_meta(
     bw.into_bytes()
 }
 
+fn relabel_entropy_groups(plan: &MetaPlan, style: &str) -> MetaPlan {
+    let mut order: Vec<_> = (0..plan.group_histograms.len()).collect();
+    let mut count = vec![0usize; order.len()];
+    for &group in &plan.groups {
+        count[usize::from(group)] += 1;
+    }
+    match style {
+        "frequency" => order.sort_by_key(|&group| (core::cmp::Reverse(count[group]), group)),
+        "rare-first" => order.sort_by_key(|&group| (count[group], group)),
+        "tables" => order.sort_by_key(|&group| (group_code_bits(&plan.group_histograms[group]), group)),
+        "reverse" => order.reverse(),
+        _ => {}
+    }
+    let mut remap = vec![0u16; order.len()];
+    for (id, &group) in order.iter().enumerate() {
+        remap[group] = id as u16;
+    }
+    MetaPlan {
+        bits: plan.bits,
+        entropy_xsize: plan.entropy_xsize,
+        groups: plan.groups.iter().map(|&group| remap[usize::from(group)]).collect(),
+        group_histograms: order.into_iter().map(|group| plan.group_histograms[group].clone()).collect(),
+    }
+}
+
 fn emit_parsed_entropy_map(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
     let mut best = BitWriter::new();
     emit_subimage(&mut best, width, pixels);
@@ -3148,7 +3180,7 @@ fn emit_parsed_entropy_map(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
     let rle = parse_rle(pixels, width);
     for tokens in [&rle, &greedy, &optimal] {
         let model = RefModel::new(tokens, pixels, width);
-        for bits in [0, 2, 4] {
+        for bits in 0..=5 {
             let mut candidate = BitWriter::new();
             write_color_cache(&mut candidate, bits);
             emit_coded_pixels(&mut candidate, bits, &model, &model.histogram(bits));
