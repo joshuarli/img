@@ -491,7 +491,7 @@ fn length_at(
 /// (`src < dst`), capped at `max_len`. Overlapping matches (`dst - src < len`)
 /// extend naturally against the known source, reproducing run-length fills.
 #[cfg_attr(
-    all(not(feature = "work-count"), not(target_arch = "aarch64")),
+    all(not(feature = "work-count"), not(any(target_arch = "aarch64", target_arch = "x86_64"))),
     expect(
         clippy::missing_const_for_fn,
         reason = "work-count instrumentation calls an atomic counter and cannot run in const context"
@@ -502,7 +502,9 @@ fn match_length(pixels: &[u32], src: usize, dst: usize, max_len: usize) -> usize
     // index, four pixels per step); every other target keeps the scalar walk.
     #[cfg(target_arch = "aarch64")]
     let len = super::match_kernel::match_length_neon(pixels, src, dst, max_len);
-    #[cfg(not(target_arch = "aarch64"))]
+    #[cfg(target_arch = "x86_64")]
+    let len = match_length_blocks(pixels, src, dst, max_len);
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
     let len = {
         let mut len = 0usize;
         while len < max_len && pixels[src + len] == pixels[dst + len] {
@@ -511,6 +513,26 @@ fn match_length(pixels: &[u32], src: usize, dst: usize, max_len: usize) -> usize
         len
     };
     work!(MatchCompare, len as u64);
+    len
+}
+
+#[cfg(any(target_arch = "x86_64", test))]
+fn match_length_blocks(pixels: &[u32], src: usize, dst: usize, max_len: usize) -> usize {
+    let left = &pixels[src..src + max_len];
+    let right = &pixels[dst..dst + max_len];
+    let (left_blocks, _) = left.as_chunks::<8>();
+    let (right_blocks, _) = right.as_chunks::<8>();
+    let mut offset = 0;
+    for (a, b) in left_blocks.iter().zip(right_blocks) {
+        if a != b {
+            break;
+        }
+        offset += 8;
+    }
+    let mut len = offset;
+    while len < max_len && left[len] == right[len] {
+        len += 1;
+    }
     len
 }
 
@@ -776,6 +798,28 @@ mod tests {
     use crate::lossless::constants::{DEEP_CHAIN_MIN_PIXELS, MAX_CHAIN_OPTIMAL};
     use crate::lossless::color_cache::ColorCache;
     use proptest::prelude::*;
+
+    #[test]
+    fn block_match_stops_at_the_scalar_first_difference() {
+        for period in [1usize, 2, 5, 8, 13, 31] {
+            let mut pixels: Vec<_> = (0..128).map(|i| (i % period) as u32).collect();
+            for difference in [1, 3, 63, 95, 127] {
+                pixels[difference] ^= 101;
+                for distance in 1..33 {
+                    for cap in [0, 1, 3, 7, 8, 9, 15, 16, 24, 65] {
+                        let expected = (0..cap)
+                            .take_while(|&i| pixels[i] == pixels[distance + i])
+                            .count();
+                        assert_eq!(
+                            super::match_length_blocks(&pixels, 0, distance, cap),
+                            expected,
+                        );
+                    }
+                }
+                pixels[difference] ^= 101;
+            }
+        }
+    }
 
     /// Reproduce a token list the way the decoder would (forward element-wise
     /// copies, overlap-safe) — the oracle that `parse` is lossless.
