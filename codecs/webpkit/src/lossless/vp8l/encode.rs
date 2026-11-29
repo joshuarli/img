@@ -2322,12 +2322,27 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                             &stored, width, &chain, MAX_CHAIN_OPTIMAL, cache_bits, &plan,
                         );
                         let reparsed = RefModel::new(&tokens, &stored, width);
-                        let Some(mut next) = meta::plan_at_bits(
-                            reparsed.tokens(), &stored, width, height, cache_bits, bits,
-                        ) else {
-                            break;
+                        let mut next = if std::env::var_os("WEBP_REUSE_GROUP_MAP").is_some() {
+                            rebuilt_group_map(&plan, &reparsed, cache_bits)
+                        } else {
+                            let Some(next) = meta::plan_at_bits(
+                                reparsed.tokens(), &stored, width, height, cache_bits, bits,
+                            ) else {
+                                break;
+                            };
+                            next
                         };
                         keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                        if let Ok(neighbor) = std::env::var("WEBP_GROUP_NEIGHBOR")
+                            && let Ok(neighbor) = neighbor.parse::<u64>()
+                        {
+                            for _ in 0..2 {
+                                if !remap_by_prefix_cost_with_neighbors(&mut next, &reparsed, cache_bits, neighbor) {
+                                    break;
+                                }
+                                keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                            }
+                        }
                         while merge_group_by_encoded_cost(&mut next, 256) {
                             keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
                         }
@@ -3112,7 +3127,30 @@ fn emit_stream_meta(
     bw.into_bytes()
 }
 
+fn rebuilt_group_map(plan: &MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> MetaPlan {
+    let alphabet = plan.group_histograms[0].green().len();
+    let mut histograms = vec![Histogram::new(alphabet); plan.group_histograms.len()];
+    for (block, &id) in meta::build_block_histograms(
+        model.tokens(), model.pixels, model.width, cache_bits, plan.bits,
+        plan.entropy_xsize, alphabet, plan.groups.len(),
+    ).into_iter().zip(&plan.groups) {
+        histograms[usize::from(id)].add_assign(&block);
+    }
+    MetaPlan {
+        bits: plan.bits,
+        entropy_xsize: plan.entropy_xsize,
+        groups: plan.groups.clone(),
+        group_histograms: histograms,
+    }
+}
+
 fn remap_by_prefix_cost(plan: &mut MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> bool {
+    remap_by_prefix_cost_with_neighbors(plan, model, cache_bits, 0)
+}
+
+fn remap_by_prefix_cost_with_neighbors(
+    plan: &mut MetaPlan, model: &RefModel<'_>, cache_bits: u32, neighbor_cost: u64,
+) -> bool {
     let alphabet = plan.group_histograms[0].green().len();
     let blocks = meta::build_block_histograms(
         model.tokens(), model.pixels, model.width, cache_bits, plan.bits,
@@ -3128,15 +3166,21 @@ fn remap_by_prefix_cost(plan: &mut MetaPlan, model: &RefModel<'_>, cache_bits: u
     }).collect();
     let mut histograms: Vec<_> = group_codes.iter().map(|_| Histogram::new(alphabet)).collect();
     let mut groups = plan.groups.clone();
-    for (block, id) in blocks.iter().zip(&mut groups) {
+    let columns = plan.entropy_xsize as usize;
+    for (position, block) in blocks.iter().enumerate() {
         let sources = [block.green(), block.red(), block.blue(), block.alpha(), block.dist()]
             .map(|counts| counts.iter().enumerate()
                 .filter(|&(_, &count)| count > 0)
                 .map(|(symbol, &count)| (symbol, count))
                 .collect::<Vec<_>>());
-        if sources[0].is_empty() {
+        let left = (position % columns != 0).then(|| groups[position - 1]);
+        let above = (position >= columns).then(|| groups[position - columns]);
+        let right = (position % columns + 1 < columns).then(|| plan.groups[position + 1]);
+        let below = (position + columns < groups.len()).then(|| plan.groups[position + columns]);
+        if sources[0].is_empty() && neighbor_cost == 0 {
             continue;
         }
+        let id = &mut groups[position];
         let cost = |index: usize| {
             let mut total = 0u64;
             for (source, (lengths, single)) in sources.iter().zip(&group_codes[index]) {
@@ -3150,7 +3194,9 @@ fn remap_by_prefix_cost(plan: &mut MetaPlan, model: &RefModel<'_>, cache_bits: u
                     }
                 }
             }
-            total
+            let changes = [left, above, right, below].into_iter().flatten()
+                .filter(|&neighbor| usize::from(neighbor) != index).count() as u64;
+            total + changes * neighbor_cost
         };
         let mut best = cost(usize::from(*id));
         for index in 0..group_codes.len() {
