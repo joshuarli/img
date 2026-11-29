@@ -4,9 +4,10 @@
 
 WebP parity is the active performance campaign. The development inputs,
 prepared optimize sources, and cwebp search are frozen. The first
-fixed-budget batch trails cwebp. The timed combined trial passes score
-95 on all 26 sources at 4 GiB on Linux x86-64 and reduces total bytes.
-Throughput and peak RSS trail cwebp, and nine VP8L size gaps remain.
+fixed-budget batch trails cwebp. The content-selected photo trial
+passes score 95 on all 26 sources at 4 GiB on Linux x86-64. It
+exceeds reference throughput and writes fewer bytes in aggregate.
+Peak RSS results vary by pair, and nine VP8L size gaps remain.
 The two-input Linux ARM64 pilot still trails the reference.
 A three-mode predictor trial meets the large photo's L1 gates on all
 three hosts in both thread modes and its native x86-64 score-95

@@ -2291,6 +2291,31 @@ and 23.035 s. The median paired peak RSS ratio was
 reference's largest peak. This closes the tested
 score-95 workflow cell for the photo.
 
+### Select the photo path in the full scored batch
+
+Enable the content-based photo trial on the same 26
+prepared WebPs. It samples repeated neighbors and green
+variation, checks that the image is fully opaque, and
+uses the same three-mode stream at the first two effort
+levels. Run on native x86-64, pin both encoders to CPUs
+0–3, and keep two workers and the 4 GiB admission cap.
+The comparison kept five alternating pairs and discarded
+one overlapping build. The verifier accepted all 39
+distinct files and all 260 results.
+
+| Encoder | Verified inputs per run | Successful throughput | Total bytes | Maximum peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Content-selected img | 26/26 | 0.73 images/s | 8,565,316 | 1,215 MiB |
+| cwebp search | 26/26 | 0.49 images/s | 8,618,810 | 1,235 MiB |
+
+The paired wall ratio was 0.666 (range 0.657–0.675).
+The ratio of the tools' largest peaks was 0.984.
+The median paired peak RSS ratio was 1.014 and
+individual ratios ranged from 0.984 to 1.027.
+The trial changed only the photo-01 VP8L winner,
+which matches the single-input scored pilot.
+The nine individual VP8L size gaps remain.
+
 ### Choose cross-color multipliers from a residual histogram
 
 Inspect the direct texture-18 VP8L streams. cwebp and
@@ -2391,6 +2416,25 @@ texture each reproduced their previous bytes at Huffman
 grid bits 5, 6 and 9 with cache bits 0, 7 and 11.
 Independent dwebp decoded all 27 cases to exact RGBA.
 The wall effect remains unmeasured.
+
+For the ordinary grouped search, include copy extra
+bits in the exact size and skip pixel emission when
+the padded stream cannot beat the current winner.
+Equal byte counts preserve the earlier winner. Five
+paired macOS rounds gave identical output files on
+camera and coffee at L6 and texture at L9. Independent
+dwebp recovered exact RGBA.
+
+| Fixture | Wall ratio vs previous img | Wall range | Median peak RSS ratio | Token positions visited |
+| --- | ---: | ---: | ---: | ---: |
+| Camera L6 | 0.954 | 0.902–0.981 | 1.027 | 0.662 |
+| Coffee L6 | 0.890 | 0.833–1.023 | 0.996 | 0.743 |
+| Texture L9 | 0.996 | 0.981–1.033 | 1.009 | 0.788 |
+
+The token counts come from separate one-thread runs with
+`work-count` enabled. The cost-model and codec tests
+cover a grouped candidate at its exact byte limit,
+cache symbols, copy extra bits and effort monotonicity.
 
 ### Check deeper lossless size targets
 
