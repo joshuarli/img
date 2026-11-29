@@ -2192,9 +2192,8 @@ impl<'a> RefModel<'a> {
     ///
     /// Copies contribute their pre-resolved [`CopyCost`]s (no `prefix_encode` /
     /// `distance_to_plane_code` recomputation); only the literals' cache
-    /// decisions and the copies' cache inserts are replayed here, in the exact
-    /// output order [`resolve`] uses (literal: check-then-insert; copy:
-    /// `pixels[pos..pos + length]`). The result is therefore bit-identical to
+    /// decisions and the copies' cache updates are replayed in the same order
+    /// as [`resolve`]. The result is therefore bit-identical to
     /// walking every unit through `resolve` — pinned by the
     /// `ref_model_matches_accumulate` proptest — so the histogram feeding the
     /// Huffman builder can never disagree with the [`emit_tokens`] pass.
@@ -2245,15 +2244,15 @@ impl<'a> RefModel<'a> {
                     }
                     pos += 1;
                 },
-                Token::Copy { length, .. } => {
+                Token::Copy { length, distance } => {
                     let cost = self.copies[next_copy];
                     next_copy += 1;
                     histogram.add_length(cost.length_symbol, cost.length_bits);
                     histogram.add_distance(cost.dist_symbol, cost.dist_bits);
                     if let Some(cache) = cache.as_deref_mut() {
-                        for pixel in &self.pixels[pos..pos + length as usize] {
-                            cache.insert(*pixel);
-                        }
+                        cache.insert_copy(
+                            &self.pixels[pos..pos + length as usize], distance as usize,
+                        );
                     }
                     pos += length as usize;
                 },
