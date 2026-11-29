@@ -2905,6 +2905,25 @@ This is a size and correctness replay.
 The Linux ARM64 guest reproduced the output byte for
 byte at score 100 with exact decoded RGBA.
 
+### Audit the alpha batch output artifacts
+
+Use the verified compact-reference capture for the
+frozen 26 inputs. Replace the three img hashes for
+the logo and alpha synthetics with the hashes from
+their exact score-100 pilots. Keep the reference
+hashes and the other 23 img hashes from the capture.
+The Linux ARM64 input hashes matched the frozen
+x86-64 input hashes. The content-addressed output
+stores from both alpha batch runs contained exactly
+the expected 39 distinct WebPs.
+
+The expected winners total 8,551,008 bytes for img
+and 8,618,810 for cwebp. Photopea is the sole larger
+img winner at 30,052 versus 28,792 bytes. This audit
+checks the retained bytes. The per-round records,
+wall time and peak RSS still need the completed
+gated captures.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
