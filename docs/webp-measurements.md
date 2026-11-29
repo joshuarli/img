@@ -600,8 +600,8 @@ Use Python 3.10 or later. Repeat with `default` and a distinct results
 path. Record the selected CPU set alongside captures that use affinity.
 Both sides read the
 source file and write packed RGBA8 PAM through a fresh process. The img
-harness uses `StillImage::decode` and the public packed-sample copy. The
-reference uses `dwebp -pam` and adds `-mt` in the default mode. Wall
+harness uses `StillImage::decode` and borrows tightly packed samples when
+writing PAM. The earlier baselines below used an owned copy. The reference uses `dwebp -pam` and adds `-mt` in the default mode. Wall
 includes startup, output writing and the peak RSS launcher. Each fixture
 keeps nine alternating pairs after the load and build overlap gates.
 Timed outputs must match their own preflight hashes. Compare parity
@@ -686,6 +686,19 @@ alpha, look at the YUV frame lifetime while the decoder reads and
 reconstructs the alpha plane. The trial has no admitted timings and
 remains outside the public API.
 
+The PAM harness now uses the public packed sample view. At
+`3e8c8e1`, compare it with the copying harness at `00b2716` on
+macOS ARM64. Keep the same decoded dimensions, RGB-to-RGBA expansion
+for opaque images, and PAM writes. All 540 timed outputs matched the
+reference across the three binaries, with nine rounds per fixture and
+thread mode and one load discard.
+
+At default threads, the median paired peak RSS ratios against
+the copying harness were 0.711× on the VP8 gradient, 0.724× on
+Photopea VP8 and 0.566× on the VP8L alpha logo. The VP8L alpha
+logo came within dwebp's memory use at 0.613×. The gradient and
+Photopea VP8 remained at 1.442× and 1.486× dwebp's RSS.
+
 ### Release the lossy YUV frame before alpha reconstruction
 
 In a scratch build of image-webp 0.2.4, copy the frame dimensions and
@@ -761,3 +774,56 @@ matched the independent RGBA for both alpha inputs. The logo's
 paired wall and RSS ratios were 1.480× and 0.996×. The generated
 transparent input had ratios of 1.314× and 1.388×. The adapter
 remains experimental.
+
+### Native libwebp decoder trial
+
+Build `00b2716` with libwebp-sys 0.14.4 (libwebp 1.6.0). In the
+trial, image-webp still parses the container and reads metadata.
+Check the native header against the Rust dimensions and decode
+into the existing RGB8 or RGBA8 buffer. Use `WebPDecodeRGBInto`
+or `WebPDecodeRGBAInto`, with libwebp's default single-thread decode
+in both trial thread modes. Keep the Rust WebP encoder. Run the
+copying PAM harness on the five VP8 and five VP8L fixtures above,
+alternating the Rust baseline, native trial and pinned dwebp.
+
+The M1 Max, Linux ARM64 guest and native 9950X each kept nine
+rounds in each thread mode. Both Linux hosts used CPUs 0–3. All
+1,620 timed PAM outputs matched the reference across the three
+tools, including hidden RGB and alpha on the supplied fixtures.
+One macOS round and two Linux x86-64 rounds were discarded.
+The ranges below are fixture-level paired medians at default threads.
+
+| Host | Codec | Trial / img wall | Trial / dwebp wall | Trial / dwebp peak RSS |
+| --- | --- | ---: | ---: | ---: |
+| macOS ARM64 | VP8 | 0.450–0.773× | 0.738–1.168× | 1.075–2.328× |
+| macOS ARM64 | VP8L | 0.605–0.956× | 0.632–1.085× | 1.088–1.807× |
+| Linux ARM64 | VP8 | 0.470–0.724× | 0.564–1.004× | 1.006–1.481× |
+| Linux ARM64 | VP8L | 0.623–1.015× | 0.539–1.082× | 0.921–1.164× |
+| Linux x86-64 | VP8 | 0.396–0.609× | 1.151–1.485× | 1.004–1.617× |
+| Linux x86-64 | VP8L | 0.566–1.039× | 0.955–1.362× | 0.922–1.151× |
+
+Repeating the x86-64 trial with borrowed decoded samples preserved
+all 540 timed PAM outputs. Relative to the copying native trial,
+default-thread VP8 peak RSS fell to 0.582× on the gradient and
+0.591× on Photopea UI. Both came within dwebp's RSS (0.833× and
+0.835×). The alpha logo stayed at 1.007× dwebp and the two smaller
+VP8 fixtures remained above 1.00×. The wall-time gate remained
+open on all five VP8 inputs.
+
+The native decoder remains a trial. The upstream CMake
+`webpdecoder` target also built as a standalone archive on macOS;
+it exposes the required decode entry points and contains no
+public encode entry point. It provides a way to evaluate the
+native decoder with upstream SIMD selection and without building
+the C encoder. [libwebp 1.6.0 build definition](https://github.com/webmproject/libwebp/blob/v1.6.0/CMakeLists.txt#L339-L367)
+
+On native Linux x86-64, link the borrowed-output trial to the
+same upstream CMake archive instead of the bundled sys build.
+Use the pinned 1.6.0 release tarball and build only the
+`webpdecoder` target in Release mode. Keep the same nine-pair
+measurement, CPU affinity and fixture checks. All 540 timed
+outputs matched. At default threads the VP8 wall ratios to
+dwebp ranged from 1.080× to 1.369× and peak RSS from 0.824× to
+1.194×. The archive reduced the VP8L wall ratio on the gradient
+to 0.941×, compared with 1.128× for the bundled build using the
+same borrowed output.

@@ -1,7 +1,7 @@
 //! Structured input/output errors for retained zune_image library operations.
 //!
 //! [`ImgError`] wraps [`zune_image::errors::ImageErrors`] with a direction,
-//! path, format and optional hint. [`ImgError::source`] exposes the stored
+//! path, format and optional hint. [`std::error::Error::source`] exposes the stored
 //! cause, and [`Display`] renders its chain.
 //!
 //! Output helpers can infer a format from the destination extension. Callers
