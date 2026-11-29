@@ -38,6 +38,13 @@ Coffee exposes a high-score lossless workflow deficit even when both
 outputs have the same score. This capture measures peak encoder-child RSS.
 Whole-workflow RSS and batch admission need separate measurements.
 
+An admitted Time Profiler capture of the selected encoder on
+`mm-logo-alpha.png` at direct L1 and one Rayon thread reproduced the
+24,722-byte output. Of 26,974 target-process samples, `find_candidates`
+accounted for 41.8% of leaf weight and cross-color transform source frames
+accounted for 17.8%. This profile covers one encode and ranks work on the
+large alpha fixture. [Profile reproduction](#current-encoder-profiles)
+
 The 2026-11-15 matched-score capture deepened the optimal-parse chain walk to 256 and reduced large.png lossless output from 12,682 to 4,846 bytes. Its wall rose from 8,640 to 40,385 ms. The captured destination gate remained unmet.
 
 The 2026-11-18 lossless comparison recorded camera L9 at 124,614 bytes versus cwebp -z9 at 123,720, coffee L9 at 340,156 versus 336,030, and mm-logo-alpha L1 at 24,720 versus 23,696. These cases do not bound the corpus.
