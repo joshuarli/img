@@ -240,8 +240,11 @@ pub(crate) fn resolve(
     }
 }
 
-/// Sentinel for "no earlier position" in the hash chain.
-const NONE: u32 = u32::MAX;
+const INDEX_BITS: u32 = 28;
+const INDEX_MASK: u32 = (1 << INDEX_BITS) - 1;
+const NONE: u32 = INDEX_MASK;
+const MAX_RUN_HINT: u32 = u32::MAX >> INDEX_BITS;
+const _: () = assert!(crate::MAX_DIMENSION * crate::MAX_DIMENSION - 1 <= INDEX_MASK);
 /// Pair-hash multipliers (libwebp `kHashMultiplierLo` / `Hi`).
 const HASH_MUL_LO: u32 = 0x5bd1_e996;
 const HASH_MUL_HI: u32 = 0xc6a4_a793;
@@ -286,15 +289,26 @@ impl HashChain {
     fn rebuild(&mut self, pixels: &[u32], quad: bool) {
         let hash_bits = effective_hash_bits(pixels.len());
         let mut head = vec![NONE; 1usize << hash_bits];
+        let mut run = 0;
         for (i, slot) in self.prev.iter_mut().enumerate() {
             let h = if quad {
                 quad_hash(pixels, i, hash_bits)
             } else {
                 pair_hash(pixels, i, hash_bits)
             };
-            *slot = head[h];
+            let previous = head[h];
+            run = if quad && previous != NONE && previous + 1 == i as u32 {
+                (run + 1).min(MAX_RUN_HINT)
+            } else {
+                0
+            };
+            *slot = previous | (run << INDEX_BITS);
             head[h] = i as u32;
         }
+    }
+
+    fn predecessor(&self, position: usize) -> u32 {
+        self.prev[position] & INDEX_MASK
     }
 
     /// Find the longest exact match for the pixels at `i` among earlier
@@ -311,7 +325,7 @@ impl HashChain {
         // improvement, so hoist the load and refresh it there instead of
         // re-indexing every hop. `best_len` starts at 0, so this is `pixels[i]`.
         let mut guard = pixels[i];
-        let mut candidate = self.prev[i];
+        let mut candidate = self.predecessor(i);
         let mut hops = 0u32;
         while candidate != NONE && candidate as usize >= window_min && hops < MAX_CHAIN {
             work!(MatchHop);
@@ -334,7 +348,7 @@ impl HashChain {
                     guard = pixels[i + best_len]; // best_len < max_len, so in bounds
                 }
             }
-            candidate = self.prev[pos];
+            candidate = self.predecessor(pos);
             hops += 1;
         }
         (best_len >= MIN_MATCH as usize).then_some((best_dist, best_len))
@@ -377,7 +391,7 @@ impl HashChain {
         // Hoisted quick-reject guard `pixels[i + best_len]`, refreshed only on a
         // strict improvement — see `find`. `best_len` starts at 0, so `pixels[i]`.
         let mut guard = pixels[i];
-        let mut candidate = self.prev[i];
+        let mut candidate = self.predecessor(i);
         let mut hops = 0u32;
         while candidate != NONE && candidate as usize >= window_min && hops < chain_cap {
             work!(MatchHop);
@@ -399,8 +413,26 @@ impl HashChain {
                     }
                     guard = pixels[i + best_len]; // best_len < max_len, so in bounds
                 }
+            } else {
+                let run = (self.prev[pos] >> INDEX_BITS) as usize;
+                if run >= 4 {
+                    let span = run.min(pos - window_min).min((chain_cap - hops - 1) as usize);
+                    let first = pos - span;
+                    // Within a consecutive run every address is the next chain entry.
+                    // Skip only failed guards, counting them against the original hop budget.
+                    if let Some(hit) = pixels[first + best_len..pos + best_len]
+                        .iter().rposition(|&pixel| pixel == guard)
+                    {
+                        candidate = (first + hit) as u32;
+                        hops += (pos - first - hit) as u32;
+                    } else {
+                        candidate = self.predecessor(first);
+                        hops += (span + 1) as u32;
+                    }
+                    continue;
+                }
             }
-            candidate = self.prev[pos];
+            candidate = self.predecessor(pos);
             hops += 1;
         }
     }
@@ -851,7 +883,7 @@ mod tests {
         }
         let window_min = i.saturating_sub(WINDOW_SIZE as usize);
         let (mut best_len, mut best_dist) = (0usize, 0usize);
-        let mut candidate = chain.prev[i];
+        let mut candidate = chain.predecessor(i);
         let mut hops = 0u32;
         while candidate != super::NONE && candidate as usize >= window_min && hops < MAX_CHAIN {
             let pos = candidate as usize;
@@ -865,7 +897,7 @@ mod tests {
                     }
                 }
             }
-            candidate = chain.prev[pos];
+            candidate = chain.predecessor(pos);
             hops += 1;
         }
         (best_len >= MIN_MATCH as usize).then_some((best_dist, best_len))
@@ -1010,7 +1042,7 @@ mod tests {
         }
         let window_min = i.saturating_sub(WINDOW_SIZE as usize);
         let mut best_len = 0usize;
-        let mut candidate = chain.prev[i];
+        let mut candidate = chain.predecessor(i);
         let mut hops = 0u32;
         while candidate != super::NONE && candidate as usize >= window_min && hops < chain_cap {
             let pos = candidate as usize;
@@ -1026,7 +1058,7 @@ mod tests {
                     }
                 }
             }
-            candidate = chain.prev[pos];
+            candidate = chain.predecessor(pos);
             hops += 1;
         }
     }
@@ -1038,6 +1070,27 @@ mod tests {
     /// scan-only reference at every position. This is the delicate case: the
     /// recurrence must resolve a *capped* child exactly. Covers distance-1 solid
     /// runs, a short period (distance = period), and distinct pixels (memo misses).
+    #[test]
+    fn dense_match_chain_keeps_guard_hits_inside_the_hop_budget() {
+        let pixels: Vec<u32> = [(0, 44), (1, 3), (0, 16), (2, 63), (0, 84), (3, 6)]
+            .into_iter()
+            .flat_map(|(pixel, count)| core::iter::repeat_n(pixel, count))
+            .collect();
+        let chain = super::HashChain::build_quad(&pixels);
+        assert!(chain.prev.iter().any(|&entry| entry >> super::INDEX_BITS >= 4));
+        for cap in [4, 8, 17, 32, MAX_CHAIN_OPTIMAL] {
+            let mut memo = super::ShiftMemo::default();
+            for position in (0..pixels.len()).rev() {
+                let mut trial = Vec::new();
+                let mut expected = Vec::new();
+                chain.find_candidates(&pixels, position, &mut trial, &mut memo, cap);
+                find_candidates_reference(&chain, &pixels, position, &mut expected, cap);
+                assert_eq!(trial, expected, "position {position}, cap {cap}");
+                memo.advance();
+            }
+        }
+    }
+
     #[test]
     fn find_candidates_matches_reference_across_the_cap() {
         let solid = vec![7u32; 5000];
