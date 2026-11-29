@@ -3444,14 +3444,15 @@ fn group_code_bits(group: &Histogram) -> u64 {
     [group.green(), group.red(), group.blue(), group.alpha(), group.dist()]
         .into_iter()
         .map(|counts| {
-            let lengths = best_code_lengths(counts);
-            let header = serialized_bits(&lengths);
+            let (lengths, priced_bits) = priced_code_lengths(counts);
             if lengths.iter().filter(|&&length| length != 0).take(2).count() <= 1 {
-                return header;
+                return serialized_bits(&lengths);
             }
-            header + lengths.iter().zip(counts)
-                .map(|(&length, &count)| u64::from(length) * u64::from(count))
-                .sum::<u64>()
+            priced_bits.unwrap_or_else(|| {
+                serialized_bits(&lengths) + lengths.iter().zip(counts)
+                    .map(|(&length, &count)| u64::from(length) * u64::from(count))
+                    .sum::<u64>()
+            })
         })
         .sum()
 }
@@ -3795,6 +3796,10 @@ fn emit_tokens(
 /// priced as `Σ count·length + serialized header bits` — the same total the
 /// emitted stream pays, so the choice can never lose to the direct build.
 pub(super) fn best_code_lengths(histogram: &[u32]) -> Vec<u32> {
+    priced_code_lengths(histogram).0
+}
+
+fn priced_code_lengths(histogram: &[u32]) -> (Vec<u32>, Option<u64>) {
     #[cfg(feature = "std")]
     let reverse_ties = std::env::var_os("WEBP_HUFFMAN_REVERSE_TIES").is_some();
     #[cfg(not(feature = "std"))]
@@ -3802,7 +3807,11 @@ pub(super) fn best_code_lengths(histogram: &[u32]) -> Vec<u32> {
     best_code_lengths_with_ties(histogram, reverse_ties, false)
 }
 
-fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool, emission: bool) -> Vec<u32> {
+fn best_code_lengths_with_ties(
+    histogram: &[u32],
+    reverse_ties: bool,
+    emission: bool,
+) -> (Vec<u32>, Option<u64>) {
     let direct = build_code_lengths(histogram, MAX_MAIN_CODE_LENGTH);
     let mut perturbed = histogram.to_vec();
     let mut rle = vec![0u8; histogram.len()];
@@ -3885,10 +3894,10 @@ fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool, emission: 
                 }
             }
         }
-        return best;
+        return (best, Some(best_cost));
     }
     if perturbed.as_slice() == histogram {
-        return direct;
+        return (direct, None);
     }
     let rle_lengths = build_code_lengths(&perturbed, MAX_MAIN_CODE_LENGTH);
     let cost = |lengths: &[u32]| {
@@ -3899,10 +3908,12 @@ fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool, emission: 
             .sum::<u64>()
             + serialized_bits(lengths)
     };
-    if cost(&rle_lengths) < cost(&direct) {
-        rle_lengths
+    let rle_bits = cost(&rle_lengths);
+    let direct_bits = cost(&direct);
+    if rle_bits < direct_bits {
+        (rle_lengths, Some(rle_bits))
     } else {
-        direct
+        (direct, Some(direct_bits))
     }
 }
 
@@ -3928,7 +3939,7 @@ impl Prefix {
         #[cfg(not(feature = "std"))]
         let reverse_for_emission = false;
         let lengths = if reverse_for_emission {
-            best_code_lengths_with_ties(histogram, true, true)
+            best_code_lengths_with_ties(histogram, true, true).0
         } else {
             best_code_lengths(histogram)
         };
@@ -3956,6 +3967,42 @@ mod tests {
     use crate::lossless::vp8l::backref::parse;
     use crate::lossless::vp8l::decode::decode;
     use crate::lossless::vp8l::meta;
+
+    #[test]
+    fn retained_group_prices_match_header_and_symbol_counts() {
+        use super::{
+            ALPHABET_SIZE, Histogram, best_code_lengths, group_code_bits, priced_code_lengths,
+            serialized_bits,
+        };
+
+        for active in [0, 1, 2, 32u32] {
+            let mut group = Histogram::new(ALPHABET_SIZE[0]);
+            for symbol in 0..active {
+                for _ in 0..(100 + symbol % 3) {
+                    group.add_literal(argb(255, symbol, 0, symbol));
+                }
+            }
+            if active == 32 {
+                assert!(priced_code_lengths(group.red()).1.is_some());
+            }
+            let expected: u64 = [
+                group.green(), group.red(), group.blue(), group.alpha(), group.dist(),
+            ]
+                .into_iter()
+                .map(|counts| {
+                    let lengths = best_code_lengths(counts);
+                    let header = serialized_bits(&lengths);
+                    if lengths.iter().filter(|&&length| length != 0).count() < 2 {
+                        return header;
+                    }
+                    header + lengths.iter().zip(counts)
+                        .map(|(&length, &count)| u64::from(length) * u64::from(count))
+                        .sum::<u64>()
+                })
+                .sum();
+            assert_eq!(group_code_bits(&group), expected, "active colors {active}");
+        }
+    }
 
     /// Pack channels into a native ARGB pixel (`0xAARRGGBB`).
     fn argb(a: u32, r: u32, g: u32, b: u32) -> u32 {
