@@ -359,6 +359,7 @@ impl HashChain {
     /// [`length_at`] can shortcut the scan on runs; it changes only *how* each
     /// length is computed, never the value, so the pushed candidate set is
     /// identical to a scan-only walk.
+    #[cfg(test)]
     fn find_candidates(
         &self,
         pixels: &[u32],
@@ -367,10 +368,22 @@ impl HashChain {
         memo: &mut ShiftMemo,
         chain_cap: u32,
     ) {
+        self.find_candidates_with_prefix::<false>(pixels, i, out, memo, chain_cap, 0);
+    }
+
+    fn find_candidates_with_prefix<const PREFIX: bool>(
+        &self,
+        pixels: &[u32],
+        i: usize,
+        out: &mut Vec<(u32, u32)>,
+        memo: &mut ShiftMemo,
+        chain_cap: u32,
+        prefix_cap: u32,
+    ) -> usize {
         out.clear();
         let max_len = (MAX_COPY_LENGTH as usize).min(pixels.len() - i);
         if max_len < MIN_MATCH as usize {
-            return;
+            return 0;
         }
         let window_min = i.saturating_sub(WINDOW_SIZE as usize);
         let mut best_len = 0usize;
@@ -379,6 +392,7 @@ impl HashChain {
         let mut guard = pixels[i];
         let mut candidate = self.prev[i];
         let mut hops = 0u32;
+        let mut prefix_len = 0;
         while candidate != NONE && candidate as usize >= window_min && hops < chain_cap {
             work!(MatchHop);
             let pos = candidate as usize;
@@ -393,6 +407,9 @@ impl HashChain {
                     best_len = len;
                     if len >= MIN_MATCH as usize {
                         out.push((dist, len as u32));
+                        if PREFIX && hops < prefix_cap {
+                            prefix_len = out.len();
+                        }
                     }
                     if best_len >= max_len {
                         break; // cannot improve on the capped length
@@ -403,6 +420,7 @@ impl HashChain {
             candidate = self.prev[pos];
             hops += 1;
         }
+        prefix_len
     }
 }
 
@@ -688,71 +706,79 @@ pub(crate) fn parse_optimal(
     chain: &HashChain,
     chain_cap: u32,
 ) -> Vec<Token> {
+    let [tokens] = parse_optimal_walk::<1, false>(pixels, width, greedy_tokens, chain, chain_cap, 0);
+    tokens
+}
+
+pub(crate) fn parse_optimal_pair(
+    pixels: &[u32],
+    width: u32,
+    greedy_tokens: &[Token],
+    chain: &HashChain,
+    shallow_cap: u32,
+    deep_cap: u32,
+) -> [Vec<Token>; 2] {
+    debug_assert!(shallow_cap < deep_cap);
+    parse_optimal_walk::<2, true>(pixels, width, greedy_tokens, chain, deep_cap, shallow_cap)
+}
+
+fn parse_optimal_walk<const N: usize, const PREFIX: bool>(
+    pixels: &[u32],
+    width: u32,
+    greedy_tokens: &[Token],
+    chain: &HashChain,
+    chain_cap: u32,
+    prefix_cap: u32,
+) -> [Vec<Token>; N] {
     let n = pixels.len();
     if n < MIN_MATCH as usize {
-        return greedy_tokens.to_vec();
+        return core::array::from_fn(|_| greedy_tokens.to_vec());
     }
-    // Backward pass: the `cost`/`chain`/`cands` scratch and the cost model exist
-    // only to fill `choice`. Scope them so they drop before the forward
-    // reconstruction allocates the token list, keeping the `cost` ring and hash
-    // chain off the memory high-water mark during that final allocation. Only
-    // `choice` escapes, so the recorded decisions — and the emitted tokens — are
-    // unchanged.
-    let choice = {
-        // Pass-1 histogram of the greedy stream, cache-agnostic (cache_bits = 0) —
-        // reusing the encoder's own model so the DP prices the identical
-        // distribution the emit pass sees before any cache decision.
+    let choices: [Vec<Choice>; N] = {
         let histogram =
             crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
         let cost_model = CostModel::from_histogram(&histogram);
         let plane_map = PlaneCodeMap::new(width);
-
-        // `cost[p]` = minimal Q16 cost to code `pixels[p..]`, with `cost[n] = 0`.
-        // Computing `cost[i]` reads only `cost[i + 1 ..= i + max_len]` and
-        // `max_len <= MAX_COPY_LENGTH`, so at most `MAX_COPY_LENGTH + 1` values are
-        // ever live at once. Storing them in a ring of that span (indexed `p % ring`)
-        // holds every value still needed and bounds this scratch to
-        // O(MAX_COPY_LENGTH) instead of O(n): the slot for `i` last held `i + ring`,
-        // which is outside the read span and therefore dead, so overwriting it after
-        // the reads yields the identical values a full `cost[0..=n]` array would.
         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
-        let mut cost = vec![0u64; ring];
-        let mut choice = vec![Choice::Literal; n];
-        let mut cands: Vec<(u32, u32)> = Vec::new();
-        // Carries each position's per-distance match lengths to the next (`i - 1`)
-        // iteration so `find_candidates` can shift them instead of re-scanning
-        // runs. Empty on the first iteration (`i = n - 1`), so it starts by scanning.
+        let mut cost = vec![[0u64; N]; ring];
+        let mut choices = core::array::from_fn(|_| vec![Choice::Literal; n]);
+        let mut cands = Vec::new();
         let mut memo = ShiftMemo::default();
         for i in (0..n).rev() {
             work!(OptimalDpStep);
-            // Literal is always available and seeds the minimum (its earliest-wins
-            // tiebreak keeps ties -> literal, matching the greedy floor).
-            let mut best = cost_model
-                .literal_cost(pixels[i])
-                .saturating_add(cost[(i + 1) % ring]);
-            let mut best_choice = Choice::Literal;
-            chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
-            for &(dist, len) in &cands {
+            let literal_cost = cost_model.literal_cost(pixels[i]);
+            let mut best = cost[(i + 1) % ring].map(|c| literal_cost.saturating_add(c));
+            let mut choice = [Choice::Literal; N];
+            let prefix_len = chain.find_candidates_with_prefix::<PREFIX>(
+                pixels, i, &mut cands, &mut memo, chain_cap, prefix_cap,
+            );
+            for (candidate, &(dist, len)) in cands.iter().enumerate() {
                 let (length_symbol, length_bits, _) = prefix_encode(len);
                 let plane_code = plane_map.plane_code(dist);
                 let (dist_symbol, dist_bits, _) = prefix_encode(plane_code);
-                let c = cost_model
-                    .copy_cost(length_symbol, length_bits, dist_symbol, dist_bits)
-                    .saturating_add(cost[(i + len as usize) % ring]);
-                if c < best {
-                    best = c;
-                    best_choice = Choice::Copy { len, dist };
+                let copy_cost = cost_model.copy_cost(length_symbol, length_bits, dist_symbol, dist_bits);
+                let next = cost[(i + len as usize) % ring];
+                for lane in 0..N {
+                    let c = copy_cost.saturating_add(next[lane]);
+                    if (!PREFIX || lane != 0 || candidate < prefix_len) && c < best[lane] {
+                        best[lane] = c;
+                        choice[lane] = Choice::Copy { len, dist };
+                    }
                 }
             }
             cost[i % ring] = best;
-            choice[i] = best_choice;
-            // This position's records become the previous ones for `i - 1`.
+            for lane in 0..N {
+                choices[lane][i] = choice[lane];
+            }
             memo.advance();
         }
-        choice
+        choices
     };
+    choices.map(|choice| reconstruct_optimal(pixels, &choice))
+}
 
-    // Forward reconstruction from the recorded choices.
+fn reconstruct_optimal(pixels: &[u32], choice: &[Choice]) -> Vec<Token> {
+    let n = pixels.len();
     let mut tokens = Vec::new();
     let mut i = 0usize;
     while i < n {
@@ -1498,6 +1524,21 @@ mod tests {
         /// pure function of the pixels, so the shared chain (the fast path) and a
         /// freshly built one (the reference) must agree at every position — this
         /// pins that sharing the chain is behavior-neutral.
+        #[test]
+        fn two_caps_match_independent_walks(
+            palette in prop::collection::vec(any::<u32>(), 2..8),
+            indices in prop::collection::vec(0usize..8, 4..256),
+            width in 1u32..32,
+            shallow in 1u32..16,
+            deep in 16u32..128,
+        ) {
+            let pixels: Vec<_> = indices.iter().map(|&i| palette[i % palette.len()]).collect();
+            let (seed, chain) = super::parse_lz77(&pixels);
+            let [short, long] = super::parse_optimal_pair(&pixels, width, &seed, &chain, shallow, deep);
+            prop_assert_eq!(short, parse_optimal(&pixels, width, &seed, &chain, shallow));
+            prop_assert_eq!(long, parse_optimal(&pixels, width, &seed, &chain, deep));
+        }
+
         #[test]
         fn parse_optimal_shared_chain_matches_reference(
             seed in any::<u64>(),
