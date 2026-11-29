@@ -1714,6 +1714,75 @@ The trial took 0.209 s median at the matched score. Method 4
 wall time and method 6 output bytes remain above target.
 The alpha search changes remain experimental.
 
+### Overlap lossy color and alpha encoding
+
+Estimate the filtered alpha rate directly from its bytes.
+Count literal symbols and the same run and previous-row
+copies without expanding the plane to ARGB or storing
+tokens. A property test matched the expanded-plane
+estimator on arbitrary, repeated-row and solid inputs.
+Ten native quality-55 pairs preserved the logo file and
+reduced wall to 0.945× (0.914–0.980). At qualities 55
+and 90, this estimator matched the exhaustive alpha
+payload on the logo and the two 4× synthetics. On the
+generated batch inputs for seeds 900 and 901 it chose
+vertical instead of horizontal filtering, adding three
+alpha bytes each. Independent dwebp verified exact alpha
+on all eight inputs in the filter screen.
+
+Reuse last-occurrence positions and copy prefix costs
+across the raw, unbundled palette and subtract-green
+trials. Bundled palettes still build their own summary.
+Ten more native quality-55 pairs preserved the logo
+file, with a wall ratio of 0.928 (0.914–0.950). A
+property test matched the ordinary transformed-plane
+histogram for every cache width.
+
+Run the VP8 frame and ALPH encoders concurrently for
+large transparent inputs using the Fast alpha setting.
+On native x86-64, ten pairs at quality 55 gave a
+0.600× ratio (0.572–0.619) against the same work in
+sequence. Peak RSS increased from 69.2 MB to 115.2 MB.
+The last round of matched-score measurements used the
+same six quality brackets, CPU affinity and dwebp
+checks as above. The trial preserved all bracket hashes
+and took 0.096 s median at SSIMULACRA2 80.
+
+| Reference | Trial / reference bytes | Wall ratio | Wall range | Peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Method 4 | 63,909 / 64,141 | 0.805 | 0.788–0.825 | 0.831 |
+| Method 6 | 63,909 / 61,072 | 0.053 | 0.053–0.054 | 0.722 |
+
+The default-thread native logo case meets the method 4
+targets in this trial. Method 6 still produces a smaller
+file at the same score. Of the 2,837-byte gap, 563 bytes
+are in ALPH and about 2,272 bytes are in the VP8 payload.
+With one CPU and one Rayon thread,
+the measured wall ratios were 1.226 (1.217–1.231) against
+method 4 and 0.128 (0.127–0.130) against method 6. Peak
+RSS ratios were 0.524 and 0.443. Six rounds were admitted
+after one host-load discard. All bracket hashes matched
+the default-thread capture.
+
+The two generated alpha batch inputs also produced
+identical files with sequential and overlapping encode,
+with exact alpha under dwebp. In five native quality-55
+pairs each, the wall ratios were 0.926 for seed 900 and
+0.883 for seed 901. Peak RSS increased from 46.9 to
+56.7 MB and from 87.7 to 106.7 MB. These are individual
+encodes. Fixed-memory batch throughput and peak RSS still
+need qualification.
+
+On macOS ARM64, six quality-55 pairs reproduced the
+native hashes for the overlapping trial and method 4.
+The trial ran at 0.563× (0.549–0.568) the sequential
+trial's wall time and 0.763× (0.748–0.769) method 4's.
+Its median peak RSS was 135.4 MB, versus 123.8 MB for the
+sequential trial and 143.4 MB for method 4. This compares
+the lower trial bracket with the upper method 4 bracket.
+The experimental source is preserved locally at
+`3704119` on `campaign/webp-alpha-overlap`.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
