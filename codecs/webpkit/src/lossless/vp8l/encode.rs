@@ -2188,6 +2188,9 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
     if let Some(profile) = ContextTrial::for_image(level, width, height, argb) {
         keep_smaller(&mut best, profile.encode(width, height, argb));
     }
+    if gradient_trial_enabled(width, height, argb) {
+        keep_smaller(&mut best, encode_gradient_trial(width, height, argb));
+    }
     best
 }
 
@@ -2309,6 +2312,62 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
             best
         }
     }
+}
+
+fn gradient_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
+    if std::env::var_os("WEBP_EXPERIMENTAL_GRADIENT_ROUTE").is_none()
+        || argb.len() < DEEP_CHAIN_MIN_PIXELS || width < 2 || height < 2
+    {
+        return false;
+    }
+    let (w, h) = (width as usize, height as usize);
+    let (tw, th) = (64.min(w - 1), 8.min(h - 1));
+    let mut smooth = [0; 2];
+    let mut changing = [0; 2];
+    for by in 0..3 {
+        let y0 = 1 + by * (h - th - 1) / 2;
+        for bx in 0..3 {
+            let x0 = 1 + bx * (w - tw - 1) / 2;
+            for y in y0..y0 + th {
+                for x in x0..x0 + tw {
+                    let i = y * w + x;
+                    let pixel = argb[i];
+                    if pixel >> 24 != 255 {
+                        return false;
+                    }
+                    for (axis, neighbor) in [argb[i - 1], argb[i - w]].into_iter().enumerate() {
+                        let delta = pixel.to_le_bytes().into_iter().take(3)
+                            .zip(neighbor.to_le_bytes())
+                            .map(|(a, b)| a.wrapping_sub(b).min(b.wrapping_sub(a)))
+                            .max()
+                            .unwrap_or(0);
+                        smooth[axis] += usize::from(delta <= 3);
+                        changing[axis] += usize::from(delta != 0);
+                    }
+                }
+            }
+        }
+    }
+    let sampled = 9 * tw * th;
+    smooth.into_iter().all(|count| count * 64 >= sampled * 63)
+        && changing.into_iter().all(|count| count * 16 >= sampled)
+        && argb.iter().all(|pixel| pixel >> 24 == 255)
+}
+
+fn encode_gradient_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    const BITS: u32 = 7;
+    let (pixels, tile_data) = predictor::forward_with_selection(
+        argb, width, height, BITS, 14, false, Some(0), 1 << 12,
+    );
+    let (greedy, chain) = parse_lz77(&pixels);
+    let chain_cap = std::env::var("WEBP_GRADIENT_CHAIN_CAP").ok()
+        .and_then(|value| value.parse::<u32>().ok())
+        .map_or(MAX_CHAIN_OPTIMAL, |cap| cap.clamp(1, MAX_CHAIN_OPTIMAL));
+    let tokens = parse_optimal(&pixels, width, &greedy, &chain, chain_cap);
+    let model = RefModel::new(&tokens, &pixels, width);
+    let histogram = model.histogram(0);
+    emit_stream(width, height, false, &[TransformPlan::Predictor { bits: BITS, tile_data }],
+                0, &model, &histogram)
 }
 
 fn photo_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
