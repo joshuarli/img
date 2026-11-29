@@ -106,8 +106,20 @@ median peak RSS. This capture contains no wall results.
 | mm-logo-alpha | 0.905× | 0.998× |
 | photopea-ui | 0.826× | 0.978× |
 
-The coffee measurements overlap across the two builds. The candidate
-remains isolated pending gated wall comparisons.
+The macOS ARM64 comparison retained five alternating pairs for each
+fixture and setting. Five attempts were discarded for host load. Every
+encoded file matched its baseline SHA-256. These are medians of paired
+ratios on the M1 Max, using Fast with default threads.
+
+| Fixture | Quality 75 wall | Quality 75 peak RSS | Lossless wall | Lossless peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| coffee | 1.026× | 0.999× | 1.077× | 0.983× |
+| mm-logo-alpha | 0.998× | 0.911× | 1.000× | 0.981× |
+| photopea-ui | 1.005× | 0.829× | 0.998× | 0.984× |
+
+The coffee wall results included a 3.461× quality pair. Its lossless
+pairs ranged from 0.863× to 1.115×. The trial establishes memory savings
+on the large RGBA cases. The encoder now uses the borrowed accessor.
 
 ### Shorter lossless match search at low effort
 
