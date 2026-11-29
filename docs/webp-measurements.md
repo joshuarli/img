@@ -1666,6 +1666,19 @@ The 257-hop grouped configuration also reproduced
 its exact 28,792-byte stream in both modes. The 36
 back-reference tests and the alloc-only check passed.
 
+At [`3f7d1c7`][suffix-offset-trial], separate the suffix
+costs from the positions and store positions as block-local
+16-bit offsets. The table payload falls from 1.375 to
+0.859 MiB on 64-bit hosts. Six admitted native pairs
+per mode gave paired peak RSS ratios of 0.979
+(0.974–0.988) at default threads and 0.984
+(0.982–0.991) at one thread against `0621d42`.
+Paired wall ratios were 0.985 (0.969–1.013) and
+0.982 (0.975–0.991). Both the 29,594-byte eight-hop
+stream and the 28,792-byte 257-hop stream remained
+byte-identical and decoded to exact RGBA. All 36
+back-reference tests and the alloc-only check passed.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
@@ -1688,6 +1701,7 @@ decodes. The configured `std` encoder reproduced the
 [combined-route-trial]: https://github.com/joshuarli/img/tree/066da68385d517e2bc276f450671c449db0a94cf
 [combined-compact-trial]: https://github.com/joshuarli/img/tree/c344c5e8f7602e02ff94e4bb28e99650c9b181e6
 [copy-prefix-trial]: https://github.com/joshuarli/img/tree/0621d42ed1349e58b38e7392fc3355e49349868c
+[suffix-offset-trial]: https://github.com/joshuarli/img/tree/3f7d1c74c1e98174a1d6bacaf15c9d7fce424b3a
 
 ### Bound the palette eligibility scan
 
