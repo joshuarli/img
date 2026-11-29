@@ -111,7 +111,31 @@ For each PNG, decode with `StillImage`, expand the 8-bit samples to RGBA without
 
 Measure wall from child launch through exit, including PNG input preparation and output writing. On macOS take each child's maximum resident set from `wait4`. Alternate tool order over five admitted rounds for each fixture and level. Gate before and after each pair and discard pairs that overlap builds. Match each timed encode to the hash of its independently decoded output. Use the median of paired img/cwebp ratios per fixture, then take the geometric mean over the seven fixtures at each level. Bootstrap intervals resample fixtures.
 
-## Scored workflow reproduction
+## Scored workflow against cwebp
+
+On the Apple M1 Max, img Fast and the cwebp method 4 grid ran five interleaved rounds per fixture at score floors 80, 90 and 95. All 14 fixture and thread-mode captures passed the timing gates on their first attempt. The 420 records included 320 passing outputs. In both modes, coverage, achieved scores and output sizes were identical. The default mode exposed ten cores to Rayon and passed `-mt` to cwebp.
+
+| Threads | img passing cells | cwebp passing cells | img / cwebp wall | img / cwebp peak child RSS | img / cwebp bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One | 21/21 | 11/21 | 5.921× | 7.760× | 0.589× |
+| Default | 21/21 | 11/21 | 2.589× | 12.602× | 0.589× |
+
+The ratios use the geometric mean of paired medians over the 11 jointly passing cells in each mode. cwebp reached 80 on coffee, large, mm-logo-alpha and photopea-ui, 90 on camera and chelsea, and 95 on grass. Default-thread wall ratios ranged from 1.623× on grass at 80 to 16.850× on mm-logo-alpha at 80. On large at 80, peak child RSS was 43.699× cwebp and the output used 0.104× the bytes.
+
+`make benchmark-verify` passed with all 14 capture documents and their output files present. It rechecked the 320 passing outputs and the saved schema, coverage counts and summaries.
+
+Selected single-thread medians show how achieved scores and bytes vary at the same floor.
+
+| Fixture | Score floor | img bytes at score | cwebp bytes at score | img / cwebp wall |
+| --- | ---: | ---: | ---: | ---: |
+| coffee | 80 | 53,874 at 80.42 | 87,502 at 85.82 | 3.61× |
+| grass | 95 | 165,462 at 95.22 | 176,330 at 95.73 | 3.93× |
+| large | 80 | 4,358 at 100.00 | 42,032 at 84.08 | 16.22× |
+| mm-logo-alpha | 80 | 24,722 at 100.00 | 67,296 at 84.50 | 20.79× |
+
+Large and mm-logo-alpha used lossless img output. The scored comparison measures search, selection and score-floor coverage. The direct lossy sweep uses interpolated matched scores. [Direct lossy comparison](#current-direct-lossy-size-sweep)
+
+### Reproduce the workflow comparison
 
 In a disposable worktree at `b92e0d1`, build img with `cargo build --locked --profile dist --features build-binary` and the harness with `cargo build --locked --profile dist --all-features --example benchmark`. Put cwebp 1.6.0 on `PATH`. From the worktree, run one capture per fixture and thread mode so an interrupted round does not invalidate the other fixtures.
 

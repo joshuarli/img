@@ -75,6 +75,6 @@ and the license files.
 
 img uses a vendored snapshot of the MIT/Apache-2.0 Webpkit codec in `codecs/webpkit/`. [Import provenance](docs/WEBP-IMPORT.md)
 
-The WebP backend is experimental. In the seven-fixture campaign, img was competitive with cwebp on lossless output size and had substantial gaps in wall time and peak memory. The direct lossy and scored workflow comparisons depend on the requested fidelity and encoder settings. [WebP campaign results](BENCHMARKS.md#webp-campaign-results)
+The WebP backend is experimental. In the seven-fixture campaign, img was competitive with cwebp on lossless output size, with substantial gaps in wall time and peak memory. img Fast passed all 21 scored cases and the tested cwebp grid passed 11. On those shared cases with default threads, img used 0.59× the bytes and 2.59× the wall time. [WebP campaign results](BENCHMARKS.md#webp-campaign-results)
 
 The non-WebP codec campaign status, selected upstream implementations and their measured results against the Zen codecs are in [`docs/CODECS.md`](docs/CODECS.md); vendored sources are recorded in [`docs/VENDOR.md`](docs/VENDOR.md).

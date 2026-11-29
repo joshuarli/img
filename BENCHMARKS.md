@@ -122,8 +122,11 @@ The campaign compared img at seven named inputs with cwebp 1.6.0 using three wor
 
 - **Direct lossy.** On native Linux x86-64 with four physical cores available, 11 of 21 input and target-score pairs had a bracket in all three configurations. At default threads, img Balanced used 1.18× the wall, 2.94× the peak RSS and 1.09× the bytes of cwebp method 6. At one thread the wall ratio was 2.32×. Against method 4 the wall ratios were 3.02× and 5.76×, respectively. [Direct lossy table](docs/webp-measurements.md#matched-direct-lossy-timing-on-linux)
 - **Direct lossless.** On the M1 Max at default threads, img used 0.824×, 0.956× and 0.998× the bytes of cwebp at L1, L6 and L9. The corresponding wall ratios were 22.32×, 22.01× and 3.56× and the peak RSS ratios were 12.48×, 12.15× and 7.74×. The single-thread wall gaps were larger at all three levels. [Direct lossless table](docs/webp-measurements.md#direct-lossless-against-cwebp)
+- **Scored workflow.** On the M1 Max, img Fast passed all 21 fixture and score cells. The cwebp method 4 grid passed 11. On the shared cells with default threads, img used 0.59× the bytes, 2.59× the wall and 12.60× the peak encoder-child RSS. With one thread, the wall and peak child RSS ratios were 5.92× and 7.76×. Achieved scores, bytes and the sets of passing cases were identical across thread modes. [Workflow table and coverage](docs/webp-measurements.md#scored-workflow-against-cwebp)
 
 The selected lossless encoder writes sub-images as literals. Across all seven fixtures the change improved aggregate wall by 1.2% at L1, 2.2% at L6 and 1.1% at L9. The largest output increase was 0.212%, with exact decoding and monotone size across effort levels. [Selection evidence](docs/webp-measurements.md#literal-only-sub-images-meet-the-removal-gates)
+
+The WebP backend remains experimental. The largest gaps in the measured configurations are wall time and memory on lossless and full scored searches. The cwebp scored comparison used a lossy method 4 grid. It includes cases where Fast selected exact lossless output and cases where the achieved scores differ at the same floor.
 
 ## WebP interpretation — 2026-11-15 review
 

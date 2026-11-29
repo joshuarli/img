@@ -10,8 +10,8 @@ Optimize wall time (including successful batch throughput) and encoded output si
 
 - C7 resumed on macOS ARM64. The local dist build of B `ca30d34` matches the archived SHA-256 `b0a0487876ac2e75b5d77f88b6dd47ca283b44249e12ff752cbbeb17c7a8c223`. Rebuilt current img and the shared verifier, checked all 150 corpus hashes, and passed the 22 benchmark harness tests with Python 3.15. Use Python 3.10 or later on `PATH` for the benchmark scripts.
 - The untimed 27-input keep-format batch at score 90, balanced, `-j 4` and `IMG_MEMORY_BUDGET=2660000000` independently verified all 27 current outputs and all 23 outputs that B produced. B rejected `photo-04.jpg`, `photo-10.jpg`, `ui-text-original-02.jpg` and `ui-text-original-05.jpg` because the color transform exceeded the SDR sRGB gamut. Keep the full set for coverage. For paired timing, copy the other 23 files from `.work/sets/mix` into `.work/sets/mix-common` and use the current `verify` binary for both sides.
-- C7 mixed-batch evidence is qualified on this Mac. On the 23 shared inputs, five paired rounds at the same 2.66 GB admission budget verified all 460 outputs. Two attempts overlapped builds and were discarded. At `-j 4`, median successful throughput was 2.75 img/s [2.67, 2.76] versus B's 0.67 img/s [0.66, 0.67]. Peak RSS was 1,538 versus 3,930 MiB, and the total output was 9,778,750 versus 9,850,184 bytes. The whole-build comparison leaves attribution open. The scenario preflight passes with 136 JPEG fixtures. Run the remaining scenario workloads before choosing the next optimization target.
-- The [full-platform check at `0e58318`](https://github.com/joshuarli/img/actions/runs/46177054139) passed on macOS ARM64 and Linux musl on ARM64 and x86-64. WebP's last recorded codec-specific qualification at `1057014` passed 923 library tests, 373 lossless tests at 4096 cases, musl checks and independent pixel-exact decoding.
+- C7 mixed-batch evidence is qualified on this Mac. On the 23 shared inputs, five paired rounds at the same 2.66 GB admission budget verified all 460 outputs. Two attempts overlapped builds and were discarded. At `-j 4`, median successful throughput was 2.75 img/s [2.67, 2.76] versus B's 0.67 img/s [0.66, 0.67]. Peak RSS was 1,538 versus 3,930 MiB, and the total output was 9,778,750 versus 9,850,184 bytes. The whole-build comparison leaves attribution open.
+- The full-platform check at `0e58318` passed on macOS ARM64 and Linux musl on ARM64 and x86-64. [CI record](https://github.com/joshuarli/img/actions/runs/46177054139)
 - Native Linux x86-64 rebuilt B and current img, verified all 150 qualification inputs, and reproduced the Mac's 27/27 current and 23/27 baseline coverage. The [native mixed batch](CODECS.md#c7-native-linux-mixed-batch) verified all 460 timed outputs. At four jobs it delivered 2.01 img/s against B's 0.60, with peak RSS of 1,451 versus 3,160 MiB. Use the Mac-generated `texture-27.avif` in the frozen shared set because regeneration produced different bytes on Linux. Native JPEG decode retained nine rounds per class on 136 fixtures, with wall gains on most classes and a 1.073× ratio on balanced img output.
 - The [C7 macOS scenario](CODECS.md#c7-macos-scenario-and-avif-profile) passed PNG encode, exact scoring, both workflows, the exact PNG batch and JPEG decode. The JPEG batch found three asymmetric coverage cases. All 348 outputs verified in the paired repeat on the 29 common inputs. Current's passing JPEG on `synthetic-19.png` exceeded the source by 123 bytes, so `optimize` refused it. The slowest passing scored case is AVIF, with the leading profile frames in libaom transform-block quantization.
 - The [AVIF final-pass trellis experiment](CODECS.md#avif-final-pass-trellis-experiment) improved scored wall on five macOS development inputs. Its holdout byte ratio failed to qualify against the 1.002× budget, with two synthetic outputs growing by more than 4%. Keep the current trellis settings.
@@ -26,9 +26,12 @@ Optimize wall time (including successful batch throughput) and encoded output si
 - Recoverable: none; every deleted path is rebuildable from the pins and recipes above. Scratch recipes and q1-q6 run records are on the pushed orphan `archive/img-scratch`; no credentials were stored there.
 - Parked `experiment/webp-match-chunks`: unfinished and predates the NEON match kernel; retry only if profiling still identifies match comparison as a wall-time hotspot. Parked `perf/dav1d-decode` is superseded by the production dav1d integration: separate-process qualification resolved the earlier symbol collision and matched all 31 fixtures; use [the integrated recipe](codecs/dav1d-integration.md). Remote-only experiment branches hold no local work.
 - Archived progress: candidate `35d45c8` already measured combined compact/scoring throughput at 1.96–2.01× a variant with neither change, and completed an allocator A/B; [the measurements](CODECS.md#archived-integration-checkpoint--2026-11-22) record their scope and replay limits.
-- C7 and the selected AVIF bottleneck trial are complete. The codec stretch targets remain in their campaign section. W4's direct lossy and exact lossless comparisons are complete in both thread modes. Finish the scored workflow comparison, then publish and verify W5. [WebP measurements](webp-measurements.md)
+- C7 and the selected AVIF bottleneck trial are complete. The codec stretch targets remain in their campaign section.
+- W4 and W5 are complete. The published comparison includes direct lossy on native Linux and exact lossless and scored workflows on macOS, each in both thread modes. WebP remains experimental. [Benchmark results](../BENCHMARKS.md#webp-campaign-results)
 
 ## Sequence
+
+C7 and W1–W5 are complete. C1–C6 are conditional stretch tasks.
 
 | ID | Campaign and slice | Owned files | Prerequisites | Acceptance command |
 | --- | --- | --- | --- | --- |
@@ -49,7 +52,7 @@ Optimize wall time (including successful batch throughput) and encoded output si
 
 ### Goal and state
 
-Close the wall-time and output-size gaps with cwebp within the existing memory constraints, publish measured tradeoffs and close. Overall parity is not a precondition for closing. The backend remains experimental. Profile mm-logo-alpha codec L1 lossless and coffee q90 direct lossy, optionally coffee min-80 workflow. Record self-time shares; operation counts alone do not choose a target. Inspect generated code before proposing unsafe code.
+The campaign improved lossless wall time, measured the remaining cwebp gaps and closed with the backend still experimental. The measured scopes cover mm-logo-alpha codec L1 lossless and coffee q90 direct lossy profiles, one cross-color trial, three lossless search removals and the seven-fixture cwebp comparisons. [WebP measurements](webp-measurements.md)
 
 ### Decisions
 
@@ -59,7 +62,7 @@ Throughput changes must be byte-identical, except removal of a weak search addit
 
 ### Baseline
 
-Recorded, not a fresh paired run: lossless L9 camera 124,614 bytes versus cwebp 123,720; coffee 340,156 versus 336,030; L1 mm-logo-alpha 24,720 versus 23,696. Direct lossy is approximately 1.3–1.7× cwebp `-m6` at equal numeric quality, not matched fidelity. The newest shared scored-workflow capture is 3.4–3.8× cwebp and predates later codec changes; cross-session drift prevents comparing later img-only captures. Peak memory versus cwebp is unmeasured. See [WebP measurements](webp-measurements.md) and [BENCHMARKS](../BENCHMARKS.md).
+The reference encoder is cwebp 1.6.0. The lossless acceptance limits use its L9 bytes on camera, coffee and mm-logo-alpha. The direct lossy comparison uses quality brackets at matched fidelity. The workflow comparison uses the same requested score floor and reports achieved scores and coverage. [WebP measurements](webp-measurements.md) [Benchmark results](../BENCHMARKS.md#webp-campaign-results)
 
 ### Acceptance
 
@@ -76,7 +79,7 @@ Compare coffee, grass, camera, photopea-ui, mm-logo-alpha, `generated/large.png`
 
 ### Needs environment
 
-Use Instruments Time Profiler or samply with a symbolized dist build; native Linux timing remains unmeasured. Run timing only on a host admitted by `perf-gate-ready` before and after each measurement.
+Use Instruments Time Profiler or samply with a symbolized dist build. Run timing only on a host admitted by `perf-gate-ready` before and after each measurement.
 
 ### Execution boundary and non-goals
 
