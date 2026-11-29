@@ -247,6 +247,37 @@ fn accumulate_mode<const MODE: u32>(scratch: &mut EntropyScratch) {
     }
 }
 
+type ResidualSpan = fn(&[u32], usize, usize, &mut [u32]);
+
+const RESIDUAL_SPANS: [ResidualSpan; 14] = [
+    residual_span::<0>,
+    residual_span::<1>,
+    residual_span::<2>,
+    residual_span::<3>,
+    residual_span::<4>,
+    residual_span::<5>,
+    residual_span::<6>,
+    residual_span::<7>,
+    residual_span::<8>,
+    residual_span::<9>,
+    residual_span::<10>,
+    residual_span::<11>,
+    residual_span::<12>,
+    residual_span::<13>,
+];
+
+fn residual_span<const MODE: u32>(argb: &[u32], start: usize, width: usize, output: &mut [u32]) {
+    let len = output.len();
+    let cur = &argb[start..start + len];
+    let left = &argb[start - 1..start - 1 + len];
+    let top_left = &argb[start - width - 1..start - width - 1 + len];
+    let top = &argb[start - width..start - width + len];
+    let top_right = &argb[start - width + 1..start - width + 1 + len];
+    for (i, value) in output.iter_mut().enumerate() {
+        *value = sub_pixels(cur[i], predict(MODE, left[i], top_left[i], top[i], top_right[i]));
+    }
+}
+
 /// Pick the min-cost mode for the tile at `(tx, ty)`, scoring only the
 /// interior pixels (`x >= 1 && y >= 1`) it actually governs — border pixels
 /// use fixed modes 0/1/2 and are excluded, exactly as [`reconstruct_row`]
@@ -367,14 +398,12 @@ pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<
         let row = y * width;
         residual[row] = sub_pixels(argb[row], argb[row - width]);
         let tile_row = (y >> bits) * tiles_per_row;
-        for x in 1..width {
-            let i = row + x;
-            let mode = (tile_data[tile_row + (x >> bits)] >> 8) & 0x0f;
-            let left = argb[i - 1];
-            let top = argb[i - width];
-            let top_left = argb[i - width - 1];
-            let top_right = argb[i - width + 1];
-            residual[i] = sub_pixels(argb[i], predict(mode, left, top_left, top, top_right));
+        for (tile_x, &mode) in tile_data[tile_row..tile_row + tiles_per_row].iter().enumerate() {
+            let start = (tile_x << bits).max(1);
+            let end = ((tile_x + 1) << bits).min(width);
+            RESIDUAL_SPANS[(mode >> 8) as usize](
+                argb, row + start, width, &mut residual[row + start..row + end],
+            );
         }
     }
     (residual, tile_data)
