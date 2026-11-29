@@ -1120,6 +1120,55 @@ and each candidate file matched its macOS trial byte for byte.
 | Alpha logo | 0.380 | 0.376–0.458 | 0.670 |
 | Photopea UI | 0.787 | 0.776–0.894 | 0.916 |
 
+### Reduce the cost of scoring predictor tiles
+
+Profile the automatic selector in an isolated Linux x86-64
+build with line tables and frame pointers. Pin CPUs 0–3 and
+record user-space `cpu-clock` at 997 Hz while encoding each
+prepared PAM 40 times at level 1. The gradient's predictor
+forward and mode dispatch functions accounted for 84.5% of
+sampled self weight. Photopea used the subtract-green path,
+with samples spread across matching, histogram clustering
+and bitstream emission.
+
+Keep the tile's mode order, residual histograms and fixed-point
+cost. Stop at the first zero-cost mode. Then try dispatching to
+a mode-specific loop once per tile, counting equal residuals
+as runs, and distributing tile rows across the existing Rayon
+pool on inputs of at least 1,048,576 pixels. Each variant adds
+one of these changes to the preceding variant.
+
+On the native 9950X, rotate the unmodified selector, variant
+and `cwebp -z 1 -exact -mt` through all six tool orders on
+CPUs 0–3 with default threads. Every trial preserved the
+selector's output bytes and every tool decoded to the
+source PAM with pinned dwebp. The table shows the gradient's
+paired wall ratios.
+
+| Variant | Trial / original selector | Trial / cwebp | Trial / cwebp range |
+| --- | ---: | ---: | ---: |
+| Zero-cost stop | 0.980 | 1.477 | 1.438–1.536 |
+| Mode-specific loop | 0.774 | 1.175 | 1.130–1.205 |
+| Residual runs | 0.689 | 1.031 | 1.019–1.053 |
+| Parallel tile rows | 0.371 | 0.554 | 0.548–0.563 |
+
+In the parallel trial, the gradient and logo retained
+12,998 and 24,348 bytes with cwebp peak RSS ratios of 0.934
+and 0.667. The logo's cwebp wall ratio was 0.514
+(0.490–0.533). Photopea retained 35,626 bytes with a peak
+RSS ratio of 0.901. Its wall ratio was 1.052 (0.978–1.132),
+leaving the native Photopea wall gate open.
+
+Fusing the subtract-green copy with the transform preserved
+the files but left Photopea at 1.064× cwebp wall in a separate
+six-round capture. The zero-cost stop alone also preserved
+the normal macOS CLI Fast outputs from PNG across five
+admitted pairs per fixture, with all three wall ranges
+crossing the original selector. The predictor changes still
+need a standalone comparison on the production transform
+search, single-thread timings and CLI timings on the other
+platforms.
+
 ### Reuse histogram entropy totals across group comparisons
 
 At `ee1e627`, keep each channel's total, support size and
