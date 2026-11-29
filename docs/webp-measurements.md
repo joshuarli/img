@@ -790,13 +790,49 @@ bytes versus 28,792 for `cwebp -z 9 -exact -mt`.
 Pinned dwebp recovered exact RGBA. Sharing suffix
 interval costs across candidate distances reproduced
 the 28,818-byte original-label stream byte for byte.
-Timing and peak RSS remain open.
 
 The reversed-label stream uses 16 groups, against
 cwebp's 13. Its nested map and prelude save 310 bits
 and its pixel payload saves 2,220 bits. The five prefix
 tables per group cost 2,706 more bits in aggregate.
 The remaining 22-byte gap is in table serialization.
+
+Price merge candidates as the change in pixel-token bits plus
+a multiplier on the change in serialized table bits. With the
+previous merge eligibility rule, multipliers of 1.25, 1.50 and
+2.00 reproduced the 28,814-byte result. A multiplier of 3.00
+wrote 28,846 bytes. Apply the same weighting to the eligibility
+test to allow more expensive intermediate merges. Multipliers
+of 1.25 and 1.75 wrote 28,824 bytes, and 2.50 wrote 28,870.
+All variants decoded to the exact source RGBA. The unweighted
+merge still gives the smallest file in this screen.
+
+#### Reuse match lists across grouped reparses
+
+On the reversed-label Photopea configuration above, generate
+ordered distance and length candidates once for the transformed
+pixels. Store a packed list with per-position offsets and
+reuse it in all three grouped passes. Limit the scratch lists
+to 64 MiB and fall back to the existing match-chain walk when
+they exceed that limit. The Photopea cache reserved about 23 MiB.
+
+Measure the original grouped trial, the match-list version and
+`cwebp -z 9 -exact -mt` on the same packed RGBA PAM on macOS
+ARM64 at default threads. Rotate the order across five admitted
+rounds. Two attempts failed the post-run load check. The img
+variants produced identical WebPs, and dwebp recovered the
+source PAM from every distinct output.
+
+| Encoder | Median wall | Median peak RSS | Bytes |
+| --- | ---: | ---: | ---: |
+| Grouped reparse | 4.487 s | 71.9 MiB | 28,814 |
+| Reused match lists | 3.153 s | 89.4 MiB | 28,814 |
+| cwebp | 0.834 s | 159.9 MiB | 28,792 |
+
+The cached trial's paired wall ratio to the original was 0.713
+(range 0.653–0.716). Its paired peak RSS ratio was 1.244
+(range 1.209–1.246). It still took 3.794× cwebp's wall time
+(range 2.734–3.826) and produced a 22-byte larger file.
 
 ### Bound the palette eligibility scan
 
