@@ -58,7 +58,7 @@ The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Curr
 | Emit only sub-image literals | 0.212% on mm-logo-alpha L9 |
 | Retain merged histogram membership, omitting cross-entropy reassignment | 0.048% on camera L9 |
 
-Each variant met the 0.25% case cap and the named L9 cwebp gaps. Wall and peak RSS still determine whether any change is worth keeping. To reproduce, start from `d5670fd`. For the first two variants, change sub-image serialization in `codecs/webpkit/src/lossless/vp8l/encode.rs` while preserving the main image parse. For the third, track each original block's merge representative in both builders in `codecs/webpkit/src/lossless/vp8l/meta.rs` and use the surviving histograms directly. Encode RGBA8 through Webpkit with the explicit lossless effort level and empty metadata, and use `cwebp -z N -exact` at the same level.
+Each variant met the 0.25% case cap and the named L9 cwebp gaps. To reproduce, start from `d5670fd`. For the first two variants, change sub-image serialization in `codecs/webpkit/src/lossless/vp8l/encode.rs` while preserving the main image parse. For the third, track each original block's merge representative in both builders in `codecs/webpkit/src/lossless/vp8l/meta.rs` and use the surviving histograms directly. Encode RGBA8 through Webpkit with the explicit lossless effort level and empty metadata, and use `cwebp -z N -exact` at the same level.
 
 Single-thread L1 timing kept five paired rounds per fixture on the M1 Max. Every timed output matched its independently decoded size-matrix output byte for byte. There were two build overlaps, one post-run load rejection and one load deferral. The wall ratios below use the geometric mean of per-fixture medians of paired ratios, with 95% bootstrap intervals over the seven fixtures.
 
@@ -80,4 +80,10 @@ The same seven-fixture protocol at L6 retained all five rounds per fixture and d
 | Merged histogram membership / current | 0.993 [0.988, 0.999] | 0.975 [0.964, 0.988] |
 | Current / cwebp `-z6` | 138.04 [58.41, 340.76] | 4.65 [3.64, 5.77] |
 
-The direct L6 current-to-cwebp byte ratio was 0.956× [0.861, 1.019]. L9 timing is in progress.
+The direct L6 current-to-cwebp byte ratio was 0.956× [0.861, 1.019].
+
+### Literal-only sub-images meet the removal gates
+
+L9 retained five paired rounds per fixture with no load or build discards. All three variants ran on chelsea, grass and large. Literal-only, the fastest at L1 and L6, ran on all seven. At L9, literal-only wall was 0.989× [0.983, 0.993] and peak RSS was 0.994× [0.988, 0.999] against the prior encoder. Across all 21 fixture-level pairs, the largest increases were 0.14% wall, 1.69% peak RSS and 0.212% bytes. Every fixture retained nonincreasing output bytes from L1 to L6 to L9.
+
+The adopted encoder writes literal tokens for sub-images. The main-image parse and cross-entropy cluster reassignment stay in use. Native Linux passed 925 release library tests, 374 lossless tests with 4,096 property cases, 932 Rayon and oracle tests, the alloc-only check, and 37 codec, boundary and optimizer tests. Independent dwebp decoding verified exact RGBA8 for every named lossless output.
