@@ -2470,19 +2470,28 @@ fn emit_coded_pixels(
     );
 }
 
-/// Emit a nested (`is_level0 = false`) sub-image of `width`-wide `pixels`: the
-/// color-cache header (always absent) then the coded pixels, with NO transform
-/// list and NO meta-Huffman bit — exactly what [`crate::lossless::vp8l::decode`] reads for a
-/// transform's tile grid or a palette's color map. The height is implicit in
-/// `pixels.len() / width`. The pixels are coded with no color cache; the
-/// literal, greedy-LZ77 and optimal-parse token streams are each emitted to
-/// scratch writers and the smallest kept, since copies pay off on the
-/// run-heavy tile grids and entropy image but lose on scattered ones.
+/// A nested VP8L stream has a color-cache header but no transforms or meta-Huffman bit.
 fn emit_subimage(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
     write_color_cache(bw, 0);
-    let literals: Vec<Token> = pixels.iter().map(|&p| Token::Literal(p)).collect();
+    let copies = if pixels.windows(2).any(|pair| pair[0] != pair[1]) {
+        rle_candidate(pixels, width)
+    } else {
+        None
+    };
+    let alternate = copies.map(|tokens| {
+        let mut writer = bw.clone();
+        let model = RefModel::new(&tokens, pixels, width);
+        emit_coded_pixels(&mut writer, 0, &model, &model.histogram(0));
+        writer
+    });
+    let literals: Vec<Token> = pixels.iter().copied().map(Token::Literal).collect();
     let model = RefModel::new(&literals, pixels, width);
     emit_coded_pixels(bw, 0, &model, &model.histogram(0));
+    if let Some(writer) = alternate
+        && writer.bit_len() < bw.bit_len()
+    {
+        *bw = writer;
+    }
 }
 
 /// Write the fixed VP8L header: signature, `width - 1`, `height - 1`, the
@@ -2644,6 +2653,23 @@ mod tests {
     use crate::lossless::vp8l::backref::parse;
     use crate::lossless::vp8l::decode::decode;
     use crate::lossless::vp8l::meta;
+
+    #[test]
+    fn nested_grid_uses_shorter_copy_stream() {
+        let pixels: Vec<_> = (0..2048).map(|i| 0xff00_0000 | (i / 512) << 8).collect();
+        let tokens = parse(&pixels, false);
+        let model = RefModel::new(&tokens, &pixels, 64);
+        let mut literal = super::BitWriter::new();
+        literal.write_bits(5, 3);
+        super::write_color_cache(&mut literal, 0);
+        super::emit_coded_pixels(&mut literal, 0, &model, &model.histogram(0));
+
+        let mut nested = super::BitWriter::new();
+        nested.write_bits(5, 3);
+        super::emit_subimage(&mut nested, 64, &pixels);
+        assert!(nested.bit_len() < literal.bit_len());
+        assert_eq!(nested.into_bytes()[0] & 7, 5);
+    }
 
     /// Pack channels into a native ARGB pixel (`0xAARRGGBB`).
     fn argb(a: u32, r: u32, g: u32, b: u32) -> u32 {

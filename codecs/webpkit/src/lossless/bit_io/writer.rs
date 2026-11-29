@@ -14,6 +14,7 @@ use crate::lossless::prelude::*;
 /// flushed to `bytes`. [`BitWriter::into_bytes`] (or [`BitWriter::align`]) pads
 /// any trailing partial byte with zero bits, matching the reader's zero-padding
 /// at end of stream.
+#[derive(Clone)]
 pub(crate) struct BitWriter {
     /// Completed output bytes, in stream order.
     bytes: Vec<u8>,
@@ -57,7 +58,6 @@ impl BitWriter {
     }
 
     /// Total bits appended so far: flushed bytes plus the pending partial byte.
-    #[cfg(test)]
     pub(crate) fn bit_len(&self) -> u64 {
         self.bytes.len() as u64 * 8 + u64::from(self.nbits)
     }
