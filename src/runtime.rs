@@ -301,21 +301,30 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     // the bit-identical compact reference lets the job start sooner.
     let obtainable=budget.free_now().saturating_add(reserved.bytes());
     let (mut reservation,mut scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
-    if std::env::var_os("IMG_TRIAL_OVERLAP_LOSSLESS").is_some()
+    let overlap_reservation = reservation.saturating_add(webp_working_reservation(&header, bytes.len()));
+    let use_overlap = overlap_reservation <= obtainable
+        && std::env::var_os("IMG_TRIAL_OVERLAP_LOSSLESS").is_some()
         && args.command == Command::Optimize
         && args.effort == still::Effort::Fast
         && matches!(args.fidelity, optimizer::Fidelity::Score(_))
         && header.format == Format::Webp
         && inferred == Format::Webp
-    {
-        reservation = reservation.saturating_add(webp_working_reservation(&header, bytes.len()));
+        && std::thread::available_parallelism().is_ok_and(|n| n.get() > 1)
+        && std::env::var("RAYON_NUM_THREADS").ok().and_then(|n| n.parse::<usize>().ok()) != Some(1);
+    if use_overlap {
+        reservation = overlap_reservation;
         scoring_memory = ReferenceMemory::Compact;
     }
     reserved.grow(reservation.max(bytes.len() as u64)).map_err(admission_failure(reservation))?;
     drop(admission);
     let operation=if args.command==Command::Convert {Operation::Convert(inferred)} else {Operation::Optimize(if args.auto {FormatSelection::Auto} else if args.format.is_some()||args.output.is_some() {FormatSelection::Exact(inferred)} else {FormatSelection::Source})};
     let cancellation=Cancellation::from_static(&CANCELLED);
-    let outcome=optimizer::process_cancellable(&bytes,Request {operation,fidelity:args.fidelity,effort:args.effort,metadata:args.metadata,max_dimension:args.max_dimension,scoring_memory},&cancellation)
+    let process = if use_overlap {
+        optimizer::process_cancellable_with_reserved_webp_overlap
+    } else {
+        optimizer::process_cancellable
+    };
+    let outcome=process(&bytes,Request {operation,fidelity:args.fidelity,effort:args.effort,metadata:args.metadata,max_dimension:args.max_dimension,scoring_memory},&cancellation)
         .map_err(|e|Failure::new(&job.input,job.destinations.first().map(|p|p.1.as_path()),match e.kind() {still::ErrorKind::Encode=>"output.encode",still::ErrorKind::Score=>"input.score",still::ErrorKind::Unsupported=>"input.unsupported",still::ErrorKind::Limit=>"input.limit",still::ErrorKind::Invalid=>"input.decode"},&e,if e.kind()==still::ErrorKind::Encode {4} else {3}))?;
     let output=job.destinations.iter().find(|p|p.0==outcome.format).map(|p|p.1.clone()).ok_or_else(||Failure::new(&job.input,None,"output.plan","winner has no planned destination",4))?;
     if CANCELLED.load(Ordering::Relaxed) {return Err(Failure::new(&job.input,Some(&output),"input.cancelled","cancelled before publication",3));}

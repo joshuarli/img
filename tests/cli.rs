@@ -6,6 +6,43 @@ fn run(args:&[&std::ffi::OsStr])->Output {Command::new(env!("CARGO_BIN_EXE_img")
 fn args(args:&[&str])->Output {Command::new(env!("CARGO_BIN_EXE_img")).args(args).output().unwrap()}
 fn success(output:Output)->Output {assert!(output.status.success(),"{}",String::from_utf8_lossy(&output.stderr));output}
 fn json(output:Output)->Value {serde_json::from_slice(&success(output).stdout).unwrap()}
+
+#[test]
+fn scored_webp_overlap_uses_serial_when_only_one_reservation_fits() {
+    let scratch = common::Scratch::new("webp-overlap-budget");
+    let png = scratch.0.join("source.png");
+    let webp = scratch.0.join("source.webp");
+    common::write_png(&png, 48, 32);
+    success(Command::new(env!("CARGO_BIN_EXE_img"))
+        .args(["convert", "--lossless", "--effort", "fast"])
+        .arg(&png)
+        .arg("-o")
+        .arg(&webp)
+        .output().unwrap());
+
+    let run = |directory, overlap| {
+        let out = scratch.0.join(directory);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_img"));
+        command.args(["optimize", "--score", "95", "--effort", "fast", "--json", "--quiet"])
+            .arg(&webp)
+            .arg("--out-dir")
+            .arg(&out)
+            .env("IMG_MEMORY_BUDGET", "402653184");
+        if overlap {
+            command.env("IMG_TRIAL_OVERLAP_LOSSLESS", "1");
+        } else {
+            command.env_remove("IMG_TRIAL_OVERLAP_LOSSLESS");
+        }
+        let recorded = json(command.output().unwrap());
+        let results = recorded["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1);
+        assert!(recorded["failures"].as_array().unwrap().is_empty());
+        let winner = &results[0];
+        (winner["score"].clone(), fs::read(winner["output"].as_str().unwrap()).unwrap())
+    };
+    assert_eq!(run("serial", false), run("tight-overlap", true));
+}
+
 #[test]
 fn command_help_invalid_combinations_and_removed_surface() {
     for command in ["optimize","convert","inspect","compare"] {assert!(String::from_utf8(success(args(&[command,"--help"])).stdout).unwrap().contains("--score"));}

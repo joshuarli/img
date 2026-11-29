@@ -291,6 +291,28 @@ pub fn process(bytes: &[u8], request: Request) -> Result<Outcome, Error> {
 }
 /// Process with cooperative cancellation between encode attempts.
 pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::cancellation::Cancellation) -> Result<Outcome, Error> {
+    process_with_scheduling(bytes, request, cancelled, None)
+}
+
+struct ReservedWebpOverlap;
+
+/// CLI entry for a job whose reservation covers both encoders.
+#[cfg(feature = "build-binary")]
+#[doc(hidden)]
+pub fn process_cancellable_with_reserved_webp_overlap(
+    bytes: &[u8],
+    request: Request,
+    cancelled: &crate::cancellation::Cancellation,
+) -> Result<Outcome, Error> {
+    process_with_scheduling(bytes, request, cancelled, Some(ReservedWebpOverlap))
+}
+
+fn process_with_scheduling(
+    bytes: &[u8],
+    request: Request,
+    cancelled: &crate::cancellation::Cancellation,
+    reserved_overlap: Option<ReservedWebpOverlap>,
+) -> Result<Outcome, Error> {
     if cancelled.is_cancelled() { return Err(Error::new(ErrorKind::Invalid,"processing cancelled")); }
     if matches!(request.fidelity, Fidelity::Lossless) && request.max_dimension.is_some() { return Err(Error::new(ErrorKind::Invalid, "lossless conflicts with resizing")); }
     let mut image = StillImage::decode_cancellable(bytes,cancelled)?;
@@ -357,12 +379,11 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
     let fast_defer = request.effort == Effort::Fast && !deferred.is_empty();
     let scored_budget = if fast_defer { cap.saturating_sub(deferred.len()) } else { cap };
     let mut scored_evals = 0usize;
-    let overlap_lossless = std::env::var_os("IMG_TRIAL_OVERLAP_LOSSLESS").is_some()
+    let overlap_lossless = reserved_overlap.is_some()
         && fast_defer
         && deferred == [(Format::Webp, None)]
         && best.as_ref().is_some_and(|winner| winner.unchanged)
         && image.bit_depth() == 8
-        && std::thread::available_parallelism().is_ok_and(|n| n.get() > 1)
         && local_delta_entropy_bits(&image.samples(), image.pixels.descriptor().channels()) < 2.2;
     std::thread::scope(|scope| {
     let mut background_lossless = if overlap_lossless {
