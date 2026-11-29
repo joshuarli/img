@@ -2064,6 +2064,26 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if argb.len() >= DEEP_CHAIN_MIN_PIXELS && level < 6 {
+        let alpha = argb.iter().any(|&pixel| pixel >> 24 != 0xff);
+        let pixels;
+        let (source, plans): (&[u32], &[TransformPlan]) = if alpha {
+            (argb, &[])
+        } else {
+            pixels = {
+                let mut sg = argb.to_vec();
+                subtract_green::forward(&mut sg);
+                sg
+            };
+            (&pixels, &[TransformPlan::SubtractGreen])
+        };
+        let tokens = super::backref::parse_near(source, width, level);
+        let model = RefModel::new(&tokens, source, width);
+        let (bits, hist) = best_cache_bits(&model);
+        let mut stream = emit_stream(width, height, alpha, plans, bits, &model, &hist);
+        meta_shot(&mut stream, width, height, alpha, plans, bits, &model, false, source, width, height);
+        return stream;
+    }
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
     encode_best_breadth(level, breadth, width, height, argb)
 }

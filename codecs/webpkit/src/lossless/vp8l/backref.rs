@@ -136,6 +136,61 @@ pub(crate) fn parse_rle(pixels: &[u32], width: u32) -> Vec<Token> {
     tokens
 }
 
+pub(crate) fn parse_near(pixels: &[u32], width: u32, mode: u8) -> Vec<Token> {
+    let w = width as usize;
+    let around = [w.saturating_sub(1), w + 1];
+    let rows = [2 * w, 3 * w];
+    let nearby = [2, 3, 4];
+    let extras: &[usize] = match mode {
+        1 | 2 => &around,
+        3 => &rows,
+        4 => &nearby,
+        _ => &[],
+    };
+    let at = |i: usize| {
+        let cap = (pixels.len() - i).min(MAX_COPY_LENGTH as usize);
+        let mut best = (0, 1);
+        let distances = if mode == 0 { [w, 1] } else { [1, w] };
+        for d in distances {
+            if (1..=i.min(WINDOW_SIZE as usize)).contains(&d) {
+                let len = match_length(pixels, i - d, i, cap);
+                if len > best.0 {
+                    best = (len, d);
+                }
+            }
+        }
+        if mode != 1 || best.0 < MIN_MATCH as usize {
+            for &d in extras {
+                if best.0 == cap {
+                    break;
+                }
+                if (1..=i.min(WINDOW_SIZE as usize)).contains(&d) {
+                    let len = match_length(pixels, i - d, i, cap);
+                    if len > best.0 {
+                        best = (len, d);
+                    }
+                }
+            }
+        }
+        best
+    };
+    let mut tokens = Vec::new();
+    let mut i = 0;
+    while i < pixels.len() {
+        let (len, dist) = at(i);
+        if len >= MIN_MATCH as usize
+            && !(mode == 5 && i + 1 < pixels.len() && at(i + 1).0 > len + 1)
+        {
+            tokens.push(Token::Copy { length: len as u32, distance: dist as u32 });
+            i += len;
+        } else {
+            tokens.push(Token::Literal(pixels[i]));
+            i += 1;
+        }
+    }
+    tokens
+}
+
 /// The greedy one-step-lazy match loop of [`parse`], factored out so the same code
 /// serves both the standalone [`parse`] (which builds its own chain) and
 /// [`parse_lz77`] (which returns the chain for reuse). Given a prebuilt `chain`,
