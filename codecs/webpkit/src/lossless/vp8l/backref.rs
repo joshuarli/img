@@ -877,6 +877,11 @@ pub(super) fn parse_grouped(
 }
 
 pub(super) struct MatchCache {
+    chunk_shift: u32,
+    chunks: Vec<MatchChunk>,
+}
+
+struct MatchChunk {
     offsets: Vec<u32>,
     matches: Vec<u32>,
 }
@@ -884,16 +889,69 @@ pub(super) struct MatchCache {
 impl MatchCache {
     pub(super) fn build(chain: &HashChain, pixels: &[u32], chain_cap: u32) -> Option<Self> {
         const BYTES: usize = 64 << 20;
+        if pixels.is_empty() {
+            return None;
+        }
+        #[cfg(feature = "rayon")]
+        let requested = if std::env::var_os("WEBP_PARALLEL_MATCH_LISTS").is_some() {
+            rayon::current_num_threads().min(pixels.len().div_ceil(65_536))
+        } else {
+            1
+        };
+        #[cfg(not(feature = "rayon"))]
+        let requested = 1;
+        let chunk_len = pixels.len().div_ceil(requested).next_power_of_two();
+        let count = pixels.len().div_ceil(chunk_len);
+        let offsets = pixels.len() + count;
+        let limit = (BYTES / core::mem::size_of::<u32>()).checked_sub(offsets)? / count;
+        let build = |index: usize| {
+            let start = index * chunk_len;
+            let end = (start + chunk_len).min(pixels.len());
+            MatchChunk::build(chain, pixels, chain_cap, start..end, limit)
+        };
+        #[cfg(feature = "rayon")]
+        let chunks = if count > 1 {
+            use rayon::prelude::*;
+            (0..count).into_par_iter().map(build).collect::<Option<Vec<_>>>()?
+        } else {
+            vec![build(0)?]
+        };
+        #[cfg(not(feature = "rayon"))]
+        let chunks = vec![build(0)?];
+        #[cfg(feature = "std")]
+        if std::env::var_os("WEBP_MATCH_CACHE_TRACE").is_some() {
+            let matches: usize = chunks.iter().map(|chunk| chunk.matches.len()).sum();
+            let reserved: usize = chunks.iter().map(|chunk| {
+                chunk.offsets.capacity() + chunk.matches.capacity()
+            }).sum();
+            eprintln!("match cache: {} positions, {matches} candidates, {} bytes reserved across {count} chunks",
+                      pixels.len(), reserved * core::mem::size_of::<u32>());
+        }
+        Some(Self { chunk_shift: chunk_len.trailing_zeros(), chunks })
+    }
+
+    fn fill(&self, position: usize, row: &mut Vec<(u32, u32)>) {
+        let chunk = position >> self.chunk_shift;
+        self.chunks[chunk].fill(position - (chunk << self.chunk_shift), row);
+    }
+}
+
+impl MatchChunk {
+    fn build(
+        chain: &HashChain,
+        pixels: &[u32],
+        chain_cap: u32,
+        positions: core::ops::Range<usize>,
+        limit: usize,
+    ) -> Option<Self> {
         const DIST_BITS: u32 = 20;
         const _: () = assert!(WINDOW_SIZE < 1 << DIST_BITS && MAX_COPY_LENGTH == 1 << (u32::BITS - DIST_BITS));
-        let offsets_len = pixels.len() + 1;
-        let limit = (BYTES / core::mem::size_of::<u32>()).checked_sub(offsets_len)?;
-        let mut offsets = Vec::with_capacity(offsets_len);
+        let mut offsets = Vec::with_capacity(positions.len() + 1);
         let mut matches = Vec::new();
         let mut memo = ShiftMemo::default();
         let mut row = Vec::new();
         offsets.push(0);
-        for position in (0..pixels.len()).rev() {
+        for position in positions.rev() {
             chain.find_candidates(pixels, position, &mut row, &mut memo, chain_cap);
             if matches.len() + row.len() > limit {
                 return None;
@@ -908,12 +966,6 @@ impl MatchCache {
             }));
             offsets.push(matches.len() as u32);
             memo.advance();
-        }
-        #[cfg(feature = "std")]
-        if std::env::var_os("WEBP_MATCH_CACHE_TRACE").is_some() {
-            eprintln!("match cache: {} positions, {} candidates, {} bytes reserved",
-                      pixels.len(), matches.len(),
-                      (offsets.capacity() + matches.capacity()) * core::mem::size_of::<u32>());
         }
         Some(Self { offsets, matches })
     }
