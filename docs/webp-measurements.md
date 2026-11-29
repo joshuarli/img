@@ -585,7 +585,11 @@ decoded preflights. Two attempted pairs failed the load gate.
 
 The alpha logo and Photopea were slightly faster in every admitted
 pair. The gradient wall range crossed baseline and its peak RSS
-rose by less than 1% at the paired median. Native timing is open.
+rose by less than 1% at the paired median. On Linux x86-64 CPUs
+0–3, five admitted direct level 1 gradient pairs produced the same
+4,358-byte outputs. The trial's median wall ratio was 1.113
+(1.061–1.135) and its median peak RSS ratio was 1.001. The Linux
+wall regression ended the trial after those pairs.
 
 ### Bitmask indexing for optimal-parse costs
 
