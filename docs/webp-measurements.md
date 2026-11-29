@@ -489,6 +489,24 @@ Peak RSS fell for the gradient and alpha logo. The Linux alpha logo was
 faster in every admitted pair. The trial stays isolated pending a
 repeatable wall-time result for Photopea UI and deeper-effort rate checks.
 
+### Borrow the literal-only candidate pixels
+
+At `b1a676a`, pass the existing ARGB slice through the literal-only
+histogram and output walks via an iterator. Keep parsed token slices for
+the backreference candidates and apply the same literal path to the
+nested transform grids. The focused VP8L suite passed 112 tests with
+Rayon, including a comparison of histograms and emitted bytes against
+explicit literal tokens at every cache size. The alloc-only check passed.
+
+The gradient had five admitted alternating pairs on each of the same
+host and tool boundaries as the transform-pruning trial. Every timed
+file was 4,358 bytes and byte-identical to its pixel-exact dwebp
+preflight output. Linux x86-64 median wall was 1.085× baseline
+(1.027–1.118), with median peak RSS 0.999× (0.931–1.078). macOS
+ARM64 median wall was 0.993× (0.989–1.008), with median peak RSS
+1.005× (0.996–1.011). The Linux wall regression ended the trial
+after the completed gradient pairs.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
