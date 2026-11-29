@@ -2181,18 +2181,37 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    #[cfg(feature = "std")]
     if photo_trial_enabled(width, height, argb) {
         return encode_photo_trial_at(level, width, height, argb);
     }
-    let mut best = encode_at_with_existing_search(level, width, height, argb);
-    if let Some(profile) = ContextTrial::for_image(level, width, height, argb) {
-        keep_smaller(&mut best, profile.encode(width, height, argb));
-    }
+    let best = encode_at_with_existing_search(level, width, height, argb);
+    #[cfg(feature = "std")]
+    let best = {
+        let mut best = best;
+        if let Some(profile) = ContextTrial::for_image(level, width, height, argb) {
+            keep_smaller(&mut best, profile.encode(width, height, argb));
+        }
+        if gradient_trial_enabled(width, height, argb) {
+            keep_smaller(&mut best, encode_gradient_trial(width, height, argb));
+        }
+        if vertical_alpha_trial_enabled(width, height, argb) {
+            keep_smaller(&mut best, encode_vertical_alpha_trial(width, height, argb));
+        }
+        if let Some(stream) = encode_alpha_palette_trial(width, height, argb) {
+            keep_smaller(&mut best, stream);
+        }
+        best
+    };
     best
 }
 
 fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
-    if level == 1 && let Ok(setting) = std::env::var("WEBP_PHOTO_COMPOSITION") {
+    #[cfg(feature = "std")]
+    if level == 1 && let Ok(setting) = std::env::var("WEBP_PHOTO_COMPOSITION")
+        && (std::env::var_os("WEBP_PHOTO_CONTENT_GATE").is_none()
+            || has_horizontal_color_runs(width, height, argb))
+    {
         let mut fields = setting.split('-');
         let predictor_bits = fields.next().unwrap().parse::<u32>().unwrap();
         let cross_bits = fields.next().unwrap().parse::<u32>().unwrap();
@@ -2463,6 +2482,174 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
     }
 }
 
+#[cfg(feature = "std")]
+fn has_horizontal_color_runs(width: u32, height: u32, argb: &[u32]) -> bool {
+    if argb.len() < DEEP_CHAIN_MIN_PIXELS || width < 2 || height < 2 {
+        return false;
+    }
+    let (w, h) = (width as usize, height as usize);
+    let (tw, th) = (64.min(w - 1), 8.min(h - 1));
+    let mut horizontal = 0;
+    let mut vertical = 0;
+    for by in 0..3 {
+        let y0 = 1 + by * (h - th - 1) / 2;
+        for bx in 0..3 {
+            let x0 = 1 + bx * (w - tw - 1) / 2;
+            for y in y0..y0 + th {
+                for x in x0..x0 + tw {
+                    let i = y * w + x;
+                    horizontal += usize::from(argb[i] == argb[i - 1]);
+                    vertical += usize::from(argb[i] == argb[i - w]);
+                }
+            }
+        }
+    }
+    let sampled = 9 * tw * th;
+    horizontal * 8 >= 7 * sampled && horizontal * 8 >= vertical * 8 + sampled
+        && argb.iter().all(|pixel| pixel >> 24 == 255)
+}
+
+#[cfg(feature = "std")]
+fn vertical_alpha_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
+    if std::env::var_os("WEBP_EXPERIMENTAL_ALPHA_VERTICAL_ROUTE").is_none()
+        || !(65_536..=262_144).contains(&argb.len()) || width < 2 || height < 2
+    {
+        return false;
+    }
+    let (w, h) = (width as usize, height as usize);
+    let (tw, th) = (64.min(w - 1), 8.min(h - 1));
+    let mut nonopaque = 0;
+    let mut smooth = 0;
+    let mut identical = 0;
+    for by in 0..3 {
+        let y0 = 1 + by * (h - th - 1) / 2;
+        for bx in 0..3 {
+            let x0 = 1 + bx * (w - tw - 1) / 2;
+            for y in y0..y0 + th {
+                for x in x0..x0 + tw {
+                    let i = y * w + x;
+                    let (pixel, top) = (argb[i], argb[i - w]);
+                    nonopaque += usize::from(pixel >> 24 != 255);
+                    identical += usize::from(pixel == top);
+                    smooth += usize::from(pixel.to_le_bytes().into_iter().zip(top.to_le_bytes())
+                        .all(|(a, b)| a.wrapping_sub(b).min(b.wrapping_sub(a)) <= 3));
+                }
+            }
+        }
+    }
+    let sampled = 9 * tw * th;
+    nonopaque * 4 >= sampled * 3 && smooth * 4 >= sampled * 3 && identical * 16 < sampled
+}
+
+#[cfg(feature = "std")]
+fn encode_vertical_alpha_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    const PREDICTOR_BITS: u32 = 7;
+    let (pixels, tile_data) = predictor::forward_with_selection(
+        argb, width, height, PREDICTOR_BITS, 14, false, Some(0), 1 << 2,
+    );
+    let (greedy, chain) = parse_lz77(&pixels);
+    let tokens = parse_optimal(&pixels, width, &greedy, &chain, MAX_CHAIN_OPTIMAL);
+    let model = RefModel::new(&tokens, &pixels, width);
+    let plans = [TransformPlan::Predictor { bits: PREDICTOR_BITS, tile_data }];
+    emit_alpha_trial(width, height, &plans, 4, &model)
+}
+
+#[cfg(feature = "std")]
+fn encode_alpha_palette_trial(width: u32, height: u32, argb: &[u32]) -> Option<Vec<u8>> {
+    if std::env::var_os("WEBP_EXPERIMENTAL_ALPHA_PALETTE_ROUTE").is_none()
+        || argb.len() < DEEP_CHAIN_MIN_PIXELS
+        || argb.iter().step_by(argb.len() / 256).take(256).filter(|&&pixel| pixel >> 24 != 255).count() < 128
+    {
+        return None;
+    }
+    let palette = palette::forward(argb, width).filter(|palette| palette.bits == 0)?;
+    let tokens = super::backref::parse_near(&palette.bundled, width, RowMatch::Lookahead);
+    let model = RefModel::new(&tokens, &palette.bundled, width);
+    let plans = [TransformPlan::ColorIndexing {
+        num_colors: palette.num_colors,
+        colormap: palette.colormap,
+    }];
+    Some(emit_alpha_trial(width, height, &plans, 0, &model))
+}
+
+#[cfg(feature = "std")]
+fn emit_alpha_trial(
+    width: u32,
+    height: u32,
+    plans: &[TransformPlan],
+    cache_bits: u32,
+    model: &RefModel<'_>,
+) -> Vec<u8> {
+    const GROUP_BITS: u32 = 6;
+    let histogram = model.histogram(cache_bits);
+    let mut stream = emit_stream(width, height, true, plans, cache_bits, model, &histogram);
+    if let Some(plan) = meta::plan_with_bins(
+        model.tokens(), model.pixels, width, height, cache_bits, GROUP_BITS, None, 0,
+    ) {
+        keep_smaller(&mut stream, emit_stream_meta(width, height, true, plans, cache_bits, model, &plan));
+    }
+    stream
+}
+
+#[cfg(feature = "std")]
+fn gradient_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
+    if std::env::var_os("WEBP_EXPERIMENTAL_GRADIENT_ROUTE").is_none()
+        || argb.len() < DEEP_CHAIN_MIN_PIXELS || width < 2 || height < 2
+    {
+        return false;
+    }
+    let (w, h) = (width as usize, height as usize);
+    let (tw, th) = (64.min(w - 1), 8.min(h - 1));
+    let mut smooth = [0; 2];
+    let mut changing = [0; 2];
+    for by in 0..3 {
+        let y0 = 1 + by * (h - th - 1) / 2;
+        for bx in 0..3 {
+            let x0 = 1 + bx * (w - tw - 1) / 2;
+            for y in y0..y0 + th {
+                for x in x0..x0 + tw {
+                    let i = y * w + x;
+                    let pixel = argb[i];
+                    if pixel >> 24 != 255 {
+                        return false;
+                    }
+                    for (axis, neighbor) in [argb[i - 1], argb[i - w]].into_iter().enumerate() {
+                        let delta = pixel.to_le_bytes().into_iter().take(3)
+                            .zip(neighbor.to_le_bytes())
+                            .map(|(a, b)| a.wrapping_sub(b).min(b.wrapping_sub(a)))
+                            .max()
+                            .unwrap_or(0);
+                        smooth[axis] += usize::from(delta <= 3);
+                        changing[axis] += usize::from(delta != 0);
+                    }
+                }
+            }
+        }
+    }
+    let sampled = 9 * tw * th;
+    smooth.into_iter().all(|count| count * 64 >= sampled * 63)
+        && changing.into_iter().all(|count| count * 16 >= sampled)
+        && argb.iter().all(|pixel| pixel >> 24 == 255)
+}
+
+#[cfg(feature = "std")]
+fn encode_gradient_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    const BITS: u32 = 7;
+    let (pixels, tile_data) = predictor::forward_with_selection(
+        argb, width, height, BITS, 14, false, Some(0), 1 << 12,
+    );
+    let (greedy, chain) = parse_lz77(&pixels);
+    let chain_cap = std::env::var("WEBP_GRADIENT_CHAIN_CAP").ok()
+        .and_then(|value| value.parse::<u32>().ok())
+        .map_or(MAX_CHAIN_OPTIMAL, |cap| cap.clamp(1, MAX_CHAIN_OPTIMAL));
+    let tokens = parse_optimal(&pixels, width, &greedy, &chain, chain_cap);
+    let model = RefModel::new(&tokens, &pixels, width);
+    let histogram = model.histogram(0);
+    emit_stream(width, height, false, &[TransformPlan::Predictor { bits: BITS, tile_data }],
+                0, &model, &histogram)
+}
+
+#[cfg(feature = "std")]
 fn photo_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
     if std::env::var_os("WEBP_EXPERIMENTAL_PHOTO_ROUTE").is_none()
         || argb.len() < DEEP_CHAIN_MIN_PIXELS || width < 2 || height < 2
@@ -2500,6 +2687,7 @@ fn photo_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
         && argb.iter().all(|pixel| pixel >> 24 == 255)
 }
 
+#[cfg(feature = "std")]
 fn encode_photo_trial_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
     let mut stream = encode_photo_trial(width, height, argb);
     if level > 1 {
@@ -2509,6 +2697,7 @@ fn encode_photo_trial_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Ve
     stream
 }
 
+#[cfg(feature = "std")]
 fn encode_photo_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
     const PREDICTOR_BITS: u32 = 4;
     const CROSS_COLOR_BITS: u32 = 5;
@@ -2539,12 +2728,15 @@ fn encode_photo_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
     stream
 }
 
+#[cfg(feature = "std")]
 enum ContextTrial {
     Gray,
     Color,
+    SmoothColor,
     Texture,
 }
 
+#[cfg(feature = "std")]
 impl ContextTrial {
     fn for_image(level: u8, width: u32, height: u32, argb: &[u32]) -> Option<Self> {
         if std::env::var_os("WEBP_EXPERIMENTAL_CONTEXT_ROUTE").is_none()
@@ -2590,6 +2782,8 @@ impl ContextTrial {
             None
         } else if gray && repeated * 5 >= sampled && steep * 4 < sampled {
             Some(Self::Gray)
+        } else if !gray && steep * 12 < sampled {
+            Some(Self::SmoothColor)
         } else if !gray && steep * 4 < sampled {
             Some(Self::Color)
         } else {
@@ -2601,6 +2795,7 @@ impl ContextTrial {
         let (predictor_bits, cross_bits, group_bits, cache_bits, bonus, mask, bins) = match self {
             Self::Gray => (4, 0, 4, 0, 15, 0x3fff, None),
             Self::Color => (3, 4, 4, 0, 0, 0x3fff, None),
+            Self::SmoothColor => (3, 4, 3, 3, 10, 0x3fff, Some(8)),
             Self::Texture => (3, 4, 3, 4, 0, 0x3ffe, Some(8)),
         };
         let mut source = argb.to_vec();
@@ -3113,6 +3308,7 @@ fn best_cache_bits_at(
     (best_bits, best_hist)
 }
 
+#[cfg(feature = "std")]
 fn emit_best_literal_stream(
     width: u32,
     height: u32,
@@ -3221,11 +3417,11 @@ fn emit_stream_meta(
 }
 
 fn plan_for_emission(plan: &MetaPlan) -> Cow<'_, MetaPlan> {
+    #[cfg(feature = "std")]
     if let Ok(style) = std::env::var("WEBP_ENTROPY_MAP_LABELS") {
-        Cow::Owned(relabel_entropy_groups(plan, &style))
-    } else {
-        Cow::Borrowed(plan)
+        return Cow::Owned(relabel_entropy_groups(plan, &style));
     }
+    Cow::Borrowed(plan)
 }
 
 fn write_grouped_prelude(
@@ -3243,14 +3439,16 @@ fn write_grouped_prelude(
     bw.write_bits(1, 1); // meta-Huffman present
     bw.write_bits(plan.bits - MIN_TRANSFORM_BITS, NUM_TRANSFORM_BITS); // inverse of read_bits(3)+2
     let entropy_pixels: Vec<u32> = plan.groups.iter().map(|&g| u32::from(g) << 8).collect();
+    #[cfg(feature = "std")]
     if std::env::var_os("WEBP_PARSE_ENTROPY_MAP").is_some() && entropy_pixels.len() <= 8192 {
         emit_parsed_entropy_map(&mut bw, plan.entropy_xsize, &entropy_pixels);
-    } else {
-        emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
+        return bw;
     }
+    emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
     bw
 }
 
+#[cfg(feature = "std")]
 fn relabel_entropy_groups(plan: &MetaPlan, style: &str) -> MetaPlan {
     let mut order: Vec<_> = (0..plan.group_histograms.len()).collect();
     let mut count = vec![0usize; order.len()];
@@ -3292,6 +3490,7 @@ fn relabel_entropy_groups(plan: &MetaPlan, style: &str) -> MetaPlan {
     }
 }
 
+#[cfg(feature = "std")]
 fn emit_parsed_entropy_map(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
     let mut best = BitWriter::new();
     emit_subimage(&mut best, width, pixels);
@@ -3317,6 +3516,7 @@ fn emit_parsed_entropy_map(bw: &mut BitWriter, width: u32, pixels: &[u32]) {
     }
 }
 
+#[cfg(feature = "std")]
 fn rebuilt_group_map(plan: &MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> MetaPlan {
     let alphabet = plan.group_histograms[0].green().len();
     let mut histograms = vec![Histogram::new(alphabet); plan.group_histograms.len()];
@@ -3334,10 +3534,12 @@ fn rebuilt_group_map(plan: &MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> 
     }
 }
 
+#[cfg(feature = "std")]
 fn remap_by_prefix_cost(plan: &mut MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> bool {
     remap_by_prefix_cost_with_neighbors(plan, model, cache_bits, 0)
 }
 
+#[cfg(feature = "std")]
 fn remap_by_prefix_cost_with_neighbors(
     plan: &mut MetaPlan, model: &RefModel<'_>, cache_bits: u32, neighbor_cost: u64,
 ) -> bool {
@@ -3440,6 +3642,7 @@ fn remap_by_prefix_cost_with_neighbors(
     true
 }
 
+#[cfg(feature = "std")]
 fn group_code_bits(group: &Histogram) -> u64 {
     [group.green(), group.red(), group.blue(), group.alpha(), group.dist()]
         .into_iter()
@@ -3457,6 +3660,7 @@ fn group_code_bits(group: &Histogram) -> u64 {
         .sum()
 }
 
+#[cfg(feature = "std")]
 fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
     let histograms = &mut plan.group_histograms;
     if histograms.len() <= 2 {
@@ -3479,6 +3683,7 @@ fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
     true
 }
 
+#[cfg(feature = "std")]
 fn merge_groups(plan: &mut MetaPlan, left: usize, right: usize) {
     let removed = plan.group_histograms.remove(right);
     plan.group_histograms[left].add_assign(&removed);
@@ -3491,6 +3696,7 @@ fn merge_groups(plan: &mut MetaPlan, left: usize, right: usize) {
     }
 }
 
+#[cfg(feature = "std")]
 fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&MetaPlan, Option<u64>)) {
     if std::env::var_os("WEBP_REUSE_EXACT_GROUP_COSTS").is_none() {
         while merge_group_by_encoded_cost(plan, margin) {
@@ -3967,6 +4173,27 @@ mod tests {
     use crate::lossless::vp8l::backref::parse;
     use crate::lossless::vp8l::decode::decode;
     use crate::lossless::vp8l::meta;
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn horizontal_color_runs_require_opaque_directional_content() {
+        use super::has_horizontal_color_runs;
+
+        let side = 1024;
+        let colors = [0xff30_302c, 0xff82_837f];
+        let mut pixels: Vec<_> = (0..side * side)
+            .map(|i| colors[(i / side % 2) as usize])
+            .collect();
+        assert!(has_horizontal_color_runs(side, side, &pixels));
+        pixels[0] &= 0x00ff_ffff;
+        assert!(!has_horizontal_color_runs(side, side, &pixels));
+        for (i, pixel) in pixels.iter_mut().enumerate() {
+            *pixel = colors[i % 2];
+        }
+        assert!(!has_horizontal_color_runs(side, side, &pixels));
+        pixels.fill(colors[0]);
+        assert!(!has_horizontal_color_runs(side, side, &pixels));
+    }
 
     #[test]
     fn retained_group_prices_match_header_and_symbol_counts() {

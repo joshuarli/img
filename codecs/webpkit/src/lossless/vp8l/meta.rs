@@ -87,12 +87,16 @@ pub(crate) fn plan_at_bits(
     cache_bits: u32,
     bits: u32,
 ) -> Option<MetaPlan> {
+    #[cfg(feature = "std")]
     let bins = std::env::var("WEBP_PHOTO_GROUP_BINS").ok()
         .and_then(|value| value.parse::<usize>().ok())
         .filter(|&bins| (2..=8).contains(&bins));
+    #[cfg(feature = "std")]
     let penalty = std::env::var("WEBP_PHOTO_GROUP_PENALTY").ok()
         .and_then(|value| value.parse::<i64>().ok())
         .unwrap_or(0);
+    #[cfg(not(feature = "std"))]
+    let (bins, penalty) = (None, 0);
     plan_with_bins(tokens, pixels, width, ysize, cache_bits, bits, bins, penalty)
 }
 

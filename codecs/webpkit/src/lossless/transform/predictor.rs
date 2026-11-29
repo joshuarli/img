@@ -496,10 +496,13 @@ pub(crate) fn forward_with_context(
     argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
     green_only: bool, neighbor_bonus: Option<i64>,
 ) -> (Vec<u32>, Vec<u32>) {
+    #[cfg(feature = "std")]
     let allowed = std::env::var("WEBP_PHOTO_CONTEXT_MODE_MASK").ok()
         .and_then(|value| value.parse::<u16>().ok())
         .filter(|&mask| mask & 0x3fff != 0)
         .unwrap_or(0x3fff);
+    #[cfg(not(feature = "std"))]
+    let allowed = 0x3fff;
     forward_with_selection(
         argb, width, height, bits, finalists, green_only, neighbor_bonus, allowed,
     )
