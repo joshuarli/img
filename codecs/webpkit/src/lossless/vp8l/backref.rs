@@ -18,7 +18,7 @@
 use crate::lossless::color_cache::ColorCache;
 use crate::lossless::constants::{
     DEEP_CHAIN_MIN_PIXELS, HASH_BITS_LZ77, MAX_CHAIN, MAX_COPY_LENGTH, MIN_MATCH,
-    NUM_DISTANCE_CODES, NUM_LITERAL_CODES, WINDOW_SIZE,
+    NUM_DISTANCE_CODES, NUM_LENGTH_CODES, NUM_LITERAL_CODES, WINDOW_SIZE,
 };
 use crate::lossless::histogram::{Histogram, fixed_log2};
 use crate::lossless::lz77::{PlaneCodeMap, prefix_encode};
@@ -1123,6 +1123,20 @@ fn interval_search(mode: &str) -> bool {
 const INTERVAL_LEVELS: usize = 11;
 const INTERVAL_RING: usize = 8192;
 
+const COPY_LENGTH_RANGES: [(u32, u32); NUM_LENGTH_CODES] = {
+    let mut ranges = [(0, 0); NUM_LENGTH_CODES];
+    let mut first = 1;
+    let mut symbol = 0;
+    while symbol < NUM_LENGTH_CODES {
+        let (_, extra_bits, _) = prefix_encode(first);
+        let last = first + (1 << extra_bits) - 1;
+        ranges[symbol] = (last, extra_bits);
+        first = last + 1;
+        symbol += 1;
+    }
+    ranges
+};
+
 struct SuffixMinima(Vec<[(u64, usize); INTERVAL_LEVELS]>);
 
 impl SuffixMinima {
@@ -1213,9 +1227,9 @@ fn parse_costed<'a>(
             if let Some((table, distance_prefixes)) = &minima {
                 let mut complete = (u64::MAX, 0);
                 let mut low = MIN_MATCH;
-                let mut high = MIN_MATCH;
-                let mut extra_bits = 0;
-                let mut length_price = cost_model.green[NUM_LITERAL_CODES + (MIN_MATCH - 1) as usize];
+                let mut symbol = (MIN_MATCH - 1) as usize;
+                let (mut high, mut extra_bits) = COPY_LENGTH_RANGES[symbol];
+                let mut length_price = cost_model.green[NUM_LITERAL_CODES + symbol];
                 for (dist, len) in candidates {
                     while high <= len {
                         let (suffix, next) = table.full_interval_minimum(i + low as usize, extra_bits);
@@ -1225,11 +1239,10 @@ fn parse_costed<'a>(
                             high = low;
                             break;
                         }
-                        let (symbol, bits, _) = prefix_encode(low);
-                        extra_bits = bits;
-                        high = low + (1 << bits) - 1;
-                        length_price = cost_model.green[NUM_LITERAL_CODES + symbol as usize]
-                            + (u64::from(bits) << COST_FRAC_BITS);
+                        symbol += 1;
+                        (high, extra_bits) = COPY_LENGTH_RANGES[symbol];
+                        length_price = cost_model.green[NUM_LITERAL_CODES + symbol]
+                            + (u64::from(extra_bits) << COST_FRAC_BITS);
                     }
                     let optimum = if low <= len {
                         let (suffix, next) = table.minimum(i + low as usize, i + len as usize);
