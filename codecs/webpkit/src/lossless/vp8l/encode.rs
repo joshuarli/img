@@ -2064,8 +2064,127 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if argb.len() >= DEEP_CHAIN_MIN_PIXELS && level == 1
+        && let Some(output) = encode_sampled_family(width, height, argb)
+    {
+        return output;
+    }
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
     encode_best_breadth(level, breadth, width, height, argb)
+}
+
+#[derive(Clone, Copy)]
+enum SampleFamily {
+    Raw,
+    SubtractGreen,
+    Predictor,
+    Palette,
+}
+
+#[derive(Clone, Copy)]
+enum SampleParser {
+    Greedy,
+    Rows,
+}
+
+fn encode_sample_tokens(
+    parser: SampleParser,
+    width: u32,
+    height: u32,
+    alpha: bool,
+    plans: &[TransformPlan],
+    working_width: u32,
+    pixels: &[u32],
+) -> Vec<u8> {
+    let tokens = match parser {
+        SampleParser::Greedy => parse_lz77(pixels).0,
+        SampleParser::Rows => parse_rle(pixels, working_width),
+    };
+    let model = RefModel::new(&tokens, pixels, working_width);
+    let (cache_bits, histogram) = best_cache_bits(&model);
+    let mut stream = emit_stream(width, height, alpha, plans, cache_bits, &model, &histogram);
+    meta_shot(
+        &mut stream, width, height, alpha, plans, cache_bits, &model, false,
+        pixels, working_width, pixels.len() as u32 / working_width,
+    );
+    stream
+}
+
+fn encode_sample_family(
+    family: SampleFamily,
+    parser: SampleParser,
+    width: u32,
+    height: u32,
+    argb: &[u32],
+) -> Option<Vec<u8>> {
+    let alpha = argb.iter().any(|&pixel| pixel >> 24 != 0xff);
+    let encode = |plans: &[TransformPlan], working_width, pixels: &[u32]| {
+        encode_sample_tokens(parser, width, height, alpha, plans, working_width, pixels)
+    };
+    Some(match family {
+        SampleFamily::Raw => encode(&[], width, argb),
+        SampleFamily::SubtractGreen => {
+            let mut pixels = argb.to_vec();
+            subtract_green::forward(&mut pixels);
+            encode(&[TransformPlan::SubtractGreen], width, &pixels)
+        },
+        SampleFamily::Predictor => {
+            let (residual, tile_data) = predictor::forward(argb, width, height, 4);
+            encode(&[TransformPlan::Predictor { bits: 4, tile_data }], width, &residual)
+        },
+        SampleFamily::Palette => {
+            let spec = palette_specs(width, argb).pop()?;
+            encode(&spec.plans, spec.working_width, &spec.pixels)
+        },
+    })
+}
+
+fn encode_sampled_family(width: u32, height: u32, argb: &[u32]) -> Option<Vec<u8>> {
+    let w = width as usize;
+    let h = height as usize;
+    let tile_width = w.min(96);
+    let tile_height = h.min(16);
+    let sample_height = 9 * tile_height;
+    let mut sample = Vec::with_capacity(tile_width * sample_height);
+    for block_y in 0..3 {
+        let y = block_y * (h - tile_height) / 2;
+        for block_x in 0..3 {
+            let x = block_x * (w - tile_width) / 2;
+            for row in argb.chunks_exact(w).skip(y).take(tile_height) {
+                sample.extend_from_slice(&row[x..x + tile_width]);
+            }
+        }
+    }
+
+    let parsers = if palette::forward(&sample, tile_width as u32).is_some() {
+        &[SampleParser::Rows, SampleParser::Greedy][..]
+    } else {
+        &[SampleParser::Greedy][..]
+    };
+    let mut ranked = [
+        SampleFamily::Raw, SampleFamily::SubtractGreen, SampleFamily::Predictor, SampleFamily::Palette,
+    ].map(|family| {
+        parsers.iter().copied().map(|parser| {
+                let bytes = encode_sample_family(
+                    family, parser, tile_width as u32, sample_height as u32, &sample,
+                ).map_or(usize::MAX, |output| output.len());
+                (bytes, family, parser)
+            })
+            .min_by_key(|&(bytes, _, _)| bytes)
+            .unwrap()
+    });
+    let raw = ranked[0];
+    ranked.sort_by_key(|&(bytes, _, _)| bytes);
+    let best = ranked[0].0;
+    if best > sample.len() / 8 {
+        return None;
+    }
+    if raw.0 - best <= 16.max(best / 32) {
+        return encode_sample_family(raw.1, raw.2, width, height, argb);
+    }
+    ranked.into_iter().find_map(|(_, family, parser)| {
+        encode_sample_family(family, parser, width, height, argb)
+    })
 }
 
 /// [`encode_best_at`] for an AUTO-resolved level. AUTO's size cap tops out at
