@@ -981,6 +981,27 @@ wall ranges were 0.698–0.729 for the logo and 1.267–1.329 for
 Photopea. The logo met the native level 1 targets on this
 fixed parser choice. Photopea wall remains above the reference.
 
+At `bfd666a`, use one cache size per fixed short-copy parser
+and include the histogram-overlap change. The alpha-logo
+parser uses cache 7 and the extended-row Photopea parser uses
+cache 11. Both files matched the preceding trial byte for
+byte. In five direct PAM pairs per fixture, the result was
+as follows.
+
+| Host | Fixture | Median wall vs. cwebp | Wall range | Median peak RSS vs. cwebp |
+| --- | --- | ---: | ---: | ---: |
+| macOS ARM64 | Alpha logo | 0.494 | 0.475–0.503 | 0.532 |
+| macOS ARM64 | Photopea UI | 0.861 | 0.856–0.865 | 0.825 |
+| Linux x86-64 | Alpha logo | 0.646 | 0.634–0.669 | 0.667 |
+| Linux x86-64 | Photopea UI | 1.167 | 0.987–1.194 | 0.917 |
+
+Keeping only the second-prior row as the extra Photopea
+distance produced 35,758 bytes, with a Linux x86-64 wall
+ratio of 1.112 (1.056–1.164) and peak RSS of 0.910 in five
+admitted pairs. Keeping only the third-prior row produced
+35,814 bytes at 1.123× wall and 0.906× peak RSS. Both
+decoded exactly and remain smaller than cwebp's 35,856 bytes.
+
 Profile the odd-cache build on Linux x86-64 with line tables,
 frame pointers and no stripping. Record user-space samples
 with `perf record -e cpu-clock:u -F 997 --call-graph fp` across
@@ -1017,6 +1038,42 @@ The native logo wall range, 0.981–1.026, crosses parity.
 Photopea still selects greedy parsing in this preview,
 leaving the faster fixed extended-row path unused.
 
+After the cheap density gate, rerank the parser on only the
+chosen family using a small cache and meta-Huffman preview.
+This restored Photopea's 35,626-byte extended-row choice and
+preserved the photo's existing fallback. Five native direct
+pairs per case yielded median wall/RSS ratios of 1.615/0.930
+for the gradient, 0.808/0.664 for the alpha logo and
+2.142/0.909 for Photopea. The preview still costs enough to
+leave Photopea well above the fixed-path time.
+
+At `bfd666a`, replace the parser reranking with a scan of
+equal left or upper neighbors inside the same nine sample
+tiles. The gradient, alpha logo, Photopea and large photo
+had equal-neighbor fractions of 88.9%, 99.8%, 94.3% and 21.6%
+respectively. Above the 92% trial cutoff, pick raw with
+one-step lookahead for a palette-eligible preview and
+subtract-green with extended rows otherwise. Below the
+cutoff, try one predictor preview and retain the two-bit
+density guard. Use the one-cache short-copy settings and
+histogram-overlap changes above.
+
+One automatic level 1 configuration kept five direct PAM
+pairs on each macOS ARM64 fixture. All 30 timed outputs
+matched their preflights and dwebp recovered exact pixels.
+The baseline was pinned `cwebp -z 1 -exact -mt` on the same
+PAMs. Two attempted pairs failed the host-load gate.
+
+| Fixture | Trial / cwebp bytes | Median wall ratio | Wall range | Median peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient | 12,998 / 13,442 | 0.534 | 0.523–0.554 | 0.835 |
+| Alpha logo | 24,348 / 24,624 | 0.495 | 0.479–0.509 | 0.538 |
+| Photopea UI | 35,626 / 35,856 | 0.880 | 0.855–0.902 | 0.823 |
+
+This meets the three direct level 1 targets on these macOS
+fixtures. Other inputs, operating points, workflows and
+platforms still require qualification.
+
 ### Reuse histogram entropy totals across group comparisons
 
 At `ee1e627`, keep each channel's total, support size and
@@ -1035,6 +1092,19 @@ and Photopea's was 0.951 (0.920–0.979). Median peak RSS
 ratios were 0.993 and 0.994 respectively. These ratios compare
 the exact same parser and cache schedule before and after
 the histogram change.
+
+The existing macOS CLI Fast path also preserved the three files
+byte for byte. The five-pair wall medians were 1.002 on the
+gradient, 0.997 on the alpha logo and 1.036 on Photopea. All
+three ranges crossed baseline. Keep the histogram trial
+isolated while its broader timing effect is unresolved.
+
+A separate exact cache trial skipped the entire write when a
+copy ends on its original period. It passed the focused cache
+test and preserved both native direct files, but ran at
+1.015× and 1.034× wall against the existing two-cache logo and
+Photopea builds. The one-cache trial above uses the existing
+copy-tail updates.
 
 ### Bitmask indexing for optimal-parse costs
 
