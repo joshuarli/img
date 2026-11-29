@@ -9,7 +9,8 @@ fixed-budget batch trails cwebp. The timed combined trial passes score
 Throughput and peak RSS trail cwebp, and nine VP8L size gaps remain.
 The two-input Linux ARM64 pilot still trails the reference.
 A three-mode predictor trial meets the large photo's L1 gates on all
-three hosts in both thread modes. Separate trials meet the macOS L1
+three hosts in both thread modes and its native x86-64 score-95
+optimize gates. Separate trials meet the macOS L1
 gates on texture and camera. Other lossless inputs have open gates.
 Reduce lossless matching and parse costs while preserving size and
 effort monotonicity. The PAM decode path now

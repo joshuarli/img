@@ -2267,8 +2267,29 @@ photo-01 VP8L source. Use `optimize --score 95 --effort fast
 encoder only in the trial. Its score-100 winner wrote
 6,813,990 bytes; the baseline's score-100 winner wrote
 6,851,884. Independent dwebp matched both winners to
-the exact source RGBA. Paired workflow timing and a
-same-host reference comparison are in progress.
+the exact source RGBA.
+
+Five alternating macOS pairs reproduced both winner
+hashes. Against the combined img baseline, the trial's
+median paired wall ratio was 0.371 (range 0.338–0.464).
+The paired peak RSS ratio was 0.526, and the ratio of
+the tools' largest peaks was 0.577.
+
+On native Linux x86-64, run the same trial against the
+frozen in-process cwebp search with the one-input batch
+harness. Pin both processes to CPUs 0–3 and use one
+worker and a 4 GiB admission cap. Keep five alternating
+pairs. The independent verifier found score 100 and
+exact source RGBA for both winners, covering all ten
+results. The trial wrote 6,813,990 bytes and the reference
+wrote 6,868,670.
+
+The median paired wall ratio was 0.485 (range
+0.383–0.494). Median wall for each tool was 11.274 s
+and 23.035 s. The median paired peak RSS ratio was
+0.659, and the trial's largest peak was 0.847 of the
+reference's largest peak. This closes the tested
+score-95 workflow cell for the photo.
 
 ### Choose cross-color multipliers from a residual histogram
 
@@ -2392,6 +2413,29 @@ reference at `-z9` used 8-pixel predictor, cross-color
 and Huffman grids, with nine Huffman groups and only 19
 pixels in backreferences. Texture's deeper size gates
 remain open.
+
+### Use earlier residuals to rank predictor modes
+
+Rank each tile's predictor by the entropy of its
+residuals and the entropy after adding them to the
+histogram of earlier tiles. Favor small residuals.
+Screen with and without a bias for modes already used
+by the top or left tile. Keep contextual cross-color
+and price the grouped Huffman stream before emission.
+Independent dwebp reproduced exact RGBA for all 39 files.
+
+| Fixture | Predictor tile | Cross-color tile | Huffman grid | Trial bytes | cwebp -z9 bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Camera | 16 | Off | 16 | 123,530 | 123,720 |
+| Coffee | 8 | 16 | 16 | 335,804 | 336,030 |
+| Texture | 8 | 16 | 8 | 203,118 | 193,158 |
+
+The camera winner used a neighbor bias. The coffee and
+texture winners used the contextual entropy without
+that bias. With the same tile and group dimensions, the
+local predictor alone wrote 124,264, 354,318 and 214,264
+bytes respectively. These are rate trials. Timing and
+peak RSS at the deeper operating points remain open.
 
 ## Lossless search removals
 
