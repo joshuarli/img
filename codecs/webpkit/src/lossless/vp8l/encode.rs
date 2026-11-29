@@ -2193,7 +2193,11 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
             subtract_green::forward(source.to_mut());
             plans.push(TransformPlan::SubtractGreen);
         }
-        let (predictor_pixels, predictor_tiles) = if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_FINALISTS") {
+        let (predictor_pixels, predictor_tiles) = if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_MASK") {
+            predictor::forward_with_modes(
+                &source, width, height, predictor_bits, 14, value.parse().unwrap(),
+            )
+        } else if let Ok(value) = std::env::var("WEBP_PHOTO_PREDICTOR_FINALISTS") {
             predictor::forward_shortlist(&source, width, height, predictor_bits, value.parse().unwrap())
         } else {
             predictor::forward(&source, width, height, predictor_bits)

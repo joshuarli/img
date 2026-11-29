@@ -177,10 +177,11 @@ fn select_tile_modes(
     tiles_per_row: usize,
     tile_data: &mut [u32],
     finalists: usize,
+    mode_mask: u16,
 ) {
     let select_row = |scratch: &mut EntropyScratch, (ty, modes): (usize, &mut [u32])| {
         for (tx, mode) in modes.iter_mut().enumerate() {
-            *mode = pick_mode(argb, width, height, bits, tx, ty, scratch, finalists) << 8;
+            *mode = pick_mode(argb, width, height, bits, tx, ty, scratch, finalists, mode_mask) << 8;
         }
     };
     #[cfg(feature = "rayon")]
@@ -283,7 +284,7 @@ fn best_mode(
     ty: usize,
     scratch: &mut EntropyScratch,
 ) -> u32 {
-    pick_mode(argb, width, height, bits, tx, ty, scratch, ACCUMULATE_MODES.len())
+    pick_mode(argb, width, height, bits, tx, ty, scratch, ACCUMULATE_MODES.len(), u16::MAX)
 }
 
 fn pick_mode(
@@ -295,6 +296,7 @@ fn pick_mode(
     ty: usize,
     scratch: &mut EntropyScratch,
     finalists: usize,
+    mode_mask: u16,
 ) -> u32 {
     let tile = 1usize << bits;
     let x0 = (tx << bits).max(1);
@@ -344,7 +346,7 @@ fn pick_mode(
     let mut best = 0u32;
     let mut best_cost = u64::MAX;
     for (mode, accumulate) in ACCUMULATE_MODES.into_iter().enumerate() {
-        if !keep[mode] {
+        if !keep[mode] || mode_mask & (1 << mode) == 0 {
             continue;
         }
         let cost = mode_cost(scratch, total, accumulate);
@@ -391,6 +393,12 @@ pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<
 pub(crate) fn forward_shortlist(
     argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize,
 ) -> (Vec<u32>, Vec<u32>) {
+    forward_with_modes(argb, width, height, bits, finalists, u16::MAX)
+}
+
+pub(crate) fn forward_with_modes(
+    argb: &[u32], width: u32, height: u32, bits: u32, finalists: usize, mode_mask: u16,
+) -> (Vec<u32>, Vec<u32>) {
     let tiles_per_row = subsample_size(width, bits) as usize;
     let tiles_per_col = subsample_size(height, bits) as usize;
     let mut tile_data = vec![0u32; tiles_per_row * tiles_per_col];
@@ -404,7 +412,7 @@ pub(crate) fn forward_shortlist(
     // Select every tile's mode first: residual formation below re-reads it from
     // `tile_data` through the same index math the decoder uses. One scratch,
     // reused across every tile, keeps mode scoring allocation-free.
-    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists);
+    select_tile_modes(argb, width, height, bits, tiles_per_row, &mut tile_data, finalists, mode_mask);
 
     // Row 0: origin against black (mode 0), then left (mode 1).
     residual[0] = sub_pixels(argb[0], ARGB_BLACK);
