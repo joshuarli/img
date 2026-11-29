@@ -138,15 +138,28 @@ if spawn and not os.path.exists(os.path.join(state, 'spawned')):
     open(os.path.join(state, 'spawned'), 'w').close()
     subprocess.Popen([spawn, '1.5'], start_new_session=True)
 args = sys.argv[2:]
-if '--out-dir' in args:
-    dest = args[args.index('--out-dir') + 1]; os.makedirs(dest)
-    sources = [a for a in args[:args.index('--out-dir')]]
+budget = {}
+if sys.argv[1] == 'batch':
+    _, mode, _, dest, *sources = args
+    budget = {'memoryBudgetBytes': int(os.environ['IMG_MEMORY_BUDGET'])}
+    with open(os.path.join(state, 'reference.threads'), 'w') as thread_log:
+        thread_log.write(mode)
+elif '--out-dir' in args:
+    dest = args[args.index('--out-dir') + 1]
+    sources = args[:args.index('--out-dir')]
+    if sys.argv[1] == 'optimize':
+        with open(os.path.join(state, 'img.threads'), 'w') as thread_log:
+            thread_log.write(os.environ.get('RAYON_NUM_THREADS', 'default'))
+else:
+    dest = None
+if dest is not None:
+    os.makedirs(dest)
     results = []
     for source in sources:
         out = os.path.join(dest, os.path.basename(source))
         open(out, 'w').write(content(source))
         results.append(dict(input=source, output=out, outputBytes=os.path.getsize(out), format='png'))
-    print(json.dumps(dict(schemaVersion=1, results=results, failures=[])))
+    print(json.dumps(dict(schemaVersion=1, results=results, failures=[], **budget)))
 else:
     open(args[args.index('-o') + 1], 'w').write(content(args[0]))
 """
@@ -289,6 +302,22 @@ class Evidence(unittest.TestCase):
         doc = __import__('json').loads((self.dir / 'batch.json').read_text())
         self.assertTrue(all('cpu' not in x for x in doc['samples']))
         self.assertNotIn('cpu ', p.stdout.lower())
+
+    def test_webp_batch_runs_both_encoders_in_the_requested_thread_mode(self):
+        (self.inputs / 'source.webp').write_text('source')
+        capture = self.dir / 'batch.json'
+        for mode, rayon in [('single', '1'), ('default', 'default')]:
+            with self.subTest(mode=mode):
+                environment = self.env({'new': ['good'], 'base': ['good']},
+                                       WEBP_BATCH_THREADS=mode, RAYON_NUM_THREADS='4',
+                                       IMG_MEMORY_BUDGET='4294967296')
+                run = self.script('batch.py', capture, 1, self.inputs, 'webp95',
+                                  f'img={self.dir / "new"}', f'cwebp-search-optimize={self.dir / "base"}',
+                                  '--', 2, env=environment)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertEqual((self.state / 'img.threads').read_text(), rayon)
+                self.assertEqual((self.state / 'reference.threads').read_text(), mode)
+                self.assertEqual(__import__('json').loads(capture.read_text())['codec_threading'], mode)
 
 
 if __name__ == '__main__':

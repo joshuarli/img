@@ -3,6 +3,7 @@
 MODE is 'lossless' (PNG lossless, best), 'jpeg90' (JPEG --score 90, balanced), 'avif90' (AVIF --score 90, balanced)
 or 'keep90' (--score 90, balanced, each output in its input's format).
 'webp95' optimizes prepared WebP sources at score 95 with an explicit IMG_MEMORY_BUDGET.
+Set WEBP_BATCH_THREADS=single to use one codec thread in both tools.
 Use cwebp-search-optimize=PATH for the in-process reference in this mode.
 Each run converts every input in INDIR into a
 fresh --out-dir; wall time and peak RSS are recorded. Rounds are admitted by evidence.run_rounds (load gate
@@ -32,7 +33,13 @@ if mode == 'webp95':
         sys.exit("webp95 requires prepared WebPs and a positive IMG_MEMORY_BUDGET")
     if len(specs) != 2 or {label for label, _ in specs} != {'img', 'cwebp-search-optimize'}:
         sys.exit("webp95 requires img=PATH and cwebp-search-optimize=PATH")
-    environment.pop('RAYON_NUM_THREADS', None)
+    webp_threads = environment.get('WEBP_BATCH_THREADS', 'default')
+    if webp_threads == 'single':
+        environment['RAYON_NUM_THREADS'] = '1'
+    elif webp_threads == 'default':
+        environment.pop('RAYON_NUM_THREADS', None)
+    else:
+        sys.exit("WEBP_BATCH_THREADS must be default or single")
 scratch = os.path.join(os.path.dirname(os.path.abspath(out)), 'batch-out')
 verifier = os.environ.get('BATCH_VERIFIER') or sys.exit('BATCH_VERIFIER must name a verify binary')
 store = evidence.Store(os.path.join(scratch, 'retained'))
@@ -45,7 +52,7 @@ def run_round(r):
             dest = os.path.join(scratch, label, f'j{j}')
             shutil.rmtree(dest, ignore_errors=True)
             if mode == 'webp95' and label == 'cwebp-search-optimize':
-                cmd = [binary, 'batch', '95', 'default', str(j), dest, *files]
+                cmd = [binary, 'batch', '95', webp_threads, str(j), dest, *files]
             else:
                 cmd = [binary, flags[0], *files, '--out-dir', dest, *flags[1:], '-j', str(j), '--quiet', '--json']
             t = time.perf_counter()
@@ -79,6 +86,7 @@ for s in samples:
     s['succeeded'] = sorted(x['input'] for x in s['results'] if x['verified'])
 verification = [{'source': c[0], 'output': c[1], 'requirement': c[2], **v} for c, v in sorted(checked.items())]
 budget_metadata = ({'memory_budget_bytes': int(environment['IMG_MEMORY_BUDGET']),
+                    'codec_threading': webp_threads,
                     'available_cores': getattr(os, 'process_cpu_count', os.cpu_count)()}
                    if mode == 'webp95' else {})
 json.dump({'platform': platform.platform(), 'mode': mode, 'files': [{'path': f, 'sha256': evidence.sha256(f)} for f in files],

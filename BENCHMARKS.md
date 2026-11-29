@@ -96,7 +96,9 @@ preparing the expected capture for `default` mode.
 
 For an equal-budget WebP batch, put the prepared sources to measure in
 one directory. The `webp95` mode uses the same working-memory admission
-code and default codec threading in both processes. The example runs
+code and default codec threading in both processes. Set
+`WEBP_BATCH_THREADS=single` to give each encoder one codec thread.
+The capture records the thread mode as `codec_threading`. The example runs
 one and two image workers and requires an independent score check for
 each successful output.
 
