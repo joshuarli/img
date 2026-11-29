@@ -312,6 +312,16 @@ pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<
     (residual, tile_data)
 }
 
+pub(crate) fn forward_top(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<u32>, Vec<u32>) {
+    let tile_count = (subsample_size(width, bits) * subsample_size(height, bits)) as usize;
+    let width = width as usize;
+    let mut residual = Vec::with_capacity(argb.len());
+    residual.push(sub_pixels(argb[0], ARGB_BLACK));
+    residual.extend(argb[..width].windows(2).map(|pair| sub_pixels(pair[1], pair[0])));
+    residual.extend(argb[width..].iter().zip(argb).map(|(&pixel, &top)| sub_pixels(pixel, top)));
+    (residual, vec![2 << 8; tile_count])
+}
+
 /// Dispatch a prediction mode to its neighbor combination. Modes 0, 14 and 15
 /// fall back to opaque black, matching libwebp's default arm.
 #[must_use]
@@ -439,8 +449,8 @@ mod tests {
 
     use super::{
         EntropyScratch, add_sub_full, add_sub_half, average2, average3, average4, best_mode,
-        clamped_add_subtract_full, clamped_add_subtract_half, clip255, forward, inverse, predict,
-        reconstruct_row_into, select, shannon_bits, sub_pixels,
+        clamped_add_subtract_full, clamped_add_subtract_half, clip255, forward, forward_top, inverse,
+        predict, reconstruct_row_into, select, shannon_bits, sub_pixels,
     };
     use crate::lossless::constants::subsample_size;
     use proptest::prelude::*;
@@ -540,6 +550,21 @@ mod tests {
             prev = out;
         }
         assert_eq!(batch, rows);
+    }
+
+    #[test]
+    fn fixed_top_predictor_roundtrips_across_tile_rows() {
+        let pixels = [
+            0x0012_3456, 0x78ff_2200, 0xff9a_a0b0,
+            0x0014_3200, 0x6522_1380, 0x6401_7011,
+            0x0098_f0f0, 0x0141_1007, 0x3132_1070,
+            0x1241_2207, 0x9912_6331, 0xfedd_2011,
+            0x00ff_80a0, 0x0101_0a02, 0x0211_2233,
+        ];
+        let (mut residual, tiles) = forward_top(&pixels, 3, 5, 2);
+        assert_eq!(tiles, [0x200, 0x200]);
+        inverse(&mut residual, 3, 2, &tiles);
+        assert_eq!(residual, pixels);
     }
 
     #[test]

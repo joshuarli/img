@@ -2074,7 +2074,7 @@ fn encode_best_breadth(
     argb: &[u32],
 ) -> Vec<u8> {
     let alpha_used = argb.iter().any(|&p| p >> 24 != 0xff);
-    evaluate_best_tasks(
+    let mut best = evaluate_best_tasks(
         build_best_tasks(breadth),
         breadth,
         width,
@@ -2082,7 +2082,58 @@ fn encode_best_breadth(
         alpha_used,
         argb,
         level,
-    )
+    );
+    if alpha_used && has_smooth_alpha_rows(width, height, argb) {
+        keep_smaller(&mut best, encode_smooth_alpha_rows(width, height, argb));
+    }
+    best
+}
+
+fn has_smooth_alpha_rows(width: u32, height: u32, argb: &[u32]) -> bool {
+    if !(65_536..=262_144).contains(&argb.len()) || width < 2 || height < 2 {
+        return false;
+    }
+    let (width, height) = (width as usize, height as usize);
+    let (tile_width, tile_height) = (64.min(width - 1), 8.min(height - 1));
+    let (mut nonopaque, mut smooth, mut identical) = (0, 0, 0);
+    for row in 0..3 {
+        let y0 = 1 + row * (height - tile_height - 1) / 2;
+        for column in 0..3 {
+            let x0 = 1 + column * (width - tile_width - 1) / 2;
+            for y in y0..y0 + tile_height {
+                for x in x0..x0 + tile_width {
+                    let i = y * width + x;
+                    let (pixel, top) = (argb[i], argb[i - width]);
+                    nonopaque += usize::from(pixel >> 24 != 255);
+                    identical += usize::from(pixel == top);
+                    smooth += usize::from(pixel.to_le_bytes().into_iter().zip(top.to_le_bytes())
+                        .all(|(a, b)| a.wrapping_sub(b).min(b.wrapping_sub(a)) <= 3));
+                }
+            }
+        }
+    }
+    let sampled = 9 * tile_width * tile_height;
+    nonopaque * 4 >= sampled * 3 && smooth * 4 >= sampled * 3 && identical * 16 < sampled
+}
+
+fn encode_smooth_alpha_rows(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    const PREDICTOR_BITS: u32 = 7;
+    const CACHE_BITS: u32 = 4;
+    const GROUP_BITS: u32 = 6;
+    let (pixels, tile_data) = predictor::forward_top(argb, width, height, PREDICTOR_BITS);
+    let (greedy, chain) = parse_lz77(&pixels);
+    let chain = chain.for_optimal(&pixels);
+    let tokens = parse_optimal(&pixels, width, &greedy, &chain, MAX_CHAIN_OPTIMAL);
+    let model = RefModel::new(&tokens, &pixels, width);
+    let histogram = model.histogram(CACHE_BITS);
+    let plans = [TransformPlan::Predictor { bits: PREDICTOR_BITS, tile_data }];
+    let mut best = emit_stream(width, height, true, &plans, CACHE_BITS, &model, &histogram);
+    if let Some(plan) = meta::plan_at_bits(&tokens, &pixels, width, height, CACHE_BITS, GROUP_BITS)
+        && let Some(candidate) = emit_meta_candidate(width, height, true, &plans, CACHE_BITS, &model, &plan, None)
+    {
+        keep_smaller(&mut best, candidate);
+    }
+    best
 }
 
 /// Full-breadth ([`schedule`] level 9) Tier 3 encode — byte-for-byte the historical
