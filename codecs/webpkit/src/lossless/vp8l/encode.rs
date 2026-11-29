@@ -39,7 +39,7 @@ use crate::lossless::huffman::serialize::{serialized_bits, write_huffman_code};
 use crate::lossless::lz77::{PlaneCodeMap, prefix_encode};
 use crate::lossless::prelude::*;
 use crate::lossless::transform::{cross_color, palette, predictor, subtract_green};
-use crate::lossless::vp8l::backref::{Resolved, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve};
+use crate::lossless::vp8l::backref::{HashChain, Resolved, Token, parse, parse_lz77, parse_optimal, parse_optimal_streams, parse_rle, resolve};
 use crate::lossless::vp8l::meta::{self, MetaPlan};
 use crate::lossless::work::work;
 
@@ -250,6 +250,7 @@ fn encode_stream(
             true,
             false,
             chain_cap,
+            None,
         )
         .1
     } else {
@@ -303,6 +304,7 @@ fn search_lz77_variant(
     fine_meta: bool,
     reparse: bool,
     chain_cap: u32,
+    prepared: Option<(&[Token], Vec<Token>, &HashChain)>,
 ) -> (Vec<u8>, Vec<u8>) {
     let emit = |cache_bits, model: &RefModel<'_>, histogram: &Histogram| {
         emit_stream(
@@ -339,8 +341,15 @@ fn search_lz77_variant(
     // The greedy LZ77 stream. Kept alive as the DP seed and the meta-Huffman input;
     // its hash chain is carried alongside so the DP reuses it instead of rebuilding
     // the same pure-function-of-pixels chain (byte-identical either way).
-    let (tokens_lz77, chain) = parse_lz77(pixels);
-    let model_lz77 = RefModel::new(&tokens_lz77, pixels, working_width);
+    let own_parse;
+    let (tokens_lz77, chain, prepared_dp) = if let Some((greedy, dp, shared_chain)) = prepared {
+        (greedy, None, Some((dp, shared_chain)))
+    } else {
+        let (greedy, chain) = parse_lz77(pixels);
+        own_parse = greedy;
+        (own_parse.as_slice(), Some(chain), None)
+    };
+    let model_lz77 = RefModel::new(tokens_lz77, pixels, working_width);
     let (cache_lz77, hist_lz77) = best_cache_bits(&model_lz77);
     let lz77_stream = emit(cache_lz77, &model_lz77, &hist_lz77);
     keep_smaller(&mut plain, lz77_stream.clone());
@@ -379,11 +388,16 @@ fn search_lz77_variant(
     // when strictly smaller by real bytes), seeded from the greedy stream. Large
     // images open the deeper staircase walk at every effort level.
     if optimal_parse {
-        let chain = chain.for_optimal(pixels);
         let optimal_chain_cap = effective_chain_cap(chain_cap, pixels.len());
-        let tokens_dp = parse_optimal(pixels, working_width, &tokens_lz77, &chain, optimal_chain_cap);
+        let owned_chain = chain.map(|chain| chain.for_optimal(pixels));
+        let (tokens_dp, chain) = if let Some(prepared) = prepared_dp {
+            prepared
+        } else {
+            let chain = owned_chain.as_ref().unwrap();
+            (parse_optimal(pixels, working_width, tokens_lz77, chain, optimal_chain_cap), chain)
+        };
         let shallow_dp = (chain_cap == MAX_CHAIN_OPTIMAL && pixels.len() < DEEP_CHAIN_MIN_PIXELS)
-            .then(|| parse_optimal(pixels, working_width, &tokens_lz77, &chain, MAX_CHAIN));
+            .then(|| parse_optimal(pixels, working_width, tokens_lz77, chain, MAX_CHAIN));
         // Re-parse against the histogram the DP stream itself implies: the DP
         // prices matches under the greedy stream's distribution, which
         // systematically misprices the matches an optimal parse prefers.
@@ -393,7 +407,7 @@ fn search_lz77_variant(
         let reparsed = if reparse && tokens_dp != tokens_lz77 {
             let mut prev = tokens_dp.clone();
             for _ in 0..REPARSE_MAX_PASSES {
-                let next = parse_optimal(pixels, working_width, &prev, &chain, optimal_chain_cap);
+                let next = parse_optimal(pixels, working_width, &prev, chain, optimal_chain_cap);
                 if next == prev {
                     break;
                 }
@@ -403,7 +417,7 @@ fn search_lz77_variant(
         } else {
             None
         };
-        drop(chain);
+        drop(owned_chain);
         let model_dp = RefModel::new(&tokens_dp, pixels, working_width);
         let (cache_dp, hist_dp) = best_cache_bits(&model_dp);
         let dp_stream = emit(cache_dp, &model_dp, &hist_dp);
@@ -618,6 +632,7 @@ fn search_lz77(
         false,
         false,
         chain_cap,
+        None,
     )
     .0
 }
@@ -646,6 +661,7 @@ fn search_lz77_best(
         false,
         false,
         MAX_CHAIN_OPTIMAL,
+        None,
     )
     .1
 }
@@ -961,6 +977,7 @@ fn family_search(
         breadth.fine_meta,
         breadth.reparse,
         breadth.chain_cap,
+        None,
     )
     .1
 }
@@ -982,7 +999,7 @@ fn floor_streams(
     // meta-augmented streams come out of a single parse/DP/search per buffer.
     debug_assert!(breadth.optimal_parse || !breadth.meta_huffman);
     let chain_cap = effective_chain_cap(breadth.chain_cap, argb.len());
-    let floor_pair = |plans: &[TransformPlan], pixels: &[u32]| {
+    let floor_pair = |plans: &[TransformPlan], pixels: &[u32], prepared| {
         search_lz77_variant(
             width,
             height,
@@ -995,6 +1012,7 @@ fn floor_streams(
             breadth.fine_meta,
             breadth.reparse,
             chain_cap,
+            prepared,
         )
     };
     // The raw and subtract-green halves are independent full searches; running
@@ -1004,12 +1022,36 @@ fn floor_streams(
     let mut sg = argb.to_vec();
     subtract_green::forward(&mut sg);
     let sg_plans = [TransformPlan::SubtractGreen];
-    #[cfg(feature = "rayon")]
-    let ((raw_plain, raw_meta), (sg_plain, sg_meta)) =
-        rayon::join(|| floor_pair(&[], argb), || floor_pair(&sg_plans, &sg));
-    #[cfg(not(feature = "rayon"))]
-    let ((raw_plain, raw_meta), (sg_plain, sg_meta)) =
-        (floor_pair(&[], argb), floor_pair(&sg_plans, &sg));
+    let ((raw_plain, raw_meta), (sg_plain, sg_meta)) = if argb.len() >= DEEP_CHAIN_MIN_PIXELS {
+        #[cfg(feature = "rayon")]
+        let ((raw_greedy, raw_chain), (sg_greedy, sg_chain)) =
+            rayon::join(|| parse_lz77(argb), || parse_lz77(&sg));
+        #[cfg(not(feature = "rayon"))]
+        let ((raw_greedy, raw_chain), (sg_greedy, sg_chain)) =
+            (parse_lz77(argb), parse_lz77(&sg));
+        drop(sg_chain);
+        let raw_chain = raw_chain.for_optimal(argb);
+        let [raw_dp, sg_dp] = parse_optimal_streams(
+            [argb, &sg], width, [&raw_greedy, &sg_greedy], &raw_chain, chain_cap,
+        );
+        #[cfg(feature = "rayon")]
+        let result = rayon::join(
+            || floor_pair(&[], argb, Some((&raw_greedy, raw_dp, &raw_chain))),
+            || floor_pair(&sg_plans, &sg, Some((&sg_greedy, sg_dp, &raw_chain))),
+        );
+        #[cfg(not(feature = "rayon"))]
+        let result = (
+            floor_pair(&[], argb, Some((&raw_greedy, raw_dp, &raw_chain))),
+            floor_pair(&sg_plans, &sg, Some((&sg_greedy, sg_dp, &raw_chain))),
+        );
+        result
+    } else {
+        #[cfg(feature = "rayon")]
+        let result = rayon::join(|| floor_pair(&[], argb, None), || floor_pair(&sg_plans, &sg, None));
+        #[cfg(not(feature = "rayon"))]
+        let result = (floor_pair(&[], argb, None), floor_pair(&sg_plans, &sg, None));
+        result
+    };
     // [`encode_with`] keeps Tier 0 unless Tier 1 is strictly smaller.
     let floor = if sg_plain.len() < raw_plain.len() {
         sg_plain
@@ -4057,8 +4099,8 @@ mod proptests {
             ("meta-fine", true, true, false),
         ] {
             let t = std::time::Instant::now();
-            let t0 = search_lz77_variant(w, h, au, &[], w, &argb, true, meta, fine, reparse, MAX_CHAIN_OPTIMAL).1.len();
-            let t1 = search_lz77_variant(w, h, au, &sg_plan, w, &sg, true, meta, fine, reparse, MAX_CHAIN_OPTIMAL).1.len();
+            let t0 = search_lz77_variant(w, h, au, &[], w, &argb, true, meta, fine, reparse, MAX_CHAIN_OPTIMAL, None).1.len();
+            let t1 = search_lz77_variant(w, h, au, &sg_plan, w, &sg, true, meta, fine, reparse, MAX_CHAIN_OPTIMAL, None).1.len();
             println!("  {name}: t0={t0} t1={t1} min={} ({:.1}s)", t0.min(t1), t.elapsed().as_secs_f64());
         }
         let t = std::time::Instant::now();
