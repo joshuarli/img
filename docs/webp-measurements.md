@@ -2504,8 +2504,23 @@ configuration was used for all comparisons.
 The binned trial took about 75 ms in either mode. The
 unbinned trial took about 1.48 s and peaked near 98 MiB.
 The binned trial meets the deeper direct texture targets
-on this host. The normal effort schedule and other hosts
-remain open.
+on this host.
+
+The same binned configuration reproduced 193,150 bytes
+and exact RGBA in five native x86-64 pairs per mode.
+Pin one-thread runs to CPU 0 and default-thread runs
+to CPUs 0–3.
+
+| Reference effort | One wall ratio | Default wall ratio | One peak RSS ratio | Default peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| `-z6` | 0.551 | 0.552 | 0.783 | 0.794 |
+| `-z9` | 0.0087 | 0.0138 | 0.461 | 0.301 |
+
+The normal effort schedule and Linux ARM64 remain open.
+A second rate screen used one bin along constant
+channels. The best camera and coffee results were
+124,292 and 336,126 bytes, below both `-z6` size
+targets. Their `-z9` reference files are smaller.
 
 ### Try contextual streams in scored optimize
 
@@ -2523,10 +2538,16 @@ score 100 for all four results.
 | Texture, binned | 195,204 | 195,204 | 193,158 |
 | Texture, unbinned | 195,204 | 195,204 | 193,158 |
 
-Both texture runs retained the original. The direct
-texture files are smaller, so trace which encode paths
-the scored optimizer exercises before adding the binned
-candidate to the batch.
+Both texture runs retained the original. The verbose
+replay showed a 325,654-byte level-0 probe. That
+exceeded 125% of the 195,204-byte incumbent and
+ended the lossless search before the smaller binned
+candidate ran. Enable the binned candidate at the
+probe effort for the isolated replay. The optimizer
+then published 193,150 bytes, eight bytes below the
+reference winner. The verifier confirmed exact source
+RGBA and score 100. A content-selected batch run still
+needs to verify that behavior across the mixed inputs.
 
 ## Lossless search removals
 
