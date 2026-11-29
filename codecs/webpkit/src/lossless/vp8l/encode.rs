@@ -459,6 +459,25 @@ fn search_lz77_variant(
             // The finer entropy grid is offered to the DP shot only: it is the
             // stream that almost always wins, and the ~1000-block merge is the
             // expensive part of meta planning.
+            if pixels.len() >= DEEP_CHAIN_MIN_PIXELS
+                && matches!(plans, [] | [TransformPlan::SubtractGreen] | [TransformPlan::ColorIndexing { .. }])
+            {
+                let bits = meta::bits_candidates(working_width, ysize, fine_meta);
+                for (cache, model) in [(cache_lz77, &model_lz77), (cache_dp, &model_dp)] {
+                    if cache > 0
+                        && let Some(&bits) = bits.first()
+                        && let Some(plan) =
+                            meta::plan_at_bits(model.tokens, pixels, working_width, ysize, 0, bits)
+                    {
+                        keep_smaller(
+                            &mut best,
+                            emit_stream_meta(
+                                header_width, header_height, alpha_used, plans, 0, model, &plan,
+                            ),
+                        );
+                    }
+                }
+            }
             meta_shot(
                 &mut best,
                 header_width,
