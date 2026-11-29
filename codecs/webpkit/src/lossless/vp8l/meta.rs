@@ -160,7 +160,7 @@ fn choose_bits(width: u32, ysize: u32) -> Option<u32> {
     reason = "`pos < width * ysize <= 2^28`, so `pos as u32` is value-preserving (the \
               same narrowing the decoder's `decode_one` does at decode.rs:504)"
 )]
-fn build_block_histograms(
+pub(super) fn build_block_histograms(
     tokens: impl Iterator<Item = Token>,
     pixels: &[u32],
     width: u32,

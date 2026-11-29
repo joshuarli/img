@@ -2254,6 +2254,11 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                 let (greedy, chain) = parse_lz77(&stored);
                 Some(parse_optimal(&stored, width, &greedy, &chain, MAX_CHAIN_OPTIMAL))
             },
+            Ok("optimal-quad") => {
+                let (greedy, chain) = parse_lz77(&stored);
+                let chain = chain.for_optimal(&stored);
+                Some(parse_optimal(&stored, width, &greedy, &chain, MAX_CHAIN_OPTIMAL))
+            },
             _ => Some(parse_lz77(&stored).0),
         };
         let model = match &tokens {
@@ -2287,8 +2292,26 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
         let mut stream = emit_stream(width, height, alpha, &plans, cache_bits, &model, &histogram);
         if let Ok(value) = std::env::var("WEBP_PHOTO_META_BITS") {
             let bits = value.parse().unwrap();
-            if bits != 0 && let Some(plan) = meta::plan_at_bits(model.tokens(), &stored, width, height, cache_bits, bits) {
+            if bits != 0 && let Some(mut plan) = meta::plan_at_bits(model.tokens(), &stored, width, height, cache_bits, bits) {
                 keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+                if std::env::var_os("WEBP_EXACT_GROUP_REMAP").is_some()
+                    && plan.group_histograms.len() <= 48
+                {
+                    for _ in 0..3 {
+                        if !remap_by_prefix_cost(&mut plan, &model, cache_bits) {
+                            break;
+                        }
+                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+                    }
+                }
+                if let Ok(margin) = std::env::var("WEBP_EXACT_GROUP_MERGE")
+                    && let Ok(margin) = margin.parse::<i64>()
+                    && plan.group_histograms.len() <= 48
+                {
+                    while merge_group_by_encoded_cost(&mut plan, margin) {
+                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+                    }
+                }
             }
         } else {
             meta_shot(&mut stream, width, height, alpha, &plans, cache_bits, &model, false, &stored, width, height);
@@ -3065,6 +3088,120 @@ fn emit_stream_meta(
     emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
     emit_coded_pixels_meta(&mut bw, cache_bits, model, plan);
     bw.into_bytes()
+}
+
+fn remap_by_prefix_cost(plan: &mut MetaPlan, model: &RefModel<'_>, cache_bits: u32) -> bool {
+    let alphabet = plan.group_histograms[0].green().len();
+    let blocks = meta::build_block_histograms(
+        model.tokens(), model.pixels, model.width, cache_bits, plan.bits,
+        plan.entropy_xsize, alphabet, plan.groups.len(),
+    );
+    let group_codes: Vec<_> = plan.group_histograms.iter().map(|group| {
+        [group.green(), group.red(), group.blue(), group.alpha(), group.dist()]
+            .map(|counts| {
+                let lengths = best_code_lengths(counts);
+                let single = counts.iter().filter(|&&count| count != 0).take(2).count() < 2;
+                (lengths, single)
+            })
+    }).collect();
+    let mut histograms: Vec<_> = group_codes.iter().map(|_| Histogram::new(alphabet)).collect();
+    let mut groups = plan.groups.clone();
+    for (block, id) in blocks.iter().zip(&mut groups) {
+        let sources = [block.green(), block.red(), block.blue(), block.alpha(), block.dist()]
+            .map(|counts| counts.iter().enumerate()
+                .filter(|&(_, &count)| count > 0)
+                .map(|(symbol, &count)| (symbol, count))
+                .collect::<Vec<_>>());
+        if sources[0].is_empty() {
+            continue;
+        }
+        let cost = |index: usize| {
+            let mut total = 0u64;
+            for (source, (lengths, single)) in sources.iter().zip(&group_codes[index]) {
+                for &(symbol, count) in source {
+                    let length = lengths[symbol];
+                    if length == 0 {
+                        return u64::MAX;
+                    }
+                    if !single {
+                        total += u64::from(length) * u64::from(count);
+                    }
+                }
+            }
+            total
+        };
+        let mut best = cost(usize::from(*id));
+        for index in 0..group_codes.len() {
+            let candidate = cost(index);
+            if candidate < best {
+                *id = index as u16;
+                best = candidate;
+            }
+        }
+        histograms[usize::from(*id)].add_assign(block);
+    }
+    if plan.groups == groups {
+        return false;
+    }
+    let mut index_map = vec![0u16; histograms.len()];
+    let groups_with_tokens: Vec<_> = histograms.into_iter().enumerate().filter_map(|(index, group)| {
+        group.green().iter().any(|&count| count > 0).then_some((index, group))
+    }).collect();
+    if groups_with_tokens.len() < 2 {
+        return false;
+    }
+    for (dense, (original, _)) in groups_with_tokens.iter().enumerate() {
+        index_map[*original] = dense as u16;
+    }
+    plan.groups = groups.into_iter().map(|id| index_map[usize::from(id)]).collect();
+    plan.group_histograms = groups_with_tokens.into_iter().map(|(_, histogram)| histogram).collect();
+    true
+}
+
+fn group_code_bits(group: &Histogram) -> u64 {
+    [group.green(), group.red(), group.blue(), group.alpha(), group.dist()]
+        .into_iter()
+        .map(|counts| {
+            let lengths = best_code_lengths(counts);
+            let header = serialized_bits(&lengths);
+            if lengths.iter().filter(|&&length| length != 0).take(2).count() <= 1 {
+                return header;
+            }
+            header + lengths.iter().zip(counts)
+                .map(|(&length, &count)| u64::from(length) * u64::from(count))
+                .sum::<u64>()
+        })
+        .sum()
+}
+
+fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
+    let histograms = &mut plan.group_histograms;
+    if histograms.len() <= 2 {
+        return false;
+    }
+    let sizes: Vec<_> = histograms.iter().map(group_code_bits).collect();
+    let mut best = None;
+    for (left, a) in histograms.iter().enumerate() {
+        for (right, b) in histograms.iter().enumerate().skip(left + 1) {
+            let mut merged = a.clone();
+            merged.add_assign(b);
+            let delta = group_code_bits(&merged) as i64 - (sizes[left] + sizes[right]) as i64;
+            if delta < margin && best.as_ref().is_none_or(|&(score, _, _)| delta < score) {
+                best = Some((delta, left, right));
+            }
+        }
+    }
+    let Some((_, left, right)) = best else { return false };
+    let removed = histograms.remove(right);
+    histograms[left].add_assign(&removed);
+    for id in &mut plan.groups {
+        if usize::from(*id) == right {
+            *id = left as u16;
+        } else if usize::from(*id) > right {
+            *id -= 1;
+        }
+    }
+    true
 }
 
 /// Emit one Huffman group per cluster (all five channel codes, in group-id order,
