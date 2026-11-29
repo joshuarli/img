@@ -834,6 +834,80 @@ The cached trial's paired wall ratio to the original was 0.713
 (range 1.209–1.246). It still took 3.794× cwebp's wall time
 (range 2.734–3.826) and produced a 22-byte larger file.
 
+#### Share the match list with the seed parse
+
+The Photopea seed and grouped parsers use the same prepared
+four-pixel hash chain and candidate cap. Build the bounded match
+list before the seed parse and keep it for the grouped passes.
+If it exceeds the cap, keep the chain and walk it for each parse.
+
+Repeat the three-pass comparison on macOS ARM64 with five
+admitted rounds and one post-run load rejection. Every img
+output matched the 28,814-byte stream and dwebp recovered exact
+RGBA for both tools. Sharing the list reduced median wall from
+3.189 s to 2.524 s and median peak RSS from 89.2 to 85.7 MiB.
+The paired wall ratio against caching only the grouped passes
+was 0.788 (range 0.733–0.799). Against cwebp, the paired
+wall and peak RSS ratios were 3.022 and 0.538.
+
+One grouped pass reproduced the three-pass file byte for byte.
+With one pass, neighbor adjustments of six or seven bits gave
+the smallest files in the 0–9 bit screen at 28,810 bytes.
+They decoded to exact RGBA and were 18 bytes larger than the
+cwebp file. Three passes at six bits produced the same file.
+
+#### Keep unchanged merge costs between exact merges
+
+At one grouped pass and a six-bit neighbor adjustment, store
+the encoded delta for every pair of groups. After a merge,
+discard the removed group's row and column and reprice only
+pairs containing the surviving histogram. Keep the original
+row order for ties.
+
+All five admitted macOS ARM64 rounds produced the same 28,810
+bytes with both builds, and dwebp recovered the source RGBA.
+Median wall fell from 1.620 s to 1.355 s, a paired ratio of
+0.837 (range 0.836–0.842). Median peak RSS was 85.8 and
+86.0 MiB, respectively. The same cwebp runs took a median
+0.830 s and used 160.0 MiB. Rotating the reversed group
+labels, mapping them in reflected Gray order, or ordering
+them by frequency and table costs did not improve the size.
+
+#### Build the shared match list in parallel
+
+Partition backward match discovery into power-of-two pixel
+ranges. Start each range with its own empty distance memo and
+keep the complete source and hash chain available to every
+range. Divide the 64 MiB list budget among the ranges and
+fall back to chain walks if a range exceeds its share.
+The macOS trial used seven ranges. It reproduced the same
+2,711,562 candidates, reserved 20.9 MiB for the lists, and
+emitted the byte-identical 28,810-byte file.
+
+Across five admitted default-thread rounds, the paired wall
+ratio against the serial match list was 0.606 (range
+0.602–0.613). Median peak RSS was 89.5 MiB with parallel
+discovery, 85.0 MiB with serial discovery, and 159.6 MiB for
+cwebp. The paired wall ratio against cwebp was 1.003 (range
+0.983–1.014), leaving wall parity unresolved at this operating
+point. The parallel output decoded to exact RGBA.
+
+#### Try reverse symbol order for Huffman ties
+
+Build both the ordinary tree and the tree with the input
+alphabet reversed, then restore the reversed tree's code
+lengths to the original symbol order. Try both orders for
+the original and RLE-perturbed counts. Keep the assignment
+with the lowest sum of symbol and serialized header bits,
+using the existing assignment on ties. Use that selection
+for prefix pricing and emission at one grouped pass.
+
+This wrote 28,804 bytes with exact dwebp output. Using two
+initial code-length tokenizations for header repricing, one
+of them all literals, grew the final file to 28,844 bytes
+when combined with reversed ties. The reversed-tie rate
+screen was untimed.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct
