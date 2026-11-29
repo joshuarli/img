@@ -37,6 +37,7 @@ const CODE_LENGTH_CODE_LIMIT: u32 = 7;
 const SIMPLE_SYMBOL_LIMIT: u32 = 256;
 
 /// One run-length-encoded code-length token (libwebp `HuffmanTreeToken`).
+#[derive(Clone, Copy)]
 struct Token {
     /// Code-length-code symbol: a literal length (`0..=15`) or a repeat code
     /// (`16` = repeat previous, `17`/`18` = repeat zero).
@@ -110,14 +111,86 @@ fn write_full_code(bw: &mut BitWriter, lengths: &[u32]) {
 /// `lengths`, exactly as [`write_full_code`] emits it.
 fn choose_full(lengths: &[u32]) -> (FullCode, bool) {
     let last = lengths.iter().rposition(|&l| l != 0).map_or(0, |i| i + 1);
-    let full = FullCode::plan(lengths);
+    let full = plan_length_tokens(lengths, false);
     let trimmed = (last < lengths.len())
-        .then(|| FullCode::plan(&lengths[..last]))
+        .then(|| plan_length_tokens(&lengths[..last], true))
         .filter(|t| trim_fields(t.tokens.len()).is_some());
     match trimmed {
         Some(t) if t.total_bits(true) < full.total_bits(false) => (t, true),
         _ => (full, false),
     }
+}
+
+fn plan_length_tokens(lengths: &[u32], trimmed: bool) -> FullCode {
+    let initial = FullCode::plan(lengths);
+    #[cfg(feature = "std")]
+    if std::env::var_os("WEBP_REPRICE_HEADERS").is_some()
+        && !lengths.is_empty()
+        && (!trimmed || trim_fields(initial.tokens.len()).is_some())
+    {
+        let mut best = initial;
+        for _ in 0..2 {
+            let candidate = reprice_length_tokens(lengths, &best);
+            if trimmed && trim_fields(candidate.tokens.len()).is_none() {
+                break;
+            }
+            if candidate.total_bits(trimmed) >= best.total_bits(trimmed) {
+                break;
+            }
+            best = candidate;
+        }
+        return best;
+    }
+    let _ = trimmed;
+    initial
+}
+
+#[cfg(feature = "std")]
+fn reprice_length_tokens(lengths: &[u32], seed: &FullCode) -> FullCode {
+    let mut previous = alloc::vec![DEFAULT_CODE_LENGTH; lengths.len()];
+    let mut value = DEFAULT_CODE_LENGTH;
+    for (&length, prior) in lengths.iter().zip(&mut previous) {
+        *prior = value;
+        if length != 0 {
+            value = length;
+        }
+    }
+    let costs = core::array::from_fn::<_, CODE_LENGTH_CODES, _>(|symbol| {
+        if seed.cl_lengths[symbol] == 0 { 7 } else { seed.cl_codes[symbol].1 }
+    });
+    let mut suffix = alloc::vec![0; lengths.len() + 1];
+    let mut choices = alloc::vec![(Token { code: 0, extra: 0 }, 1); lengths.len()];
+    let mut run = 0;
+    for i in (0..lengths.len()).rev() {
+        let length = lengths[i];
+        run = if lengths.get(i + 1) == Some(&length) { run + 1 } else { 1 };
+        let mut best = (costs[length as usize] + suffix[i + 1], Token { code: length, extra: 0 }, 1);
+        let mut repeats = |symbol: u32, minimum: usize, maximum: usize| {
+            let price = costs[symbol as usize] + u32::from(CODE_LENGTH_EXTRA_BITS[(symbol - 16) as usize]);
+            for count in minimum..=run.min(maximum) {
+                let cost = price + suffix[i + count];
+                if cost < best.0 {
+                    best = (cost, Token { code: symbol, extra: (count - minimum) as u32 }, count);
+                }
+            }
+        };
+        if length == 0 {
+            repeats(17, 3, 10);
+            repeats(18, 11, 138);
+        } else if length == previous[i] {
+            repeats(16, 3, 6);
+        }
+        suffix[i] = best.0;
+        choices[i] = (best.1, best.2);
+    }
+    let mut tokens = Vec::new();
+    let mut i = 0;
+    while i < lengths.len() {
+        let (token, count) = choices[i];
+        tokens.push(token);
+        i += count;
+    }
+    FullCode::from_tokens(tokens)
 }
 
 /// Exact bit count [`write_huffman_code`] emits for `lengths` — used to price
@@ -175,7 +248,10 @@ struct FullCode {
 
 impl FullCode {
     fn plan(lengths: &[u32]) -> Self {
-        let tokens = compress_code_lengths(lengths);
+        Self::from_tokens(compress_code_lengths(lengths))
+    }
+
+    fn from_tokens(tokens: Vec<Token>) -> Self {
         let mut hist = [0u32; CODE_LENGTH_CODES];
         for token in &tokens {
             hist[token.code as usize] += 1;
