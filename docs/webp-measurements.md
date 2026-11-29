@@ -840,6 +840,22 @@ All six files decoded exactly.
 | Alpha logo | 37,014 | 24,722 | 24,624 |
 | Photopea UI | 34,046 | 35,964 | 35,856 |
 
+Select the smaller one-parser result for each fixture and repeat
+the same macOS PAM comparison with pinned cwebp. Each row is from
+five admitted pairs with exact RGBA and the same bytes as the
+untimed Linux split.
+
+| Fixture | Parser | Wall ratio | Wall range | Peak RSS ratio |
+| --- | --- | ---: | ---: | ---: |
+| Gradient | Greedy | 0.526 | 0.523–0.533 | 0.830 |
+| Alpha logo | Short copies | 0.868 | 0.857–0.879 | 0.531 |
+| Photopea UI | Greedy | 1.662 | 1.647–1.689 | 1.020 |
+
+For the alpha-logo short-copy stream, trying every cache size at
+the existing entropy precision kept cache 7 and the 24,722-byte
+whole-file winner. A separate 256-bit margin on the group-merge
+stop increased the file to 24,832 bytes. Both recovered exact pixels.
+
 ### Select a family from small image samples
 
 At `26e65da`, for level 1 images at or above 1 Mi pixels, rank raw,
@@ -858,6 +874,23 @@ one bit per pixel. The photograph fell back to its existing
 6,833,190-byte file, byte for byte. The other three sizes stayed
 as measured above. The logo's preview preferred subtract-green
 by 10 bytes even though the complete raw stream is smaller.
+
+Prefer raw if it trails by at most the larger of 16 bytes and
+one thirty-second of the best preview size. The logo then uses
+its 24,722-byte raw stream, and the photo still falls back to the
+old exact bytes. Splitting greedy and short-copy parsing in the
+preview retains both decisions. In five admitted native Linux
+x86-64 pairs per fixture, the one-parser selector gave median
+wall/RSS ratios of 1.969/0.938 for the gradient and 1.290/0.666
+for the alpha logo against cwebp. Photopea chose short copies
+and used 4.256× wall and 0.908× peak RSS, but grew to 35,964
+bytes against cwebp's 35,856.
+
+In the same native selector, compare eight-pixel slice blocks
+before the scalar tail on x86-64. Its first-mismatch test and
+all 30 independent dwebp checks passed. The wall medians versus
+the scalar selector were 0.997, 1.001 and 1.012 respectively.
+Photopea slowed in all five pairs. Keep the scalar kernel.
 
 ### Bitmask indexing for optimal-parse costs
 
