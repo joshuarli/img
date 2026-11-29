@@ -69,11 +69,38 @@ with the in-process reference. Peak RSS covers the full process.
 | coffee VP8L | 90 | 2.748× | 2.123× | 1.009× |
 | coffee VP8L | 95 | 2.670× | 2.116× | 1.009× |
 
+### Release scoring memory before the final lossless attempt
+
+Fast WebP-only search drops the score reference before its deferred
+lossless attempt. An exact candidate receives score 100 following
+the existing decoded sample check. If samples differ, the optimizer
+rebuilds the reference and measures the candidate's score.
+
+At score 95, both builds published identical files on the prepared
+lossless sources. Native Linux x86-64 used three alternating pairs
+and four Rayon threads on CPUs 0–3. The M1 Max used five admitted
+pairs per fixture with default threads and discarded ten attempts.
+The ratios compare the released-reference build with its baseline.
+
+| Fixture | Linux peak RSS | macOS peak RSS | macOS wall |
+| --- | ---: | ---: | ---: |
+| coffee VP8L | 0.906× | 0.959× | 1.003× |
+| photopea-ui VP8L | 0.778× | 0.830× | 0.998× |
+| mm-logo-alpha VP8L | 0.624× | 0.684× | 1.000× |
+
+Each macOS wall range crossed 1.00. The Linux capture measured RSS
+without wall timing. All 30 native optimizer and codec-boundary tests
+passed.
+
+### Reference tooling across platforms
+
 The official Linux ARM64 libwebp 1.6.0 tools ran in the Alpine ARM64
 guest. The three `-z 1 -exact` reference encodes of coffee, large and
 mm-logo-alpha produced matching sizes and decoded RGBA bytes on Linux
 ARM64 and macOS ARM64. This check used the reference tools and did not
 measure wall time. [Pinned reference downloads](https://developers.google.com/speed/webp/download)
+
+### Scored convert with the combined reference
 
 The first paired scored-convert capture used one thread on the Apple M1
 Max. Five alternating rounds completed all 30 records on coffee. One
@@ -255,6 +282,9 @@ the peak of live requested bytes fall from 279.5 to 226.8 MiB, while
 OS peak RSS rose from 303.4 to 330.0 MiB. The counter measures requested
 allocation sizes and the OS measures resident pages. The candidate
 stays isolated.
+
+Changing only the initialization to `Vec::with_capacity` followed by
+`resize_with` reproduced the increased RSS at one and four threads.
 
 ### Combined transforms at large-image L1
 
