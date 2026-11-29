@@ -2,7 +2,13 @@
 
 ## Status
 
-WebP parity is the active performance campaign. The development inputs, prepared optimize sources and combined cwebp search policy are frozen. Run scored optimize across the prepared set and measure whole-workflow memory and equal-budget batch throughput. Extend the shorter lossless search trial to the development set and check the Webpkit decoder at img's still-image boundary. [Current evidence](webp-measurements.md#reopened-qualification-set) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
+WebP parity is the active performance campaign. The development inputs,
+prepared optimize sources, and cwebp search are frozen. The first
+fixed-budget batch trails cwebp in successful throughput, peak RSS, and
+total output bytes. Extend the scored optimize and batch baselines to all
+26 prepared sources. Reduce lossless matching and parse costs while
+preserving size and effort monotonicity. The alpha-only Webpkit decode
+trial still trails dwebp in wall time. [Measurements](webp-measurements.md#reopened-qualification-set) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
 
 ## Performance policy — 2026-11-28
 
@@ -21,10 +27,10 @@ Match or beat the pinned libwebp tools across supported still-image workloads. W
 
 Use the same img configuration for all gates at a given operating point. Require img-to-reference ratios at or below 1.00 for bytes, wall and peak RSS and at or above 1.00 for successful throughput. Report each workload stratum and fixture. A gate stays open while an individual regression or measurement uncertainty remains unresolved. Preserve color, metadata, precision, input limits and effort monotonicity. Use the existing pure-Rust encoder boundary and the independent decoder checks. [Codec contracts](CODEC-BOUNDARY.md)
 
-1. **Freeze the reference and matrix.** Start from libwebp 1.6.0 and the seven campaign fixtures. Add representative photo, UI, alpha and large-image strata from the qualification corpus, and freeze a separate holdout. Pin executable hashes, codec flags, score brackets and the cwebp search policy before tuning. Record winner sizes and the wall and memory cost of the complete search. Compare one-thread and default-thread runs under the same CPU affinity, and give both tools the same I/O boundary. Retain five admitted pairs for encode and workflow timing and nine for decode. Run `perf-gate-ready` before and after each measurement and discard build overlaps. [Existing measurements and reproduction](webp-measurements.md)
-2. **Attack lossless and scored search first.** At default threads on the M1 Max, direct lossless at L1 takes 22.32× cwebp wall and 12.48× peak RSS. Profile matching, transforms and allocations again, then count duplicated lossless work across the Fast ladder. Run the workflow comparison with both search spaces before treating the earlier lossy-grid coverage gap as a gain. Measure workflow peak RSS as well as child RSS. [Lossless and scored evidence](../BENCHMARKS.md#webp-campaign-results)
-3. **Close the lossy and decode gaps.** At matched fidelity on native Linux, default-thread Balanced used 1.18× method 6 wall, 2.94× peak RSS and 1.09× bytes. Reprofile after the lossless work and compare complete rate-distortion operating points. Establish an equivalent-output VP8 and VP8L decode baseline before ranking decoder work. [Direct lossy results](webp-measurements.md#matched-direct-lossy-timing-on-linux)
-4. **Qualify the final candidate.** Run release and Rayon/oracle Webpkit tests, the alloc-only check and img's `webp_codec`, `codec_boundary` and `optimizer` integration suites. Run independent `dwebp` checks for encoded output, rerun the parity matrix on the frozen holdout, and publish the results with `make benchmark-verify`. [Existing verification commands](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md#acceptance)
+1. Finish the development baselines against pinned libwebp 1.6.0. Record five admitted pairs for encode and workflow timing and nine for decode, per fixture and thread mode. Use the same CPU affinity and I/O boundary for both tools. Run `perf-gate-ready` before and after each measurement and discard build overlaps. Record whole-process peak RSS and equivalent successful work for fixed-budget batches. [Benchmark commands](../BENCHMARKS.md#running-benchmarks)
+2. Close the lossless and scored-workflow gaps first. Measure matching, transforms and allocation costs. Compare complete search winners at the same score floor, including the lossless candidates and identity fallback in optimize. [Lossless and scored evidence](webp-measurements.md#direct-lossless-against-cwebp)
+3. Close the lossy rate-distortion and decode gaps. Compare all matched-score operating points for methods 4 and 6. Compare VP8 and VP8L decodes with byte-identical packed RGBA at the same output boundary. [Lossy and decoder evidence](webp-measurements.md#matched-direct-lossy-timing-on-linux)
+4. Qualify the candidate on the separate 50-image holdout. Run release and Rayon/oracle Webpkit tests, the alloc-only check, and img's `webp_codec`, `codec_boundary` and `optimizer` suites. Check encoded output with dwebp and publish the matrix with `make benchmark-verify`. [Verification commands](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md#acceptance)
 
 ## Reliability
 

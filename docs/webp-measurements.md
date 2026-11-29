@@ -92,6 +92,39 @@ Each macOS wall range crossed 1.00. The Linux capture measured RSS
 without wall timing. All 30 native optimizer and codec-boundary tests
 passed.
 
+### Fixed-budget scored optimize batch
+
+The first two batch captures used native Linux x86-64 on a Ryzen 9950X,
+pinned to CPUs 0–3 with default codec threading. Each capture retained
+five paired rounds at one and two image workers, with no discarded
+rounds. Both tools optimized the prepared `coffee-vp8l.webp` and
+`ui-text-21-vp8.webp` sources at score 95. The verifier accepted all 80
+timed outputs. Every img batch published 345,298 bytes and every
+reference batch published 342,122 bytes. Both kept the UI source
+byte for byte. Only the reference reduced the coffee source, from
+339,206 to 336,030 bytes, with an exact decoded match.
+
+| Admission cap | Image workers | Successful images/s, img / reference | Peak RSS, img / reference |
+| --- | ---: | ---: | ---: |
+| 400 MiB | 1 | 0.69 / 0.88 | 111 / 66 MiB |
+| 400 MiB | 2 | 0.69 / 0.87 | 112 / 66 MiB |
+| 768 MiB | 1 | 0.67 / 0.86 | 112 / 66 MiB |
+| 768 MiB | 2 | 0.68 / 1.06 | 112 / 103 MiB |
+
+Throughput is the median per-batch successful count divided by wall
+time. Peak RSS is the maximum across the five processes per tool and
+worker count. The 400 MiB cap admits either fixture individually.
+The 768 MiB cap admits both together, and two workers improved the
+reference's throughput in that capture. The two-fixture result covers
+one score floor and one host.
+
+To reproduce, prepare the two named sources with cwebp 1.6.0 and run the
+`webp95` batch command at `4ea1194` with `taskset -c 0-3`. Use the
+`dist` binaries, five kept rounds, and `IMG_MEMORY_BUDGET=419430400` or
+`805306368`. On this host, the img `--verbose` preflight and reference
+batch JSON confirmed the requested cap. Use the independent score
+verifier built from `benchmarks/codecs/verify.rs`. [Batch command and preparation](../BENCHMARKS.md#running-benchmarks)
+
 ### Reference tooling across platforms
 
 The official Linux ARM64 libwebp 1.6.0 tools ran in the Alpine ARM64
@@ -115,7 +148,7 @@ matched the checked untimed outputs byte for byte.
 
 Coffee exposes a high-score lossless workflow deficit even when both
 outputs have the same score. This capture measures peak encoder-child RSS.
-Whole-workflow RSS and batch admission need separate measurements.
+The optimize captures above measure whole-process RSS and batch admission.
 
 An admitted Time Profiler capture of the selected encoder on
 `mm-logo-alpha.png` at direct L1 and one Rayon thread reproduced the
