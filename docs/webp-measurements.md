@@ -1643,6 +1643,36 @@ quality 55. All payloads matched byte for byte.
 | Photopea UI | 0.926 | 0.919–0.960 | 1.000 |
 | Coffee | 0.989 | 0.945–1.016 | 1.000 |
 
+### Skip redundant VP8 predictions on uniform edges
+
+When the reconstructed neighbors give every whole-block mode
+the same prediction, encode the first mode once. For intra-4×4,
+also require a uniform top-right edge. The predictor shortlist
+then breaks its distortion tie in mode order, so encode its
+lowest signaling-cost mode once. The checks cover every
+predictor and exercise the top-right edge separately.
+
+Repeat the five-pair macOS PAM capture above at effort 9 and
+quality 55, using the in-place reconstruction as the baseline.
+All VP8 payloads matched byte for byte.
+
+| Fixture | Trial / prior wall | Wall range | Trial / prior peak RSS |
+| --- | ---: | ---: | ---: |
+| Gradient | 0.861 | 0.789–0.885 | 1.001 |
+| Alpha logo | 0.689 | 0.673–0.694 | 1.001 |
+| Photopea UI | 0.791 | 0.741–0.809 | 1.001 |
+| Coffee | 0.983 | 0.952–1.033 | 1.012 |
+
+On native x86-64 the combined shortcuts, run with the
+experimental unfiltered alpha encoder described above, took
+0.079 s median for the logo's VP8 payload and 0.205 s for the
+complete WebP at quality 55. Method 4 completed in 0.122 s at
+the tested upper bracket. Ten admitted rounds comparing the
+combined shortcuts with the whole-block shortcut alone had
+a paired full encode ratio of 0.765 (0.740–0.788) and a
+VP8-only ratio of 0.560 (0.549–0.612). The full WebP and VP8
+payload matched their corresponding controls in every round.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
