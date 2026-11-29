@@ -4,24 +4,30 @@
 
 WebP parity is the active performance campaign. The development inputs,
 prepared optimize sources, and cwebp search are frozen. The first
-fixed-budget batch trails cwebp. The content-selected photo trial
+fixed-budget batch trails cwebp. The content-selected trial
 passes score 95 on all 26 sources at 4 GiB on Linux x86-64. It
-exceeds reference throughput and writes fewer bytes in aggregate.
-Peak RSS results vary by pair, and nine VP8L size gaps remain.
+completes 0.721 images/s versus cwebp's 0.494 and writes fewer bytes
+in aggregate. Peak RSS varies by pair, and six VP8L size gaps remain.
 The two-input Linux ARM64 pilot still trails the reference.
 A three-mode predictor trial meets the large photo's L1 gates on all
 three hosts in both thread modes and its native x86-64 score-95
 optimize gates. Separate trials meet the macOS L1
-gates on texture and camera. A binned texture trial also meets both
-deeper macOS reference points. Other lossless inputs have open gates.
+gates on texture and camera. A binned texture trial meets both
+deeper reference points on macOS and Linux x86-64. It reproduces
+the same bytes on Linux ARM64, where timing remains provisional.
+A fixed-predictor gradient trial meets the macOS direct `-z9` targets
+and improves the isolated native score-95 result. Its lower reference
+efforts and mixed-batch result remain open.
 Reduce lossless matching and parse costs while preserving size and
 effort monotonicity. The PAM decode path now
 borrows packed samples. The native decoder trial closes some
 VP8 wall-time gaps and still has per-fixture wall and RSS gaps. An
 experimental lossy encoder meets the logo's method 4 gates at score
 80 in both thread modes on macOS ARM64, Linux ARM64 and native
-Linux x86-64. The smallest tested logo above score 80 is 2.1%
-larger than method 6. [Measurements](webp-measurements.md#reopened-qualification-set) [Lossless photo trial](webp-measurements.md#try-a-photo-stream-without-backreferences) [Lossy logo trial](webp-measurements.md#reduce-the-serial-alpha-search) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
+Linux x86-64. A finer alpha grid puts the smallest tested logo
+above score 80 within the passing method 6 file's size. The exact
+score-80 interpolation, wall and RSS for that trial remain open.
+[Measurements](webp-measurements.md#reopened-qualification-set) [Lossless photo trial](webp-measurements.md#try-a-photo-stream-without-backreferences) [Lossy logo trial](webp-measurements.md#reallocate-the-logos-chroma-quantization) [C7 archive](CODECS.md#c7-macos-scenario-and-avif-profile) [Prior roadmap](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md)
 
 ## Performance policy — 2026-11-28
 

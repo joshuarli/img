@@ -1973,6 +1973,66 @@ sharpening, segment smoothing, and two combinations with
 the second pass. Across the 48 encodes, the smallest file
 to reach score 80 still used 62,336 bytes.
 
+### Reallocate the logo's chroma quantization
+
+Start from the same three-segment tuning and apply VP8's signed
+chroma DC and AC quantizer deltas to each segment. Write the
+same deltas in the control header. Run the direct encoder at
+effort 9 on macOS ARM64. The zero-delta control reproduced
+62,336 bytes at score 80.080.
+
+First sweep AC −12, −8, −4, +4, +8 and +12 at qualities
+62, 64 and 66 with DC zero. Then test qualities 56, 58, 60
+and 61 with (DC, AC) pairs (0, −4), (−6, −4), (+6, −4),
+(−6, −2) and (−6, −6). Pinned dwebp recovered exact alpha
+for all 39 files including the control. The encoder and
+decoder also agreed on the reconstructed planes in the
+tuning test with nonzero, mixed-sign deltas.
+
+| Quality | Chroma DC / AC | WebP bytes | Decoded score |
+| --- | --- | ---: | ---: |
+| 64 | 0 / 0 | 62,336 | 80.080 |
+| 58 | −6 / −4 | 61,484 | 79.607 |
+| 60 | −6 / −4 | 61,706 | 80.347 |
+| 61 | −6 / −4 | 61,706 | 80.347 |
+| cwebp method 6, 54 | Reference settings | 61,054 | 80.167 |
+
+The smallest passing trial saved 630 bytes and remained
+652 bytes larger than the passing method 6 reference.
+Interpolating at score 80 gives 61,602 bytes for the
+trial and 60,882 for method 6. This was an untimed rate
+screen on the logo. Keep the deltas experimental.
+
+At quality 60 with those deltas, the logo's ALPH payload
+is 23,825 bytes versus method 6's 23,262. The VP8 payload
+is 37,833 versus 37,746. The two encoders both use the
+unfiltered alpha plane. Adding copy distances two and
+three rows back increased ALPH size by 144 bytes. Adding
+the immediate diagonals as well reduced that increase to
+26 bytes. Both trials preserved exact alpha and the VP8
+payload. Keep the existing copy distances.
+
+With those distances, sweep ALPH Huffman grid bits 6
+through 9 and color-cache bits 0, 4, 6 and 8. The
+64-pixel grid with cache disabled saved 700 ALPH
+bytes. With that grid, repeat qualities 58–60 with
+nearby chroma deltas. Pinned dwebp recovered exact
+alpha in all 34 files.
+
+| Quality | Chroma DC / AC | WebP bytes | Decoded score |
+| --- | --- | ---: | ---: |
+| 58 | −6 / −4 | 60,784 | 79.607 |
+| 60 | −6 / −4 | 61,006 | 80.347 |
+| 60 | −7 / −4 | 61,006 | 80.150 |
+| 60 | −8 / −4 | 61,002 | 80.348 |
+| cwebp method 6, 54 | Reference settings | 61,054 | 80.167 |
+
+The smallest passing trial was 52 bytes smaller than
+the passing method 6 reference. Within the fixed
+−6/−4 tuning, interpolation at score 80 gives 60,902
+bytes, 20 above the method 6 estimate. Timing and
+peak RSS of this finer grid remain open.
+
 ### Combine the lossy and lossless trials
 
 At `fbe6edd` on the local `campaign/webp-combined` branch,
@@ -2516,7 +2576,21 @@ to CPUs 0–3.
 | `-z6` | 0.551 | 0.552 | 0.783 | 0.794 |
 | `-z9` | 0.0087 | 0.0138 | 0.461 | 0.301 |
 
-The normal effort schedule and Linux ARM64 remain open.
+The same configuration on Linux ARM64 under OrbStack
+produced 193,150 bytes and exact RGBA. Use the same
+CPU sets as on native x86-64. The guest admitted five
+pairs per mode, checking for build overlap and gating
+before and after each pair. The physical Mac's gate
+logs were empty, but the run wrapper stopped before
+recording the physical post-check exit status. Treat
+the timing as provisional.
+
+| Reference effort | One wall ratio (range) | Default wall ratio (range) | One peak RSS ratio | Default peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| `-z6` | 0.426 (0.350–0.620) | 0.412 (0.344–0.638) | 0.759 | 0.760 |
+| `-z9` | 0.0075 (0.0073–0.0112) | 0.0113 (0.0113–0.0171) | 0.444 | 0.284 |
+
+The normal effort schedule remains open.
 A second rate screen used one bin along constant
 channels. The best camera and coffee results were
 124,292 and 336,126 bytes, below both `-z6` size
@@ -2546,8 +2620,105 @@ candidate ran. Enable the binned candidate at the
 probe effort for the isolated replay. The optimizer
 then published 193,150 bytes, eight bytes below the
 reference winner. The verifier confirmed exact source
-RGBA and score 100. A content-selected batch run still
-needs to verify that behavior across the mixed inputs.
+RGBA and score 100.
+
+### Combine the contextual candidates
+
+Select the gray, moderate-color or steep-texture stream
+from the same opaque input samples used to detect edges
+and repeated neighbors. For these routes, retain the
+smaller of the contextual and existing results. Try
+texture at L0 so it can survive the optimize probe.
+Try the gray and moderate-color candidates from L1.
+Enable the large photo route in the same process.
+
+On macOS ARM64, encode the prepared development PAMs
+directly at L0, L1 and L2. Pinned dwebp reproduced
+exact RGBA in all 15 outputs. The table shows whole
+WebP bytes. The separate workflow uses prepared WebP
+inputs and includes publication and score verification.
+
+| Input | L0 | L1 | L2 |
+| --- | ---: | ---: | ---: |
+| Camera | 154,642 | 123,530 | 123,530 |
+| Coffee | 386,836 | 335,804 | 335,804 |
+| Texture | 193,150 | 193,150 | 193,150 |
+| Chelsea | 169,336 | 154,342 | 154,342 |
+| Photo | 6,795,296 | 6,795,296 | 6,795,296 |
+
+Run the frozen 26-input score-95 optimize batch on native
+x86-64 with two workers, CPUs 0–3 and a 4 GiB budget.
+The capture kept all five alternating pairs. The verifier
+accepted 39 distinct outputs covering all 260 results.
+Each tool reproduced the same output hashes across rounds.
+
+| Encoder | Verified per run | Successful throughput | Total bytes | Maximum peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Content-selected img | 26/26 | 0.721 images/s | 8,556,786 | 1,215 MiB |
+| Frozen cwebp search | 26/26 | 0.494 images/s | 8,618,810 | 1,233 MiB |
+
+The paired img-to-cwebp median wall ratio was 0.686
+(range 0.635–0.692). The median peak RSS ratio was 0.996
+(range 0.986–1.022). Compared with the photo-only run,
+camera, coffee and texture were the only changed winners.
+They matched the direct L1 byte counts above and recovered
+exact source RGBA. Six VP8L-source winners remain larger
+than the reference: Chelsea, gradient, alpha logo, Photopea
+UI and the two alpha synthetics.
+
+An isolated Chelsea replay tried a 160,620-byte candidate
+at score 100 and kept the 159,906-byte original. The direct
+154,342-byte stream excludes the 6,278 bytes of container
+extension, ICC and XMP overhead carried by the workflow.
+The reference preserved the same metadata and wrote a
+159,700-byte winner.
+
+Retune Chelsea's direct contextual candidate with
+3-bit predictor tiles, 4-bit contextual cross-color
+tiles, 3-bit Huffman tiles, eight clustering bins,
+three cache bits and a predictor neighbor bonus of 10.
+The 153,338-byte result recovered exact RGBA under
+dwebp. It leaves 84 bytes of headroom after the same
+6,278-byte metadata overhead. The combined workflow
+still needs to verify that candidate.
+
+### Fix the gradient predictor and vary the copy parser
+
+Use the 2048×1024 gradient decoded from the prepared
+development input. In the direct L1 harness, fix a
+single mode or limit the choices to left and top.
+Test with and without subtract-green, with cache and
+Huffman grouping disabled. Screen row/run and greedy
+copies on 16- and 128-pixel tiles. Then try the optimal
+parser on 128-pixel tiles. All 40 files recovered exact
+RGBA with dwebp. The best greedy file took 11,798 bytes.
+Mode 12 with the optimal parser and no subtract-green
+used 2,836 bytes, below the 4,668-byte cwebp search
+winner for the gradient workflow.
+
+On macOS ARM64, keep five alternating pairs per thread
+mode against direct `cwebp -z9 -exact`, adding `-mt` for
+the default-thread reference. Both tools reproduced their
+independently decoded preflight hashes. The trial wrote
+2,836 bytes and took a median 1.61 s in both modes.
+
+| Threads | Trial / reference wall (range) | Trial / reference peak RSS (range) |
+| --- | --- | --- |
+| One | 0.275 (0.274–0.276) | 0.577 (0.570–0.586) |
+| Default | 0.476 (0.474–0.478) | 0.391 (0.390–0.403) |
+
+The other direct reference efforts remain open.
+
+Enable the same predictor at L0 for opaque images of at
+least 1 Mi pixels whose sampled neighbors change smoothly
+on both axes. In the first direct probe, capping the
+chain walk at 128 hops wrote 7,092 bytes. The 256-hop
+probe retained the 2,836-byte stream. Both decoded exactly.
+An isolated native x86-64 score-95 optimize replay on
+the prepared gradient published the same 2,836 bytes.
+The independent verifier confirmed exact RGBA and score
+100. A mixed-batch replay measures its effect on throughput
+and memory.
 
 ## Lossless search removals
 
