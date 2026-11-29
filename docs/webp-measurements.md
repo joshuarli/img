@@ -1578,6 +1578,45 @@ For the logo at score 80, the method 4 wall target and
 method 6 byte target remain open. This is a direct
 single-fixture result.
 
+### Reduce work in the logo alpha path
+
+Set the outer alpha filter to None in the level-9 native logo
+trial. Both score-80 bracket files matched the exhaustive
+filter search byte for byte. The existing Fast filter
+estimator instead chose Gradient and added 7,966 bytes
+at each endpoint. In six admitted rounds, the unfiltered
+trial's matched wall ratios against cwebp were 3.907 for
+method 4 and 0.271 for method 6. The bracket files and
+their exact alpha stay the same, so the method 6 size gap
+remains.
+
+Reuse the short-copy parses across alpha transforms with
+the same pixel layout. This reduced the quality-55 wall
+ratio against the separate parses to 0.983 (0.967–0.995)
+in eight admitted native rounds with identical files.
+Profiling the resulting unfiltered encode attributed
+23.2% of sampled user-space weight to filling candidate
+histograms. During the cache-size sweep, remember only the
+last occurrence of each alpha value in a copy's cache
+suffix, in write order. This preserves the last write to
+every cache slot, including slot collisions. In a second
+eight-round capture the full encode ran at 0.660×
+(0.629–0.666) the previous trial's wall, with identical
+WebP bytes. Median wall was 0.308 s. A VP8-only diagnostic
+wrote the same VP8 payload in 0.186 s. Method 4 wrote its
+complete file at the tested upper bracket in 0.123 s.
+The shared-parse and cache changes remain experimental.
+
+In the current encoder, borrow the source alpha at full
+quality and reuse it for the unfiltered candidate. Build
+a raw payload only when its length can improve the current
+winner. The 14 alpha tests and the alloc-only build passed.
+Five macOS quality-55 PAM pairs using codec effort 9 and
+no outer alpha filter produced identical WebP files with
+exact alpha under dwebp. The paired peak RSS ratio was
+0.963 and the wall ratio was 0.997. This isolates the
+allocation change in the current encoder.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
