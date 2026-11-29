@@ -1730,6 +1730,15 @@ in six alternating single-thread runs, versus 1.408 billion
 for the eight-hop four-pixel chain with stride 32. Keep
 the four-pixel chain for this trial.
 
+At [`617cbf3`][shared-suffix-trial], the interval search
+reads individual suffix costs from its range table.
+This removes a 32 KiB cost ring for the Photopea input.
+Six alternating single-thread native runs retired
+1.397 billion instructions, from 1.408 billion before
+the change. The short, grouped and non-interval streams
+each reproduced their control bytes and exact RGBA.
+All 37 back-reference tests and the alloc-only check passed.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
@@ -1754,6 +1763,7 @@ decodes. The configured `std` encoder reproduced the
 [copy-prefix-trial]: https://github.com/joshuarli/img/tree/0621d42ed1349e58b38e7392fc3355e49349868c
 [suffix-offset-trial]: https://github.com/joshuarli/img/tree/3f7d1c74c1e98174a1d6bacaf15c9d7fce424b3a
 [flat-run-trial]: https://github.com/joshuarli/img/tree/9d0d346a82dcdb8d6f619d92acb05a0cf5d5bed6
+[shared-suffix-trial]: https://github.com/joshuarli/img/tree/617cbf395cfe477da6a9ddb4e4ef458b241986ac
 
 ### Bound the palette eligibility scan
 
