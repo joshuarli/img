@@ -1589,6 +1589,15 @@ median peak RSS of 405 MiB and 42 MiB. At one thread they
 were 27.428 s and 27.3 ms, with 304 MiB and 42 MiB peak
 RSS. This point needs a substantially cheaper search.
 
+Inspect the two timed streams with `dump_stream_structure`.
+Both use subtract-green. Img uses an 11-bit cache and 15
+Huffman groups on a 128-pixel grid. The reference uses an
+8-bit cache and five groups on a 32-pixel grid. Img spends
+25,496 bits through the Huffman tables versus 7,499 for
+cwebp. Its remaining payload is 6,341 bits shorter. Screen
+smaller caches and fewer groups on a single parse before
+expanding the medium-effort transform search.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
