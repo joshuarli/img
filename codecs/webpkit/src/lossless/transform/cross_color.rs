@@ -165,6 +165,7 @@ pub(crate) fn inverse_row_reference(row: &mut [u32], y: usize, bits: u32, tile_d
 /// stored buffer. Gathering these into a contiguous scratch lets every
 /// 256-value multiplier sweep and the emit read the tile sequentially instead of
 /// re-striding `argb` (stride `width`) and re-unpacking on each pass.
+#[derive(Clone, Copy)]
 struct TilePixel {
     idx: usize,
     green: i8,
@@ -386,7 +387,7 @@ pub(crate) fn bench_sweep_blue_reference(
 /// exact packing [`code_to_multipliers`] unpacks.
 #[must_use]
 pub(crate) fn forward(argb: &[u32], width: u32, height: u32, bits: u32) -> (Vec<u32>, Vec<u32>) {
-    forward_impl(argb, width, height, bits, 1, MAX_CC_REFINE_ROUNDS)
+    forward_impl(argb, width, height, bits, 1, MAX_CC_REFINE_ROUNDS, 1)
 }
 
 /// Estimate-only [`forward`]: the same per-tile transform on a coarser
@@ -401,7 +402,17 @@ pub(crate) fn forward_estimate(
     height: u32,
     bits: u32,
 ) -> (Vec<u32>, Vec<u32>) {
-    forward_impl(argb, width, height, bits, 4, 1)
+    forward_impl(argb, width, height, bits, 4, 1, 1)
+}
+
+pub(crate) fn forward_sampled(
+    argb: &[u32],
+    width: u32,
+    height: u32,
+    bits: u32,
+    sample_step: usize,
+) -> (Vec<u32>, Vec<u32>) {
+    forward_impl(argb, width, height, bits, 4, 1, sample_step)
 }
 
 fn forward_impl(
@@ -411,6 +422,7 @@ fn forward_impl(
     bits: u32,
     mult_step: usize,
     refine_rounds: u32,
+    sample_step: usize,
 ) -> (Vec<u32>, Vec<u32>) {
     /// Stored red = `(red - delta(green_to_red, green)) & 0xff` — the exact term
     /// [`transform_pixel`] adds back.
@@ -443,6 +455,7 @@ fn forward_impl(
 
     // Reused across tiles — `clear` keeps the capacity, so no per-tile realloc.
     let mut tile_px: Vec<TilePixel> = Vec::new();
+    let mut sampled_tile = Vec::new();
     // Reused fixed-axis blue base for the coordinate-descent sweeps (see below).
     let mut blue_base: Vec<i32> = Vec::new();
     // Reused `i32` channel gathers: `channel` holds the green->red sweep's green
@@ -481,7 +494,16 @@ fn forward_impl(
             // multiplies in the same domain `stored_red` used, byte-identically.
             channel.clear();
             red_channel.clear();
-            for px in &tile_px {
+            let selected = if sample_step == 1 {
+                tile_px.as_slice()
+            } else {
+                sampled_tile.clear();
+                for row in tile_px.chunks(x1 - x0).step_by(sample_step) {
+                    sampled_tile.extend(row.iter().step_by(sample_step).copied());
+                }
+                sampled_tile.as_slice()
+            };
+            for px in selected {
                 channel.push(i32::from(px.green));
                 red_channel.push(i32::from(px.r));
             }
@@ -501,17 +523,17 @@ fn forward_impl(
             // sweep holds one axis fixed, hoisting its per-pixel delta into
             // `blue_base` so the 256-value sweep adds only the swept axis's delta.
             // Round 1 reproduces the historical passes: g2b with r2b=0, then r2b.
-            fill_blue_base(&mut blue_base, &tile_px, true, 0); // hold red_to_blue = 0
+            fill_blue_base(&mut blue_base, selected, true, 0); // hold red_to_blue = 0
             let mut green_to_blue =
-                sweep_blue_step(&tile_px, &blue_base, false, &mut channel, mult_step);
-            fill_blue_base(&mut blue_base, &tile_px, false, green_to_blue); // hold g2b
+                sweep_blue_step(selected, &blue_base, false, &mut channel, mult_step);
+            fill_blue_base(&mut blue_base, selected, false, green_to_blue); // hold g2b
             let mut red_to_blue =
-                sweep_blue_step(&tile_px, &blue_base, true, &mut channel, mult_step);
+                sweep_blue_step(selected, &blue_base, true, &mut channel, mult_step);
             for _ in 1..refine_rounds {
-                fill_blue_base(&mut blue_base, &tile_px, true, red_to_blue); // hold r2b
-                let g2b = sweep_blue_step(&tile_px, &blue_base, false, &mut channel, mult_step);
-                fill_blue_base(&mut blue_base, &tile_px, false, g2b); // hold g2b
-                let r2b = sweep_blue_step(&tile_px, &blue_base, true, &mut channel, mult_step);
+                fill_blue_base(&mut blue_base, selected, true, red_to_blue); // hold r2b
+                let g2b = sweep_blue_step(selected, &blue_base, false, &mut channel, mult_step);
+                fill_blue_base(&mut blue_base, selected, false, g2b); // hold g2b
+                let r2b = sweep_blue_step(selected, &blue_base, true, &mut channel, mult_step);
                 if g2b == green_to_blue && r2b == red_to_blue {
                     break;
                 }

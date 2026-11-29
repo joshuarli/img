@@ -2179,6 +2179,50 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if level == 1 && let Ok(setting) = std::env::var("WEBP_PHOTO_COMPOSITION") {
+        let mut fields = setting.split('-');
+        let predictor_bits = fields.next().unwrap().parse::<u32>().unwrap();
+        let cross_bits = fields.next().unwrap().parse::<u32>().unwrap();
+        let use_sg = fields.next() == Some("sg");
+        let quick = fields.next() == Some("quick");
+        let mut plans = Vec::new();
+        let mut source = alloc::borrow::Cow::Borrowed(argb);
+        if use_sg {
+            subtract_green::forward(source.to_mut());
+            plans.push(TransformPlan::SubtractGreen);
+        }
+        let (predictor_pixels, predictor_tiles) = predictor::forward(&source, width, height, predictor_bits);
+        drop(source);
+        plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
+        let (stored, cross_tiles) = if quick {
+            let sample_step = std::env::var("WEBP_PHOTO_SAMPLE")
+                .ok()
+                .and_then(|value| value.parse::<usize>().ok())
+                .filter(|&step| step != 0)
+                .unwrap_or(1);
+            cross_color::forward_sampled(&predictor_pixels, width, height, cross_bits, sample_step)
+        } else {
+            cross_color::forward(&predictor_pixels, width, height, cross_bits)
+        };
+        drop(predictor_pixels);
+        plans.push(TransformPlan::CrossColor { bits: cross_bits, tile_data: cross_tiles });
+        let alpha = argb.iter().any(|&pixel| pixel >> 24 != 255);
+        let tokens = match std::env::var("WEBP_PHOTO_PARSE").as_deref() {
+            Ok("literal") => parse(&stored, false),
+            Ok("rle") => parse_rle(&stored, width),
+            _ => parse_lz77(&stored).0,
+        };
+        let model = RefModel::new(&tokens, &stored, width);
+        let (cache_bits, histogram) = if let Ok(bits) = std::env::var("WEBP_PHOTO_CACHE") {
+            let bits = bits.parse::<u32>().unwrap();
+            (bits, model.histogram(bits))
+        } else {
+            best_cache_bits(&model)
+        };
+        let mut stream = emit_stream(width, height, alpha, &plans, cache_bits, &model, &histogram);
+        meta_shot(&mut stream, width, height, alpha, &plans, cache_bits, &model, false, &stored, width, height);
+        return stream;
+    }
     let shortcut = (argb.len() >= DEEP_CHAIN_MIN_PIXELS)
         .then(|| encode_sampled_family(width, height, argb))
         .flatten();
