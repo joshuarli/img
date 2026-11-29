@@ -50,6 +50,14 @@ impl ColorCache {
     /// For an overlapping copy, the last `distance` pixels repeat every earlier
     /// color. Inserting them in order preserves the last write to every slot.
     pub(crate) fn insert_copy(&mut self, pixels: &[u32], distance: usize) {
+        // A whole number of periods leaves the same slot values as the source
+        // period that immediately precedes the copy.
+        if distance == 1
+            || pixels.len() == distance
+            || distance < pixels.len() && pixels.len().is_multiple_of(distance)
+        {
+            return;
+        }
         for &pixel in &pixels[pixels.len().saturating_sub(distance)..] {
             self.insert(pixel);
         }
@@ -100,6 +108,10 @@ mod tests {
                     for background in [u32::MAX, 1, 7, 13, 256] {
                         all.insert(background);
                         suffix.insert(background);
+                    }
+                    for &source in &period {
+                        all.insert(source);
+                        suffix.insert(source);
                     }
                     for &pixel in &pixels {
                         all.insert(pixel);
