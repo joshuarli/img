@@ -10,11 +10,14 @@
 /// out of blue propagate up into red and corrupt it.
 pub(crate) fn forward(pixels: &mut [u32]) {
     for pixel in pixels.iter_mut() {
-        let green = (*pixel >> 8) & 0xff;
-        let red = ((*pixel >> 16) & 0xff).wrapping_sub(green) & 0xff;
-        let blue = (*pixel & 0xff).wrapping_sub(green) & 0xff;
-        *pixel = (*pixel & 0xff00_ff00) | (red << 16) | blue;
+        *pixel = residual(*pixel);
     }
+}
+
+pub(crate) fn residual(pixel: u32) -> u32 {
+    let green = (pixel >> 8) & 0xff;
+    let red_blue = ((pixel & 0x00ff_00ff) | 0x0100_0100) - ((green << 16) | green);
+    (pixel & 0xff00_ff00) | (red_blue & 0x00ff_00ff)
 }
 
 /// Subtract-green inverse: add the green channel back into red and blue.

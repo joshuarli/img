@@ -338,7 +338,10 @@ impl ClusterHistogram {
     }
 
     pub(crate) fn estimate_bits(&self) -> u64 {
-        self.histogram.estimate_bits() + META_GROUP_HEADER_BITS
+        self.support.iter().map(|s| {
+            let cost = (weighted_log2(s.total) - s.weighted) >> LOG2_FRAC_BITS;
+            cost + header_bits(s.used)
+        }).sum::<u64>() + self.histogram.extra_bits + META_GROUP_HEADER_BITS
     }
 
     pub(crate) fn histogram(&self) -> &Histogram {
@@ -346,13 +349,17 @@ impl ClusterHistogram {
     }
 
     pub(crate) fn add_assign(&mut self, other: &Self) {
-        self.histogram.add_assign(&other.histogram);
-        for (a, b) in self.support.iter_mut().zip(&other.support) {
-            a.total += b.total;
-            for (a, b) in a.bits.iter_mut().zip(&b.bits) {
+        let channels = self.histogram.channels().into_iter().zip(other.histogram.channels());
+        for ((left, right), (a, b)) in self.support.iter_mut().zip(&other.support).zip(channels) {
+            let (used, weighted) = left.merged_stats(right, a, b);
+            left.used = used;
+            left.weighted = weighted;
+            left.total += right.total;
+            for (a, b) in left.bits.iter_mut().zip(&right.bits) {
                 *a |= *b;
             }
         }
+        self.histogram.add_assign(&other.histogram);
     }
 
     pub(crate) fn merged_estimate_bits(&self, other: &Self) -> u64 {
@@ -369,6 +376,8 @@ impl ClusterHistogram {
 
 struct ChannelSupport {
     total: u64,
+    weighted: u64,
+    used: u64,
     bits: Vec<u64>,
 }
 
@@ -376,37 +385,62 @@ impl ChannelSupport {
     fn new(bins: &[u32]) -> Self {
         let mut bits = vec![0u64; bins.len().div_ceil(64)];
         let mut total = 0u64;
+        let mut weighted = 0u64;
+        let mut used = 0u64;
         for (index, &count) in bins.iter().enumerate() {
-            total += u64::from(count);
-            if count > 0 { bits[index / 64] |= 1u64 << (index % 64); }
+            if count > 0 {
+                total += u64::from(count);
+                weighted += weighted_log2(u64::from(count));
+                used += 1;
+                bits[index / 64] |= 1u64 << (index % 64);
+            }
         }
-        Self { total, bits }
+        Self { total, weighted, used, bits }
     }
 
-    fn merged_cost(&self, other: &Self, a: &[u32], b: &[u32]) -> (u64, u64) {
+    fn merged_stats(&self, other: &Self, a: &[u32], b: &[u32]) -> (u64, u64) {
         debug_assert_eq!(a.len(), b.len());
-        let used: u64 = self.bits.iter().zip(&other.bits)
-            .map(|(&a, &b)| u64::from((a | b).count_ones())).sum();
-        if used <= 1 { return (0, used); }
-        let mut weighted_logs = 0u64;
-        if used * 3 <= a.len() as u64 {
+        let shared: u64 = self.bits.iter().zip(&other.bits)
+            .map(|(&a, &b)| u64::from((a & b).count_ones())).sum();
+        let used = self.used + other.used - shared;
+        if used <= 1 {
+            return (used, weighted_log2(self.total + other.total));
+        }
+        let mut weighted = 0;
+        if shared * 3 <= used {
+            weighted = self.weighted + other.weighted;
+            for (word, (&a_bits, &b_bits)) in self.bits.iter().zip(&other.bits).enumerate() {
+                let mut bits = a_bits & b_bits;
+                while bits != 0 {
+                    let index = word * 64 + bits.trailing_zeros() as usize;
+                    let a = u64::from(a[index]);
+                    let b = u64::from(b[index]);
+                    weighted -= weighted_log2(a) + weighted_log2(b);
+                    weighted += weighted_log2(a + b);
+                    bits &= bits - 1;
+                }
+            }
+        } else if used * 3 <= a.len() as u64 {
             for (word, (&a_bits, &b_bits)) in self.bits.iter().zip(&other.bits).enumerate() {
                 let mut bits = a_bits | b_bits;
                 while bits != 0 {
                     let index = word * 64 + bits.trailing_zeros() as usize;
-                    let count = u64::from(a[index]) + u64::from(b[index]);
-                    weighted_logs += weighted_log2(count);
+                    weighted += weighted_log2(u64::from(a[index]) + u64::from(b[index]));
                     bits &= bits - 1;
                 }
             }
         } else {
             for (&a, &b) in a.iter().zip(b) {
-                let count = u64::from(a) + u64::from(b);
-                weighted_logs += weighted_log2(count);
+                weighted += weighted_log2(u64::from(a) + u64::from(b));
             }
         }
+        (used, weighted)
+    }
+
+    fn merged_cost(&self, other: &Self, a: &[u32], b: &[u32]) -> (u64, u64) {
         let total = self.total + other.total;
-        ((total * fixed_log2(total) - weighted_logs) >> LOG2_FRAC_BITS, used)
+        let (used, weighted) = self.merged_stats(other, a, b);
+        ((weighted_log2(total) - weighted) >> LOG2_FRAC_BITS, used)
     }
 }
 
@@ -794,9 +828,11 @@ mod tests {
             prop_assert_eq!(a.merged_estimate_bits(&b), merged.estimate_bits());
             prop_assert_eq!(a.merged_estimate_bits(&b), b.merged_estimate_bits(&a));
             let mut supported = super::ClusterHistogram::new(a.clone());
+            let direct = merged.estimate_bits() + super::META_GROUP_HEADER_BITS;
             let other = super::ClusterHistogram::new(b);
             prop_assert_eq!(supported.merged_estimate_bits(&other), super::ClusterHistogram::new(merged.clone()).estimate_bits());
             supported.add_assign(&other);
+            prop_assert_eq!(supported.estimate_bits(), direct);
             merged.add_assign(&a);
             prop_assert_eq!(supported.merged_estimate_bits(&super::ClusterHistogram::new(a)), super::ClusterHistogram::new(merged.clone()).estimate_bits());
         }
