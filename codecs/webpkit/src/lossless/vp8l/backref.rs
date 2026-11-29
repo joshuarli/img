@@ -373,6 +373,11 @@ impl HashChain {
         self
     }
 
+    #[cfg(feature = "std")]
+    pub(super) fn build_optimal(pixels: &[u32]) -> Self {
+        Self::build_with(pixels, pixels.len() >= DEEP_CHAIN_MIN_PIXELS)
+    }
+
     fn build_with(pixels: &[u32], quad: bool) -> Self {
         let mut chain = Self { prev: vec![NONE; pixels.len()] };
         chain.rebuild(pixels, quad);
@@ -1792,11 +1797,15 @@ mod tests {
         let before = &pixels[..pixels.len() - 1];
         let pair = super::HashChain::build(before);
         assert_eq!(pair.prev, super::HashChain::build(before).for_optimal(before).prev);
+        #[cfg(feature = "std")]
+        assert_eq!(pair.prev, super::HashChain::build_optimal(before).prev);
 
         let quad = super::HashChain::build_quad(&pixels);
         let pair = super::HashChain::build(&pixels);
         assert_ne!(quad.prev, pair.prev);
         assert_eq!(quad.prev, pair.for_optimal(&pixels).prev);
+        #[cfg(feature = "std")]
+        assert_eq!(quad.prev, super::HashChain::build_optimal(&pixels).prev);
     }
 
     #[test]

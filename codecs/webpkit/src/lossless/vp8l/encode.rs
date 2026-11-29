@@ -2279,8 +2279,13 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                 Some(parse_optimal(&stored, width, &greedy, &chain, chain_cap))
             },
             Ok("optimal-quad") => {
-                let (greedy, chain) = parse_lz77(&stored);
-                let chain = chain.for_optimal(&stored);
+                let (greedy, chain) = if std::env::var("WEBP_TRIAL_ROW_SEED").as_deref() == Ok("extended") {
+                    let seed = super::backref::parse_near(&stored, width, RowMatch::Extended);
+                    (seed, super::backref::HashChain::build_optimal(&stored))
+                } else {
+                    let (greedy, chain) = parse_lz77(&stored);
+                    (greedy, chain.for_optimal(&stored))
+                };
                 if std::env::var_os("WEBP_REUSE_SEED_MATCHES").is_some()
                     && std::env::var_os("WEBP_REUSE_MATCHES").is_some()
                     && std::env::var("WEBP_GROUPED_REPARSE").ok().and_then(|v| v.parse::<u8>().ok()).is_some_and(|n| n > 0)
