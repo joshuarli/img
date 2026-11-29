@@ -2,60 +2,20 @@
 
 ## Status
 
-Winding down the WebP parity campaign on 2026-11-29.
+paused 2026-11-29. WebP parity stopped during qualification of the compact Fast optimize batch. Say “resume the roadmap” to continue.
 
-WebP parity is the active performance campaign. The combined
-content-selected trial with production compact scoring passed
-the Linux ARM64 default-thread Fast optimize batch. It matched or
-improved every winner size on 26 inputs at score 95 and 4 GiB,
-completed 0.466 images/s versus cwebp's 0.331 and peaked at
-641 MiB versus 1,189 MiB. The earlier combined build passed
-the macOS ARM64 default-thread batch. The revised build still
-needs qualification on macOS, native x86-64 and at one codec thread.
-[Combined trial](webp-measurements.md#combine-the-content-selected-routes)
+First run `git worktree add --detach .work/wt/webp-resume campaign/webp-combined-compact` from the integration checkout.
 
-The long guard trial matches cwebp's 28,792-byte file size
-at exact RGBA and beats its wall time and peak RSS in all
-six host and thread combinations for Photopea at the
-`-z9 -exact` operating point by paired medians. The native
-default-thread confirmation is 0.988× wall, with individual
-pairs above and below 1.00. The Huffman-price follow-up
-reaches 0.935× wall in that native direct comparison.
-The opt-in overlap and compact scoring trial meets the
-Photopea Fast optimize targets on all three hosts.
-It preserves all ten evaluations and writes 28,792 bytes
-at score 100. With the serial fallback, it takes 0.610×,
-0.791× and 0.731× reference wall time on macOS ARM64,
-Linux ARM64 and native x86-64. The fallback preserves
-that winner at 800 MiB. Both modes produced identical
-files on all 26 development inputs with ordinary codec
-settings. Default activation still needs full multi-image
-qualification against the reference.
-The alloc-only follow-up compiles and reproduces exact streams.
-[Direct measurements](webp-measurements.md#skip-longer-runs-of-failed-match-guards) [Workflow measurements](webp-measurements.md#overlap-the-deferred-exact-encode) [Huffman price measurements](webp-measurements.md#reuse-the-selected-huffman-price) [Alloc-only checks](webp-measurements.md#restore-alloc-only-compilation)
+The integration baseline is `master` at `ff277c3`. Winddown added documentation only and did not rerun its test suite.
+The last qualifying batch row used `c344c5e` on `campaign/webp-combined-compact`. Linux ARM64 default threading passed five admitted pairs at score 95 and 4 GiB, and all 260 outputs verified.
 
-Ordinary lossless level 1 matches the native default-thread
-targets on Photopea. Its single-thread wall median remains
-above cwebp. The native level 6 baseline trails on bytes,
-wall and peak RSS in both thread modes. A short exact
-parse meets the size and peak RSS targets for Photopea
-on native x86-64, with wall time still near 4× cwebp.
-[Low-effort measurements](webp-measurements.md#refresh-the-native-low-effort-photopea-baseline) [Medium-effort measurements](webp-measurements.md#establish-the-native-medium-effort-photopea-gap)
+Regenerate the pinned corpus and cwebp baselines on each host. Run the compact candidate in both modes on macOS ARM64 and Linux x86-64, and in single-thread mode on Linux ARM64. The macOS single-thread and native x86-64 default captures were interrupted. [Reproduction and results](webp-measurements.md#combine-the-content-selected-routes)
 
-Large Fast scored WebP-to-WebP optimizations now use compact
-scoring. The macOS check reduced peak RSS with identical scores
-and files. [Compact scoring check](webp-measurements.md#enable-compact-scoring-on-the-fast-cli-path)
+Parked workflow trials `campaign/webp-combined-routes` and `campaign/webp-photopea-overlap` lack full qualification. Use the compact candidate first. Revisit the overlap fallback if budget or winner identity regresses.
+Parked medium-effort trial `campaign/webp-row-seed` (`8958413`, local) needs admitted wall measurements and final narrow tests. Compare against `campaign/webp-shared-suffix-costs`. Keep `campaign/webp-flat-run-parse`, `campaign/webp-suffix-offsets` and `campaign/webp-interval-prefixes` as exact-output controls. [Parse measurements](webp-measurements.md#establish-the-native-medium-effort-photopea-gap)
+Parked `campaign/webp-vertical-alpha-production` reproduces smaller streams. Revisit it when the encoder can avoid the extra full parse. [Alpha measurements](webp-measurements.md#port-the-vertical-route-to-the-current-encoder)
 
-The fixed-top alpha port on `campaign/webp-vertical-alpha-production`
-reproduces the smaller streams. Revisit it when the encoder can
-avoid the added full parse. [Alpha route measurements](webp-measurements.md#port-the-vertical-route-to-the-current-encoder)
-
-Direct trials meet some lossless effort targets for the large photo,
-camera, texture and gradient. The fine-grid lossy logo trial beats
-the near-matched method 6 file on bytes, wall time and peak RSS on
-macOS. Its fixed score-80 size projection still trails by 20 bytes.
-Decode still has per-fixture
-wall and RSS gaps. [Lossless measurements](webp-measurements.md#direct-lossless-against-cwebp) [Lossy measurements](webp-measurements.md#reallocate-the-logos-chroma-quantization) [Decode measurements](webp-measurements.md#native-libwebp-decoder-trial)
+After the remaining batch rows, continue with the scored workflow, direct encode, decode and holdout gates below. Older trial branches and checkouts remain pending ownership review.
 
 ## Performance policy — 2026-11-28
 
