@@ -19,9 +19,20 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     }
     let has_alpha = decoder.has_alpha();
     let layout = if has_alpha { SampleLayout::Rgba8 } else { SampleLayout::Rgb8 };
-    let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
-    let mut buffer = vec![0; size];
-    decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    let buffer = if has_alpha && decoder.is_lossy() {
+        let options = webpkit::DecodeOptions::new().max_pixels(super::MAX_PIXELS).read_metadata(false);
+        let image = webpkit::decode_with(bytes, &options)
+            .map_err(|err| Error::caused(ErrorKind::Invalid, err))?;
+        if (image.width(), image.height()) != (width, height) {
+            return Err(Error::new(ErrorKind::Invalid, "WebP image dimensions differ from its canvas"));
+        }
+        image.into_pixels()
+    } else {
+        let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
+        let mut buffer = vec![0; size];
+        decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+        buffer
+    };
     let mut image = StillImage::from_samples(width, height, layout, buffer)?;
     image.format = Format::Webp;
     image.info.format = zencodec::ImageFormat::WebP;
