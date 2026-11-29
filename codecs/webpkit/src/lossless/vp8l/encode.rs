@@ -2303,10 +2303,32 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
             );
         }
         let mut stream = emit_stream(width, height, alpha, &plans, cache_bits, &model, &histogram);
+        let final_headers = std::env::var_os("WEBP_FINAL_HEADERS_ONLY").is_some();
+        let finalists = std::env::var("WEBP_FINAL_HEADER_CANDIDATES").ok()
+            .and_then(|value| value.parse::<usize>().ok()).unwrap_or(1).clamp(1, 4);
+        let mut winners: Vec<(usize, Option<Vec<Token>>, MetaPlan)> = Vec::new();
+        let mut accept_grouped = |stream: &mut Vec<u8>, model: &RefModel<'_>, plan: &MetaPlan| {
+            let emit = || emit_stream_meta(width, height, alpha, &plans, cache_bits, model, plan);
+            let candidate = if final_headers {
+                crate::lossless::huffman::serialize::with_base_headers(emit)
+            } else {
+                emit()
+            };
+            if final_headers && (candidate.len() < stream.len() || finalists > 1) {
+                let index = winners.partition_point(|winner| winner.0 <= candidate.len());
+                if index < finalists {
+                    if winners.len() == finalists {
+                        winners.pop();
+                    }
+                    winners.insert(index, (candidate.len(), model.tokens.map(<[Token]>::to_vec), plan.clone()));
+                }
+            }
+            keep_smaller(stream, candidate);
+        };
         if let Ok(value) = std::env::var("WEBP_PHOTO_META_BITS") {
             let bits = value.parse().unwrap();
             if bits != 0 && let Some(mut plan) = meta::plan_at_bits(model.tokens(), &stored, width, height, cache_bits, bits) {
-                keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+                accept_grouped(&mut stream, &model, &plan);
                 if std::env::var_os("WEBP_EXACT_GROUP_REMAP").is_some()
                     && plan.group_histograms.len() <= 48
                 {
@@ -2314,7 +2336,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                         if !remap_by_prefix_cost(&mut plan, &model, cache_bits) {
                             break;
                         }
-                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+                        accept_grouped(&mut stream, &model, &plan);
                     }
                 }
                 if let Ok(margin) = std::env::var("WEBP_EXACT_GROUP_MERGE")
@@ -2322,7 +2344,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                     && plan.group_histograms.len() <= 48
                 {
                     emit_exact_merges(&mut plan, margin, |plan| {
-                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, plan));
+                        accept_grouped(&mut stream, &model, plan);
                     });
                 }
                 if let Ok(iterations) = std::env::var("WEBP_GROUPED_REPARSE")
@@ -2353,7 +2375,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                             };
                             next
                         };
-                        keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                        accept_grouped(&mut stream, &reparsed, &next);
                         if let Ok(neighbor) = std::env::var("WEBP_GROUP_NEIGHBOR")
                             && let Ok(neighbor) = neighbor.parse::<u64>()
                         {
@@ -2361,13 +2383,13 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                                 if !remap_by_prefix_cost_with_neighbors(&mut next, &reparsed, cache_bits, neighbor) {
                                     break;
                                 }
-                                keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
+                                accept_grouped(&mut stream, &reparsed, &next);
                             }
                         }
                         let merge_bits = std::env::var("WEBP_REPARSE_MERGE_BITS").ok()
                             .and_then(|value| value.parse::<i64>().ok()).unwrap_or(256);
                         emit_exact_merges(&mut next, merge_bits, |plan| {
-                            keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, plan));
+                            accept_grouped(&mut stream, &reparsed, plan);
                         });
                         plan = next;
                     }
@@ -2375,6 +2397,13 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
             }
         } else {
             meta_shot(&mut stream, width, height, alpha, &plans, cache_bits, &model, false, &stored, width, height);
+        }
+        for (_, tokens, plan) in winners {
+            let model = match &tokens {
+                Some(tokens) => RefModel::new(tokens, &stored, width),
+                None => RefModel::literals(&stored, width),
+            };
+            keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
         }
         return stream;
     }
@@ -3660,19 +3689,41 @@ pub(super) fn best_code_lengths(histogram: &[u32]) -> Vec<u32> {
     let reverse_ties = std::env::var_os("WEBP_HUFFMAN_REVERSE_TIES").is_some();
     #[cfg(not(feature = "std"))]
     let reverse_ties = false;
-    best_code_lengths_with_ties(histogram, reverse_ties)
+    best_code_lengths_with_ties(histogram, reverse_ties, false)
 }
 
-fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool) -> Vec<u32> {
+fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool, emission: bool) -> Vec<u32> {
     let direct = build_code_lengths(histogram, MAX_MAIN_CODE_LENGTH);
     let mut perturbed = histogram.to_vec();
     let mut rle = vec![0u8; histogram.len()];
     optimize_huffman_for_rle(&mut perturbed, &mut rle);
     if reverse_ties {
+        #[cfg(feature = "std")]
+        let exact = emission && std::env::var_os("WEBP_PRICE_EMITTED_HEADERS").is_some();
+        #[cfg(feature = "std")]
+        let rotation = if emission {
+            std::env::var("WEBP_HUFFMAN_TIE_ROTATION").ok().and_then(|value| value.parse::<usize>().ok())
+        } else {
+            None
+        };
+        #[cfg(not(feature = "std"))]
+        let (exact, rotation) = (false, None::<usize>);
         let cost = |lengths: &[u32]| {
-            histogram.iter().zip(lengths)
+            let payload = if exact && lengths.iter().filter(|&&length| length != 0).take(2).count() <= 1 {
+                0
+            } else {
+                histogram.iter().zip(lengths)
                 .map(|(&count, &length)| u64::from(count) * u64::from(length))
-                .sum::<u64>() + serialized_bits(lengths)
+                .sum::<u64>()
+            };
+            let header = if exact {
+                let mut writer = BitWriter::new();
+                write_huffman_code(&mut writer, lengths);
+                writer.bit_len()
+            } else {
+                serialized_bits(lengths)
+            };
+            payload + header
         };
         let reversed_lengths = |counts: &[u32]| {
             let reversed: Vec<_> = counts.iter().rev().copied().collect();
@@ -3702,6 +3753,25 @@ fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool) -> Vec<u32
                 if candidate_cost < best_cost {
                     best = candidate;
                     best_cost = candidate_cost;
+                }
+            }
+        }
+        if let Some(rotation) = rotation.filter(|_| !histogram.is_empty()) {
+            let rotation = rotation % histogram.len();
+            for counts in [histogram, perturbed.as_slice()] {
+                let mut rotated = counts.to_vec();
+                rotated.rotate_left(rotation);
+                let mut candidate = build_code_lengths(&rotated, MAX_MAIN_CODE_LENGTH);
+                candidate.rotate_right(rotation);
+                if candidate != best {
+                    let candidate_cost = cost(&candidate);
+                    if candidate_cost < best_cost {
+                        best = candidate;
+                        best_cost = candidate_cost;
+                    }
+                }
+                if perturbed.as_slice() == histogram {
+                    break;
                 }
             }
         }
@@ -3743,11 +3813,12 @@ impl Prefix {
     /// exactly (pixel bits + serialized header bits) and the cheaper kept.
     fn from_histogram(histogram: &[u32]) -> Self {
         #[cfg(feature = "std")]
-        let reverse_for_emission = std::env::var_os("WEBP_HUFFMAN_REVERSE_TIES_EMIT").is_some();
+        let reverse_for_emission = std::env::var_os("WEBP_HUFFMAN_REVERSE_TIES_EMIT").is_some()
+            && crate::lossless::huffman::serialize::allow_alternate_headers();
         #[cfg(not(feature = "std"))]
         let reverse_for_emission = false;
         let lengths = if reverse_for_emission {
-            best_code_lengths_with_ties(histogram, true)
+            best_code_lengths_with_ties(histogram, true, true)
         } else {
             best_code_lengths(histogram)
         };

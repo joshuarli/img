@@ -33,6 +33,7 @@ const MAX_GROUPS: usize = 256;
 /// id (emitted as `group << 8`), and each group's summed histogram (the input to
 /// its five prefix codes).
 #[cfg_attr(test, derive(PartialEq, Debug))]
+#[derive(Clone)]
 pub(crate) struct MetaPlan {
     pub(crate) bits: u32,
     pub(crate) entropy_xsize: u32,

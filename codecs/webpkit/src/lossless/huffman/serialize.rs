@@ -24,6 +24,30 @@ use crate::lossless::huffman::build::build_code_lengths;
 use crate::lossless::huffman::canonical::emit_codes;
 use crate::lossless::prelude::*;
 
+#[cfg(feature = "std")]
+std::thread_local! {
+    static BASE_HEADERS: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+}
+
+#[cfg(feature = "std")]
+pub(crate) fn with_base_headers<T>(emit: impl FnOnce() -> T) -> T {
+    BASE_HEADERS.with(|flag| {
+        struct Restore<'a>(&'a core::cell::Cell<bool>, bool);
+        impl Drop for Restore<'_> {
+            fn drop(&mut self) {
+                self.0.set(self.1);
+            }
+        }
+        let _restore = Restore(flag, flag.replace(true));
+        emit()
+    })
+}
+
+#[cfg(feature = "std")]
+pub(crate) fn allow_alternate_headers() -> bool {
+    !BASE_HEADERS.get()
+}
+
 /// Smallest count of code-length-code lengths the format can transmit: the field
 /// is sent as `read_bits(4) + 4`, so trimming trailing zeros never drops below 4.
 const MIN_CODE_LENGTH_CODES: usize = 4;
@@ -116,7 +140,7 @@ fn choose_full(lengths: &[u32], writing: bool) -> (FullCode, bool) {
         .then(|| plan_length_tokens(&lengths[..last], true, writing))
         .filter(|t| trim_fields(t.tokens.len()).is_some());
     #[cfg(feature = "std")]
-    if writing && std::env::var_os("WEBP_HEADER_TRIM_TAIL").is_some() {
+    if writing && allow_alternate_headers() && std::env::var_os("WEBP_HEADER_TRIM_TAIL").is_some() {
         for end in (last + 1)..(last + 7).min(lengths.len()) {
             let candidate = plan_length_tokens(&lengths[..end], true, writing);
             if trim_fields(candidate.tokens.len()).is_some()
@@ -155,13 +179,28 @@ fn plan_length_tokens(lengths: &[u32], trimmed: bool, writing: bool) -> FullCode
         let mut best = improve(initial, 7, false);
         if (writing || std::env::var_os("WEBP_HEADER_EXTRA_SEED_PRICING").is_some())
             && std::env::var_os("WEBP_HEADER_EXTRA_SEED").is_some()
+            && allow_alternate_headers()
         {
-            let literal_tokens: Vec<_> = lengths.iter().map(|&code| Token { code, extra: 0 }).collect();
-            if !trimmed || trim_fields(literal_tokens.len()).is_some() {
+            let seed_style = std::env::var("WEBP_HEADER_EXTRA_SEED_STYLE");
+            let mut seed = Vec::new();
+            let mut previous = DEFAULT_CODE_LENGTH;
+            for run in lengths.chunk_by(|left, right| left == right) {
+                let code = run[0];
+                let count = u32::try_from(run.len()).expect("alphabet length fits in u32");
+                match seed_style.as_deref() {
+                    Ok("zeros") if code == 0 => code_repeated_zeros(count, &mut seed),
+                    Ok("values") if code != 0 => code_repeated_values(count, code, previous, &mut seed),
+                    _ => seed.extend(run.iter().map(|&code| Token { code, extra: 0 })),
+                }
+                if code != 0 {
+                    previous = code;
+                }
+            }
+            if !trimmed || trim_fields(seed.len()).is_some() {
                 let unseen = std::env::var("WEBP_HEADER_EXTRA_PRICE").ok()
                     .and_then(|v| v.parse::<u32>().ok()).filter(|&v| (1..=16).contains(&v)).unwrap_or(7);
                 let prefer_longer = std::env::var_os("WEBP_HEADER_LONGER_REPEATS").is_some();
-                let candidate = improve(FullCode::from_tokens(literal_tokens), unseen, prefer_longer);
+                let candidate = improve(FullCode::from_tokens(seed), unseen, prefer_longer);
                 if candidate.total_bits(trimmed) < best.total_bits(trimmed) {
                     best = candidate;
                 }
