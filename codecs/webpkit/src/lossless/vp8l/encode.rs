@@ -41,7 +41,9 @@ use crate::lossless::huffman::serialize::{serialized_bits, write_huffman_code};
 use crate::lossless::lz77::{PlaneCodeMap, prefix_encode};
 use crate::lossless::prelude::*;
 use crate::lossless::transform::{cross_color, palette, predictor, subtract_green};
-use crate::lossless::vp8l::backref::{Resolved, RowMatch, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve};
+use crate::lossless::vp8l::backref::{Resolved, RowMatch, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve_iter};
+#[cfg(test)]
+use crate::lossless::vp8l::backref::resolve;
 use crate::lossless::vp8l::meta::{self, MetaPlan};
 use crate::lossless::work::work;
 
@@ -647,7 +649,7 @@ fn meta_shot(
     if candidates.len() == base_len + 1 {
         let finer_bits = candidates.remove(0);
         if let Some(plan) =
-            meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, finer_bits)
+            meta::plan_at_bits(model.tokens(), pixels, working_width, ysize, cache_bits, finer_bits)
         {
             keep_smaller(
                 best,
@@ -666,7 +668,7 @@ fn meta_shot(
     let mut candidates = candidates.into_iter();
     let Some(bits) = candidates.next() else { return };
     let Some(plan) =
-        meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, bits)
+        meta::plan_at_bits(model.tokens(), pixels, working_width, ysize, cache_bits, bits)
     else {
         return;
     };
@@ -691,7 +693,7 @@ fn meta_shot(
     }
     for bits in candidates {
         if let Some(plan) =
-            meta::plan_at_bits(model.tokens, pixels, working_width, ysize, cache_bits, bits)
+            meta::plan_at_bits(model.tokens(), pixels, working_width, ysize, cache_bits, bits)
         {
             keep_smaller(
                 best,
@@ -2179,6 +2181,72 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if level == 1 && let Ok(setting) = std::env::var("WEBP_PHOTO_COMPOSITION") {
+        let mut stage_start = std::time::Instant::now();
+        let mut stage = |label| {
+            eprintln!("{label} {:.3} ms", stage_start.elapsed().as_secs_f64() * 1000.0);
+            stage_start = std::time::Instant::now();
+        };
+        let mut fields = setting.split('-');
+        let predictor_bits = fields.next().unwrap().parse::<u32>().unwrap();
+        let cross_bits = fields.next().unwrap().parse::<u32>().unwrap();
+        let use_sg = fields.next() == Some("sg");
+        let quick = fields.next() == Some("quick");
+        let mut plans = Vec::new();
+        let mut source = alloc::borrow::Cow::Borrowed(argb);
+        if use_sg {
+            subtract_green::forward(source.to_mut());
+            plans.push(TransformPlan::SubtractGreen);
+        }
+        stage("subtract_green");
+        let (predictor_pixels, predictor_tiles) = predictor::forward(&source, width, height, predictor_bits);
+        drop(source);
+        plans.push(TransformPlan::Predictor { bits: predictor_bits, tile_data: predictor_tiles });
+        stage("predictor");
+        let (stored, cross_tiles) = if quick {
+            let sample_step = std::env::var("WEBP_PHOTO_SAMPLE")
+                .ok()
+                .and_then(|value| value.parse::<usize>().ok())
+                .filter(|&step| step != 0)
+                .unwrap_or(1);
+            cross_color::forward_sampled(&predictor_pixels, width, height, cross_bits, sample_step)
+        } else {
+            cross_color::forward(&predictor_pixels, width, height, cross_bits)
+        };
+        drop(predictor_pixels);
+        plans.push(TransformPlan::CrossColor { bits: cross_bits, tile_data: cross_tiles });
+        stage("cross_color");
+        let alpha = argb.iter().any(|&pixel| pixel >> 24 != 255);
+        let tokens = match std::env::var("WEBP_PHOTO_PARSE").as_deref() {
+            Ok("literal") => None,
+            Ok("rle") => Some(parse_rle(&stored, width)),
+            _ => Some(parse_lz77(&stored).0),
+        };
+        let model = match &tokens {
+            Some(tokens) => RefModel::new(tokens, &stored, width),
+            None => RefModel::literals(&stored, width),
+        };
+        stage("prepare_tokens");
+        let (cache_bits, histogram) = if let Ok(bits) = std::env::var("WEBP_PHOTO_CACHE") {
+            let bits = bits.parse::<u32>().unwrap();
+            (bits, model.histogram(bits))
+        } else if let Ok(value) = std::env::var("WEBP_PHOTO_CACHE_SAMPLE") {
+            let stride = value.parse::<usize>().unwrap();
+            let sample: Vec<_> = stored.chunks(stride)
+                .flat_map(|chunk| chunk[..chunk.len().min(2048)].iter().copied())
+                .collect();
+            let (bits, _) = best_cache_bits(&RefModel::literals(&sample, width));
+            (bits, model.histogram(bits))
+        } else {
+            best_cache_bits(&model)
+        };
+        stage("cache_selection");
+        let mut stream = emit_stream(width, height, alpha, &plans, cache_bits, &model, &histogram);
+        stage("plain_stream");
+        meta_shot(&mut stream, width, height, alpha, &plans, cache_bits, &model, false, &stored, width, height);
+        stage("meta_search");
+        return stream;
+    }
     let shortcut = (argb.len() >= DEEP_CHAIN_MIN_PIXELS)
         .then(|| encode_sampled_family(width, height, argb))
         .flatten();
@@ -2426,7 +2494,7 @@ impl CopyCost {
 /// candidates (times two strategies, times two tiers).
 pub(crate) struct RefModel<'a> {
     /// The parsed token stream (borrowed for the model's lifetime).
-    tokens: &'a [Token],
+    tokens: Option<&'a [Token]>,
     /// The pixels the tokens were parsed from, for the copies' cache inserts.
     pixels: &'a [u32],
     /// Image width, for the header and the distance plane-code mapping.
@@ -2489,6 +2557,24 @@ impl AlphaCopyCache {
 }
 
 impl<'a> RefModel<'a> {
+    fn literals(pixels: &'a [u32], width: u32) -> Self {
+        Self {
+            tokens: None,
+            pixels,
+            width,
+            copies: Cow::Borrowed(&[]),
+            alpha_cache: None,
+        }
+    }
+
+    fn tokens(&self) -> impl Iterator<Item = Token> {
+        let (tokens, pixels) = match self.tokens {
+            Some(tokens) => (tokens, &[][..]),
+            None => (&[][..], self.pixels),
+        };
+        tokens.iter().copied().chain(pixels.iter().copied().map(Token::Literal))
+    }
+
     /// Resolve the cache-independent cost of every back-reference in one pass.
     pub(crate) fn new(tokens: &'a [Token], pixels: &'a [u32], width: u32) -> Self {
         // `width` is fixed, so resolve every copy's distance through one reverse
@@ -2502,7 +2588,7 @@ impl<'a> RefModel<'a> {
             })
             .collect();
         Self {
-            tokens,
+            tokens: Some(tokens),
             pixels,
             width,
             copies: Cow::Owned(copies),
@@ -2517,7 +2603,7 @@ impl<'a> RefModel<'a> {
         summary: &'a AlphaCopyCache,
     ) -> Self {
         Self {
-            tokens,
+            tokens: Some(tokens),
             pixels,
             width,
             copies: Cow::Borrowed(&summary.costs),
@@ -2564,7 +2650,7 @@ impl<'a> RefModel<'a> {
         work!(HistogramPass);
         let mut pos = 0usize;
         let mut next_copy = 0usize;
-        for &token in self.tokens {
+        for token in self.tokens() {
             match token {
                 Token::Literal(argb) => {
                     match cache.as_deref_mut() {
@@ -2734,7 +2820,7 @@ fn emit_coded_pixels_meta(
     }
     emit_tokens_meta(
         bw,
-        model.tokens,
+        model.tokens(),
         model.pixels,
         cache_bits,
         model.width,
@@ -2747,14 +2833,14 @@ fn emit_coded_pixels_meta(
 /// start-position block — byte-identical selection to the decoder's `select_group`.
 fn emit_tokens_meta(
     bw: &mut BitWriter,
-    tokens: &[Token],
+    tokens: impl Iterator<Item = Token>,
     pixels: &[u32],
     cache_bits: u32,
     width: u32,
     prefix_sets: &[[Prefix; 5]],
     plan: &MetaPlan,
 ) {
-    resolve(tokens, pixels, cache_bits, width, |pos, unit| {
+    resolve_iter(tokens, pixels, cache_bits, width, |pos, unit| {
         let x = pos as u32 % width;
         let y = pos as u32 / width;
         let block = ((y >> plan.bits) * plan.entropy_xsize + (x >> plan.bits)) as usize;
@@ -2809,7 +2895,7 @@ fn emit_coded_pixels(
     }
     emit_tokens(
         bw,
-        model.tokens,
+        model.tokens(),
         model.pixels,
         cache_bits,
         model.width,
@@ -2892,14 +2978,14 @@ fn write_color_cache(bw: &mut BitWriter, cache_bits: u32) {
 /// Emit every token's bits, matching the decoder's read order exactly.
 fn emit_tokens(
     bw: &mut BitWriter,
-    tokens: &[Token],
+    tokens: impl Iterator<Item = Token>,
     pixels: &[u32],
     cache_bits: u32,
     width: u32,
     prefixes: &[Prefix; 5],
 ) {
     let [green, red, blue, alpha, dist] = prefixes;
-    resolve(tokens, pixels, cache_bits, width, |_pos, unit| match unit {
+    resolve_iter(tokens, pixels, cache_bits, width, |_pos, unit| match unit {
         Resolved::Literal(argb) => {
             green.emit(bw, ((argb >> 8) & 0xff) as usize);
             red.emit(bw, ((argb >> 16) & 0xff) as usize);
