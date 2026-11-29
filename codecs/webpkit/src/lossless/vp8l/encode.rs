@@ -3179,6 +3179,22 @@ fn relabel_entropy_groups(plan: &MetaPlan, style: &str) -> MetaPlan {
         "rare-first" => order.sort_by_key(|&group| (count[group], group)),
         "tables" => order.sort_by_key(|&group| (group_code_bits(&plan.group_histograms[group]), group)),
         "reverse" => order.reverse(),
+        "reverse-gray" => {
+            order.reverse();
+            if order.len().is_power_of_two() {
+                let original = order.clone();
+                for (id, group) in order.iter_mut().enumerate() {
+                    *group = original[id ^ (id >> 1)];
+                }
+            }
+        },
+        style if let Some(rotation) = style.strip_prefix("reverse-rotate-")
+            && let Ok(rotation) = rotation.parse::<usize>() =>
+        {
+            order.reverse();
+            let len = order.len();
+            order.rotate_left(rotation % len);
+        },
         _ => {}
     }
     let mut remap = vec![0u16; order.len()];
@@ -3584,10 +3600,52 @@ fn emit_tokens(
 /// priced as `Σ count·length + serialized header bits` — the same total the
 /// emitted stream pays, so the choice can never lose to the direct build.
 pub(super) fn best_code_lengths(histogram: &[u32]) -> Vec<u32> {
+    #[cfg(feature = "std")]
+    let reverse_ties = std::env::var_os("WEBP_HUFFMAN_REVERSE_TIES").is_some();
+    #[cfg(not(feature = "std"))]
+    let reverse_ties = false;
+    best_code_lengths_with_ties(histogram, reverse_ties)
+}
+
+fn best_code_lengths_with_ties(histogram: &[u32], reverse_ties: bool) -> Vec<u32> {
     let direct = build_code_lengths(histogram, MAX_MAIN_CODE_LENGTH);
     let mut perturbed = histogram.to_vec();
     let mut rle = vec![0u8; histogram.len()];
     optimize_huffman_for_rle(&mut perturbed, &mut rle);
+    if reverse_ties {
+        let cost = |lengths: &[u32]| {
+            histogram.iter().zip(lengths)
+                .map(|(&count, &length)| u64::from(count) * u64::from(length))
+                .sum::<u64>() + serialized_bits(lengths)
+        };
+        let reversed_lengths = |counts: &[u32]| {
+            let reversed: Vec<_> = counts.iter().rev().copied().collect();
+            let mut lengths = build_code_lengths(&reversed, MAX_MAIN_CODE_LENGTH);
+            lengths.reverse();
+            lengths
+        };
+        let mut best = direct;
+        let mut best_cost = cost(&best);
+        let reversed = reversed_lengths(histogram);
+        let reversed_cost = cost(&reversed);
+        if reversed_cost < best_cost {
+            best = reversed;
+            best_cost = reversed_cost;
+        }
+        if perturbed.as_slice() != histogram {
+            for candidate in [
+                build_code_lengths(&perturbed, MAX_MAIN_CODE_LENGTH),
+                reversed_lengths(&perturbed),
+            ] {
+                let candidate_cost = cost(&candidate);
+                if candidate_cost < best_cost {
+                    best = candidate;
+                    best_cost = candidate_cost;
+                }
+            }
+        }
+        return best;
+    }
     if perturbed.as_slice() == histogram {
         return direct;
     }
@@ -3623,7 +3681,15 @@ impl Prefix {
     /// resulting lengths run-length-encode smaller; both assignments are priced
     /// exactly (pixel bits + serialized header bits) and the cheaper kept.
     fn from_histogram(histogram: &[u32]) -> Self {
-        let lengths = best_code_lengths(histogram);
+        #[cfg(feature = "std")]
+        let reverse_for_emission = std::env::var_os("WEBP_HUFFMAN_REVERSE_TIES_EMIT").is_some();
+        #[cfg(not(feature = "std"))]
+        let reverse_for_emission = false;
+        let lengths = if reverse_for_emission {
+            best_code_lengths_with_ties(histogram, true)
+        } else {
+            best_code_lengths(histogram)
+        };
         let codes = emit_codes(&lengths);
         Self { lengths, codes }
     }
