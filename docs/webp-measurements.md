@@ -1372,6 +1372,76 @@ admitted Linux ARM64 pairs gave 1.098× wall (1.092–1.104)
 and 0.392× peak RSS (0.391–0.393) versus cwebp. Keep the
 fast score reference for this wall-time target.
 
+Enabling the existing fast-ssim2 `rayon` feature preserved
+both winner hashes and their exact scores. In six rotating
+Linux ARM64 comparisons, it used 1.297× wall (1.235–1.335)
+against the serial scorer. Its paired peak RSS was 1.330×
+(1.328–1.332) versus the frozen reference. Keep the metric
+feature disabled.
+
+Reading packed RGB rows directly into the score planes for
+identity orientation preserved every score, size and verdict
+in the ten Photopea evaluations. Six admitted Linux ARM64
+comparisons gave 0.988× wall (0.973–1.026) and 1.000× peak
+RSS (1.000–1.001) versus the existing preparation. Its wall
+ratio against the frozen reference was 1.030 (0.916–1.070).
+Retain the existing preparation.
+
+#### Reuse the selected Huffman price
+
+At `1b75146`, retain the bit cost already calculated when
+choosing code lengths. Group merge pricing reuses it for
+multi-symbol channels. Empty and single-symbol channels
+still pay only the serialized header. The focused 33-test
+encoder suite passed, including the separate header and
+payload calculation for empty, singleton and cached prices.
+The release library suite passed all 947 tests with Rayon
+and the libwebp oracle enabled.
+
+Five admitted native default-thread pairs at 257 hops
+preserved the pixel-exact 28,792-byte stream. Paired wall
+was 0.958 (0.950–0.967) versus the long guard build and
+0.935 (0.905–0.955) versus `cwebp -z 9 -exact -mt`.
+Peak RSS was 0.547 (0.544–0.548) versus cwebp.
+
+Six admitted Linux ARM64 Fast optimize comparisons at
+score 95 and 4 GiB preserved both winner hashes and all
+ten img candidate scores, sizes and verdicts. The trial
+had 0.987× wall (0.959–1.122) against the long guard build
+and 1.040× wall (1.001–1.181) against the frozen reference.
+Peak RSS was 0.678 (0.678–0.679) versus the reference.
+[Huffman price trial][huffman-price-trial]
+
+#### Refresh the native low-effort Photopea baseline
+
+Run `ddb306d` at ordinary lossless level 1 with the
+experimental composition settings unset. Five admitted
+pairs per mode compare with cwebp 1.6.0 `-z 1 -exact`, with
+`-mt` in the default-thread runs. The streams were 35,626
+and 35,856 bytes respectively and decoded to exact RGBA.
+Native default-thread wall was 0.946 (0.923–0.990) and its
+peak RSS was 0.881 (0.873–0.891). Single-thread wall was
+1.114 (0.916–1.253) and its peak RSS was 0.882 (0.870–0.898).
+
+A separate single-thread profile of 40 encodes with
+`perf record -e cycles:u -F 997 --call-graph fp` reproduced
+the ordinary trial's file. Grouped token emission had 36.9%
+of 385 leaf samples in its largest specialization. The
+pair heap had 14.8%.
+
+Reuse the same Huffman group until the next horizontal
+tile or row boundary. Five native pairs per mode
+reproduced the exact ordinary stream. The paired wall
+ratios versus the original lookup were 0.988 (0.976–1.063)
+at default threads and 0.993 (0.964–1.033) at one thread.
+Keep the original lookup.
+
+Combining the three color-channel codes into one bit
+write also preserved the ordinary stream. Five native
+pairs per mode gave 1.012× wall against the original
+emitter in both modes. The ranges were 0.914–1.022 at
+default threads and 0.956–1.061 at one thread.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
@@ -1388,6 +1458,7 @@ decodes. The configured `std` encoder reproduced the
 [distance-prefix-trial]: https://github.com/joshuarli/img/tree/campaign/webp-photopea-distance-prefixes
 [long-guard-trial]: https://github.com/joshuarli/img/tree/ddb306d25ce4af2207c0434a845d56743b4ff546
 [alloc-trial]: https://github.com/joshuarli/img/tree/b1eacb891d998b50123da460f874109a3d10ca17
+[huffman-price-trial]: https://github.com/joshuarli/img/tree/1b751467d972bea10b0b65364a77a4bfc5b3df4d
 
 ### Bound the palette eligibility scan
 

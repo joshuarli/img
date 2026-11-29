@@ -16,11 +16,17 @@ at exact RGBA and beats its wall time and peak RSS in all
 six host and thread combinations for Photopea at the
 `-z9 -exact` operating point by paired medians. The native
 default-thread confirmation is 0.988× wall, with individual
-pairs above and below 1.00. The Fast optimize replay meets
+pairs above and below 1.00. The Huffman-price follow-up
+reaches 0.935× wall in that native direct comparison.
+The Fast optimize replay meets
 all three targets on macOS and native x86-64. Linux ARM64
 matches size and fidelity and still takes 1.044× wall.
 The alloc-only follow-up compiles and reproduces exact streams.
-[Direct measurements](webp-measurements.md#skip-longer-runs-of-failed-match-guards) [Workflow measurements](webp-measurements.md#replay-the-long-guard-trial-in-fast-optimize) [Alloc-only checks](webp-measurements.md#restore-alloc-only-compilation)
+[Direct measurements](webp-measurements.md#skip-longer-runs-of-failed-match-guards) [Workflow measurements](webp-measurements.md#replay-the-long-guard-trial-in-fast-optimize) [Huffman price measurements](webp-measurements.md#reuse-the-selected-huffman-price) [Alloc-only checks](webp-measurements.md#restore-alloc-only-compilation)
+
+Ordinary lossless level 1 matches the native default-thread
+targets on Photopea. Its single-thread wall median remains
+above cwebp. [Low-effort measurements](webp-measurements.md#refresh-the-native-low-effort-photopea-baseline)
 
 Large Fast scored WebP-to-WebP optimizations now use compact
 scoring. The macOS check reduced peak RSS with identical scores
