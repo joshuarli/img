@@ -2919,10 +2919,29 @@ the expected 39 distinct WebPs.
 
 The expected winners total 8,551,008 bytes for img
 and 8,618,810 for cwebp. Photopea is the sole larger
-img winner at 30,052 versus 28,792 bytes. This audit
-checks the retained bytes. The per-round records,
-wall time and peak RSS still need the completed
-gated captures.
+img winner at 30,052 versus 28,792 bytes.
+
+### Run the alpha batch on Linux ARM64
+
+Run the frozen 26-input score-95 optimize batch in
+the Alpine ARM64 guest on the M1 Max. Use CPUs 0–3,
+two image workers, default codec threading and the
+4 GiB admission budget. The physical host checks
+passed. Guest load deferred one start and discarded
+three pairs. The five admitted pairs reproduced the
+audited artifact set and passed the independent
+verifier for all 260 outputs.
+
+| Encoder | Successful throughput | Total bytes | Maximum peak RSS |
+| --- | ---: | ---: | ---: |
+| img with compact scoring and alpha routes | 0.555 images/s | 8,551,008 | 703 MiB |
+| Frozen cwebp search | 0.334 images/s | 8,618,810 | 1,189 MiB |
+
+The paired median wall ratio was 0.591 (range
+0.572–0.612) and the paired median peak RSS ratio
+was 0.539 (range 0.539–0.592). The logo and both
+alpha synthetics were exact at score 100 in both
+tools. Photopea remains the batch's size gap.
 
 ## Lossless search removals
 

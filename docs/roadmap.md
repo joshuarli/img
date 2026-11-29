@@ -5,11 +5,12 @@
 WebP parity is the active performance campaign. The native x86-64
 compact-reference trial verifies all 26 score-95 optimize inputs at
 4 GiB, completes 0.712 images/s versus cwebp's 0.495 and peaks at
-644 MiB versus 1,234 MiB. The next batch's retained artifacts on
-both Linux architectures match the expected winners with the three
-alpha routes enabled. Photopea is the sole larger img winner in
-that output set. The per-round results and timing remain open.
-[Batch measurements](webp-measurements.md#try-compact-scoring-on-large-webps) [Alpha artifact audit](webp-measurements.md#audit-the-alpha-batch-output-artifacts)
+644 MiB versus 1,234 MiB. With the three alpha routes enabled,
+Linux ARM64 verifies all 26 inputs, completes 0.555 images/s versus
+0.334 and peaks at 703 MiB versus 1,189 MiB. Photopea is the sole
+larger winner. The matching x86-64 alpha artifact set is verified
+and its timing remains open.
+[Native batch measurements](webp-measurements.md#try-compact-scoring-on-large-webps) [ARM64 batch measurements](webp-measurements.md#run-the-alpha-batch-on-linux-arm64)
 
 Direct trials meet some lossless effort targets for the large photo,
 camera, texture and gradient. The fine-grid lossy logo trial beats
