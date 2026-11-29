@@ -39,7 +39,7 @@ use crate::lossless::huffman::serialize::{serialized_bits, write_huffman_code};
 use crate::lossless::lz77::{PlaneCodeMap, prefix_encode};
 use crate::lossless::prelude::*;
 use crate::lossless::transform::{cross_color, palette, predictor, subtract_green};
-use crate::lossless::vp8l::backref::{Resolved, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve};
+use crate::lossless::vp8l::backref::{Resolved, Token, parse, parse_lz77, parse_optimal, parse_optimal_pair, parse_rle, resolve};
 use crate::lossless::vp8l::meta::{self, MetaPlan};
 use crate::lossless::work::work;
 
@@ -381,9 +381,18 @@ fn search_lz77_variant(
     if optimal_parse {
         let chain = chain.for_optimal(pixels);
         let optimal_chain_cap = effective_chain_cap(chain_cap, pixels.len());
-        let tokens_dp = parse_optimal(pixels, working_width, &tokens_lz77, &chain, optimal_chain_cap);
-        let shallow_dp = (chain_cap == MAX_CHAIN_OPTIMAL && pixels.len() < DEEP_CHAIN_MIN_PIXELS)
-            .then(|| parse_optimal(pixels, working_width, &tokens_lz77, &chain, MAX_CHAIN));
+        let shallow_cap = effective_chain_cap(MAX_CHAIN, pixels.len());
+        let (tokens_dp, shallow_dp) = if optimal_chain_cap > shallow_cap {
+            let [shallow, deep] = parse_optimal_pair(
+                pixels, working_width, &tokens_lz77, &chain, shallow_cap, optimal_chain_cap,
+            );
+            (deep, Some(shallow))
+        } else {
+            (
+                parse_optimal(pixels, working_width, &tokens_lz77, &chain, optimal_chain_cap),
+                None,
+            )
+        };
         // Re-parse against the histogram the DP stream itself implies: the DP
         // prices matches under the greedy stream's distribution, which
         // systematically misprices the matches an optimal parse prefers.
@@ -916,8 +925,8 @@ fn task_specs(
 /// The optimal-parse DP's staircase hop cap for an encode of `pixels` at a
 /// breadth that hands over `breadth_cap`: large images always get the deep walk.
 fn effective_chain_cap(breadth_cap: u32, pixels: usize) -> u32 {
-    if pixels >= DEEP_CHAIN_MIN_PIXELS {
-        MAX_CHAIN_OPTIMAL
+    if pixels >= DEEP_CHAIN_MIN_PIXELS && breadth_cap == MAX_CHAIN {
+        MAX_CHAIN * 2
     } else {
         breadth_cap
     }
@@ -981,7 +990,7 @@ fn floor_streams(
     // meta-Huffman shots into the same pass, so the plain floor streams and the
     // meta-augmented streams come out of a single parse/DP/search per buffer.
     debug_assert!(breadth.optimal_parse || !breadth.meta_huffman);
-    let chain_cap = effective_chain_cap(breadth.chain_cap, argb.len());
+    let chain_cap = breadth.chain_cap;
     let floor_pair = |plans: &[TransformPlan], pixels: &[u32]| {
         search_lz77_variant(
             width,
