@@ -443,7 +443,31 @@ the Fast lossless CLI. Median trial-to-baseline wall ratios were
 approximately unchanged. The macOS measurement used a fresh
 Cargo target and the executable reported by Cargo. An earlier
 run reused the jump trial's executable and was discarded.
-The run-keyed trial stays isolated.
+The verified macOS build took 1.173× baseline wall and 1.099×
+peak RSS on the alpha logo. Photopea crossed 1.00× within its
+paired wall range. All 30 macOS outputs reproduced the source
+RGBA. The run-keyed trial stays isolated.
+
+### Apply match coverage to narrow large-image searches
+
+At `309f175`, collect the existing match-coverage estimate for
+every candidate family above the 1 Mi-pixel threshold, including
+narrow effort bands. Apply the existing 15% coverage band to
+each breadth's selected tasks, then union the surviving families
+across effort levels as before. The raw floor and palette remain
+eligible.
+
+At explicit level 1 on native Linux x86-64, the four large
+development inputs reproduced the baseline WebP files byte for
+byte and matched the source RGBA under dwebp. The inputs are the
+gradient, alpha logo, Photopea UI and `photo-01`. The existing
+98-byte alpha-logo gap to `cwebp -z 1 -exact` remains open.
+
+The single-thread gradient's `optimal_dp_step` count fell from
+16,777,216 to 14,680,064, removing one full 2,097,152-pixel pass.
+`match_hop` fell from 2,811,784,115 to 2,717,098,004. The extra
+coverage estimate also costs work, so the net wall-time and
+peak-memory effects still need paired measurements.
 
 ### Bitmask indexing for optimal-parse costs
 
