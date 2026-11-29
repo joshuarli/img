@@ -233,25 +233,18 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
     if copied * 10 < pixels.len() * 9 {
         return None;
     }
-    let encode = |parses: &[Vec<Token>; 4], summaries: &[AlphaCopyCache; 4], pixels: &[u32], working_width, plans: &[TransformPlan]| {
-        let one = |tokens: &[Token], summary: &AlphaCopyCache| {
-            let model = RefModel::for_alpha(tokens, pixels, working_width, summary);
-            let (cache_bits, histogram) = best_cache_bits(&model);
-            let mut stream = emit_stream(width, height, true, plans, cache_bits, &model, &histogram);
-            meta_shot(
-                &mut stream, width, height, true, plans, cache_bits, &model, false, pixels, working_width, height,
-            );
-            stream
-        };
-        let mut best = one(&parses[0], &summaries[0]);
-        for (tokens, summary) in parses[1..].iter().zip(&summaries[1..]) {
-            keep_smaller(&mut best, one(tokens, summary));
-        }
-        best
+    let encode = |tokens: &[Token], summary: &AlphaCopyCache, pixels: &[u32], working_width, plans: &[TransformPlan]| {
+        let model = RefModel::for_alpha(tokens, pixels, working_width, summary);
+        let (cache_bits, histogram) = best_cache_bits(&model);
+        let mut stream = emit_stream(width, height, true, plans, cache_bits, &model, &histogram);
+        meta_shot(
+            &mut stream, width, height, true, plans, cache_bits, &model, false, pixels, working_width, height,
+        );
+        stream
     };
-    let mut parses = alpha_copy_parses(run_tokens, pixels, width);
-    let summaries = core::array::from_fn(|index| AlphaCopyCache::new(&parses[index], pixels, width));
-    let mut best = encode(&parses, &summaries, pixels, width, &[]);
+    let mut tokens = super::backref::parse_alpha_rows(pixels, width);
+    let summary = AlphaCopyCache::new(&tokens, pixels, width);
+    let mut best = encode(&tokens, &summary, pixels, width, &[]);
     {
         let palette = palette::forward_alpha(pixels, width);
         let working_width = subsample_size(width, palette.bits);
@@ -260,41 +253,28 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
             colormap: palette.colormap,
         };
         let candidate = if palette.bits == 0 {
-            replace_alpha_literals(&mut parses, &palette.bundled);
-            encode(&parses, &summaries, &palette.bundled, working_width, &[plan])
+            replace_alpha_literals(&mut tokens, &palette.bundled);
+            encode(&tokens, &summary, &palette.bundled, working_width, &[plan])
         } else {
             let bundled = &palette.bundled;
-            let palette_parses = alpha_copy_parses(parse_rle(bundled, working_width), bundled, working_width);
-            let palette_summaries = core::array::from_fn(|index| {
-                AlphaCopyCache::new(&palette_parses[index], bundled, working_width)
-            });
-            encode(&palette_parses, &palette_summaries, bundled, working_width, &[plan])
+            let palette_tokens = super::backref::parse_alpha_rows(bundled, working_width);
+            let palette_summary = AlphaCopyCache::new(&palette_tokens, bundled, working_width);
+            encode(&palette_tokens, &palette_summary, bundled, working_width, &[plan])
         };
         keep_smaller(&mut best, candidate);
     }
-    let mut transformed = pixels.to_vec();
-    subtract_green::forward(&mut transformed);
-    replace_alpha_literals(&mut parses, &transformed);
-    keep_smaller(&mut best, encode(&parses, &summaries, &transformed, width, &[TransformPlan::SubtractGreen]));
     Some(best)
 }
 
-fn alpha_copy_parses(run_tokens: Vec<Token>, pixels: &[u32], width: u32) -> [Vec<Token>; 4] {
-    let [adjacent, extended, lazy] = [2, 3, 5].map(|mode| super::backref::parse_near(pixels, width, mode));
-    [run_tokens, adjacent, extended, lazy]
-}
-
-fn replace_alpha_literals(parses: &mut [Vec<Token>; 4], pixels: &[u32]) {
-    for tokens in parses {
-        let mut pos = 0;
-        for token in tokens {
-            match token {
-                Token::Literal(pixel) => {
-                    *pixel = pixels[pos];
-                    pos += 1;
-                },
-                Token::Copy { length, .. } => pos += *length as usize,
-            }
+fn replace_alpha_literals(tokens: &mut [Token], pixels: &[u32]) {
+    let mut pos = 0;
+    for token in tokens {
+        match token {
+            Token::Literal(pixel) => {
+                *pixel = pixels[pos];
+                pos += 1;
+            },
+            Token::Copy { length, .. } => pos += *length as usize,
         }
     }
 }
@@ -4210,19 +4190,14 @@ mod proptests {
         ) {
             let raw: Vec<_> = seeded_pixels(seed, width as usize * height, colors)
                 .iter().map(|&pixel| pixel << 8).collect();
-            let mut parses = super::alpha_copy_parses(super::parse_rle(&raw, width), &raw, width);
-            let summaries = core::array::from_fn::<_, 4, _>(|index| {
-                super::AlphaCopyCache::new(&parses[index], &raw, width)
-            });
-            let mut transformed = raw.clone();
-            super::subtract_green::forward(&mut transformed);
-            super::replace_alpha_literals(&mut parses, &transformed);
-            for (tokens, summary) in parses.iter().zip(&summaries) {
-                let optimized = RefModel::for_alpha(tokens, &transformed, width, summary);
-                let reference = RefModel::new(tokens, &transformed, width);
-                for bits in 0..=MAX_CACHE_BITS {
-                    prop_assert_eq!(optimized.histogram(bits), reference.histogram(bits));
-                }
+            let mut tokens = crate::lossless::vp8l::backref::parse_alpha_rows(&raw, width);
+            let summary = super::AlphaCopyCache::new(&tokens, &raw, width);
+            let transformed: Vec<_> = raw.iter().map(|&pixel| 0x0000_ff00 - pixel).collect();
+            super::replace_alpha_literals(&mut tokens, &transformed);
+            let optimized = RefModel::for_alpha(&tokens, &transformed, width, &summary);
+            let reference = RefModel::new(&tokens, &transformed, width);
+            for bits in 0..=MAX_CACHE_BITS {
+                prop_assert_eq!(optimized.histogram(bits), reference.histogram(bits));
             }
         }
     }
