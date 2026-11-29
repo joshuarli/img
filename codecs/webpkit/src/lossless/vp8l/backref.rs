@@ -993,31 +993,91 @@ fn interval_search(mode: &str) -> bool {
 const INTERVAL_LEVELS: usize = 11;
 const INTERVAL_RING: usize = 8192;
 
-struct SuffixMinima(Vec<[(u64, usize); INTERVAL_LEVELS]>);
+enum SuffixMinima {
+    Sparse(Vec<[(u64, usize); INTERVAL_LEVELS]>),
+    Tree(Vec<(u64, usize)>),
+}
 
 impl SuffixMinima {
     fn new(end: usize) -> Self {
-        let mut table = Self(vec![[(u64::MAX, 0); INTERVAL_LEVELS]; INTERVAL_RING]);
+        #[cfg(feature = "std")]
+        let tree = std::env::var_os("WEBP_SUFFIX_MIN_TREE").is_some();
+        #[cfg(not(feature = "std"))]
+        let tree = false;
+        let mut table = if tree {
+            Self::Tree(vec![(u64::MAX, 0); 2 * INTERVAL_RING])
+        } else {
+            Self::Sparse(vec![[(u64::MAX, 0); INTERVAL_LEVELS]; INTERVAL_RING])
+        };
         table.insert(end, 0, end);
         table
     }
 
     fn insert(&mut self, at: usize, cost: u64, end: usize) {
         let index = at & (INTERVAL_RING - 1);
-        self.0[index][0] = (cost, at);
-        for level in 1..INTERVAL_LEVELS {
-            if (1 << level) > end - at + 1 {
-                break;
+        match self {
+            Self::Sparse(table) => {
+                table[index][0] = (cost, at);
+                for level in 1..INTERVAL_LEVELS {
+                    if (1 << level) > end - at + 1 {
+                        break;
+                    }
+                    let right = (at + (1 << (level - 1))) & (INTERVAL_RING - 1);
+                    table[index][level] = table[index][level - 1].min(table[right][level - 1]);
+                }
             }
-            let right = (at + (1 << (level - 1))) & (INTERVAL_RING - 1);
-            self.0[index][level] = self.0[index][level - 1].min(self.0[right][level - 1]);
+            Self::Tree(tree) => {
+                let mut node = index + INTERVAL_RING;
+                tree[node] = (cost, at);
+                while node > 1 {
+                    node /= 2;
+                    let next = tree[2 * node].min(tree[2 * node + 1]);
+                    if tree[node] == next {
+                        break;
+                    }
+                    tree[node] = next;
+                }
+            }
         }
     }
 
     fn minimum(&self, first: usize, last: usize) -> (u64, usize) {
-        let level = (last - first + 1).ilog2() as usize;
-        self.0[first & (INTERVAL_RING - 1)][level]
-            .min(self.0[(last + 1 - (1 << level)) & (INTERVAL_RING - 1)][level])
+        match self {
+            Self::Sparse(table) => {
+                let level = (last - first + 1).ilog2() as usize;
+                table[first & (INTERVAL_RING - 1)][level]
+                    .min(table[(last + 1 - (1 << level)) & (INTERVAL_RING - 1)][level])
+            }
+            Self::Tree(tree) => {
+                let left = first & (INTERVAL_RING - 1);
+                let right = last & (INTERVAL_RING - 1);
+                if left <= right {
+                    Self::tree_minimum(tree, left, right + 1)
+                } else {
+                    Self::tree_minimum(tree, left, INTERVAL_RING)
+                        .min(Self::tree_minimum(tree, 0, right + 1))
+                }
+            }
+        }
+    }
+
+    fn tree_minimum(tree: &[(u64, usize)], first: usize, end: usize) -> (u64, usize) {
+        let mut left = first + INTERVAL_RING;
+        let mut right = end + INTERVAL_RING;
+        let mut best = (u64::MAX, 0);
+        while left < right {
+            if left & 1 != 0 {
+                best = best.min(tree[left]);
+                left += 1;
+            }
+            if right & 1 != 0 {
+                right -= 1;
+                best = best.min(tree[right]);
+            }
+            left /= 2;
+            right /= 2;
+        }
+        best
     }
 }
 
@@ -1159,6 +1219,27 @@ mod tests {
     use crate::lossless::constants::{DEEP_CHAIN_MIN_PIXELS, MAX_CHAIN_OPTIMAL};
     use crate::lossless::color_cache::ColorCache;
     use proptest::prelude::*;
+
+    #[test]
+    fn suffix_tree_matches_sparse_minima_across_wraps() {
+        use super::{INTERVAL_LEVELS, INTERVAL_RING, SuffixMinima};
+
+        let end = 3 * INTERVAL_RING;
+        let mut sparse = SuffixMinima::Sparse(vec![[(u64::MAX, 0); INTERVAL_LEVELS]; INTERVAL_RING]);
+        let mut tree = SuffixMinima::Tree(vec![(u64::MAX, 0); 2 * INTERVAL_RING]);
+        for i in (0..=end).rev() {
+            let cost = ((i * 53) % 37) as u64;
+            sparse.insert(i, cost, end);
+            tree.insert(i, cost, end);
+            for offset in [0, 1, 5, 73, 1023, 3071] {
+                let first = (i + offset).min(end);
+                for len in [1, 3, 11, 1024] {
+                    let last = (first + len - 1).min(end);
+                    assert_eq!(tree.minimum(first, last), sparse.minimum(first, last));
+                }
+            }
+        }
+    }
 
     /// Reproduce a token list the way the decoder would (forward element-wise
     /// copies, overlap-safe) — the oracle that `parse` is lossless.
