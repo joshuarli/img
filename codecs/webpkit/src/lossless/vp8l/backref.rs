@@ -656,9 +656,49 @@ fn channel_costs_arr<const N: usize>(counts: &[u32]) -> [u64; N] {
 /// The optimal-parse decision at one position: code a literal, or take a copy of
 /// `len` at `dist`. Recorded per position by the backward DP and replayed forward.
 #[derive(Clone, Copy)]
+#[cfg(target_os = "linux")]
+struct Choice(u32);
+
+#[cfg(target_os = "linux")]
+impl Choice {
+    const LITERAL: Self = Self(0);
+    const DIST_BITS: u32 = 20;
+    const DIST_MASK: u32 = (1 << Self::DIST_BITS) - 1;
+
+    fn copy(length: u32, distance: u32) -> Self {
+        Self(((length - 1) << Self::DIST_BITS) | distance)
+    }
+
+    fn as_copy(self) -> Option<(u32, u32)> {
+        (self.0 != 0).then(|| ((self.0 >> Self::DIST_BITS) + 1, self.0 & Self::DIST_MASK))
+    }
+}
+
+#[cfg(target_os = "linux")]
+const _: () = assert!(WINDOW_SIZE <= Choice::DIST_MASK
+    && MAX_COPY_LENGTH <= 1 << (u32::BITS - Choice::DIST_BITS));
+
+#[derive(Clone, Copy)]
+#[cfg(not(target_os = "linux"))]
 enum Choice {
     Literal,
-    Copy { len: u32, dist: u32 },
+    Copy { length: u32, distance: u32 },
+}
+
+#[cfg(not(target_os = "linux"))]
+impl Choice {
+    const LITERAL: Self = Self::Literal;
+
+    fn copy(length: u32, distance: u32) -> Self {
+        Self::Copy { length, distance }
+    }
+
+    fn as_copy(self) -> Option<(u32, u32)> {
+        match self {
+            Self::Literal => None,
+            Self::Copy { length, distance } => Some((length, distance)),
+        }
+    }
 }
 
 /// Cost-model-driven near-optimal LZ77 parse: a backward dynamic program that,
@@ -714,7 +754,7 @@ pub(crate) fn parse_optimal(
         // the reads yields the identical values a full `cost[0..=n]` array would.
         let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
         let mut cost = vec![0u64; ring];
-        let mut choice = vec![Choice::Literal; n];
+        let mut choice = vec![Choice::LITERAL; n];
         let mut cands: Vec<(u32, u32)> = Vec::new();
         // Carries each position's per-distance match lengths to the next (`i - 1`)
         // iteration so `find_candidates` can shift them instead of re-scanning
@@ -727,7 +767,7 @@ pub(crate) fn parse_optimal(
             let mut best = cost_model
                 .literal_cost(pixels[i])
                 .saturating_add(cost[(i + 1) % ring]);
-            let mut best_choice = Choice::Literal;
+            let mut best_choice = Choice::LITERAL;
             chain.find_candidates(pixels, i, &mut cands, &mut memo, chain_cap);
             for &(dist, len) in &cands {
                 let (length_symbol, length_bits, _) = prefix_encode(len);
@@ -738,7 +778,7 @@ pub(crate) fn parse_optimal(
                     .saturating_add(cost[(i + len as usize) % ring]);
                 if c < best {
                     best = c;
-                    best_choice = Choice::Copy { len, dist };
+                    best_choice = Choice::copy(len, dist);
                 }
             }
             cost[i % ring] = best;
@@ -753,17 +793,17 @@ pub(crate) fn parse_optimal(
     let mut tokens = Vec::new();
     let mut i = 0usize;
     while i < n {
-        match choice[i] {
-            Choice::Literal => {
+        match choice[i].as_copy() {
+            None => {
                 tokens.push(Token::Literal(pixels[i]));
                 i += 1;
             },
-            Choice::Copy { len, dist } => {
+            Some((length, distance)) => {
                 tokens.push(Token::Copy {
-                    length: len,
-                    distance: dist,
+                    length,
+                    distance,
                 });
-                i += len as usize;
+                i += length as usize;
             },
         }
     }
@@ -776,6 +816,21 @@ mod tests {
     use crate::lossless::constants::{DEEP_CHAIN_MIN_PIXELS, MAX_CHAIN_OPTIMAL};
     use crate::lossless::color_cache::ColorCache;
     use proptest::prelude::*;
+
+    #[test]
+    fn packed_choice_keeps_the_literal_and_copy_limits_distinct() {
+        use super::Choice;
+        use crate::lossless::constants::{MAX_COPY_LENGTH, MIN_MATCH, WINDOW_SIZE};
+
+        #[cfg(target_os = "linux")]
+        assert_eq!(core::mem::size_of::<Choice>(), 4);
+        assert_eq!(Choice::LITERAL.as_copy(), None);
+        assert_eq!(Choice::copy(MIN_MATCH, 1).as_copy(), Some((MIN_MATCH, 1)));
+        assert_eq!(
+            Choice::copy(MAX_COPY_LENGTH, WINDOW_SIZE).as_copy(),
+            Some((MAX_COPY_LENGTH, WINDOW_SIZE))
+        );
+    }
 
     /// Reproduce a token list the way the decoder would (forward element-wise
     /// copies, overlap-safe) — the oracle that `parse` is lossless.
