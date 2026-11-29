@@ -617,12 +617,21 @@ x86-64 baseline WebP SHA-256 digests. Sizes were nonincreasing
 across the three tested efforts. The focused Rayon suite passed
 112 tests, including a comparison against independent short and
 long walks. The alloc-only build passed. On the macOS ARM64 CLI
-Fast gradient, five admitted alternating pairs gave a median wall
-ratio of 0.924 (0.714–0.959) and a median peak RSS ratio of 1.002
-against the existing img build. Every timed file matched its
-dwebp-verified preflight for the corresponding build. The other
-paired checks are open. The alpha logo and Photopea retain cwebp
-size gaps at some efforts.
+Fast path, every fixture retained five alternating pairs against
+the existing img build. Every timed file matched its dwebp-verified
+preflight for the corresponding build. Ratios are trial over baseline.
+
+| Fixture | Median wall | Wall range | Median peak RSS |
+| --- | ---: | ---: | ---: |
+| Gradient | 0.924 | 0.714–0.959 | 1.002 |
+| Alpha logo | 0.827 | 0.725–0.856 | 0.999 |
+| Photopea UI | 0.786 | 0.776–0.793 | 1.002 |
+
+The Linux x86-64 gradient retained five direct level 1 pairs on
+CPUs 0–3 with default codec threads. Its median wall ratio was
+0.816 (0.779–0.832), and its median peak RSS ratio was 1.068
+(0.936–1.076). Each trial output was 8,080 bytes and each baseline
+output was 4,358 bytes. Both recovered the source RGBA.
 
 ### Bitmask indexing for optimal-parse costs
 
