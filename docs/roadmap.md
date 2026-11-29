@@ -2,11 +2,13 @@
 
 ## Status
 
-WebP parity is the active performance campaign. The latest native x86-64
-trial verifies all 26 score-95 optimize inputs at 4 GiB, completes
-0.721 images/s versus cwebp's 0.497 and writes fewer bytes in aggregate.
-Peak RSS and four VP8L size gaps remain open. The Linux ARM64 batch
-pilot still trails the reference. [Batch measurements](webp-measurements.md#combine-the-contextual-candidates)
+WebP parity is the active performance campaign. The native x86-64
+compact-reference trial verifies all 26 score-95 optimize inputs at
+4 GiB, completes 0.712 images/s versus cwebp's 0.495 and peaks at
+644 MiB versus 1,234 MiB. Four VP8L-source size gaps remain in that
+batch. The lossless logo and both alpha synthetics meet their
+size targets in isolated replays. The Linux ARM64 batch pilot
+still trails the reference. [Batch measurements](webp-measurements.md#try-compact-scoring-on-large-webps)
 
 Direct trials meet some lossless effort targets for the large photo,
 camera, texture and gradient. The fine-grid lossy logo trial beats

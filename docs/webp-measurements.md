@@ -756,9 +756,11 @@ the prefixes for each candidate group merge and price
 the serialized headers and symbol counts. Keep the
 smallest actual file. The result changed from 30,050 to
 29,968 bytes. Reassign blocks against those prefix
-lengths before merging to reach 29,966 bytes. Pinned
-dwebp recovered exact RGBA. The cwebp size gap remains
-1,174 bytes and this rate screen has no timing evidence.
+lengths before merging to reach 29,966 bytes. Reducing
+the cache from eight to seven bits further reduced the
+file to 29,872 bytes. Pinned dwebp recovered exact RGBA.
+The cwebp size gap remains 1,080 bytes. These rate
+screens do not measure wall time or RSS.
 
 ### Bound the palette eligibility scan
 
@@ -2618,17 +2620,16 @@ to CPUs 0–3.
 
 The same configuration on Linux ARM64 under OrbStack
 produced 193,150 bytes and exact RGBA. Use the same
-CPU sets as on native x86-64. The guest admitted five
-pairs per mode, checking for build overlap and gating
-before and after each pair. The physical Mac's gate
-logs were empty, but the run wrapper stopped before
-recording the physical post-check exit status. Treat
-the timing as provisional.
+CPU sets as on native x86-64. Repeat the capture with
+both physical Mac gate exit statuses recorded. Both
+passed. The guest kept five pairs per mode with load
+and build-overlap checks. It deferred one one-thread
+start and discarded one one-thread pair for load.
 
 | Reference effort | One wall ratio (range) | Default wall ratio (range) | One peak RSS ratio | Default peak RSS ratio |
 | --- | ---: | ---: | ---: | ---: |
-| `-z6` | 0.426 (0.350–0.620) | 0.412 (0.344–0.638) | 0.759 | 0.760 |
-| `-z9` | 0.0075 (0.0073–0.0112) | 0.0113 (0.0113–0.0171) | 0.444 | 0.284 |
+| `-z6` | 0.428 (0.418–0.449) | 0.410 (0.380–0.424) | 0.759 | 0.760 |
+| `-z9` | 0.0075 (0.0071–0.0078) | 0.0115 (0.0114–0.0117) | 0.444 | 0.285 |
 
 The normal effort schedule remains open.
 A second rate screen used one bin along constant
@@ -2805,8 +2806,63 @@ macOS ARM64 with two workers. In one diagnostic pair,
 peak RSS was 1,348 MiB with the fast reference and
 866 MiB with the compact reference. All 26 files and
 reported score values matched exactly. The diagnostic
-pair measures memory only. The throughput effect needs
-the gated reference comparison.
+pair measures memory only.
+
+Run the same comparison on native x86-64 with CPUs 0–3.
+Rotate both img builds and the frozen cwebp search through
+five rounds. Discard one build overlap. The verifier
+accepted all 390 results and all 39 distinct files.
+Both img builds wrote identical files in every round.
+
+| Encoder | Successful throughput | Total bytes | Maximum peak RSS |
+| --- | ---: | ---: | ---: |
+| Compact img | 0.712 images/s | 8,553,208 | 644 MiB |
+| Fast-reference img | 0.722 images/s | 8,553,208 | 1,215 MiB |
+| Frozen cwebp search | 0.495 images/s | 8,618,810 | 1,234 MiB |
+
+Compact img's paired median wall and RSS ratios against
+cwebp were 0.693 (range 0.671–0.714) and 0.537
+(range 0.520–0.542). Against fast-reference img they were
+1.015 (range 1.005–1.077) and 0.530 (range 0.528–0.554).
+The compact route meets the native batch throughput and
+RSS targets. Four per-input size gaps remain in this capture.
+
+### Predict smooth alpha gradients from the top
+
+On the two prepared synthetic PAMs, fix predictor mode
+2 on 128-pixel tiles. Keep the original channels and
+use an optimal copy parse, a four-bit cache and a
+64-pixel Huffman grid. Try the stream on predominantly
+nonopaque medium inputs with small vertical deltas and
+few identical vertical neighbors. Retain the normal
+encoder candidate.
+
+On macOS ARM64, both fixtures reproduced their selected
+byte counts at L0, L1 and L2. In two isolated score-95
+Fast optimize replays, the outputs kept score 100.
+Pinned dwebp matched the source RGBA in all eight files,
+including RGB under zero alpha. The runs were untimed.
+
+| Input | Previous batch winner | Trial workflow winner | cwebp search winner |
+| --- | ---: | ---: | ---: |
+| synthetic-04 | 4,576 | 3,184 | 4,308 |
+| synthetic-12 | 2,872 | 2,756 | 2,762 |
+
+### Use a finer palette grid on the lossless logo
+
+Try a palette on large images whose sampled pixels
+are at least half nonopaque. Keep cases with 17–256
+colors, where each palette index occupies one byte.
+Use the sorted palette, the near-copy parser with
+lookahead, no color cache and a 64-pixel Huffman grid.
+Retain the normal encoder candidate.
+
+The direct logo screen wrote 23,656 bytes. A macOS
+score-95 Fast optimize replay published the same file
+size at score 100. Independent dwebp recovered exact
+RGBA including hidden RGB. The previous batch winner
+was 24,348 bytes and the reference wrote 23,696.
+This is a size and correctness replay.
 
 ## Lossless search removals
 
