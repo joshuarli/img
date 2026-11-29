@@ -160,8 +160,61 @@ const _: () = assert!(
 #[must_use]
 pub(crate) fn encode_alpha_stream(alpha: &[u8], width: u32, height: u32) -> Vec<u8> {
     let argb: Vec<u32> = alpha.iter().map(|&a| u32::from(a) << 8).collect();
-    let mut full = encode_with(width, height, &argb, true, MAX_CHAIN_OPTIMAL, true);
+    let mut full = if argb.len() >= DEEP_CHAIN_MIN_PIXELS
+        && let Some(stream) = encode_alpha_short_copies(width, height, &argb)
+    {
+        stream
+    } else {
+        encode_with(width, height, &argb, true, MAX_CHAIN_OPTIMAL, true)
+    };
     full.split_off(VP8L_HEADER_BYTES)
+}
+
+fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<Vec<u8>> {
+    let mut tokens = parse_rle(pixels, width);
+    let copied: usize = tokens.iter().map(|token| match token {
+        Token::Copy { length, .. } => *length as usize,
+        Token::Literal(_) => 0,
+    }).sum();
+    if copied * 10 < pixels.len() * 9 {
+        return None;
+    }
+    let encode = |rle: &[Token], pixels: &[u32], working_width, plans: &[TransformPlan]| {
+        let one = |tokens: &[Token]| {
+            let model = RefModel::new(tokens, pixels, working_width);
+            let (cache_bits, histogram) = best_cache_bits(&model);
+            let mut stream = emit_stream(width, height, true, plans, cache_bits, &model, &histogram);
+            meta_shot(
+                &mut stream, width, height, true, plans, cache_bits, &model, false, pixels, working_width, height,
+            );
+            stream
+        };
+        let mut best = one(rle);
+        for mode in [2, 3, 5] {
+            let tokens = super::backref::parse_near(pixels, working_width, mode);
+            keep_smaller(&mut best, one(&tokens));
+        }
+        best
+    };
+    let mut best = encode(&tokens, pixels, width, &[]);
+    if let Some(palette) = palette::forward(pixels, width) {
+        let working_width = subsample_size(width, palette.bits);
+        let palette_tokens = parse_rle(&palette.bundled, working_width);
+        let plan = TransformPlan::ColorIndexing {
+            num_colors: palette.num_colors,
+            colormap: palette.colormap,
+        };
+        keep_smaller(&mut best, encode(&palette_tokens, &palette.bundled, working_width, &[plan]));
+    }
+    let mut transformed = pixels.to_vec();
+    subtract_green::forward(&mut transformed);
+    for token in &mut tokens {
+        if let Token::Literal(pixel) = token {
+            subtract_green::forward(core::slice::from_mut(pixel));
+        }
+    }
+    keep_smaller(&mut best, encode(&tokens, &transformed, width, &[TransformPlan::SubtractGreen]));
+    Some(best)
 }
 
 /// The native ARGB pixels and dimensions of one encode pass.
