@@ -158,6 +158,25 @@ impl Encoder<Lossless> {
         crate::lossless::encode(image, &self.config())
     }
 
+    /// Encode tightly packed, opaque RGB8 samples with the encoder's explicit metadata.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::PixelBufferMismatch`] unless `rgb` contains exactly three bytes per pixel.
+    #[cfg(feature = "alloc")]
+    pub fn encode_rgb_ref(&self, dims: Dimensions, rgb: &[u8]) -> Result<Vec<u8>> {
+        if rgb.len() as u64 != dims.pixel_count() * 3 {
+            return Err(Error::PixelBufferMismatch);
+        }
+        let argb = rgb
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|&[r, g, b]| u32::from_le_bytes([b, g, r, 255]))
+            .collect();
+        Ok(crate::lossless::encode_argb(dims, argb, &self.config()))
+    }
+
     /// Encode `image` and write the bytes to `writer` (metadata preserved).
     ///
     /// # Errors

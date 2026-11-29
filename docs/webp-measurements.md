@@ -1169,6 +1169,26 @@ need a standalone comparison on the production transform
 search, single-thread timings and CLI timings on the other
 platforms.
 
+### Pass packed RGB8 to the lossless encoder
+
+Compare macOS CLI Fast builds with the same automatic selector
+and zero-cost predictor stop from the trial above. Let the
+candidate unpack RGB8 directly into Webpkit's working pixels
+instead of first allocating a full RGBA8 buffer. The three
+PNG fixtures retained five admitted pairs each and produced
+identical WebP files and independently decoded PAMs. One
+Photopea round failed the host-load gate.
+
+| Fixture | Trial / prior wall | Wall range | Trial / prior peak RSS |
+| --- | ---: | ---: | ---: |
+| Gradient (RGB8) | 0.989 | 0.982–1.042 | 0.825 |
+| Alpha logo (RGBA8) | 0.996 | 0.920–1.011 | 1.002 |
+| Photopea UI (RGBA8) | 0.985 | 0.916–1.117 | 1.012 |
+
+This isolates the temporary-buffer change in the prototype.
+The gradient's peak RSS fell by 17.5%. The wall ranges crossed
+the prior build on all three fixtures.
+
 ### Reuse histogram entropy totals across group comparisons
 
 At `ee1e627`, keep each channel's total, support size and
