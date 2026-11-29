@@ -2064,6 +2064,27 @@ fn evaluate_best_tasks(
 /// SUBTRACT_GREEN` order, which the decoder inverts in reverse.
 #[must_use]
 pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
+    if argb.len() >= DEEP_CHAIN_MIN_PIXELS && level < 6 {
+        let alpha = argb.iter().any(|&pixel| pixel >> 24 != 0xff);
+        let pixels;
+        let (source, plans): (&[u32], &[TransformPlan]) = if alpha {
+            (argb, &[])
+        } else {
+            pixels = {
+                let mut sg = argb.to_vec();
+                subtract_green::forward(&mut sg);
+                sg
+            };
+            (&pixels, &[TransformPlan::SubtractGreen])
+        };
+        let tokens = super::backref::parse_near(source, width, level);
+        let model = RefModel::new(&tokens, source, width);
+        let bits = if alpha { 7 } else { 11 };
+        let hist = model.histogram(bits);
+        let mut stream = emit_stream(width, height, alpha, plans, bits, &model, &hist);
+        meta_shot(&mut stream, width, height, alpha, plans, bits, &model, false, source, width, height);
+        return stream;
+    }
     let breadth = schedule_for(level, u64::from(width) * u64::from(height));
     encode_best_breadth(level, breadth, width, height, argb)
 }
@@ -2273,6 +2294,13 @@ impl<'a> RefModel<'a> {
 /// back lets [`emit_coded_pixels`] skip re-accumulating the same bins — pinned by
 /// `best_cache_bits_histogram_matches_fresh`.
 fn best_cache_bits(model: &RefModel<'_>) -> (u32, Histogram) {
+    best_cache_bits_at(model, 1..=MAX_CACHE_BITS)
+}
+
+fn best_cache_bits_at(
+    model: &RefModel<'_>,
+    sizes: impl Iterator<Item = u32>,
+) -> (u32, Histogram) {
     // Reuse one max-size scratch histogram + cache across all MAX_CACHE_BITS + 1
     // candidates instead of allocating a fresh pair per size (a fresh-per-size pass
     // would do ~12 heap allocations per model, times three models, times two tiers,
@@ -2292,7 +2320,7 @@ fn best_cache_bits(model: &RefModel<'_>) -> (u32, Histogram) {
     // (`ALPHABET_SIZE[0] + (1 << bits)`, or `ALPHABET_SIZE[0]` for no cache): the
     // bins past it are always zero, so this equals a fresh per-size histogram.
     let mut best_hist = hist.snapshot_truncated(ALPHABET_SIZE[0]);
-    for bits in 1..=MAX_CACHE_BITS {
+    for bits in sizes {
         work!(CacheBitsBuild);
         hist.reset();
         cache.reset(bits);
