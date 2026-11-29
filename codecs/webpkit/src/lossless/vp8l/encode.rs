@@ -160,8 +160,44 @@ const _: () = assert!(
 #[must_use]
 pub(crate) fn encode_alpha_stream(alpha: &[u8], width: u32, height: u32) -> Vec<u8> {
     let argb: Vec<u32> = alpha.iter().map(|&a| u32::from(a) << 8).collect();
-    let mut full = encode_with(width, height, &argb, true, MAX_CHAIN_OPTIMAL, true);
+    let mut full = if argb.len() >= DEEP_CHAIN_MIN_PIXELS
+        && let Some(stream) = encode_alpha_short_copies(width, height, &argb)
+    {
+        stream
+    } else {
+        encode_with(width, height, &argb, true, MAX_CHAIN_OPTIMAL, true)
+    };
     full.split_off(VP8L_HEADER_BYTES)
+}
+
+fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<Vec<u8>> {
+    let mut tokens = parse_rle(pixels, width);
+    let copied: usize = tokens.iter().map(|token| match token {
+        Token::Copy { length, .. } => *length as usize,
+        Token::Literal(_) => 0,
+    }).sum();
+    if copied * 10 < pixels.len() * 9 {
+        return None;
+    }
+    let encode = |tokens: &[Token], pixels: &[u32], plans: &[TransformPlan]| {
+        let model = RefModel::new(tokens, pixels, width);
+        let (cache_bits, histogram) = best_cache_bits(&model);
+        let mut stream = emit_stream(width, height, true, plans, cache_bits, &model, &histogram);
+        meta_shot(
+            &mut stream, width, height, true, plans, cache_bits, &model, false, pixels, width, height,
+        );
+        stream
+    };
+    let mut best = encode(&tokens, pixels, &[]);
+    let mut transformed = pixels.to_vec();
+    subtract_green::forward(&mut transformed);
+    for token in &mut tokens {
+        if let Token::Literal(pixel) = token {
+            subtract_green::forward(core::slice::from_mut(pixel));
+        }
+    }
+    keep_smaller(&mut best, encode(&tokens, &transformed, &[TransformPlan::SubtractGreen]));
+    Some(best)
 }
 
 /// The native ARGB pixels and dimensions of one encode pass.
