@@ -1558,6 +1558,19 @@ RSS was 1,212 MiB for img and 1,188 MiB for cwebp.
 The paired peak RSS ratio was 1.020 (0.971–1.021).
 Every winner size reproduced the macOS capture.
 
+An untimed Linux ARM64 diagnostic retained the 4 GiB
+budget, two workers and the same 26 inputs. The original
+binary peaked at 1,210 MiB with serial encoders and
+1,209 MiB with overlap. Both runs produced identical
+winners. The trial branch predated the large-input
+compact scoring rule on `master`. At [`c344c5e`][combined-compact-trial],
+bring that rule into the branch while retaining the existing
+overlap reservation. The overlap diagnostic with the revised
+binary peaked at 640 MiB. All 26 winners were byte-identical
+to both runs with the original binary and passed verification.
+Each diagnostic mode ran once. The revised batch still needs
+the full paired gate.
+
 #### Refresh the native low-effort Photopea baseline
 
 Run `ddb306d` at ordinary lossless level 1 with the
@@ -1673,6 +1686,7 @@ decodes. The configured `std` encoder reproduced the
 [overlap-trial]: https://github.com/joshuarli/img/tree/380f1a07ba9ab6cfedceeecb4dbe07ed6e93e330
 [overlap-fallback-trial]: https://github.com/joshuarli/img/tree/b62722f851801b61afba929cc100e6e3ed40869a
 [combined-route-trial]: https://github.com/joshuarli/img/tree/066da68385d517e2bc276f450671c449db0a94cf
+[combined-compact-trial]: https://github.com/joshuarli/img/tree/c344c5e8f7602e02ff94e4bb28e99650c9b181e6
 [copy-prefix-trial]: https://github.com/joshuarli/img/tree/0621d42ed1349e58b38e7392fc3355e49349868c
 
 ### Bound the palette eligibility scan
