@@ -2194,6 +2194,9 @@ pub(crate) fn encode_best_at(level: u8, width: u32, height: u32, argb: &[u32]) -
     if vertical_alpha_trial_enabled(width, height, argb) {
         keep_smaller(&mut best, encode_vertical_alpha_trial(width, height, argb));
     }
+    if let Some(stream) = encode_alpha_palette_trial(width, height, argb) {
+        keep_smaller(&mut best, stream);
+    }
     best
 }
 
@@ -2350,21 +2353,47 @@ fn vertical_alpha_trial_enabled(width: u32, height: u32, argb: &[u32]) -> bool {
 
 fn encode_vertical_alpha_trial(width: u32, height: u32, argb: &[u32]) -> Vec<u8> {
     const PREDICTOR_BITS: u32 = 7;
-    const CACHE_BITS: u32 = 4;
-    const GROUP_BITS: u32 = 6;
     let (pixels, tile_data) = predictor::forward_with_selection(
         argb, width, height, PREDICTOR_BITS, 14, false, Some(0), 1 << 2,
     );
     let (greedy, chain) = parse_lz77(&pixels);
     let tokens = parse_optimal(&pixels, width, &greedy, &chain, MAX_CHAIN_OPTIMAL);
     let model = RefModel::new(&tokens, &pixels, width);
-    let histogram = model.histogram(CACHE_BITS);
     let plans = [TransformPlan::Predictor { bits: PREDICTOR_BITS, tile_data }];
-    let mut stream = emit_stream(width, height, true, &plans, CACHE_BITS, &model, &histogram);
+    emit_alpha_trial(width, height, &plans, 4, &model)
+}
+
+fn encode_alpha_palette_trial(width: u32, height: u32, argb: &[u32]) -> Option<Vec<u8>> {
+    if std::env::var_os("WEBP_EXPERIMENTAL_ALPHA_PALETTE_ROUTE").is_none()
+        || argb.len() < DEEP_CHAIN_MIN_PIXELS
+        || argb.iter().step_by(argb.len() / 256).take(256).filter(|&&pixel| pixel >> 24 != 255).count() < 128
+    {
+        return None;
+    }
+    let palette = palette::forward(argb, width).filter(|palette| palette.bits == 0)?;
+    let tokens = super::backref::parse_near(&palette.bundled, width, RowMatch::Lookahead);
+    let model = RefModel::new(&tokens, &palette.bundled, width);
+    let plans = [TransformPlan::ColorIndexing {
+        num_colors: palette.num_colors,
+        colormap: palette.colormap,
+    }];
+    Some(emit_alpha_trial(width, height, &plans, 0, &model))
+}
+
+fn emit_alpha_trial(
+    width: u32,
+    height: u32,
+    plans: &[TransformPlan],
+    cache_bits: u32,
+    model: &RefModel<'_>,
+) -> Vec<u8> {
+    const GROUP_BITS: u32 = 6;
+    let histogram = model.histogram(cache_bits);
+    let mut stream = emit_stream(width, height, true, plans, cache_bits, model, &histogram);
     if let Some(plan) = meta::plan_with_bins(
-        model.tokens(), &pixels, width, height, CACHE_BITS, GROUP_BITS, None, 0,
+        model.tokens(), model.pixels, width, height, cache_bits, GROUP_BITS, None, 0,
     ) {
-        keep_smaller(&mut stream, emit_stream_meta(width, height, true, &plans, CACHE_BITS, &model, &plan));
+        keep_smaller(&mut stream, emit_stream_meta(width, height, true, plans, cache_bits, model, &plan));
     }
     stream
 }
