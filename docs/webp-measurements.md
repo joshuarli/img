@@ -2943,6 +2943,25 @@ was 0.539 (range 0.539–0.592). The logo and both
 alpha synthetics were exact at score 100 in both
 tools. Photopea remains the batch's size gap.
 
+### Run the alpha batch on native x86-64
+
+Repeat the frozen score-95 batch with compact scoring and the
+three alpha routes on native Linux x86-64, CPUs 0–3, two
+image workers, default codec threading and 4 GiB. Six attempts
+were deferred for load and 15 were discarded for build
+overlap. The five admitted pairs verified all 260 timed
+outputs. The 39 distinct files matched the ARM64 audit.
+
+| Encoder | Successful throughput | Total bytes | Maximum peak RSS |
+| --- | ---: | ---: | ---: |
+| img with compact scoring and alpha routes | 0.710 images/s | 8,551,008 | 644 MiB |
+| Frozen cwebp search | 0.496 images/s | 8,618,810 | 1,237 MiB |
+
+The paired median wall ratio was 0.687 (range
+0.679–0.704) and the paired median peak RSS ratio
+was 0.523 (range 0.520–0.540). Photopea was the
+sole larger img winner at 30,052 versus 28,792 bytes.
+
 ## Lossless search removals
 
 The single-thread direct size matrix covered seven inputs at L1, L6 and L9. Current Webpkit, three removal variants, and cwebp 1.6.0 produced 105 outputs. Independent dwebp decoding reproduced the source dimensions and RGBA8 samples for every output, including RGB under zero alpha. These direct encodes use empty metadata. Pixel verification compares expanded PNG samples, while the product workflow uses the original file and verifies color and fidelity.
