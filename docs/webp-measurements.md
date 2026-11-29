@@ -466,8 +466,28 @@ gradient, alpha logo, Photopea UI and `photo-01`. The existing
 The single-thread gradient's `optimal_dp_step` count fell from
 16,777,216 to 14,680,064, removing one full 2,097,152-pixel pass.
 `match_hop` fell from 2,811,784,115 to 2,717,098,004. The extra
-coverage estimate also costs work, so the net wall-time and
-peak-memory effects still need paired measurements.
+coverage estimate also costs work.
+
+Each fixture had five admitted pairs per host with tool order alternating
+across pairs and default Rayon threading. macOS ARM64 ran CLI Fast
+lossless convert from PNG. Linux x86-64 ran direct level 1 encode from
+prepared PAM on CPUs 0–3. All 60 timed files were byte-identical to their
+preflight outputs, verified with dwebp. Ratios are trial over baseline at
+`309f175`. The macOS run discarded three pairs for host load. The Linux
+run discarded 18 for host load or overlapping builds.
+
+| Host | Fixture | Median wall | Wall range | Median peak RSS | Peak RSS range |
+| --- | --- | ---: | ---: | ---: | ---: |
+| macOS ARM64 | Gradient | 0.996 | 0.898–1.002 | 0.860 | 0.858–0.865 |
+| macOS ARM64 | Alpha logo | 0.994 | 0.954–1.001 | 0.660 | 0.659–0.662 |
+| macOS ARM64 | Photopea UI | 1.012 | 0.937–1.072 | 0.996 | 0.994–1.006 |
+| Linux x86-64 | Gradient | 1.012 | 0.959–1.053 | 0.936 | 0.929–0.999 |
+| Linux x86-64 | Alpha logo | 0.839 | 0.831–0.893 | 0.877 | 0.852–0.877 |
+| Linux x86-64 | Photopea UI | 1.027 | 0.941–1.189 | 1.000 | 0.999–1.001 |
+
+Peak RSS fell for the gradient and alpha logo. The Linux alpha logo was
+faster in every admitted pair. The trial stays isolated pending a
+repeatable wall-time result for Photopea UI and deeper-effort rate checks.
 
 ### Bitmask indexing for optimal-parse costs
 
