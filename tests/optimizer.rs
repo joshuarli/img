@@ -175,8 +175,14 @@ fn sample_equality_expands_layouts_and_alpha_without_changing_meaning() {
     let rgba=StillImage::from_samples(3,1,SampleLayout::Rgba8,vec![10,10,10,255,20,20,20,255,30,30,30,255]).unwrap();
     let translucent=StillImage::from_samples(3,1,SampleLayout::Rgba8,vec![10,10,10,255,20,20,20,254,30,30,30,255]).unwrap();
     assert!(optimizer::samples_equal(&gray,&rgb) && optimizer::samples_equal(&rgb,&rgba) && optimizer::samples_equal(&gray,&rgba));
+    assert!(optimizer::samples_equal(&rgba, &rgb));
+    assert!(!optimizer::samples_equal(&translucent, &rgb));
+    assert!(!optimizer::samples_equal(&rgb, &translucent));
+    let different = StillImage::from_rgb8(3,1,vec![10,10,10,20,20,21,30,30,30]).unwrap();
+    assert!(!optimizer::samples_equal(&rgba, &different));
+    assert!(!optimizer::samples_equal(&different, &rgba));
     assert!(!optimizer::samples_equal(&rgba,&translucent));
-    assert!(!optimizer::samples_equal(&rgb,&StillImage::from_rgb8(3,1,vec![10,10,10,20,20,21,30,30,30]).unwrap()));
+    assert!(!optimizer::samples_equal(&rgb, &different));
     let jpeg=|image:&StillImage|optimizer::process(&image.encode(Format::Png,EncodingMode::Lossless,Effort::Fast).unwrap(),Request { operation:Operation::Convert(Format::Jpeg),fidelity:Fidelity::Quality(Quality::new(90.0).unwrap()),..Request::default() });
     assert!(jpeg(&rgba).is_ok());
     assert!(jpeg(&translucent).is_err());

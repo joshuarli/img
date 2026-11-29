@@ -1189,6 +1189,24 @@ This isolates the temporary-buffer change in the prototype.
 The gradient's peak RSS fell by 17.5%. The wall ranges crossed
 the prior build on all three fixtures.
 
+### Compare packed RGB8 and RGBA8 samples
+
+Use the same macOS CLI Fast PNG protocol with the automatic
+selector and zero-cost predictor stop. Photopea's PNG stores
+RGBA8 with all alpha bytes opaque. The WebP decoder returns
+RGB8 for that output. Compare the packed channels directly
+and require alpha 255 at every pixel. The other two fixtures
+compare matching sample layouts.
+
+Across five admitted pairs per fixture, all candidate files
+remained byte-identical to the prior build. Photopea's paired
+wall ratio was 0.850 (0.814–0.872) and peak RSS ratio was 1.009.
+Both other fixture wall ranges crossed 1.00. The separate
+five-pair Photopea comparison with pinned cwebp still had a
+wall ratio of 1.131 (1.070–1.157) and peak RSS ratio of 0.956.
+The two tools wrote 35,626 and 35,856 bytes respectively and
+independent dwebp recovered the exact source samples from each.
+
 ### Reuse histogram entropy totals across group comparisons
 
 At `ee1e627`, keep each channel's total, support size and
