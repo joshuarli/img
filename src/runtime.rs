@@ -1,6 +1,7 @@
 use std::{collections::{BTreeMap,BTreeSet},ffi::OsString,fs,io,os::unix::fs::MetadataExt,path::{Path,PathBuf},sync::{Condvar,Mutex,OnceLock,atomic::{AtomicBool,AtomicI32,AtomicUsize,Ordering}},time::{Duration,Instant}};
 use img::{cancellation::Cancellation,optimizer::{self,FormatSelection,Operation,Request},perceptual::ReferenceMemory,publication::{self,Destination,ReplacementSource,Source},still::{self,Format}};
 use serde_json::{Value,json};
+use crate::admission::{MemoryBudget, memory_limit, webp_working_reservation};
 use crate::cli::{Arguments,Command};
 static CANCELLED:AtomicBool=AtomicBool::new(false);
 static SIGNAL:AtomicI32=AtomicI32::new(0);
@@ -258,9 +259,9 @@ const COMPACT_SCORED_BYTES_PER_PIXEL:u64=72;
 const FAST_ALPHA_SCORED_BYTES_PER_PIXEL:u64=160;
 const COMPACT_ALPHA_SCORED_BYTES_PER_PIXEL:u64=80;
 fn reservation(header:&still::Description,input:usize,lossless:bool,legacy:bool,fast_limit:u64)->(u64,ReferenceMemory) {
+    if legacy {return (webp_working_reservation(header,input),ReferenceMemory::Fast);}
     let pixels=u64::from(header.width).saturating_mul(u64::from(header.height));
     let input=input as u64;
-    if legacy {return (pixels.saturating_mul(256).saturating_add(input).saturating_add(still::MAX_INPUT_BYTES*2),ReferenceMemory::Fast);}
     let headroom=input.saturating_mul(3).saturating_add(64<<20);
     if lossless {
         let channels=u64::from(if header.grayscale==Some(true) {1u8} else {3})+u64::from(header.alpha);
@@ -275,49 +276,12 @@ fn scored_reservation(pixels:u64,alpha:bool,headroom:u64,fast_limit:u64)->(u64,R
     let fast=pixels.saturating_mul(fast).saturating_add(headroom);
     if fast<=fast_limit {(fast,ReferenceMemory::Fast)} else {(pixels.saturating_mul(compact).saturating_add(headroom),ReferenceMemory::Compact)}
 }
-/// Bytes of working memory shared by concurrently processed images.
-///
-/// A job reserves its compressed input before reading it and grows that
-/// reservation to its full working set while holding `admission`, so at most
-/// one waiting job holds memory, and that memory is already counted.
-struct MemoryBudget {total:u64,free:Mutex<u64>,released:Condvar,admission:Mutex<()>}
-struct Reserved<'a> {budget:&'a MemoryBudget,bytes:u64}
-impl Reserved<'_> {
-    /// Waits until the reservation covers `total` bytes.
-    fn grow(&mut self,total:u64)->Result<(),u64> {
-        if total<=self.bytes {return Ok(());}
-        if total>self.budget.total {return Err(self.budget.total);}
-        let extra=self.budget.reserve(total-self.bytes)?;
-        self.bytes+=extra.bytes;std::mem::forget(extra);Ok(())
-    }
-}
-impl MemoryBudget {
-    fn new(total:u64)->Self {Self {total,free:Mutex::new(total),released:Condvar::new(),admission:Mutex::new(())}}
-    fn free_now(&self)->u64 {*self.free.lock().unwrap_or_else(|e|e.into_inner())}
-    /// Wait until `bytes` are free; fails with the total when they never can be.
-    fn reserve(&self,bytes:u64)->Result<Reserved<'_>,u64> {
-        if bytes>self.total {return Err(self.total);}
-        let mut free=self.free.lock().unwrap_or_else(|e|e.into_inner());
-        while *free<bytes && !CANCELLED.load(Ordering::Relaxed) {
-            free=self.released.wait_timeout(free,Duration::from_millis(50)).unwrap_or_else(|e|e.into_inner()).0;
-        }
-        *free=free.saturating_sub(bytes);
-        Ok(Reserved {budget:self,bytes})
-    }
-}
-impl Drop for Reserved<'_> {
-    fn drop(&mut self) {
-        let mut free=self.budget.free.lock().unwrap_or_else(|e|e.into_inner());
-        *free=(*free+self.bytes).min(self.budget.total);
-        self.budget.released.notify_all();
-    }
-}
 fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Failure> {
     if let Some(failure)=&job.failure {return Err(failure.clone());}
     if args.verbose {eprintln!("{}: admitted",job.input.display());}
     let start=Instant::now();
     let _directory=if args.in_place {Some(InPlaceDirectory::acquire(&job.input,&CANCELLED).map_err(|e|Failure::new(&job.input,None,if e.kind()==io::ErrorKind::Interrupted {"input.cancelled"} else {"input.io"},e,3))?)} else {None};
-    let admission=budget.admission.lock().unwrap_or_else(|e|e.into_inner());
+    let admission=budget.admission();
     let mut source=open(job,args.in_place)?;
     let declared=source.as_ref().and_then(|s|s.source().metadata().ok()).map_or(0,|m|m.len()).min(still::MAX_INPUT_BYTES);
     let limit=|reservation:u64|move |total|Failure::new(&job.input,None,"input.limit",format!("image working reservation {reservation} exceeds memory budget {total}"),3);
@@ -331,7 +295,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     let inferred=job.destinations.first().map(|d|d.0).or(job.format).ok_or_else(||Failure::new(&job.input,None,"input.format","input format unavailable",3))?;
     // The fast reference is taken only when it fits without waiting; otherwise
     // the bit-identical compact reference lets the job start sooner.
-    let obtainable=budget.free_now().saturating_add(reserved.bytes);
+    let obtainable=budget.free_now().saturating_add(reserved.bytes());
     let (reservation,scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
     reserved.grow(reservation.max(bytes.len() as u64)).map_err(limit(reservation))?;
     drop(admission);
@@ -384,7 +348,7 @@ mod tests {
     }
     #[test]
     fn memory_budget_admits_within_total_and_waits_for_release() {
-        let budget=MemoryBudget::new(100);
+        let budget=MemoryBudget::new(100,&CANCELLED);
         assert_eq!(budget.reserve(101).err(),Some(100));
         let held=budget.reserve(70).unwrap();
         let (sent,received)=std::sync::mpsc::sync_channel(1);
@@ -398,7 +362,7 @@ mod tests {
     }
     #[test]
     fn growing_a_reservation_waits_for_release_and_returns_everything() {
-        let budget=MemoryBudget::new(100);
+        let budget=MemoryBudget::new(100,&CANCELLED);
         let held=budget.reserve(70).unwrap();
         let mut input=budget.reserve(20).unwrap();
         assert_eq!(input.grow(101).err(),Some(100));
@@ -415,7 +379,7 @@ mod tests {
 
     #[test]
     fn a_reservation_at_the_exact_total_is_admitted_and_not_a_growth_is_free() {
-        let budget=MemoryBudget::new(100);
+        let budget=MemoryBudget::new(100,&CANCELLED);
         let exact=budget.reserve(100).unwrap();
         assert_eq!(exact.bytes,100);
         assert_eq!(budget.free_now(),0);
@@ -517,14 +481,12 @@ pub(crate) fn run(args:Arguments)->u8 {
     let result=(|| {
         let jobs=match plan(&args) {Ok(jobs)=>jobs,Err(error)=>{eprintln!("error: {error}");return 2;}};
         let cpu=std::thread::available_parallelism().map(usize::from).unwrap_or(1);
-        let probed=img::limits::SystemBudget::probe(1).per_image_bytes();
-        let memory=match std::env::var("IMG_MEMORY_BUDGET").ok().map(|v|v.parse::<u64>()) {
-            None=>probed,
-            Some(Ok(cap)) if cap>0=>probed.min(cap),
-            Some(_)=>{eprintln!("error: IMG_MEMORY_BUDGET must be a positive byte count");return 2;},
+        let memory=match memory_limit() {
+            Ok(cap)=>cap,
+            Err(error)=>{eprintln!("error: {error}");return 2;},
         };
         let workers=args.jobs.min(cpu).min(jobs.len()).max(1);
-        let budget=MemoryBudget::new(memory);
+        let budget=MemoryBudget::new(memory,&CANCELLED);
         if args.verbose {eprintln!("workers={workers} requested={} memoryBudgetBytes={memory} decodedQueue=0",args.jobs);}
         if args.command==Command::Compare {return report(&args,vec![compare(&jobs,memory)]);}
         let next=AtomicUsize::new(0);let slots=Mutex::new((0..jobs.len()).map(|_|None).collect::<Vec<_>>());

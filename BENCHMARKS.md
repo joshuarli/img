@@ -94,6 +94,21 @@ The measurement includes input, search, scoring and publication in
 one process on each side. Use `IMG_BENCH_DEFAULT_THREADS=1` when
 preparing the expected capture for `default` mode.
 
+For an equal-budget WebP batch, put the prepared sources to measure in
+one directory. The `webp95` mode uses the same working-memory admission
+code and default codec threading in both processes. The example runs
+one and two image workers and requires an independent score check for
+each successful output.
+
+```sh
+BATCH_VERIFIER="$PWD/.work/bench/loops/target-img/release/verify" \
+  IMG_MEMORY_BUDGET=419430400 \
+  python3 -I benchmarks/codecs/batch.py .work/tmp/webp-batch.json 5 \
+    .work/tmp/small-webp-batch webp95 img="$PWD/target/dist/img" \
+    cwebp-search-optimize="$PWD/.work/tmp/cwebp-reference/dist/webp-in-process-reference" \
+    -- 1 2
+```
+
 Set `IMG_BENCH_PEAK_CHILD_RSS=1` to record `peakChildRssBytes` for each scored
 workflow. The field is the largest peak RSS among the encoder launches for
 that fixture and score. The launcher uses macOS `time -l` or GNU

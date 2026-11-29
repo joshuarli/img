@@ -902,6 +902,7 @@ dependencies = [
  "img",
  "libwebp-sys",
  "rayon",
+ "serde_json",
  "webpkit",
 ]
 
