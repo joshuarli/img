@@ -401,6 +401,10 @@ fn select_contextual_modes(
     use crate::lossless::histogram::fixed_log2;
 
     let weighted = |n: u64| if n == 0 { 0 } else { (n * fixed_log2(n)) as i64 };
+    let allowed_modes = std::env::var("WEBP_PHOTO_CONTEXT_MODE_MASK").ok()
+        .and_then(|value| value.parse::<u16>().ok())
+        .filter(|&mask| mask & 0x3fff != 0)
+        .unwrap_or(0x3fff);
     let mut context = [[0u32; 256]; 4];
     let mut scratch = EntropyScratch::new();
     for i in 0..tile_data.len() {
@@ -410,6 +414,9 @@ fn select_contextual_modes(
         let top = (ty > 0).then(|| (tile_data[i - cols] >> 8) as usize);
         let mut best = (i64::MAX, 0);
         for (mode, accumulate) in ACCUMULATE_MODES.into_iter().enumerate() {
+            if allowed_modes & (1 << mode) == 0 {
+                continue;
+            }
             accumulate(&mut scratch);
             let mut cost = -neighbor_bonus * (i64::from(left == Some(mode)) + i64::from(top == Some(mode)));
             for (channel, prior) in context.iter().enumerate() {

@@ -194,21 +194,20 @@ fn greedy_cluster(
     entropy_xsize: u32,
 ) -> Option<MetaPlan> {
     let num_blocks = block_histograms.len();
-    // Seed one cluster per NON-EMPTY block (a block is empty iff its green channel
-    // is all zero — every unit type increments some green bin). `blocks[i]`
-    // retains each block's histogram so `finish_plan` can reassign blocks to the
-    // final clusters by cross-entropy.
-    let mut hist: Vec<ClusterHistogram> = Vec::new();
-    let mut src_block: Vec<usize> = Vec::new();
-    let mut blocks: Vec<Histogram> = Vec::new();
-    for (b, h) in block_histograms.into_iter().enumerate() {
-        if h.green().iter().all(|&n| n == 0) {
-            continue;
-        }
-        src_block.push(b);
-        blocks.push(h.clone());
-        hist.push(ClusterHistogram::new(h));
-    }
+    let (src_block, blocks): (Vec<_>, Vec<_>) = block_histograms.into_iter().enumerate()
+        .filter(|(_, histogram)| histogram.green().iter().any(|&count| count != 0))
+        .unzip();
+    let bins = std::env::var("WEBP_PHOTO_GROUP_BINS").ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|&bins| (2..=8).contains(&bins));
+    let mut hist = if let Some(bins) = bins {
+        binned_clusters(&blocks, bins)
+    } else {
+        blocks.iter().cloned().map(ClusterHistogram::new).collect()
+    };
+    let merge_penalty = std::env::var("WEBP_PHOTO_GROUP_PENALTY").ok()
+        .and_then(|value| value.parse::<i64>().ok())
+        .unwrap_or(0);
     let n = hist.len();
     if n <= 1 {
         return None;
@@ -258,7 +257,7 @@ fn greedy_cluster(
         let Some((d, a, b)) = best else { break };
         // Stop once no merge helps AND we are within the group cap; otherwise force
         // the least-harmful merge until the cap is met.
-        if d >= 0 && active_count <= MAX_GROUPS {
+        if d >= merge_penalty && active_count <= MAX_GROUPS {
             break;
         }
         // Merge b into a (a < b). split_at_mut avoids the aliasing borrow.
@@ -283,6 +282,39 @@ fn greedy_cluster(
     finish_plan(&active, &hist, &src_block, &blocks, num_blocks, bits, entropy_xsize)
 }
 
+fn binned_clusters(blocks: &[Histogram], bins: usize) -> Vec<ClusterHistogram> {
+    use crate::lossless::histogram::shannon_bits;
+
+    let mut lower = [u64::MAX; 3];
+    let mut upper = [0; 3];
+    let scores: Vec<_> = blocks.iter().map(|histogram| {
+        let channels = [histogram.green(), histogram.red(), histogram.blue()];
+        let entropy = channels.map(|counts| {
+            let total = counts.iter().map(|&value| u64::from(value)).sum::<u64>();
+            if total == 0 { 0 } else { shannon_bits(total, counts) * 256 / total }
+        });
+        for c in 0..entropy.len() {
+            lower[c] = lower[c].min(entropy[c]);
+            upper[c] = upper[c].max(entropy[c]);
+        }
+        entropy
+    }).collect();
+    let mut cells: Vec<Option<Histogram>> = vec![None; bins.pow(3)];
+    for (histogram, score) in blocks.iter().zip(scores) {
+        let mut i = 0;
+        for c in 0..score.len() {
+            let span = upper[c] - lower[c] + 1;
+            i = i * bins + ((score[c] - lower[c]) * bins as u64 / span) as usize;
+        }
+        if let Some(current) = &mut cells[i] {
+            current.add_assign(histogram);
+        } else {
+            cells[i] = Some(histogram.clone());
+        }
+    }
+    cells.into_iter().flatten().map(ClusterHistogram::new).collect()
+}
+
 /// Turn the merged cluster set into a [`MetaPlan`]: reassign each block to the
 /// active cluster whose summed histogram codes it cheapest (cross-entropy —
 /// libwebp `HistogramRemap`), rebuild the group sums, drop emptied clusters,
@@ -298,8 +330,8 @@ fn finish_plan(
     bits: u32,
     entropy_xsize: u32,
 ) -> Option<MetaPlan> {
-    let n = hist.len();
-    let actives: Vec<usize> = (0..n).filter(|&i| active[i]).collect();
+    let n = blocks.len();
+    let actives: Vec<usize> = (0..hist.len()).filter(|&i| active[i]).collect();
     if actives.len() <= 1 {
         return None;
     }
