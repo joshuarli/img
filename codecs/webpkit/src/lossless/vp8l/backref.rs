@@ -1090,12 +1090,13 @@ fn parse_costed<'a>(
         // `cost[p]` = minimal Q16 cost to code `pixels[p..]`, with `cost[n] = 0`.
         // Computing `cost[i]` reads only `cost[i + 1 ..= i + max_len]` and
         // `max_len <= MAX_COPY_LENGTH`, so at most `MAX_COPY_LENGTH + 1` values are
-        // ever live at once. Storing them in a ring of that span (indexed `p % ring`)
+        // ever live at once. Rounding the ring up to a power of two
         // holds every value still needed and bounds this scratch to
         // O(MAX_COPY_LENGTH) instead of O(n): the slot for `i` last held `i + ring`,
         // which is outside the read span and therefore dead, so overwriting it after
         // the reads yields the identical values a full `cost[0..=n]` array would.
-        let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1);
+        let ring = (n + 1).min(MAX_COPY_LENGTH as usize + 1).next_power_of_two();
+        let mask = ring - 1;
         let mut cost = vec![0u64; ring];
         let mut minima = intervals.then(|| SuffixMinima::new(n));
         let mut choice = vec![Choice::LITERAL; n];
@@ -1111,7 +1112,7 @@ fn parse_costed<'a>(
             // tiebreak keeps ties -> literal, matching the greedy floor).
             let cost_model = model_at(i);
             let (literal_cost, raw) = literal_at(i, cost_model);
-            let mut best = literal_cost.saturating_add(cost[(i + 1) % ring]);
+            let mut best = literal_cost.saturating_add(cost[(i + 1) & mask]);
             let mut best_choice = if raw { Choice::RAW_LITERAL } else { Choice::LITERAL };
             let candidates = if let Some(rows) = &mut rows {
                 MatchCandidates::Packed(rows.next().expect("one cached row per pixel").iter())
@@ -1159,14 +1160,14 @@ fn parse_costed<'a>(
                     let (length_symbol, length_bits, _) = prefix_encode(len);
                     let (dist_symbol, dist_bits, _) = prefix_encode(plane_map.plane_code(dist));
                     let c = cost_model.copy_cost(length_symbol, length_bits, dist_symbol, dist_bits)
-                        .saturating_add(cost[(i + len as usize) % ring]);
+                        .saturating_add(cost[(i + len as usize) & mask]);
                     if c < best {
                         best = c;
                         best_choice = Choice::copy(len, dist);
                     }
                 }
             }
-            cost[i % ring] = best;
+            cost[i & mask] = best;
             if let Some(table) = &mut minima {
                 table.insert(i, best, n);
             }
