@@ -525,6 +525,37 @@ ARM64 median wall was 0.993× (0.989–1.008), with median peak RSS
 1.005× (0.996–1.011). The Linux wall regression ended the trial
 after the completed gradient pairs.
 
+### Share the floor's optimal match walk
+
+At `cb68b2b`, for images of at least 1 Mi pixels, run the raw and
+subtract-green floor's first optimal parse in one backward walk.
+Subtract-green preserves pixel equality. Both parses consume the
+raw quad-hash chain and the same match lengths and distances, while
+each retains its own greedy seed, entropy costs and chosen tokens.
+Using the raw chain for subtract-green can change which hash
+collisions consume its hop budget.
+
+Linux x86-64 level 1 outputs for the gradient, alpha logo, Photopea
+UI and `photo-01` matched baseline bytes and decoded source RGBA
+exactly, including hidden RGB. The focused Rayon suite passed 112
+tests. Its shared-walk property checked both token lists against
+independent parses using the same chain. The alloc-only check passed.
+
+Each row uses five admitted pairs with the same tool boundaries as
+the transform-pruning trial and dwebp-verified output. Ratios are
+trial over baseline.
+
+| Host | Fixture | Median wall | Wall range | Median peak RSS |
+| --- | --- | ---: | ---: | ---: |
+| macOS ARM64 | Gradient | 1.001 | 0.997–1.002 | 1.006 |
+| macOS ARM64 | Alpha logo | 0.995 | 0.992–0.999 | 0.999 |
+| macOS ARM64 | Photopea UI | 1.050 | 0.943–1.077 | 1.004 |
+| Linux x86-64 | Gradient | 0.986 | 0.965–1.011 | 1.000 |
+
+Sharing the floor walk did not produce a material improvement on
+the macOS development cases or the Linux gradient. The macOS
+Photopea wall range crossed baseline.
+
 ### Bitmask indexing for optimal-parse costs
 
 At `fb67c95`, size the DP cost ring to the next power of two of
