@@ -1,5 +1,5 @@
 use std::{collections::{BTreeMap,BTreeSet},ffi::OsString,fs,io,os::unix::fs::MetadataExt,path::{Path,PathBuf},sync::{Condvar,Mutex,OnceLock,atomic::{AtomicBool,AtomicUsize,Ordering}},time::{Duration,Instant}};
-use img::{cancellation::Cancellation,optimizer::{self,FormatSelection,Operation,Request},perceptual::ReferenceMemory,publication::{self,Destination,ReplacementSource,Source},still::{self,Format}};
+use img::{cancellation::Cancellation,optimizer::{self,FormatSelection,Operation,Request},perceptual::ReferenceMemory,publication::{self,Destination,ReplacementSource,Source},still::{self,Effort,Format}};
 use serde_json::{Value,json};
 use crate::admission::{MemoryBudget, ReservationError, memory_limit, webp_working_reservation};
 use crate::cli::{Arguments,Command};
@@ -257,6 +257,7 @@ const FAST_SCORED_BYTES_PER_PIXEL:u64=112;
 const COMPACT_SCORED_BYTES_PER_PIXEL:u64=72;
 const FAST_ALPHA_SCORED_BYTES_PER_PIXEL:u64=160;
 const COMPACT_ALPHA_SCORED_BYTES_PER_PIXEL:u64=80;
+const COMPACT_WEBP_OPTIMIZE_MIN_PIXELS: u64 = 4 << 20;
 fn reservation(header:&still::Description,input:usize,lossless:bool,legacy:bool,fast_limit:u64)->(u64,ReferenceMemory) {
     if legacy {return (webp_working_reservation(header,input),ReferenceMemory::Fast);}
     let pixels=u64::from(header.width).saturating_mul(u64::from(header.height));
@@ -301,6 +302,19 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
     // the bit-identical compact reference lets the job start sooner.
     let obtainable=budget.free_now().saturating_add(reserved.bytes());
     let (reservation,scoring_memory)=reservation(&header,bytes.len(),matches!(args.fidelity,optimizer::Fidelity::Lossless),args.auto||inferred==Format::Webp,obtainable);
+    let scoring_memory = if args.command == Command::Optimize
+        && args.effort == Effort::Fast
+        && !args.auto
+        && header.format == Format::Webp
+        && inferred == Format::Webp
+        && matches!(args.fidelity, optimizer::Fidelity::Score(_))
+        && u64::from(header.width) * u64::from(header.height) >= COMPACT_WEBP_OPTIMIZE_MIN_PIXELS
+    {
+        ReferenceMemory::Compact
+    } else {
+        scoring_memory
+    };
+
     reserved.grow(reservation.max(bytes.len() as u64)).map_err(admission_failure(reservation))?;
     drop(admission);
     let operation=if args.command==Command::Convert {Operation::Convert(inferred)} else {Operation::Optimize(if args.auto {FormatSelection::Auto} else if args.format.is_some()||args.output.is_some() {FormatSelection::Exact(inferred)} else {FormatSelection::Source})};
