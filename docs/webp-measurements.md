@@ -762,6 +762,36 @@ file to 29,872 bytes. Pinned dwebp recovered exact RGBA.
 The cwebp size gap remains 1,080 bytes. These rate
 screens do not measure wall time or RSS.
 
+#### Reprice grouped copies and the entropy map
+
+On the prepared Photopea PAM, price each token in the
+Huffman group at its starting pixel. Price cache hits
+from the preceding pixels and rebuild the group tables
+after parsing. This reduced the best file to 29,764
+bytes. Search every valid copy length for each retained
+distance by taking the cheapest suffix within each
+length prefix interval. The interval trial reached
+29,210 bytes.
+
+The 29,192-byte remapping trial spent 13,908 bits on
+headers and tables against cwebp's 9,986. Its pixel
+payload used 722 fewer bits. Encode the nested group map
+with the smallest literal, run, greedy or optimal
+stream. Reprice the code-length runs in the tables as
+well. These changes brought the trial to 28,980 bytes.
+
+With exact prefix prices, let a cache hit use an
+ordinary literal when its four channels cost fewer
+bits. The best trial used an unbinned 32-pixel group
+grid, a seven-bit cache, three grouped reparses, a
+74% literal weight, an eight-bit neighbor adjustment,
+and reversed group IDs in the map. It wrote 28,814
+bytes versus 28,792 for `cwebp -z 9 -exact -mt`.
+Pinned dwebp recovered exact RGBA. Sharing suffix
+interval costs across candidate distances reproduced
+the 28,818-byte original-label stream byte for byte.
+Timing and peak RSS remain open.
+
 ### Bound the palette eligibility scan
 
 At `a41585d`, use a sorted set that stops at the 257th distinct
@@ -2842,6 +2872,9 @@ byte counts at L0, L1 and L2. In two isolated score-95
 Fast optimize replays, the outputs kept score 100.
 Pinned dwebp matched the source RGBA in all eight files,
 including RGB under zero alpha. The runs were untimed.
+The Linux ARM64 guest reproduced both workflow outputs
+byte for byte at score 100. The score verifier confirmed
+exact decoded RGBA for both.
 
 | Input | Previous batch winner | Trial workflow winner | cwebp search winner |
 | --- | ---: | ---: | ---: |
@@ -2863,6 +2896,8 @@ size at score 100. Independent dwebp recovered exact
 RGBA including hidden RGB. The previous batch winner
 was 24,348 bytes and the reference wrote 23,696.
 This is a size and correctness replay.
+The Linux ARM64 guest reproduced the output byte for
+byte at score 100 with exact decoded RGBA.
 
 ## Lossless search removals
 
