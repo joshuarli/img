@@ -251,10 +251,20 @@ fn encode_alpha_short_copies(width: u32, height: u32, pixels: &[u32]) -> Option<
             .filter(|&bits| (2..=9).contains(&bits))
             .filter(|&bits| subsample_size(working_width, bits) * subsample_size(height, bits) <= 1536)
         {
-            if let Some(plan) = meta::plan_at_bits(tokens, pixels, working_width, height, cache_bits, bits) {
+            if let Some(mut plan) = meta::plan_at_bits(tokens, pixels, working_width, height, cache_bits, bits) {
                 keep_smaller(&mut stream, emit_stream_meta(
                     width, height, true, plans, cache_bits, &model, &plan,
                 ));
+                if let Ok(margin) = std::env::var("WEBP_ALPHA_GROUP_MERGE")
+                    && let Ok(margin) = margin.parse::<i64>()
+                    && plan.group_histograms.len() <= 48
+                {
+                    while merge_group_by_encoded_cost(&mut plan, margin) {
+                        keep_smaller(&mut stream, emit_stream_meta(
+                            width, height, true, plans, cache_bits, &model, &plan,
+                        ));
+                    }
+                }
             }
             return stream;
         }
@@ -2725,6 +2735,54 @@ fn emit_stream_meta(
     emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
     emit_coded_pixels_meta(&mut bw, cache_bits, model, plan);
     bw.into_bytes()
+}
+
+#[cfg(feature = "std")]
+fn group_code_bits(group: &Histogram) -> u64 {
+    [group.green(), group.red(), group.blue(), group.alpha(), group.dist()]
+        .into_iter()
+        .map(|counts| {
+            let lengths = best_code_lengths(counts);
+            let header = serialized_bits(&lengths);
+            if lengths.iter().filter(|&&length| length != 0).take(2).count() <= 1 {
+                return header;
+            }
+            header + lengths.iter().zip(counts)
+                .map(|(&length, &count)| u64::from(length) * u64::from(count))
+                .sum::<u64>()
+        })
+        .sum()
+}
+
+#[cfg(feature = "std")]
+fn merge_group_by_encoded_cost(plan: &mut MetaPlan, margin: i64) -> bool {
+    let histograms = &mut plan.group_histograms;
+    if histograms.len() <= 2 {
+        return false;
+    }
+    let sizes: Vec<_> = histograms.iter().map(group_code_bits).collect();
+    let mut best = None;
+    for (left, a) in histograms.iter().enumerate() {
+        for (right, b) in histograms.iter().enumerate().skip(left + 1) {
+            let mut merged = a.clone();
+            merged.add_assign(b);
+            let delta = group_code_bits(&merged) as i64 - (sizes[left] + sizes[right]) as i64;
+            if delta < margin && best.as_ref().is_none_or(|&(score, _, _)| delta < score) {
+                best = Some((delta, left, right));
+            }
+        }
+    }
+    let Some((_, left, right)) = best else { return false };
+    let removed = histograms.remove(right);
+    histograms[left].add_assign(&removed);
+    for id in &mut plan.groups {
+        if usize::from(*id) == right {
+            *id = left as u16;
+        } else if usize::from(*id) > right {
+            *id -= 1;
+        }
+    }
+    true
 }
 
 /// Emit one Huffman group per cluster (all five channel codes, in group-id order,
