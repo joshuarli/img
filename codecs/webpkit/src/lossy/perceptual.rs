@@ -9,14 +9,12 @@
 //! low-frequency structure counts for more — scaled by a strength derived from the
 //! `sns_strength` knob and the quantizer step.
 //!
-//! [`disto16`] is that combined distortion, `SSE + MULT(tlambda, TDisto)`, replacing
+//! [`TextureReference::distortion`] is that combined distortion, `SSE + MULT(tlambda, TDisto)`, replacing
 //! the bare SSE in the 16×16 / intra-4×4 luma decision only (chroma keeps plain SSE).
 //! Everything here is integer / fixed-point — no `float_arithmetic` — and the Hadamard
 //! [`ttransform`] mirrors libwebp's `TTransform` term for term.
 //!
-//! `tlambda == 0` (the `sns_strength == 0` case, and the current not-yet-wired
-//! default) short-circuits [`disto16`] to the exact SSE, so the perceptual term is a
-//! strict superset of the plain-SSE decision and cannot perturb it when disabled.
+//! A zero texture weight leaves the luma decision on plain SSE.
 
 /// Per-Hadamard-coefficient weights for the 4×4 texture transform ([`ttransform`]),
 /// laid out row-major over the transform's 4×4 output. Libwebp's `kWeightY`: low
@@ -29,10 +27,10 @@ pub(crate) const K_WEIGHT_Y: [i64; 16] = [
     9, 7, 4, 2, //
 ];
 
-/// Down-shift folded into [`tdisto4`] (libwebp `Disto4x4`'s `>> 5`): the raw weighted
+/// Down-shift folded into libwebp `Disto4x4`'s `>> 5`: the raw weighted
 /// Hadamard difference is coarse, so it is scaled back before it competes with SSE.
 const TDISTO_SHIFT: u32 = 5;
-/// Right shift of the `tlambda * TDisto` product in [`disto16`] (libwebp `MULT_8B`),
+/// Right shift of the `tlambda * TDisto` product (libwebp `MULT_8B`),
 /// with a rounding bias so the fixed-point multiply rounds to nearest.
 const MULT_SHIFT: u32 = 8;
 /// Rounding bias for the [`MULT_SHIFT`] descale.
@@ -42,10 +40,10 @@ const MULT_BIAS: i64 = 1 << (MULT_SHIFT - 1);
 const TLAMBDA_SHIFT: u32 = 5;
 
 /// The texture-distortion strength `tlambda = (sns_strength * q_ac) >> 5` weighting
-/// the Hadamard term against SSE in [`disto16`]. Grows with both the `sns_strength`
+/// the Hadamard term against SSE. Grows with both the `sns_strength`
 /// knob (`0..=100`) and the plane's AC dequant step `q_ac`, so coarser quantization
 /// leans harder on texture preservation. `sns_strength == 0` yields `0`, which
-/// [`disto16`] treats as "plain SSE".
+/// keeps the decision on plain SSE.
 pub(crate) fn tlambda(sns_strength: u8, q_ac: i32) -> i64 {
     let strength = i64::from(sns_strength.min(100));
     (strength * i64::from(q_ac)) >> TLAMBDA_SHIFT
@@ -116,42 +114,31 @@ fn gather4(w: &PlaneWindow<'_>, dx: usize, dy: usize) -> [i32; 16] {
     block
 }
 
-/// The 4×4 texture distortion between the source and reconstruction sub-blocks at
-/// `(dx, dy)`: the absolute difference of their [`ttransform`] sums, descaled by
-/// [`TDISTO_SHIFT`] (libwebp `Disto4x4`).
-fn tdisto4(src: &PlaneWindow<'_>, rec: &PlaneWindow<'_>, dx: usize, dy: usize) -> i64 {
-    let ts = ttransform(gather4(src, dx, dy));
-    let tr = ttransform(gather4(rec, dx, dy));
-    (tr - ts).abs() >> TDISTO_SHIFT
+pub(crate) struct TextureReference {
+    source: [i64; 16],
+    lambda: i64,
 }
 
-/// The 16×16 texture distortion (libwebp `Disto16x16`): the sum of [`tdisto4`] over the
-/// sixteen 4×4 sub-blocks of a macroblock's luma, over the `src` and `rec` windows.
-fn tdisto16(src: &PlaneWindow<'_>, rec: &PlaneWindow<'_>) -> i64 {
-    let mut d = 0i64;
-    for n in 0..16usize {
-        let (dx, dy) = ((n % 4) * 4, (n / 4) * 4);
-        d += tdisto4(src, rec, dx, dy);
+impl TextureReference {
+    pub(crate) fn new(src: &PlaneWindow<'_>, lambda: i64) -> Option<Self> {
+        (lambda != 0).then(|| Self {
+            source: core::array::from_fn(|n| ttransform(gather4(src, (n % 4) * 4, (n / 4) * 4))),
+            lambda,
+        })
     }
-    d
-}
 
-/// Combine a macroblock's luma `sse` with its texture distortion into the perceptual
-/// distortion `SSE + MULT(tlambda, TDisto)` (libwebp's `D + SD`). When `tlambda == 0`
-/// this is exactly `sse`, so a disabled perceptual term leaves the SSE decision
-/// bit-identical. Otherwise the [`tdisto16`] texture term over the `src`/`rec` windows
-/// is folded in through the rounding fixed-point multiply.
-pub(crate) fn disto16(sse: i64, tlambda: i64, src: &PlaneWindow<'_>, rec: &PlaneWindow<'_>) -> i64 {
-    if tlambda == 0 {
-        return sse;
+    pub(crate) fn distortion(&self, sse: i64, rec: &PlaneWindow<'_>) -> i64 {
+        let texture: i64 = self.source.iter().enumerate().map(|(n, source)| {
+            let reconstructed = ttransform(gather4(rec, (n % 4) * 4, (n / 4) * 4));
+            (reconstructed - source).abs() >> TDISTO_SHIFT
+        }).sum();
+        sse + ((self.lambda * texture + MULT_BIAS) >> MULT_SHIFT)
     }
-    let texture = tdisto16(src, rec);
-    sse + ((tlambda * texture + MULT_BIAS) >> MULT_SHIFT)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{PlaneWindow, disto16, tlambda, ttransform};
+    use super::{PlaneWindow, TextureReference, tlambda, ttransform};
 
     #[test]
     fn tlambda_scales_with_strength_and_step_and_zeroes_at_zero_strength() {
@@ -198,7 +185,7 @@ mod tests {
         let sw = PlaneWindow::new(&src, 21, 20);
         let rw = PlaneWindow::new(&rec, 21, 20);
         assert_eq!(
-            disto16(12_345, 0, &sw, &rw),
+            TextureReference::new(&sw, 0).map_or(12_345, |texture| texture.distortion(12_345, &rw)),
             12_345,
             "lambda 0 must pass SSE through untouched"
         );
@@ -215,8 +202,8 @@ mod tests {
         let rec = vec![100u8; 20 * 20];
         let sw = PlaneWindow::new(&src, 21, 20);
         let rw = PlaneWindow::new(&rec, 21, 20);
-        let plain = disto16(1000, 0, &sw, &rw);
-        let perceptual = disto16(1000, 4000, &sw, &rw);
+        let plain = 1000;
+        let perceptual = TextureReference::new(&sw, 4000).unwrap().distortion(plain, &rw);
         assert_eq!(plain, 1000);
         assert!(
             perceptual > plain,

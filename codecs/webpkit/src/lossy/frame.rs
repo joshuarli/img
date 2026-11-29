@@ -2303,27 +2303,29 @@ fn luma16_reconstruction_sse(
     sse_block(&src.y, src_off, src_stride, &planes.y, y_off, stride, 16)
 }
 
-/// The luma **perceptual** distortion of the 16×16 reconstruction currently in
-/// `planes.y` (at `y_off`) against the source macroblock: the plain reconstruction
-/// `sse` plus libwebp's texture term ([`perceptual::disto16`]). The texture term is
-/// gated by `tlambda = (sns_strength * q_ac) >> 5`; at `sns_strength == 0` this is
-/// exactly `sse`, so the luma mode decision reduces to plain SSE. Only the luma i16/i4
-/// decisions use this — chroma keeps plain SSE.
-fn luma16_perceptual_disto(
-    sse: i64,
-    planes: &Planes,
-    y_off: usize,
+fn luma_texture(
     src: &SourceYuv,
     mb_x: usize,
     mb_y: usize,
     plan: QuantPlan<'_>,
-) -> i64 {
+) -> Option<perceptual::TextureReference> {
     let tlambda = perceptual::tlambda(plan.sns_strength, plan.quant.y1.ac.q);
     let src_stride = src.y_stride();
     let src_off = mb_y * 16 * src_stride + mb_x * 16;
     let src_win = perceptual::PlaneWindow::new(&src.y, src_off, src_stride);
-    let rec_win = perceptual::PlaneWindow::new(&planes.y, y_off, planes.y_stride);
-    perceptual::disto16(sse, tlambda, &src_win, &rec_win)
+    perceptual::TextureReference::new(&src_win, tlambda)
+}
+
+fn luma16_perceptual_disto(
+    sse: i64,
+    planes: &Planes,
+    y_off: usize,
+    texture: Option<&perceptual::TextureReference>,
+) -> i64 {
+    texture.map_or(sse, |texture| {
+        let rec_win = perceptual::PlaneWindow::new(&planes.y, y_off, planes.y_stride);
+        texture.distortion(sse, &rec_win)
+    })
 }
 
 /// Encode the macroblock's luma as sixteen intra-4×4 sub-blocks, reconstructing each
@@ -2543,20 +2545,21 @@ fn try_i4x4_luma(
     let quant = plan.quant;
     let (mb_x, mb_y) = mb;
     let y_off = (mb_y * 16 + 1) * planes.y_stride + (mb_x * 16 + 1);
+    let texture = luma_texture(src, mb_x, mb_y, plan);
 
     // 16×16 candidate: reconstruction distortion + true token bits (Y2 + the sixteen
     // AC blocks, first = 1) + the single 16×16 mode signal. Score the perceptual
     // distortion while planes.y still holds the 16×16 reconstruction (the i4x4 search
     // overwrites it next).
     let dist16 = luma16_reconstruction_sse(planes, coeffs, y_off, src, mb_x, mb_y);
-    let perceptual16 = luma16_perceptual_disto(dist16, planes, y_off, src, mb_x, mb_y, plan);
+    let perceptual16 = luma16_perceptual_disto(dist16, planes, y_off, texture.as_ref());
     let bits16 = I16X16_MODE_COST + luma16_token_bits(tokens.y2, &tokens.luma, plan.probas, plan.rate);
 
     // i4x4 candidate (leaves its reconstruction in planes.y; the caller's final
     // reconstruct_mb overwrites it with whichever candidate wins).
     let (cand, dist4, bits4) =
         search_luma_i4x4(planes, y_off, src, mb_x, mb_y, has_top, is_rightmost, plan);
-    let perceptual4 = luma16_perceptual_disto(dist4, planes, y_off, src, mb_x, mb_y, plan);
+    let perceptual4 = luma16_perceptual_disto(dist4, planes, y_off, texture.as_ref());
 
     let lambda = i4x4_lambda(quant.y1.ac.q);
     let cost16 = RD_DISTO_MULT * perceptual16 + lambda * bits16;
@@ -2708,6 +2711,7 @@ fn select_luma16_mode_rd(
     let (mb_x, mb_y) = mb;
     let stride = planes.y_stride;
     let lambda = luma16_lambda(plan.quant.y1.ac.q);
+    let texture = luma_texture(src, mb_x, mb_y, plan);
     // Phase 1 scores every whole-block mode with round-to-nearest quantization:
     // the trellis DP is the dominant encode cost and plain levels rank modes
     // almost identically. `scored` collects (cost, mode) in evaluation order.
@@ -2731,7 +2735,7 @@ fn select_luma16_mode_rd(
         // Reconstruct into planes.y (which holds this candidate's prediction) to score
         // the post-quant distortion; the next iteration re-predicts over it.
         let sse = luma16_reconstruction_sse(planes, &enc.coeffs, y_off, src, mb_x, mb_y);
-        let disto = luma16_perceptual_disto(sse, planes, y_off, src, mb_x, mb_y, plan);
+        let disto = luma16_perceptual_disto(sse, planes, y_off, texture.as_ref());
         let cost = RD_DISTO_MULT * disto + lambda * bits;
         scored[ns] = (cost, mode);
         ns += 1;
@@ -2755,7 +2759,7 @@ fn select_luma16_mode_rd(
             let bits =
                 I16X16_MODE_COST + luma16_token_bits(enc.y2, &enc.blocks, plan.probas, plan.rate);
             let sse = luma16_reconstruction_sse(planes, &enc.coeffs, y_off, src, mb_x, mb_y);
-            let disto = luma16_perceptual_disto(sse, planes, y_off, src, mb_x, mb_y, plan);
+            let disto = luma16_perceptual_disto(sse, planes, y_off, texture.as_ref());
             let cost = RD_DISTO_MULT * disto + lambda * bits;
             if trellis_best.as_ref().is_none_or(|(c, _)| cost < *c) {
                 trellis_best = Some((cost, enc));
