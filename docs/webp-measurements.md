@@ -1704,6 +1704,21 @@ instruction samples, the optimal parse accounted for
 32.6% of leaf samples, suffix minimum insertion 16.3%,
 match search 15.1%, and chain rebuild 10.2%.
 
+Computing larger suffix ranges on demand preserved the
+29,970-byte stream. Six alternating instruction counts
+rose from 1.408 to 1.762 billion. Keep the eager table.
+
+Reuse the greedy pair chain with `WEBP_PHOTO_PARSE=optimal`
+to skip the separate four-pixel hash rebuild. Screen hop
+caps 3, 4, 8, 12, 16, 32 and 64 with strides 1, 4, 16 and
+32. All 28 streams decoded to exact RGBA. Of the three
+pair-chain settings compared under the cwebp size ceiling,
+32 hops with stride 16 used the fewest instructions.
+It wrote 30,032 bytes and retired 1.596 billion instructions
+in six alternating single-thread runs, versus 1.408 billion
+for the eight-hop four-pixel chain with stride 32. Keep
+the four-pixel chain for this trial.
+
 #### Restore alloc-only compilation
 
 At `b1eacb8`, guard process environment and experimental
