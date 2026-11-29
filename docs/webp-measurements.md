@@ -2153,6 +2153,27 @@ and 465 ms for cross-color. With default threads the
 predictor fell to 139 ms and cross-color took 467 ms.
 Cross-color is the largest stage in both modes.
 
+Encode independent cross-color tile rows in parallel.
+Keep the existing four-unit multiplier grid for the
+byte-identity check, then widen the grid to 16 units.
+Run five paired native x86-64 rounds per mode with the
+encoders pinned to CPU 0 or CPUs 0–3. All trial files
+matched preflight hashes and independently decoded to
+exact RGBA. cwebp wrote 7,113,156 bytes.
+
+| Multiplier spacing | Bytes | One wall | Default wall | One RSS | Default RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 | 6,935,798 | 1.911 | 0.952 | 0.531 | 0.539 |
+| 16 | 6,916,172 | 1.399 | 0.797 | 0.532 | 0.540 |
+
+At spacing 16 the paired wall ranges were 1.394–1.412
+and 0.787–0.806. The native x86-64 default-thread
+photo meets all three direct L1 gates. The one-thread
+wall gate remains open. In the macOS rate screen, a
+32-unit grid retained the large photo's size margin
+and made coffee larger than cwebp. Keep the coarser
+grid experimental pending broader coverage.
+
 ### Measure the combined build at score 95
 
 On native Linux x86-64, run the combined dist CLI through
@@ -2227,6 +2248,14 @@ L1 gates in both thread modes.
 
 The selected trial's paired wall ranges were 0.729–0.792
 and 0.749–0.775. cwebp wrote 256,428 bytes.
+
+The Linux ARM64 container reproduced those texture files
+and independently decoded exact RGBA. Repeating the
+comparison with both executables, input and output staged
+on the same guest tmpfs kept five pairs per thread mode.
+Peak RSS ratios were 0.533 and 0.537. Median wall ratios
+were 1.234 and 1.235, with ranges of 0.567–1.406 and
+0.450–1.375. The ARM64 Linux texture wall gates remain open.
 
 ## Lossless search removals
 
