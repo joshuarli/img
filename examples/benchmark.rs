@@ -77,15 +77,26 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     let binary_sha256={use sha2::{Digest,Sha256};format!("{:x}",Sha256::digest(fs::read(&current)?))};
     let withdrawn=std::env::var_os("IMG_WITHDRAWN_BIN").map(PathBuf::from).unwrap_or_else(||repository.join(".work/wt/withdrawn/target/release/rimage"));
     let tool_filter: Option<Vec<String>> = std::env::var("IMG_BENCH_TOOLS").ok().map(|v| v.split(',').map(str::to_string).collect());
+    let selected = |label: &str| tool_filter.as_ref().is_some_and(|filter| filter.iter().any(|tool| tool == label));
+    let optimize = selected("img-optimize") || selected("cwebp-search-optimize");
+    if optimize && tool_filter.as_ref().is_some_and(|filter| filter.iter().any(|tool| {
+        !matches!(tool.as_str(), "img-optimize" | "cwebp-search-optimize")
+    })) {
+        return Err("select only optimize tools for a WebP optimize capture".into());
+    }
     let mut tools=vec![("img",current.as_os_str().to_owned(),"new"),("img-png",current.as_os_str().to_owned(),"new-png"),("original-mozjpeg",original.as_os_str().to_owned(),"original-jpeg"),("original-oxipng",original.as_os_str().to_owned(),"original-png"),("original-ravif",original.as_os_str().to_owned(),"original-avif"),("cwebp","cwebp".into(),"cwebp"),("cwebp-lossless","cwebp".into(),"cwebp-lossless")];
-    if tool_filter.as_ref().is_some_and(|filter| filter.iter().any(|tool| tool == "cwebp-search")) {
+    if selected("img-optimize") {
+        tools.push(("img-optimize", current.as_os_str().to_owned(), "new-optimize"));
+    }
+    if selected("cwebp-search") || selected("cwebp-search-optimize") {
         let reference = std::env::var_os("IMG_BENCH_CWEBP_BIN").ok_or("cwebp-search requires IMG_BENCH_CWEBP_BIN")?;
         let reference = fs::canonicalize(reference)?;
         let version = Command::new(&reference).arg("-version").output()?;
         if !version.status.success() || String::from_utf8(version.stdout)?.lines().next() != Some("1.6.0") {
             return Err("cwebp-search requires cwebp 1.6.0".into());
         }
-        tools.push(("cwebp-search", reference.into_os_string(), "cwebp-search"));
+        let label = if optimize { "cwebp-search-optimize" } else { "cwebp-search" };
+        tools.push((label, reference.into_os_string(), label));
     }
     tools.extend([("img-jpeg",current.as_os_str().to_owned(),"new-jpeg"),("img-avif",current.as_os_str().to_owned(),"new-avif")]);
     if withdrawn.exists() {tools.extend([("withdrawn",withdrawn.as_os_str().to_owned(),"withdrawn"),("zen-jpeg",withdrawn.as_os_str().to_owned(),"withdrawn-jpeg"),("zen-png",withdrawn.as_os_str().to_owned(),"withdrawn-png"),("zen-avif",withdrawn.as_os_str().to_owned(),"withdrawn-avif")]);}
@@ -101,6 +112,12 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     let output_prefix=std::env::var("IMG_BENCH_OUTPUT_PREFIX").unwrap_or_default();
     let fixture_filter: Option<Vec<String>> = std::env::var("IMG_BENCH_FIXTURES").ok().map(|v| v.split(',').map(str::to_string).collect());
     if let Some(filter)=&fixture_filter {cases.retain(|(name,_,_)|filter.iter().any(|f|f==name));}
+    if optimize {
+        cases.retain(|(_, source, _)| img::still::Format::sniff(source).is_ok_and(|format| format == img::still::Format::Webp));
+        if cases.is_empty() {
+            return Err("WebP optimize capture has no WebP fixtures".into());
+        }
+    }
     let mut records=vec![];
     for run in 0..if timed {5} else {1} {
         for (name,source,source_directory) in &cases {
@@ -113,9 +130,12 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                         if !filter.iter().any(|t| t == tool) { continue; }
                     }
                     if kind.ends_with("png") && target!=80.0 {continue;}
-                    let mut record=support::record_base(tool,name,&revision);record["attempts"]=json!([]);record["run"]=json!(run);record["target"]=json!(target);record["sourcePath"]=json!(format!("{source_directory}/{name}"));record["width"]=json!(width);record["height"]=json!(height);record["inputBytes"]=json!(source.len());record["parameters"]=match *kind {"new"=>json!({"target":target,"effort":"fast","globalCandidateCap":10}),"withdrawn"=>json!({"target":target,"effort":"fast","oracle":"rimage 5424df8 zenwebp 0.4.6"}),"new-png"=>json!({"lossless":true,"effort":"fast"}),"original-jpeg"=>json!({"qualityGrid":[1,25,50,75,95,100],"progressive":true,"qtable":"NRobidoux"}),"original-png"=>json!({"lossless":true,"effort":2}),"original-avif"=>json!({"qualityGrid":[1,25,50,75,95,100],"speed":6,"sourcePrecision":"original ravif defaults to 10-bit; scored decode may refuse"}),_=>json!({"qualityGrid":[0,25,50,75,95,100],"method":4,"alphaQuality":100,"exact":true,"metadata":"all"})};
-                    if *kind == "cwebp-search" {
+                    let mut record=support::record_base(tool,name,&revision);record["attempts"]=json!([]);record["run"]=json!(run);record["target"]=json!(target);record["sourcePath"]=json!(format!("{source_directory}/{name}"));record["width"]=json!(width);record["height"]=json!(height);record["inputBytes"]=json!(source.len());record["parameters"]=match *kind {"new"|"new-optimize"=>json!({"target":target,"effort":"fast","globalCandidateCap":10}),"withdrawn"=>json!({"target":target,"effort":"fast","oracle":"rimage 5424df8 zenwebp 0.4.6"}),"new-png"=>json!({"lossless":true,"effort":"fast"}),"original-jpeg"=>json!({"qualityGrid":[1,25,50,75,95,100],"progressive":true,"qtable":"NRobidoux"}),"original-png"=>json!({"lossless":true,"effort":2}),"original-avif"=>json!({"qualityGrid":[1,25,50,75,95,100],"speed":6,"sourcePrecision":"original ravif defaults to 10-bit; scored decode may refuse"}),_=>json!({"qualityGrid":[0,25,50,75,95,100],"method":4,"alphaQuality":100,"exact":true,"metadata":"all"})};
+                    if kind.starts_with("cwebp-search") {
                         record["parameters"]["losslessLevels"] = json!([1, 6, 9]);
+                    }
+                    if optimize {
+                        record["parameters"]["operation"] = json!("optimize");
                     }
                     let tool_default_threads=default_threads && (kind.starts_with("new") || kind.starts_with("cwebp"));
                     if tool_default_threads {
@@ -125,14 +145,24 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                     let extension=if kind.ends_with("jpeg") {"jpg"} else if kind.ends_with("png") {"png"} else if kind.ends_with("avif") {"avif"} else {"webp"};
                     let input=benchmark.join(source_directory).join(name);
                     let target_name=format!("{}{}{}-{}-{}-{}.{}",output_prefix,if timed {"timed-"} else {""},name.replace('.',"_"),tool,target,run,extension);let saved=output_dir.join(&target_name);
+                    let reference_optimize = optimize && *kind == "cwebp-search-optimize";
+                    let img_optimize = *kind == "new-optimize";
+                    let mut img_optimize_wall = None;
                     let start=Instant::now();
                     let result=(||->Result<(Vec<u8>,Option<f64>,bool),String> {
                         let exact_kind=kind.ends_with("png")||*kind=="cwebp-lossless";
                         if image.bit_depth()>8 && !kind.ends_with("png") {return Err("quality comparison excludes high-depth samples; exact proof is separate".into());}
-                        let reference=if exact_kind {None} else {Some(PerceptualReference::new(&image).map_err(|e|e.to_string())?)};
-                        let mut winner:Option<(Vec<u8>,Option<f64>,bool)>=None;
+                        let reference_source = if reference_optimize {
+                            let bytes = fs::read(&input).map_err(|err| err.to_string())?;
+                            let source_image = StillImage::decode(&bytes).map_err(|err| err.to_string())?;
+                            let metadata = webpkit::read_metadata(&bytes).map_err(|err| err.to_string())?;
+                            Some((source_image, metadata, bytes))
+                        } else { None };
+                        let image = reference_source.as_ref().map_or(&image, |(decoded, _, _)| decoded);
+                        let reference=if exact_kind || img_optimize {None} else {Some(PerceptualReference::new(image).map_err(|e|e.to_string())?)};
+                        let mut winner: Option<(Vec<u8>, Option<f64>, bool)> = None;
                         let qualities=if kind.starts_with("new")||kind.starts_with("withdrawn")||kind.ends_with("png")||*kind=="cwebp-lossless" {vec![95]} else if kind.starts_with("original-") {vec![1,25,50,75,95,100]} else {vec![0,25,50,75,95,100]};
-                        let lossless_levels: &[u8] = if *kind == "cwebp-search" { &[1, 6, 9] } else { &[] };
+                        let lossless_levels: &[u8] = if kind.starts_with("cwebp-search") { &[1, 6, 9] } else { &[] };
                         let candidates = qualities.into_iter().map(|quality| (Some(quality), None))
                             .chain(lossless_levels.iter().map(|&level| (None, Some(level))));
                         for (quality, lossless_level) in candidates {
@@ -156,6 +186,10 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                                     .arg(&input).arg("-o").arg(&candidate);
                             } else { match *kind {
                                 "new"|"withdrawn"=>{command.arg("convert").arg(&input).arg("-o").arg(&candidate).args(["--score",&target.to_string(),"--effort","fast","--quiet"]);},
+                                "new-optimize"=>{
+                                    command.arg("optimize").arg(&input).arg("-o").arg(&candidate)
+                                        .args(["--score",&target.to_string(),"--effort","fast","--quiet"]);
+                                },
                                 "new-jpeg"|"withdrawn-jpeg"|"new-avif"|"withdrawn-avif"=>{command.arg("convert").arg(&input).arg("-o").arg(&candidate).args(["--format",if kind.ends_with("jpeg") {"jpeg"} else {"avif"},"--score",&target.to_string(),"--effort","fast","--quiet"]);},
                                 "new-png"|"withdrawn-png"=>{command.arg("convert").arg(&input).arg("-o").arg(&candidate).args(["--lossless","--effort","fast","--quiet"]);},
                                 "original-jpeg"=>{command.arg("mozjpeg").arg(&input).arg("-d").arg(&attempt).args(["-q",&quality.to_string(),"-t","1","--quiet"]);},
@@ -166,6 +200,9 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                             } }
                             let invocation=std::iter::once(command.get_program()).chain(command.get_args()).map(|arg|arg.to_string_lossy().into_owned()).collect::<Vec<_>>();
                             let (output,rss)=run_tool(&mut command,capture_rss)?;
+                            if img_optimize {
+                                img_optimize_wall = Some(start.elapsed());
+                            }
                             if let Some(rss)=rss {
                                 record["peakChildRssBytes"]=json!(record["peakChildRssBytes"].as_u64().unwrap_or(0).max(rss));
                             }
@@ -175,21 +212,76 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                             }
                             record["attempts"].as_array_mut().unwrap().push(attempt_record);
                             if !output.status.success() {continue;}
-                            let bytes=fs::read(&candidate).map_err(|e|e.to_string())?;let decoded=StillImage::decode(&bytes).map_err(|e|e.to_string())?;
+                            let bytes=fs::read(&candidate).map_err(|e|e.to_string())?;
+                            let attempt = record["attempts"].as_array_mut().unwrap().last_mut().unwrap();
+                            attempt["bytes"] = json!(bytes.len());
+                            if let Some((_, metadata, original)) = &reference_source {
+                                if bytes.len() >= original.len()
+                                    || !webpkit::read_metadata(&bytes).is_ok_and(|candidate| &candidate == metadata)
+                                {
+                                    continue;
+                                }
+                            }
+                            if img_optimize {
+                                let original = webpkit::read_metadata(source).map_err(|err| err.to_string())?;
+                                let candidate = webpkit::read_metadata(&bytes).map_err(|err| err.to_string())?;
+                                if original != candidate {return Err("WebP optimize metadata differs from source".into());}
+                                if &bytes == source {
+                                    attempt["score"] = json!(100.0);
+                                    winner = Some((bytes, Some(100.0), true));
+                                    break;
+                                }
+                            }
+                            let decoded=StillImage::decode(&bytes).map_err(|e|e.to_string())?;
                             if decoded.dimensions()!=image.dimensions() {return Err("output dimensions differ".into());}
-                            record["attempts"].as_array_mut().unwrap().last_mut().unwrap()["bytes"]=json!(bytes.len());
                             let samples_match=if *kind=="cwebp-lossless" && input.extension().is_some_and(|e|e=="jpg"||e=="jpeg") {
                                 support::libwebp_domain_exact(&input,&candidate)?
                             } else {
                                 img::optimizer::samples_equal(&image,&decoded)
                             };
                             if (exact_kind || lossless_level.is_some()) && !samples_match {continue;}
-                            let score=if exact_kind {None} else {let score=reference.as_ref().unwrap().score_encoded(&bytes).map_err(|e|e.to_string())?;record["attempts"].as_array_mut().unwrap().last_mut().unwrap()["score"]=json!(score);if score<target {continue;}Some(score)};
+                            let score = if exact_kind {
+                                None
+                            } else {
+                                let score = if let Some(reference) = &reference {
+                                    reference.score_encoded(&bytes)
+                                } else {
+                                    PerceptualReference::new(image).and_then(|reference| reference.score_encoded(&bytes))
+                                };
+                                let score = match score {
+                                    Ok(score) => score,
+                                    Err(error) if reference_optimize => {
+                                        attempt["scoreError"] = json!(error.to_string());
+                                        continue;
+                                    }
+                                    Err(error) => return Err(error.to_string()),
+                                };
+                                attempt["score"] = json!(score);
+                                if score < target {continue;}
+                                Some(score)
+                            };
                             if winner.as_ref().is_none_or(|w|bytes.len()<w.0.len()) {winner=Some((bytes,score,samples_match));}
                         }
-                        winner.ok_or("no qualifying evaluated output (tool failure or fidelity refusal)".into())
+                        if winner.is_none()
+                            && let Some((_, _, original)) = reference_source
+                            && record["attempts"].as_array().unwrap().iter().any(|attempt| attempt["bytes"].is_u64())
+                        {
+                            winner = Some((original, Some(100.0), true));
+                        }
+                        let winner = winner.ok_or("no qualifying evaluated output (tool failure or fidelity refusal)")?;
+                        if reference_optimize {
+                            img::publication::publish(
+                                &winner.0, img::publication::Destination::New(&scratch.join(format!("{target_name}.winner"))), None,
+                            ).map_err(|err| err.to_string())?;
+                        }
+                        Ok(winner)
                     })();
-                    let elapsed=start.elapsed().as_secs_f64()*1000.0;
+                    let elapsed=img_optimize_wall.unwrap_or_else(|| start.elapsed()).as_secs_f64()*1000.0;
+                    if optimize
+                        && let Ok((bytes, _, _)) = &result
+                    {
+                        record["unchanged"] = json!(bytes == source);
+                    }
                     match result {
                         Ok((bytes,score,exact))=>{fs::write(&saved,&bytes)?;record["completed"]=json!(true);record["lossless"]=json!(exact);record["exactSamples"]=json!(exact);record["score"]=json!(score);record["outputBytes"]=json!(bytes.len());record["outputWidth"]=json!(width);record["outputHeight"]=json!(height);record["outputPath"]=json!(format!("results/{target_name}"));record["matchedWithinHalfPoint"]=json!(score.is_some_and(|s|s-target<=0.5));if timed {record["timingAccepted"]=json!(true);record["elapsedMs"]=json!(elapsed);}},
                         Err(error)=>record["failure"]=json!(error),

@@ -36,3 +36,22 @@ fn saved_schema_and_gate_arithmetic_reject_fake_work_and_regressions() {
     }
     valid["score"]=json!(94.9);assert!(validate_record(&valid).is_err());valid["score"]=json!(95.1);valid["outputWidth"]=json!(9);assert!(validate_record(&valid).is_err());valid["outputWidth"]=json!(8);valid["elapsedMs"]=json!(0.01);assert!(validate_record(&valid).is_err());valid["elapsedMs"]=json!(null);valid["lossless"]=json!(true);valid["exactSamples"]=json!(false);assert!(validate_record(&valid).is_err());valid["completed"]=json!(false);assert!(validate_record(&valid).is_err());valid["failure"]=json!("tool unavailable");validate_record(&valid).unwrap();
 }
+
+#[test]
+fn scored_webp_optimize_record_requires_an_identity_or_size_reduction() {
+    let mut record = json!({
+        "schemaVersion": 1, "tool": "img-optimize", "fixture": "compressed.webp",
+        "revision": "fixed", "completed": true, "width": 8, "height": 8,
+        "outputWidth": 8, "outputHeight": 8, "inputBytes": 100, "outputBytes": 100,
+        "lossless": true, "exactSamples": true, "score": 100.0, "target": 95,
+        "timingAccepted": false, "elapsedMs": null, "unchanged": true,
+        "attempts": [{"command": ["img", "optimize"]}]
+    });
+    support::validate_record(&record).unwrap();
+    record["unchanged"] = json!(false);
+    assert!(support::validate_record(&record).is_err());
+    record["outputBytes"] = json!(99);
+    support::validate_record(&record).unwrap();
+    record["outputBytes"] = json!(101);
+    assert!(support::validate_record(&record).is_err());
+}

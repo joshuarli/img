@@ -47,6 +47,12 @@ Lossless settings qualify when the decoded samples and required color facts
 match the source. The smallest qualifying output wins. The legacy
 `cwebp` tool label continues to select the six-attempt lossy grid.
 
+For scored optimization of existing WebP files, select
+`IMG_BENCH_TOOLS=img-optimize,cwebp-search-optimize`. The comparison keeps the
+source when no candidate is smaller. It checks WebP sidecar metadata and
+publishes the reference result through the same atomic output path as img.
+Use `IMG_BENCH_FIXTURES=compressed.webp` for a small capture.
+
 Set `IMG_BENCH_PEAK_CHILD_RSS=1` to record `peakChildRssBytes` for each scored
 workflow. The field is the largest peak RSS among the encoder launches for
 that fixture and score. The launcher uses macOS `time -l` or GNU

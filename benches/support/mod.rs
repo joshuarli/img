@@ -58,16 +58,28 @@ pub fn gate(baseline:Option<(f64,f64)>,candidate:Option<(f64,f64)>,baseline_comp
 pub fn validate_record(value:&Value)->Result<(),String> {
     let fail=||Err("invalid saved benchmark record".into());
     if value["schemaVersion"]!=1 || !value["tool"].is_string()||!value["fixture"].is_string()||!value["revision"].is_string() {return fail();}
-    let expected_command=match value["tool"].as_str() {Some("original-mozjpeg")=>Some("mozjpeg"),Some("original-oxipng")=>Some("oxipng"),Some("original-ravif")=>Some("avif"),Some("img"|"img-png"|"img-jpeg"|"img-avif"|"zen-jpeg"|"zen-png"|"zen-avif"|"rimage"|"rimage-png")=>Some("convert"),_=>None};
+    let expected_command=match value["tool"].as_str() {Some("original-mozjpeg")=>Some("mozjpeg"),Some("original-oxipng")=>Some("oxipng"),Some("original-ravif")=>Some("avif"),Some("img-optimize")=>Some("optimize"),Some("img"|"img-png"|"img-jpeg"|"img-avif"|"zen-jpeg"|"zen-png"|"zen-avif"|"rimage"|"rimage-png")=>Some("convert"),_=>None};
     if let Some(expected)=expected_command {let attempts=value["attempts"].as_array().ok_or("missing tool invocations")?;if attempts.iter().any(|attempt|attempt["command"][1]!=expected) {return Err("benchmark tool label does not match invoked command".into());}}
     if value["completed"]!=true {return if value["failure"].is_string() {Ok(())} else {fail()};}
     let width=value["width"].as_u64().ok_or("missing width")?;let height=value["height"].as_u64().ok_or("missing height")?;
     if width==0||height==0||value["outputWidth"]!=width||value["outputHeight"]!=height||value["inputBytes"].as_u64().is_none_or(|n|n==0)||value["outputBytes"].as_u64().is_none_or(|n|n==0) {return fail();}
+    if is_webp_optimize(value) {
+        let input = value["inputBytes"].as_u64().unwrap();
+        let output = value["outputBytes"].as_u64().unwrap();
+        match value["unchanged"].as_bool() {
+            Some(true) if output == input && value["lossless"] == true && value["score"] == 100.0 => {},
+            Some(false) if output < input => {},
+            _ => return Err("WebP optimize must keep the source or make it smaller".into()),
+        }
+    }
     if value["lossless"]==true {if value["exactSamples"]!=true {return fail();}}
     else {let score=value["score"].as_f64().ok_or("missing score")?;let target=value["target"].as_f64().ok_or("missing target")?;if !score.is_finite()||score<target {return fail();}}
     if value["timingAccepted"]==true {if value["run"].as_u64().is_none_or(|n|n>=5)||value["elapsedMs"].as_f64().is_none_or(|n|!n.is_finite()||n<=0.0) {return fail();}}
     else if !value["elapsedMs"].is_null() {return fail();}
     Ok(())
+}
+fn is_webp_optimize(record: &Value) -> bool {
+    matches!(record["tool"].as_str(), Some("img-optimize" | "cwebp-search-optimize"))
 }
 /// Outcome of replaying saved benchmark records under the current decoder and scorer.
 #[derive(Debug,Default)]
@@ -114,6 +126,16 @@ fn verify_record(record:&Value,historical:bool,missing:bool)->Result<Replay,Stri
     if !output.exists() && missing {return Ok(Replay::MissingArtifact);}
     let bytes=fs::read(&output).map_err(|e|format!("output {}: {e}",output.display()))?;
     if bytes.len() as u64!=record["outputBytes"].as_u64().unwrap() {return if missing {Ok(Replay::MissingArtifact)} else {Err("output size differs".into())};}
+    if is_webp_optimize(record) {
+        if record["unchanged"] == true && bytes != source_bytes {
+            return Err("unchanged WebP optimize bytes differ from source".into());
+        }
+        let source_metadata = webpkit::read_metadata(&source_bytes).map_err(|err| err.to_string())?;
+        let candidate_metadata = webpkit::read_metadata(&bytes).map_err(|err| err.to_string())?;
+        if source_metadata != candidate_metadata {
+            return Err("WebP optimize metadata differs from source".into());
+        }
+    }
     let jpeg_source=input.extension().is_some_and(|e|e=="jpg"||e=="jpeg");
     if historical && jpeg_source {return Ok(Replay::Historical);}
     let a=StillImage::decode(&source_bytes).map_err(|e|e.to_string())?;let b=StillImage::decode(&bytes).map_err(|e|e.to_string())?;
