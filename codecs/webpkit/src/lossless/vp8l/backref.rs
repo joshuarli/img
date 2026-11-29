@@ -687,11 +687,15 @@ impl CostModel {
     /// (coffee L6 −466 B, astronaut −106 B, grass −232 B, gravel −38 B, at the
     /// cost of +24 B on large.png).
     fn literal_cost(&self, argb: u32) -> u64 {
+        self.weighted_literal_cost(argb, 70)
+    }
+
+    fn weighted_literal_cost(&self, argb: u32, percent: u64) -> u64 {
         (self.green[((argb >> 8) & 0xff) as usize]
             + self.red[((argb >> 16) & 0xff) as usize]
             + self.blue[(argb & 0xff) as usize]
             + self.alpha[((argb >> 24) & 0xff) as usize])
-            * 70
+            * percent
             / 100
     }
 
@@ -788,7 +792,35 @@ pub(super) fn parse_grouped(
     cache_bits: u32,
     plan: &super::meta::MetaPlan,
 ) -> Vec<Token> {
-    let models: Vec<_> = plan.group_histograms.iter().map(CostModel::from_histogram).collect();
+    #[cfg(feature = "std")]
+    let prefix_price = std::env::var_os("WEBP_GROUPED_PREFIX_PRICE").is_some();
+    #[cfg(not(feature = "std"))]
+    let prefix_price = false;
+    #[cfg(feature = "std")]
+    let damp = std::env::var("WEBP_GROUPED_LITERAL_WEIGHT").ok().and_then(|s| s.parse().ok()).unwrap_or(70);
+    #[cfg(not(feature = "std"))]
+    let damp = 70;
+    let models: Vec<_> = plan.group_histograms.iter().map(|histogram| {
+        if !prefix_price {
+            return CostModel::from_histogram(histogram);
+        }
+        let prices = |counts: &[u32]| {
+            let lengths = super::encode::best_code_lengths(counts);
+            let single = counts.iter().filter(|&&count| count != 0).take(2).count() == 1;
+            let unseen = lengths.iter().copied().max().unwrap_or(0).max(1) + 2;
+            lengths.into_iter().zip(counts).map(|(length, &count)| {
+                let cost = if count == 0 { unseen } else if single { 0 } else { length };
+                u64::from(cost) << COST_FRAC_BITS
+            }).collect::<Vec<_>>()
+        };
+        CostModel {
+            green: prices(histogram.green()),
+            red: prices(histogram.red()).try_into().unwrap(),
+            blue: prices(histogram.blue()).try_into().unwrap(),
+            alpha: prices(histogram.alpha()).try_into().unwrap(),
+            dist: prices(histogram.dist()).try_into().unwrap(),
+        }
+    }).collect();
     let mut keys = Vec::new();
     if cache_bits > 0 {
         let mut cache = ColorCache::new(cache_bits);
@@ -806,7 +838,7 @@ pub(super) fn parse_grouped(
     }, |i, model| {
         match keys.get(i).copied() {
             Some(key) if key != u16::MAX => model.green[crate::lossless::constants::ALPHABET_SIZE[0] + usize::from(key)],
-            _ => model.literal_cost(pixels[i]),
+            _ => model.weighted_literal_cost(pixels[i], damp),
         }
     })
 }

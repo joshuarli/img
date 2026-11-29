@@ -2343,7 +2343,9 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                                 keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
                             }
                         }
-                        while merge_group_by_encoded_cost(&mut next, 256) {
+                        let merge_bits = std::env::var("WEBP_REPARSE_MERGE_BITS").ok()
+                            .and_then(|value| value.parse::<i64>().ok()).unwrap_or(256);
+                        while merge_group_by_encoded_cost(&mut next, merge_bits) {
                             keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &reparsed, &next));
                         }
                         plan = next;
@@ -3521,7 +3523,7 @@ fn emit_tokens(
 /// The cheaper of the direct and RLE-perturbed histogram's code lengths,
 /// priced as `Σ count·length + serialized header bits` — the same total the
 /// emitted stream pays, so the choice can never lose to the direct build.
-fn best_code_lengths(histogram: &[u32]) -> Vec<u32> {
+pub(super) fn best_code_lengths(histogram: &[u32]) -> Vec<u32> {
     let direct = build_code_lengths(histogram, MAX_MAIN_CODE_LENGTH);
     let mut perturbed = histogram.to_vec();
     let mut rle = vec![0u8; histogram.len()];
