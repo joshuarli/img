@@ -263,16 +263,30 @@ impl HashChain {
     /// first four pixels differ can never produce a pushed staircase point; the
     /// narrower buckets keep the same newest-first order for the useful candidates
     /// while spending far fewer hops on positions that cannot reach the minimum.
+    #[cfg(test)]
     fn build_quad(pixels: &[u32]) -> Self {
         Self::build_with(pixels, true)
     }
 
+    /// Reuse the greedy chain allocation for optimal passes over the same pixels.
+    pub(crate) fn for_optimal(mut self, pixels: &[u32]) -> Self {
+        debug_assert_eq!(self.prev.len(), pixels.len());
+        if pixels.len() >= DEEP_CHAIN_MIN_PIXELS {
+            self.rebuild(pixels, true);
+        }
+        self
+    }
+
     fn build_with(pixels: &[u32], quad: bool) -> Self {
-        let n = pixels.len();
-        let hash_bits = effective_hash_bits(n);
+        let mut chain = Self { prev: vec![NONE; pixels.len()] };
+        chain.rebuild(pixels, quad);
+        chain
+    }
+
+    fn rebuild(&mut self, pixels: &[u32], quad: bool) {
+        let hash_bits = effective_hash_bits(pixels.len());
         let mut head = vec![NONE; 1usize << hash_bits];
-        let mut prev = vec![NONE; n];
-        for (i, slot) in prev.iter_mut().enumerate() {
+        for (i, slot) in self.prev.iter_mut().enumerate() {
             let h = if quad {
                 quad_hash(pixels, i, hash_bits)
             } else {
@@ -281,7 +295,6 @@ impl HashChain {
             *slot = head[h];
             head[h] = i as u32;
         }
-        Self { prev }
     }
 
     /// Find the longest exact match for the pixels at `i` among earlier
@@ -665,13 +678,14 @@ enum Choice {
 /// `Literal` / `Copy` shape [`resolve`] already handles — so it round-trips by
 /// construction, and (wired as a self-floored extra candidate) can only ever
 /// replace the greedy stream when it is strictly smaller.
+/// Prepare the hash chain with [`HashChain::for_optimal`] before the first pass.
 /// `chain_cap` bounds the [`HashChain::find_candidates`] staircase walk;
 /// callers choose [`MAX_CHAIN`] or [`MAX_CHAIN_OPTIMAL`].
 pub(crate) fn parse_optimal(
     pixels: &[u32],
     width: u32,
     greedy_tokens: &[Token],
-    base_chain: &HashChain,
+    chain: &HashChain,
     chain_cap: u32,
 ) -> Vec<Token> {
     let n = pixels.len();
@@ -691,25 +705,7 @@ pub(crate) fn parse_optimal(
         let histogram =
             crate::lossless::vp8l::encode::RefModel::new(greedy_tokens, pixels, width).histogram(0);
         let cost_model = CostModel::from_histogram(&histogram);
-        // `base_chain` is threaded in by the caller (built once by the greedy
-        // parse); large images swap in a minimum-match-keyed chain below, while
-        // small images reuse it so a shared chain stays bit-identical to one
-        // built here.
-        // `width` is fixed across the DP, so build the distance -> plane-code reverse
-        // map once rather than rescanning the 120-entry table for every candidate.
         let plane_map = PlaneCodeMap::new(width);
-        // Large images already pay for the deep staircase walk; keying that walk
-        // on the full minimum match instead of the pixel pair removes the chain
-        // nodes that cannot reach `MIN_MATCH`, so the same hop budget reaches the
-        // useful candidates sooner. Small images keep the shared pair chain so
-        // their walls stay flat.
-        let wide_chain;
-        let chain = if n >= DEEP_CHAIN_MIN_PIXELS {
-            wide_chain = HashChain::build_quad(pixels);
-            &wide_chain
-        } else {
-            base_chain
-        };
 
         // `cost[p]` = minimal Q16 cost to code `pixels[p..]`, with `cost[n] = 0`.
         // Computing `cost[i]` reads only `cost[i + 1 ..= i + max_len]` and
@@ -780,7 +776,7 @@ pub(crate) fn parse_optimal(
 #[cfg(test)]
 mod tests {
     use super::{Resolved, Token, parse, parse_lz77, parse_optimal, parse_rle, resolve};
-    use crate::lossless::constants::MAX_CHAIN_OPTIMAL;
+    use crate::lossless::constants::{DEEP_CHAIN_MIN_PIXELS, MAX_CHAIN_OPTIMAL};
     use crate::lossless::color_cache::ColorCache;
     use proptest::prelude::*;
 
@@ -1065,13 +1061,29 @@ mod tests {
     /// caller. Handing the DP a freshly built chain is the oracle that reusing
     /// `parse_lz77`'s chain changes nothing.
     fn parse_optimal_reference(pixels: &[u32], width: u32, greedy: &[Token]) -> Vec<Token> {
-        let chain = super::HashChain::build(pixels);
+        let chain = if pixels.len() >= DEEP_CHAIN_MIN_PIXELS {
+            super::HashChain::build_quad(pixels)
+        } else {
+            super::HashChain::build(pixels)
+        };
         parse_optimal(pixels, width, greedy, &chain, MAX_CHAIN_OPTIMAL)
     }
 
-    /// Explicit edge cases for the shared-chain path: empty, 1x1, solid, a tiny
-    /// palette-like run, a copy-heavy tile, and pixels with a non-zero alpha byte.
-    /// For each, feeding the DP the greedy parse's chain must match rebuilding it.
+    #[test]
+    fn optimal_chain_rekeys_every_position_at_the_large_stream_threshold() {
+        let pixels: Vec<u32> = (0..DEEP_CHAIN_MIN_PIXELS)
+            .map(|i| (((i * 37) ^ (i >> 6)) & 255) as u32)
+            .collect();
+        let before = &pixels[..pixels.len() - 1];
+        let pair = super::HashChain::build(before);
+        assert_eq!(pair.prev, super::HashChain::build(before).for_optimal(before).prev);
+
+        let quad = super::HashChain::build_quad(&pixels);
+        let pair = super::HashChain::build(&pixels);
+        assert_ne!(quad.prev, pair.prev);
+        assert_eq!(quad.prev, pair.for_optimal(&pixels).prev);
+    }
+
     #[test]
     fn parse_optimal_shared_chain_edge_cases() {
         let empty: Vec<u32> = Vec::new();
@@ -1088,6 +1100,7 @@ mod tests {
         for pixels in [&empty, &one, &solid, &palette, &tile, &alpha] {
             for width in [1u32, 2, 5, 8] {
                 let (greedy, chain) = parse_lz77(pixels);
+                let chain = chain.for_optimal(pixels);
                 let shared = parse_optimal(pixels, width, &greedy, &chain, MAX_CHAIN_OPTIMAL);
                 let reference = parse_optimal_reference(pixels, width, &greedy);
                 assert_eq!(shared, reference, "shared-chain mismatch at width {width}");
@@ -1494,6 +1507,7 @@ mod tests {
         ) {
             let pixels = seeded_pixels(seed, len, palette);
             let (greedy, chain) = parse_lz77(&pixels);
+            let chain = chain.for_optimal(&pixels);
             let shared = parse_optimal(&pixels, width, &greedy, &chain, MAX_CHAIN_OPTIMAL);
             let reference = parse_optimal_reference(&pixels, width, &greedy);
             prop_assert_eq!(shared, reference);

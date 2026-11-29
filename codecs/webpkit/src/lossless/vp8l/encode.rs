@@ -379,6 +379,7 @@ fn search_lz77_variant(
     // when strictly smaller by real bytes), seeded from the greedy stream. Large
     // images open the deeper staircase walk at every effort level.
     if optimal_parse {
+        let chain = chain.for_optimal(pixels);
         let optimal_chain_cap = effective_chain_cap(chain_cap, pixels.len());
         let tokens_dp = parse_optimal(pixels, working_width, &tokens_lz77, &chain, optimal_chain_cap);
         let shallow_dp = (chain_cap == MAX_CHAIN_OPTIMAL && pixels.len() < DEEP_CHAIN_MIN_PIXELS)
@@ -3436,6 +3437,7 @@ mod tests {
         let model_lz = RefModel::new(&tokens_lz, &pixels, w);
         let (b_lz, h_lz) = best_cache_bits(&model_lz);
         assert!(emit_stream(w, h, au, &[], b_lz, &model_lz, &h_lz).len() > lit_cache.len());
+        let chain = chain.for_optimal(&pixels);
         let tokens_dp = parse_optimal(&pixels, w, &tokens_lz, &chain, MAX_CHAIN_OPTIMAL);
         let model_dp = RefModel::new(&tokens_dp, &pixels, w);
         let (b_dp, h_dp) = best_cache_bits(&model_dp);
@@ -4096,6 +4098,7 @@ mod proptests {
                 let ww = spec.working_width;
                 let ysize = pixels.len() as u32 / ww;
                 let (tokens_lz77, chain) = parse_lz77(pixels);
+                let chain = chain.for_optimal(pixels);
                 let cap = crate::lossless::constants::MAX_CHAIN_OPTIMAL;
                 let mut passes: Vec<(&'static str, Vec<Token>)> = vec![("lz77", tokens_lz77.clone())];
                 let mut cur = tokens_lz77;
