@@ -2238,9 +2238,37 @@ verifier accepted all 39 distinct outputs, covering all
 
 Nine VP8L inputs still produced larger files. The
 three largest absolute gaps were coffee (3,176 bytes),
-camera (2,884), and texture (2,046). The fixed-budget
-throughput gate remains deferred until five pairs pass
-the load checks.
+camera (2,884), and texture (2,046).
+
+Repeat the full run with the load gate and orchestration
+on the host and pin each encode process to CPUs 0–3.
+The run kept five alternating pairs and discarded one
+overlapping build. The verifier accepted all 39 distinct
+outputs and covered all 260 results. Total bytes matched
+the coverage check above.
+
+| Encoder | Successful throughput | Maximum peak RSS across five rounds |
+| --- | ---: | ---: |
+| Combined img | 0.37 images/s | 1,372 MiB |
+| cwebp search | 0.49 images/s | 1,220 MiB |
+
+Img's paired wall ratio was 1.319 (range 1.150–1.395).
+The paired median RSS ratio was 1.014. The maximum
+peak RSS ratio was 1.125. The timed combined build
+trails the reference on both throughput and peak RSS
+at this admission budget.
+
+### Try the three photo modes in scored optimize
+
+On macOS ARM64, run the combined dist CLI from the
+three-mode experimental tree twice against the frozen
+photo-01 VP8L source. Use `optimize --score 95 --effort fast
+-j 1` and the 4 GiB admission cap. Select the three-mode
+encoder only in the trial. Its score-100 winner wrote
+6,813,990 bytes; the baseline's score-100 winner wrote
+6,851,884. Independent dwebp matched both winners to
+the exact source RGBA. Paired workflow timing and a
+same-host reference comparison are in progress.
 
 ### Choose cross-color multipliers from a residual histogram
 
@@ -2329,6 +2357,41 @@ use 64-pixel Huffman groups. The result wrote 349,986
 bytes against cwebp's 355,726. The macOS one- and
 default-thread wall ratios were 1.338 and 1.328.
 Peak RSS ratios were 0.824 and 0.827.
+
+### Price literal streams before emitting pixels
+
+For a fixed Huffman grid, write the headers and
+prefix codes for the plain and grouped alternatives.
+Calculate their final byte counts from the histogram and
+the actual emitted code lengths, including zero-bit
+singleton codes and byte padding. Emit the residual
+pixels once for the smaller stream. Camera, coffee and
+texture each reproduced their previous bytes at Huffman
+grid bits 5, 6 and 9 with cache bits 0, 7 and 11.
+Independent dwebp decoded all 27 cases to exact RGBA.
+The wall effect remains unmeasured.
+
+### Check deeper lossless size targets
+
+Pinned cwebp 1.6.0 wrote these bytes from the same PAM
+inputs. Both efforts used `-exact` and decoded to exact
+source RGBA.
+
+| Fixture | cwebp -z6 | cwebp -z9 |
+| --- | ---: | ---: |
+| Camera | 126,758 | 123,720 |
+| Coffee | 339,206 | 336,030 |
+| Texture | 195,204 | 193,158 |
+| Photo-01 | 6,852,318 | 6,849,976 |
+
+The 6,795,296-byte three-mode photo stream is smaller
+than both reference efforts. It was measured at img L1.
+On texture, a 16-pixel Huffman grid with contextual
+cross-color reduced the trial to 211,594 bytes. The
+reference at `-z9` used 8-pixel predictor, cross-color
+and Huffman grids, with nine Huffman groups and only 19
+pixels in backreferences. Texture's deeper size gates
+remain open.
 
 ## Lossless search removals
 
