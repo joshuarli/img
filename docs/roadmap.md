@@ -2,20 +2,48 @@
 
 ## Status
 
-paused 2026-11-29. WebP parity stopped during qualification of the compact Fast optimize batch. Say “resume the roadmap” to continue.
+Paused 2026-11-29 for vacation. Scratch archives are on origin. Local scratch removal awaits confirmation. Say “resume the roadmap” to restart WebP qualification.
 
-First run `git worktree add --detach .work/wt/webp-resume campaign/webp-combined-compact` from the integration checkout.
+The compact candidate at `c344c5e` passed the Linux ARM64 default-thread Fast optimize batch. Finish macOS ARM64 and Linux x86-64 in both thread modes and Linux ARM64 in single-thread mode. Then continue the scored workflow, direct encode, decode and holdout gates below. The parked row-seed trial at `8958413` still needs admitted timing and final narrow tests. [Compact batch evidence](webp-measurements.md#combine-the-content-selected-routes)
 
-The integration baseline is `master` at `ff277c3`. Winddown added documentation only and did not rerun its test suite.
-The last qualifying batch row used `c344c5e` on `campaign/webp-combined-compact`. Linux ARM64 default threading passed five admitted pairs at score 95 and 4 GiB, and all 260 outputs verified.
+Run from the repo root on each benchmark host. Use the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and CMake 4.2.0 on macOS. Put the reference tools on PATH before preparing inputs. Use the same CPU affinity for both tools on Linux and run physical-host preflight and postflight for guest captures.
 
-Regenerate the pinned corpus and cwebp baselines on each host. Run the compact candidate in both modes on macOS ARM64 and Linux x86-64, and in single-thread mode on Linux ARM64. The macOS single-thread and native x86-64 default captures were interrupted. [Reproduction and results](webp-measurements.md#combine-the-content-selected-routes)
+```sh
+git fetch origin
+exclude=$(git rev-parse --git-path info/exclude)
+rg -qxF '/.work/' "$exclude" || printf '%s\n' '/.work/' >> "$exclude"
+mkdir -p .work/tmp .work/wt
+export TMPDIR="$PWD/.work/tmp" CARGO_BUILD_JOBS=4 RUSTC_WRAPPER=kache
+git worktree add --detach .work/wt/webp-resume c344c5e
+python3 -I scripts/qualification-corpus .work/qcorpus
+export IMG_BENCH_CWEBP_BIN="$(command -v cwebp)"
+webp_inputs=$(python3 -I benchmarks/codecs/webp-optimize-inputs.py "$IMG_BENCH_CWEBP_BIN")
+cargo build --locked --profile dist --features build-binary --bin img \
+  --manifest-path .work/wt/webp-resume/Cargo.toml --target-dir "$PWD/.work/tmp/webp-candidate"
+cargo build --locked --profile dist --manifest-path benchmarks/codecs/cwebp-reference/Cargo.toml \
+  --target-dir "$PWD/.work/tmp/cwebp-reference"
+LOOPS_SCRATCH="$PWD/.work/bench/loops" sh benchmarks/codecs/loops-build.sh
+git archive origin/archive/webp-scratch tmp/webp-combined-routes/env.sh \
+  tmp/webp-parity/arm64-photopea-workflow/trial-env.sh | tar -x -C .work
+. .work/tmp/webp-combined-routes/env.sh
+```
 
-Parked workflow trials `campaign/webp-combined-routes` and `campaign/webp-photopea-overlap` lack full qualification. Use the compact candidate first. Revisit the overlap fallback if budget or winner identity regresses.
-Parked medium-effort trial `campaign/webp-row-seed` (`8958413`, local) needs admitted wall measurements and final narrow tests. Compare against `campaign/webp-shared-suffix-costs`. Keep `campaign/webp-flat-run-parse`, `campaign/webp-suffix-offsets` and `campaign/webp-interval-prefixes` as exact-output controls. [Parse measurements](webp-measurements.md#establish-the-native-medium-effort-photopea-gap)
-Parked `campaign/webp-vertical-alpha-production` reproduces smaller streams. Revisit it when the encoder can avoid the extra full parse. [Alpha measurements](webp-measurements.md#port-the-vertical-route-to-the-current-encoder)
+Reestablish reference winner identity against the external cwebp search using the [benchmark commands](../BENCHMARKS.md#running-benchmarks). Then run the paired batch. Set `WEBP_BATCH_THREADS=default` for the other mode and use CPUs 0–3 on the Linux qualification hosts.
 
-After the remaining batch rows, continue with the scored workflow, direct encode, decode and holdout gates below. Older trial branches and checkouts remain pending ownership review.
+```sh
+export WEBP_BATCH_THREADS=single
+export BATCH_VERIFIER="$PWD/.work/bench/loops/target-img/release/verify"
+mkdir -p ".work/tmp/webp-batch/$WEBP_BATCH_THREADS"
+perf-gate-ready
+python3 -I benchmarks/codecs/batch.py ".work/tmp/webp-batch/$WEBP_BATCH_THREADS/capture.json" 5 \
+  "$webp_inputs" webp95 img="$PWD/.work/tmp/webp-candidate/dist/img" \
+  cwebp-search-optimize="$PWD/.work/tmp/cwebp-reference/dist/webp-in-process-reference" -- 2
+perf-gate-ready -1
+```
+
+The rebuild recipes were recorded during winddown and await the next run. The linked checkout index is `git show origin/archive/webp-lanes:lanes.tsv`. Restore a listed snapshot with `git worktree add --detach .work/wt/restored-webp SNAPSHOT`. Restore individual recipes with `git archive origin/archive/webp-scratch PATH | tar -x -C .work`. For historical duplicate files, use the blob IDs in `git show origin/archive/webp-scratch:inventory.tsv` and `git cat-file blob OID`. Prior qualification records remain on `origin/archive/img-scratch`.
+
+For older mixed-format sets, run `python3 -I benchmarks/codecs/batch-sets.py .work/qcorpus .work/tmp/webp-candidate/dist/img .work/sets > .work/sets.sha`. The WebP scratch archive has the additional subset memberships and checksum files under `sets/` and `bench/sets/`. For JPEG decode fixtures, run `benchmarks/codecs/decode-prepare jpeg .work/bench/decode/jpeg .work/qcorpus`. Pre-rewrite history is backed up outside this checkout at `~/Backups/git-history-trim/img-20261128.pVJg2S`. Use its `REPORT.md` and bundles for historical rollback.
 
 ## Performance policy — 2026-11-28
 
