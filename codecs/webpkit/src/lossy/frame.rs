@@ -54,7 +54,7 @@ use crate::lossy::enc_header::{
     HeaderParams, SegmentParams, frame_header_bytes, write_control_header,
 };
 use crate::lossy::fdct::{fdct4x4, fwht};
-use crate::lossy::idct::{transform_one, transform_wht};
+use crate::lossy::idct::{transform_dc, transform_one, transform_wht};
 use crate::lossy::loop_filter::FInfo;
 use crate::lossy::perceptual;
 use crate::lossy::predict::{predict_chroma8, predict_luma4, predict_luma16};
@@ -2326,6 +2326,30 @@ fn luma16_perceptual_disto(
     perceptual::disto16(sse, tlambda, &src_win, &rec_win)
 }
 
+fn reconstruct_i4(plane: &mut [u8], off: usize, stride: usize, quantized: &Quantized) {
+    match quantized.last {
+        ..0 => (),
+        0 => transform_dc(quantized.recon[0], plane, off, stride),
+        _ => transform_one(&quantized.recon, plane, off, stride),
+    }
+}
+
+fn identical_i4_predictions(plane: &[u8], off: usize, stride: usize) -> bool {
+    let top_left = off - stride - 1;
+    let value = plane[top_left];
+    plane[top_left + 1..top_left + 9].iter().all(|&p| p == value)
+        && (0..4).all(|row| plane[off + row * stride - 1] == value)
+}
+
+fn store_i4_block(block: &mut I4x4Luma, index: usize, mode: u8, quantized: &Quantized) {
+    block.imodes[index] = mode;
+    block.luma[index] = Block {
+        levels: quantized.levels,
+        last: quantized.last,
+    };
+    block.coeffs[index * 16..index * 16 + 16].copy_from_slice(&quantized.recon);
+}
+
 /// Encode the macroblock's luma as sixteen intra-4×4 sub-blocks, reconstructing each
 /// into `planes.y` in raster order (so later sub-blocks predict from reconstructed
 /// siblings, exactly as [`reconstruct::reconstruct_luma_i4x4`] does). Returns the
@@ -2375,7 +2399,6 @@ fn search_luma_i4x4(
     // known at plan time (wavefront), so `B_DC_PRED` stands in for them — the
     // context only tunes the rate estimate, never the emitted stream.
     let lambda = i4x4_lambda(quant.y1.ac.q) * 4;
-    let mut scratch = [0u8; 16];
     for n in 0..16 {
         let (x, y) = (n % 4, n / 4);
         let (bx, by) = (x * 4, y * 4);
@@ -2389,6 +2412,24 @@ fn search_luma_i4x4(
         // fall back to 0 (cross-MB context is unknowable at plan time).
         let nz_ctx0 = usize::from(x > 0 && cand.luma[n - 1].last >= 0)
             + usize::from(y > 0 && cand.luma[n - 4].last >= 0);
+
+        if identical_i4_predictions(&planes.y, sub, stride) {
+            // Equal prediction SSE keeps the first modes in numeric order.
+            // The mode signal is their only difference in both RD passes.
+            let mode = (0..I4_RD_CANDIDATES as u8)
+                .min_by_key(|&mode| i4_bmode_cost(top_ctx, left_ctx, mode))
+                .expect("at least one intra mode is tried");
+            predict_luma4(&mut planes.y, sub, stride, mode);
+            let residual = residual_block(
+                &src.y, src_stride, mb_x * 16 + bx, mb_y * 16 + by, &planes.y, sub, stride,
+            );
+            let q = quantize_one(fdct4x4(residual), quant.y1, 0, 3, uses_trellis, plan.probas, plan.rate);
+            bits += block_token_cost(q.levels, 0, q.last, 3, nz_ctx0, plan.probas, plan.rate)
+                + i64::from(i4_bmode_cost(top_ctx, left_ctx, mode));
+            reconstruct_i4(&mut planes.y, sub, stride, &q);
+            store_i4_block(&mut cand, n, mode, &q);
+            continue;
+        }
 
         // Prefilter: rank the ten modes by prediction SSE (cheap — no transform or
         // quantization) and run the expensive per-mode RD eval on only the best
@@ -2435,14 +2476,9 @@ fn search_luma_i4x4(
             );
             let coeffs = fdct4x4(residual);
             let q = quantize_block(coeffs, quant.y1, 0);
-            // Reconstruct this candidate into `scratch` (prediction + IDCT) and
-            // score post-quantization distortion plus true token and mode cost.
-            for r in 0..4 {
-                scratch[r * 4..r * 4 + 4]
-                    .copy_from_slice(&planes.y[sub + r * stride..sub + r * stride + 4]);
-            }
-            transform_one(&q.recon, &mut scratch, 0, 4);
-            let dist = sse_block(&src.y, src_off, src_stride, &scratch, 0, 4, 4);
+            // Each predictor overwrites the current block and reads only its neighbors.
+            reconstruct_i4(&mut planes.y, sub, stride, &q);
+            let dist = sse_block(&src.y, src_off, src_stride, &planes.y, sub, stride, 4);
             let rate = block_token_cost(q.levels, 0, q.last, 3, nz_ctx0, plan.probas, plan.rate)
                 + i4_bmode_cost(top_ctx, left_ctx, mode) as i64;
             let score = RD_DISTO_MULT * dist + lambda * rate;
@@ -2470,13 +2506,9 @@ fn search_luma_i4x4(
             // `I4_TRELLIS_KEEPS` get the exact eval and the rest stay discarded.
             for &(_, mode, coeffs) in scored.iter().take(I4_TRELLIS_KEEPS.min(I4_RD_CANDIDATES)) {
                 predict_luma4(&mut planes.y, sub, stride, mode);
-                for r in 0..4 {
-                    scratch[r * 4..r * 4 + 4]
-                        .copy_from_slice(&planes.y[sub + r * stride..sub + r * stride + 4]);
-                }
                 let q = quantize_one(coeffs, quant.y1, 0, 3, true, plan.probas, plan.rate);
-                transform_one(&q.recon, &mut scratch, 0, 4);
-                let dist = sse_block(&src.y, src_off, src_stride, &scratch, 0, 4, 4);
+                reconstruct_i4(&mut planes.y, sub, stride, &q);
+                let dist = sse_block(&src.y, src_off, src_stride, &planes.y, sub, stride, 4);
                 let rate = block_token_cost(q.levels, 0, q.last, 3, nz_ctx0, plan.probas, plan.rate)
                     + i4_bmode_cost(top_ctx, left_ctx, mode) as i64;
                 let score = RD_DISTO_MULT * dist + lambda * rate;
@@ -2497,15 +2529,8 @@ fn search_luma_i4x4(
 
         // Commit the winner's prediction, then its already-chosen reconstruction.
         predict_luma4(&mut planes.y, sub, stride, best_mode);
-        if best_q.recon.iter().any(|&c| c != 0) {
-            transform_one(&best_q.recon, &mut planes.y, sub, stride);
-        }
-        cand.imodes[n] = best_mode;
-        cand.luma[n] = Block {
-            levels: best_q.levels,
-            last: best_q.last,
-        };
-        cand.coeffs[n * 16..n * 16 + 16].copy_from_slice(&best_q.recon);
+        reconstruct_i4(&mut planes.y, sub, stride, &best_q);
+        store_i4_block(&mut cand, n, best_mode, &best_q);
     }
 
     let mb_src_off = mb_y * 16 * src_stride + mb_x * 16;
@@ -2584,6 +2609,23 @@ const fn mode_available(mode: u8, has_top: bool, has_left: bool) -> bool {
         TM_PRED => has_top && has_left,
         _ => true,
     }
+}
+
+fn uniform_prediction_edge<const SIDE: usize>(
+    plane: &[u8],
+    off: usize,
+    stride: usize,
+    has_top: bool,
+    has_left: bool,
+) -> bool {
+    let value = match (has_top, has_left) {
+        (true, true) => plane[off - stride - 1],
+        (true, false) => plane[off - stride],
+        (false, true) => plane[off - 1],
+        (false, false) => return true,
+    };
+    (!has_top || plane[off - stride..off - stride + SIDE].iter().all(|&p| p == value))
+        && (!has_left || (0..SIDE).all(|row| plane[off + row * stride - 1] == value))
 }
 
 /// Sum of squared (source − prediction) errors over a `size`×`size` block,
@@ -2707,6 +2749,11 @@ fn select_luma16_mode_rd(
 ) -> (u8, Luma16Encode) {
     let (mb_x, mb_y) = mb;
     let stride = planes.y_stride;
+    if uniform_prediction_edge::<16>(&planes.y, y_off, stride, has_top, has_left) {
+        // Equal predictions have equal costs. DC is first in the mode search.
+        predict_luma16(&mut planes.y, y_off, stride, DC_PRED, has_top, has_left);
+        return (DC_PRED, encode_luma16_residual(src, planes, mb_x, mb_y, plan));
+    }
     let lambda = luma16_lambda(plan.quant.y1.ac.q);
     // Phase 1 scores every whole-block mode with round-to-nearest quantization:
     // the trellis DP is the dominant encode cost and plain levels rank modes
@@ -2788,6 +2835,13 @@ fn select_chroma8_mode_rd(
 ) -> (u8, Chroma8Encode) {
     let (mb_x, mb_y) = mb;
     let stride = planes.uv_stride;
+    if uniform_prediction_edge::<8>(&planes.u, uv_off, stride, has_top, has_left)
+        && uniform_prediction_edge::<8>(&planes.v, uv_off, stride, has_top, has_left)
+    {
+        predict_chroma8(&mut planes.u, uv_off, stride, DC_PRED, has_top, has_left);
+        predict_chroma8(&mut planes.v, uv_off, stride, DC_PRED, has_top, has_left);
+        return (DC_PRED, encode_chroma8_residual(src, planes, mb_x, mb_y, plan));
+    }
     let lambda = chroma_lambda(plan.quant.uv.ac.q);
     // Score candidates with round-to-nearest quantization (see
     // [`select_luma16_mode_rd`]): only the winning mode is re-encoded under the
@@ -4456,6 +4510,58 @@ horizontal best 171 91b074ccc6e6f73f";
         assert!(!super::mode_available(TM_PRED, true, false));
         assert!(!super::mode_available(TM_PRED, false, true));
         assert!(super::mode_available(TM_PRED, true, true));
+    }
+
+    #[test]
+    fn uniform_edges_produce_the_same_prediction_for_every_available_mode() {
+        fn verify<const SIDE: usize>(
+            predict: fn(&mut [u8], usize, usize, u8, bool, bool),
+        ) {
+            let stride = SIDE + 1;
+            let off = stride + 1;
+            let mut plane = vec![42; stride * stride];
+            for (has_top, has_left) in [(false, false), (false, true), (true, false), (true, true)] {
+                assert!(super::uniform_prediction_edge::<SIDE>(&plane, off, stride, has_top, has_left));
+                let mut dc = plane.clone();
+                predict(&mut dc, off, stride, DC_PRED, has_top, has_left);
+                for mode in super::WHOLE_BLOCK_MODES {
+                    if super::mode_available(mode, has_top, has_left) {
+                        let mut predicted = plane.clone();
+                        predict(&mut predicted, off, stride, mode, has_top, has_left);
+                        assert_eq!(predicted, dc);
+                    }
+                }
+            }
+            for edge in [0, SIDE, SIDE * stride] {
+                plane[edge] = 41;
+                assert!(!super::uniform_prediction_edge::<SIDE>(&plane, off, stride, true, true));
+                plane[edge] = 42;
+            }
+        }
+
+        verify::<8>(super::predict_chroma8);
+        verify::<16>(super::predict_luma16);
+    }
+
+    #[test]
+    fn uniform_i4_edges_include_the_top_right_samples() {
+        let stride = 9;
+        let off = stride + 1;
+        let mut plane = [0; 45];
+        plane[..stride].fill(42);
+        for row in 1..5 {
+            plane[row * stride] = 42;
+        }
+        assert!(super::identical_i4_predictions(&plane, off, stride));
+        let mut dc = plane;
+        super::predict_luma4(&mut dc, off, stride, super::B_DC_PRED);
+        for mode in 0..super::NUM_BMODES as u8 {
+            let mut predicted = plane;
+            super::predict_luma4(&mut predicted, off, stride, mode);
+            assert_eq!(predicted, dc);
+        }
+        plane[8] = 43;
+        assert!(!super::identical_i4_predictions(&plane, off, stride));
     }
 
     #[test]
