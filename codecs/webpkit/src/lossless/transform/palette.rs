@@ -6,6 +6,8 @@
 //! are bundled LSB-first into the green byte of each source pixel, so the inverse
 //! also un-bundles and expands the reduced width back to the destination width.
 
+use alloc::collections::BTreeSet;
+
 use crate::lossless::constants::subsample_size;
 use crate::lossless::prelude::*;
 use crate::lossless::transform::{add_pixels, sub_pixels};
@@ -106,9 +108,8 @@ pub(crate) struct Palette {
 /// Color-indexing forward — the exact inverse of [`inverse`] + [`expand_color_map`].
 ///
 /// Returns `None` when the image has more than 256 distinct colors (palette
-/// coding is inapplicable) or `width` is zero. Distinct colors are collected in
-/// sorted order (deterministic, no hash set) and their positions become the
-/// indices; those indices are bundled LSB-first into the green byte exactly as
+/// coding is inapplicable) or `width` is zero. Sorted palette positions become
+/// indices, bundled LSB-first into the green byte exactly as
 /// [`inverse`] unpacks them, and the palette is delta-coded the way
 /// [`expand_color_map`] re-expands it.
 #[must_use]
@@ -116,13 +117,19 @@ pub(crate) fn forward(argb: &[u32], width: u32) -> Option<Palette> {
     if width == 0 {
         return None;
     }
-    // Distinct colors in deterministic sorted order; index = sorted position.
-    let mut colors = argb.to_vec();
-    colors.sort_unstable();
-    colors.dedup();
-    if colors.len() > 256 {
-        return None;
+    let mut distinct = BTreeSet::new();
+    let mut previous = None;
+    for &pixel in argb {
+        if previous == Some(pixel) {
+            continue;
+        }
+        distinct.insert(pixel);
+        if distinct.len() > 256 {
+            return None;
+        }
+        previous = Some(pixel);
     }
+    let colors: Vec<_> = distinct.into_iter().collect();
     let num_colors = u32::try_from(colors.len()).ok()?;
 
     // Same threshold as the decoder (`decode.rs`): more colors need fewer index
@@ -328,6 +335,9 @@ mod tests {
     fn forward_over_256_colors_is_none() {
         let argb: Vec<u32> = (0..257).map(distinct_color).collect();
         assert!(forward(&argb, 257).is_none());
+        let mut delayed = vec![argb[0]; 4096];
+        delayed.extend(argb);
+        assert!(forward(&delayed, 1).is_none());
     }
 
     #[test]
