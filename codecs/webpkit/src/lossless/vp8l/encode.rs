@@ -2306,15 +2306,40 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
         let final_headers = std::env::var_os("WEBP_FINAL_HEADERS_ONLY").is_some();
         let finalists = std::env::var("WEBP_FINAL_HEADER_CANDIDATES").ok()
             .and_then(|value| value.parse::<usize>().ok()).unwrap_or(1).clamp(1, 4);
+        let emission_bound = final_headers && finalists == 1
+            && std::env::var_os("WEBP_GROUP_EMISSION_BOUND").is_some()
+            && std::env::var_os("WEBP_HEADER_EXTRA_SEED_PRICING").is_none();
+        let check_projection = std::env::var_os("WEBP_GROUP_EMISSION_COST_CHECK").is_some();
+        let mut projected = 0;
+        let mut best_size = stream.len();
         let mut winners: Vec<(usize, Option<Vec<Token>>, MetaPlan)> = Vec::new();
-        let mut accept_grouped = |stream: &mut Vec<u8>, model: &RefModel<'_>, plan: &MetaPlan| {
+        let mut accept_grouped = |stream: &mut Vec<u8>, model: &RefModel<'_>, plan: &MetaPlan, group_bits: Option<u64>| {
             let emit = || emit_stream_meta(width, height, alpha, &plans, cache_bits, model, plan);
+            if emission_bound && let Some(group_bits) = group_bits {
+                let copy_bits: u64 = model.copies.iter().map(|copy| u64::from(copy.length_bits + copy.dist_bits)).sum();
+                let prelude_bits = crate::lossless::huffman::serialize::with_base_headers(|| {
+                    let reordered = plan_for_emission(plan);
+                    write_grouped_prelude(width, height, alpha, &plans, cache_bits, &reordered).bit_len()
+                });
+                let size = (group_bits + copy_bits + prelude_bits).div_ceil(8) as usize;
+                if check_projection {
+                    let actual = crate::lossless::huffman::serialize::with_base_headers(emit);
+                    assert_eq!(size, actual.len(), "projected grouped payload length");
+                }
+                projected += 1;
+                if size < best_size {
+                    best_size = size;
+                    winners.clear();
+                    winners.push((size, model.tokens.map(<[Token]>::to_vec), plan.clone()));
+                }
+                return;
+            }
             let candidate = if final_headers {
                 crate::lossless::huffman::serialize::with_base_headers(emit)
             } else {
                 emit()
             };
-            if final_headers && (candidate.len() < stream.len() || finalists > 1) {
+            if final_headers && (candidate.len() < best_size || finalists > 1) {
                 let index = winners.partition_point(|winner| winner.0 <= candidate.len());
                 if index < finalists {
                     if winners.len() == finalists {
@@ -2323,12 +2348,15 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                     winners.insert(index, (candidate.len(), model.tokens.map(<[Token]>::to_vec), plan.clone()));
                 }
             }
-            keep_smaller(stream, candidate);
+            if candidate.len() < best_size {
+                best_size = candidate.len();
+                *stream = candidate;
+            }
         };
         if let Ok(value) = std::env::var("WEBP_PHOTO_META_BITS") {
             let bits = value.parse().unwrap();
             if bits != 0 && let Some(mut plan) = meta::plan_at_bits(model.tokens(), &stored, width, height, cache_bits, bits) {
-                accept_grouped(&mut stream, &model, &plan);
+                accept_grouped(&mut stream, &model, &plan, None);
                 if std::env::var_os("WEBP_EXACT_GROUP_REMAP").is_some()
                     && plan.group_histograms.len() <= 48
                 {
@@ -2336,15 +2364,15 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                         if !remap_by_prefix_cost(&mut plan, &model, cache_bits) {
                             break;
                         }
-                        accept_grouped(&mut stream, &model, &plan);
+                        accept_grouped(&mut stream, &model, &plan, None);
                     }
                 }
                 if let Ok(margin) = std::env::var("WEBP_EXACT_GROUP_MERGE")
                     && let Ok(margin) = margin.parse::<i64>()
                     && plan.group_histograms.len() <= 48
                 {
-                    emit_exact_merges(&mut plan, margin, |plan| {
-                        accept_grouped(&mut stream, &model, plan);
+                    emit_exact_merges(&mut plan, margin, |plan, bits| {
+                        accept_grouped(&mut stream, &model, plan, bits);
                     });
                 }
                 if let Ok(iterations) = std::env::var("WEBP_GROUPED_REPARSE")
@@ -2375,7 +2403,7 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                             };
                             next
                         };
-                        accept_grouped(&mut stream, &reparsed, &next);
+                        accept_grouped(&mut stream, &reparsed, &next, None);
                         if let Ok(neighbor) = std::env::var("WEBP_GROUP_NEIGHBOR")
                             && let Ok(neighbor) = neighbor.parse::<u64>()
                         {
@@ -2383,13 +2411,13 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                                 if !remap_by_prefix_cost_with_neighbors(&mut next, &reparsed, cache_bits, neighbor) {
                                     break;
                                 }
-                                accept_grouped(&mut stream, &reparsed, &next);
+                                accept_grouped(&mut stream, &reparsed, &next, None);
                             }
                         }
                         let merge_bits = std::env::var("WEBP_REPARSE_MERGE_BITS").ok()
                             .and_then(|value| value.parse::<i64>().ok()).unwrap_or(256);
-                        emit_exact_merges(&mut next, merge_bits, |plan| {
-                            accept_grouped(&mut stream, &reparsed, plan);
+                        emit_exact_merges(&mut next, merge_bits, |plan, bits| {
+                            accept_grouped(&mut stream, &reparsed, plan, bits);
                         });
                         plan = next;
                     }
@@ -2403,7 +2431,15 @@ fn encode_at_with_existing_search(level: u8, width: u32, height: u32, argb: &[u3
                 Some(tokens) => RefModel::new(tokens, &stored, width),
                 None => RefModel::literals(&stored, width),
             };
+            if emission_bound && stream.len() > best_size {
+                keep_smaller(&mut stream, crate::lossless::huffman::serialize::with_base_headers(|| {
+                    emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan)
+                }));
+            }
             keep_smaller(&mut stream, emit_stream_meta(width, height, alpha, &plans, cache_bits, &model, &plan));
+        }
+        if std::env::var_os("WEBP_GROUP_EMISSION_BOUND_TRACE").is_some() {
+            eprintln!("projected {projected} grouped emissions");
         }
         return stream;
     }
@@ -3174,13 +3210,28 @@ fn emit_stream_meta(
     model: &RefModel<'_>,
     plan: &MetaPlan,
 ) -> Vec<u8> {
-    let reordered;
-    let plan = if let Ok(style) = std::env::var("WEBP_ENTROPY_MAP_LABELS") {
-        reordered = relabel_entropy_groups(plan, &style);
-        &reordered
+    let plan = plan_for_emission(plan);
+    let mut bw = write_grouped_prelude(header_width, header_height, alpha_used, plans, cache_bits, &plan);
+    emit_coded_pixels_meta(&mut bw, cache_bits, model, &plan);
+    bw.into_bytes()
+}
+
+fn plan_for_emission(plan: &MetaPlan) -> Cow<'_, MetaPlan> {
+    if let Ok(style) = std::env::var("WEBP_ENTROPY_MAP_LABELS") {
+        Cow::Owned(relabel_entropy_groups(plan, &style))
     } else {
-        plan
-    };
+        Cow::Borrowed(plan)
+    }
+}
+
+fn write_grouped_prelude(
+    header_width: u32,
+    header_height: u32,
+    alpha_used: bool,
+    plans: &[TransformPlan],
+    cache_bits: u32,
+    plan: &MetaPlan,
+) -> BitWriter {
     let mut bw = BitWriter::new();
     write_header(&mut bw, header_width, header_height, alpha_used);
     write_transforms(&mut bw, plans, header_width, header_height);
@@ -3193,8 +3244,7 @@ fn emit_stream_meta(
     } else {
         emit_subimage(&mut bw, plan.entropy_xsize, &entropy_pixels);
     }
-    emit_coded_pixels_meta(&mut bw, cache_bits, model, plan);
-    bw.into_bytes()
+    bw
 }
 
 fn relabel_entropy_groups(plan: &MetaPlan, style: &str) -> MetaPlan {
@@ -3303,16 +3353,36 @@ fn remap_by_prefix_cost_with_neighbors(
     let mut histograms: Vec<_> = group_codes.iter().map(|_| Histogram::new(alphabet)).collect();
     let mut groups = plan.groups.clone();
     let columns = plan.entropy_xsize as usize;
-    for (position, block) in blocks.iter().enumerate() {
+    let backwards = neighbor_cost != 0 && std::env::var_os("WEBP_REVERSE_GROUP_SWEEP").is_some();
+    let diagonal_cost = if neighbor_cost == 0 {
+        0
+    } else {
+        std::env::var("WEBP_GROUP_DIAGONAL_COST").ok()
+            .and_then(|value| value.parse::<u64>().ok()).unwrap_or(0).min(64)
+    };
+    for step in 0..blocks.len() {
+        let position = if backwards { blocks.len() - 1 - step } else { step };
+        let block = &blocks[position];
         let sources = [block.green(), block.red(), block.blue(), block.alpha(), block.dist()]
             .map(|counts| counts.iter().enumerate()
                 .filter(|&(_, &count)| count > 0)
                 .map(|(symbol, &count)| (symbol, count))
                 .collect::<Vec<_>>());
-        let left = (position % columns != 0).then(|| groups[position - 1]);
-        let above = (position >= columns).then(|| groups[position - columns]);
-        let right = (position % columns + 1 < columns).then(|| plan.groups[position + 1]);
-        let below = (position + columns < groups.len()).then(|| plan.groups[position + columns]);
+        let has_left = position % columns != 0;
+        let has_right = position % columns + 1 < columns && position + 1 < groups.len();
+        let has_above = position >= columns;
+        let has_below = position + columns < groups.len();
+        let left = has_left.then(|| groups[position - 1]);
+        let above = has_above.then(|| groups[position - columns]);
+        let right = has_right.then(|| groups[position + 1]);
+        let below = has_below.then(|| groups[position + columns]);
+        let diagonal = (diagonal_cost != 0).then(|| [
+            (has_above && has_left).then(|| groups[position - columns - 1]),
+            (has_above && has_right).then(|| groups[position - columns + 1]),
+            (has_below && has_left).then(|| groups[position + columns - 1]),
+            (has_below && has_right && position + columns + 1 < groups.len())
+                .then(|| groups[position + columns + 1]),
+        ]);
         if sources[0].is_empty() && neighbor_cost == 0 {
             continue;
         }
@@ -3332,7 +3402,11 @@ fn remap_by_prefix_cost_with_neighbors(
             }
             let changes = [left, above, right, below].into_iter().flatten()
                 .filter(|&neighbor| usize::from(neighbor) != index).count() as u64;
-            total + changes * neighbor_cost
+            let diagonal_changes = diagonal.map_or(0, |neighbors| {
+                neighbors.into_iter().flatten()
+                    .filter(|&neighbor| usize::from(neighbor) != index).count() as u64
+            });
+            total + changes * neighbor_cost + diagonal_changes * diagonal_cost
         };
         let mut best = cost(usize::from(*id));
         for index in 0..group_codes.len() {
@@ -3412,10 +3486,10 @@ fn merge_groups(plan: &mut MetaPlan, left: usize, right: usize) {
     }
 }
 
-fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&MetaPlan)) {
+fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&MetaPlan, Option<u64>)) {
     if std::env::var_os("WEBP_REUSE_EXACT_GROUP_COSTS").is_none() {
         while merge_group_by_encoded_cost(plan, margin) {
-            emit(plan);
+            emit(plan, None);
         }
         return;
     }
@@ -3424,6 +3498,7 @@ fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&Met
         return;
     }
     let mut sizes: Vec<_> = plan.group_histograms.iter().map(group_code_bits).collect();
+    let mut group_bits: u64 = sizes.iter().sum();
     let mut deltas = vec![vec![0i64; count]; count];
     let delta = |plan: &MetaPlan, sizes: &[u64], left: usize, right: usize| {
         let mut combined = plan.group_histograms[left].clone();
@@ -3444,9 +3519,10 @@ fn emit_exact_merges(plan: &mut MetaPlan, margin: i64, mut emit: impl FnMut(&Met
                 }
             }
         }
-        let Some((_, left, right)) = best else { break };
+        let Some((cost, left, right)) = best else { break };
         merge_groups(plan, left, right);
-        emit(plan);
+        group_bits = group_bits.checked_add_signed(cost).expect("merged Huffman bit count is nonnegative");
+        emit(plan, Some(group_bits));
         deltas.remove(right);
         sizes.remove(right);
         sizes[left] = group_code_bits(&plan.group_histograms[left]);
