@@ -2098,8 +2098,12 @@ fn encode_best_breadth(
     argb: &[u32],
 ) -> Vec<u8> {
     let alpha_used = argb.iter().any(|&p| p >> 24 != 0xff);
+    let mut tasks = build_best_tasks(breadth);
+    if level == 1 && argb.len() >= DEEP_CHAIN_MIN_PIXELS {
+        tasks.retain(|task| !matches!(task, BestTask::PredictorCross(..)));
+    }
     evaluate_best_tasks(
-        build_best_tasks(breadth),
+        tasks,
         breadth,
         width,
         height,
