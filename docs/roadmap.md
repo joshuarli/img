@@ -11,8 +11,10 @@ remain. Complete the gated batch and full-matrix timing and RSS
 checks. The two-input Linux ARM64 pilot
 still trails the reference. A lossless photo trial meets the macOS
 and Linux ARM64 L1 gates on the large photo in both thread modes.
-Smaller inputs still have gaps. Reduce lossless matching and parse
-costs while preserving size and effort monotonicity. The PAM decode path
+A separate trial meets the macOS L1 gates on texture. Native
+x86-64 wall time and other small inputs still have gaps. Reduce
+lossless matching and parse costs while preserving size and effort
+monotonicity. The PAM decode path
 now borrows packed samples. The native decoder trial closes some
 VP8 wall-time gaps and still has per-fixture wall and RSS gaps. An
 experimental lossy encoder meets the logo's method 4 gates at score

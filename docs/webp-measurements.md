@@ -2138,6 +2138,21 @@ The large photo meets all three direct L1 gates in both
 thread modes. The smaller fixtures' paired wall ranges
 leave those gates open.
 
+On native Linux x86-64, the same photo-01 streams again
+reproduced both hashes and exact source RGBA. The five
+one-thread pairs had a median wall ratio of 1.922
+(range 1.900–1.926) and peak RSS ratio of 0.532.
+On CPUs 0–3 with default threads, wall was 1.446
+(1.439–1.457) and peak RSS was 0.533. The x86-64
+wall gates remain open in both modes.
+
+Instrument three native encodes per thread mode and
+check the output against the uninstrumented stream.
+Median one-thread time was 443 ms for the predictor
+and 465 ms for cross-color. With default threads the
+predictor fell to 139 ms and cross-color took 467 ms.
+Cross-color is the largest stage in both modes.
+
 ### Measure the combined build at score 95
 
 On native Linux x86-64, run the combined dist CLI through
@@ -2195,6 +2210,23 @@ At the earlier 32-pixel grid, that spacing wrote 232,634
 bytes. Independent dwebp recovered exact RGBA for all 18
 grid and sampling combinations on texture, coffee and
 camera.
+
+On macOS, interleave the three texture configurations
+with cwebp and retain five rounds per thread mode. All
+files matched their exact-RGBA preflight hashes. Use
+the 64-pixel group grid and every second row and column
+for the next cross-platform test. It gives more size
+margin than the wider sample and meets all three macOS
+L1 gates in both thread modes.
+
+| Group grid | Sample spacing | Bytes | One wall | Default wall | One RSS | Default RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 pixels | 4 | 232,634 | 0.983 | 0.978 | 1.171 | 1.182 |
+| 64 pixels | 2 | 248,070 | 0.766 | 0.765 | 0.836 | 0.827 |
+| 64 pixels | 4 | 254,234 | 0.736 | 0.753 | 0.836 | 0.834 |
+
+The selected trial's paired wall ranges were 0.729–0.792
+and 0.749–0.775. cwebp wrote 256,428 bytes.
 
 ## Lossless search removals
 
