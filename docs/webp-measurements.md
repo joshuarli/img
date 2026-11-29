@@ -45,6 +45,23 @@ accounted for 41.8% of leaf weight and cross-color transform source frames
 accounted for 17.8%. This profile covers one encode and ranks work on the
 large alpha fixture. [Profile reproduction](#current-encoder-profiles)
 
+### Cross-color buffer ownership trial
+
+The trial moves cached cross-color buffers into the final search after
+entropy and coverage scoring completes. The scoring stage retains its
+existing cache reads. Final search takes the entry on a hit and skips
+cache insertion on a miss. Apply the ownership change to both serial
+and Rayon evaluation at `63648b4`.
+
+At direct L1 with default threads on the M1 Max, five admitted pairs
+per fixture reproduced the exact baseline bytes on all seven fixtures.
+Seven attempts were discarded for host load. The candidate-to-baseline
+geometric mean of paired medians was 0.918 [0.879, 0.954] for peak RSS
+and 1.007 [1.002, 1.018] for wall, with 95% intervals over fixtures.
+Peak RSS fell 13.3% on large and 12.9% on mm-logo-alpha. The largest
+wall increase was 3.7% on photopea-ui. The trial remains unadopted
+pending the wider effort and platform checks.
+
 The 2026-11-15 matched-score capture deepened the optimal-parse chain walk to 256 and reduced large.png lossless output from 12,682 to 4,846 bytes. Its wall rose from 8,640 to 40,385 ms. The captured destination gate remained unmet.
 
 The 2026-11-18 lossless comparison recorded camera L9 at 124,614 bytes versus cwebp -z9 at 123,720, coffee L9 at 340,156 versus 336,030, and mm-logo-alpha L1 at 24,720 versus 23,696. These cases do not bound the corpus.
