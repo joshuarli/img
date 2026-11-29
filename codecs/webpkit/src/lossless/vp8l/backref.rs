@@ -942,7 +942,14 @@ impl MatchCache {
         }
         #[cfg(feature = "rayon")]
         let requested = if std::env::var_os("WEBP_PARALLEL_MATCH_LISTS").is_some() {
-            rayon::current_num_threads().min(pixels.len().div_ceil(65_536))
+            let threads = rayon::current_num_threads();
+            let multiplier = if threads > 1 {
+                std::env::var("WEBP_MATCH_CHUNK_MULTIPLIER").ok()
+                    .and_then(|value| value.parse::<usize>().ok()).unwrap_or(1).clamp(1, 8)
+            } else {
+                1
+            };
+            threads.saturating_mul(multiplier).min(pixels.len().div_ceil(65_536))
         } else {
             1
         };
