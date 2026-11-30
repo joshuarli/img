@@ -76,6 +76,8 @@ impl Drop for ImgWebPBuffer {
 
 unsafe extern "C" {
     fn img_webp_encoder_version() -> c_int;
+    #[cfg(target_arch = "x86_64")]
+    fn img_webp_decode_vp8(input: *const u8, input_size: usize, output: *mut u8, output_size: usize, width: c_int, height: c_int, alpha: c_int) -> c_int;
     fn img_webp_encode(request: *const ImgWebPEncodeRequest, output: *mut ImgWebPBuffer) -> c_int;
     fn img_webp_encode_webp_lossy(request: *const ImgWebPSourceEncodeRequest, output: *mut ImgWebPBuffer) -> c_int;
     fn img_webp_buffer_free(buffer: *mut ImgWebPBuffer);
@@ -197,6 +199,18 @@ unsafe extern "C" fn progress<F: Fn(i32) -> bool + Sync>(percent: c_int, context
     // SAFETY: `context` is the `&F` that `encode` keeps alive for the whole call.
     let callback = unsafe { &*(context as *const F) };
     c_int::from(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| callback(percent))).unwrap_or_else(|_| std::process::abort()))
+}
+
+#[cfg(target_arch = "x86_64")]
+pub fn decode_vp8(input: &[u8], width: u32, height: u32, alpha: bool, output: &mut [u8]) -> bool {
+    if width == 0 || height == 0 || width > 16_383 || height > 16_383
+        || output.len() != width as usize * height as usize * if alpha { 4 } else { 3 } {
+        return false;
+    }
+    unsafe {
+        img_webp_decode_vp8(input.as_ptr(), input.len(), output.as_mut_ptr(), output.len(),
+            width as c_int, height as c_int, c_int::from(alpha)) != 0
+    }
 }
 
 fn invalid<T>() -> Result<T, EncodeError> { Err(EncodeError::InvalidInput) }

@@ -30,6 +30,7 @@ fn lossy_webp_preserves_actual_alpha_and_refuses_precision_reduction() {
     let decoded = StillImage::decode(&bytes).unwrap();
     let independent = webp::Decoder::new(&bytes).decode().unwrap();
     assert_eq!(decoded.dimensions(), (32, 24));
+    assert_eq!(decoded.sample_bytes().as_ref(), &*independent);
     for output in [decoded.samples(), independent.to_vec()] {
         assert_eq!(output.chunks_exact(4).map(|p| p[3]).collect::<Vec<_>>(), samples.chunks_exact(4).map(|p| p[3]).collect::<Vec<_>>());
     }

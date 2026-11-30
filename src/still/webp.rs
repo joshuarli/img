@@ -14,7 +14,13 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let layout = if has_alpha { SampleLayout::Rgba8 } else { SampleLayout::Rgb8 };
     let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
     let mut buffer = vec![0; size];
-    decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    #[cfg(target_arch = "x86_64")]
+    let native = decoder.is_lossy() && img_libwebp_sys::decode_vp8(bytes, width, height, has_alpha, &mut buffer);
+    #[cfg(not(target_arch = "x86_64"))]
+    let native = false;
+    if !native {
+        decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    }
     let mut image = StillImage::from_samples(width, height, layout, buffer)?;
     image.format = Format::Webp;
     image.info.format = zencodec::ImageFormat::WebP;

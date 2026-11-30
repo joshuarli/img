@@ -205,6 +205,28 @@ static int SourceProgressForward(int percent, const WebPPicture* picture) {
   return request->progress == NULL || request->progress(percent, request->progress_user_data);
 }
 
+int img_webp_decode_vp8(const uint8_t* input, size_t input_size, uint8_t* output,
+                        size_t output_size, int width, int height, int alpha) {
+  WebPDecoderConfig config;
+  VP8StatusCode status;
+  if (!WebPInitDecoderConfig(&config) ||
+      WebPGetFeatures(input, input_size, &config.input) != VP8_STATUS_OK ||
+      config.input.format != 1 || config.input.has_animation ||
+      config.input.width != width || config.input.height != height ||
+      config.input.has_alpha != alpha) {
+    return 0;
+  }
+  config.options.use_threads = 1;
+  config.output.is_external_memory = 1;
+  config.output.colorspace = alpha ? MODE_RGBA : MODE_RGB;
+  config.output.u.RGBA.rgba = output;
+  config.output.u.RGBA.stride = width * (alpha ? 4 : 3);
+  config.output.u.RGBA.size = output_size;
+  status = WebPDecode(input, input_size, &config);
+  WebPFreeDecBuffer(&config.output);
+  return status == VP8_STATUS_OK;
+}
+
 static int ImportWebPPictureYUV(const uint8_t* input, size_t input_size, WebPPicture* picture) {
   WebPDecoderConfig decoder;
   int width;
