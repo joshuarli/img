@@ -36,12 +36,11 @@ Threading for scored optimization used img `--jobs 1` with libwebp threading and
 
 ### Linux x86-64 evidence
 
-On the previous production baseline (`16def0fd6961`), the four named coffee and grass workloads met their speed and compression thresholds on a four-core KVM guest. This branch does not change the encoder. [Encode instruction profiles and VP8 decode measurements](webp-measurements.md#linux-x86-64-encode-and-vp8-decode-profiles) qualify median adoption on coffee at methods 4, 5 and 6 and show lower VP8 decoder work and buffer-decode latency with vendored libwebp, with exact sample equivalence on the prepared development fixtures. Reserved-holdout generalization is not established.
-
 The four-core KVM guest reproduced the named speed and compression wins with production libwebp 1.6.0 and default codec threading. All five alternating pairs per case passed both load gates. Independent decoded scores met the requested floors on both sides. Coffee floor 78 and grass floor 86 ran at 0.163× and 0.134× reference wall, respectively, with no byte increase. Coffee floor 75 and grass floor 80 used 0.953× and 0.889× reference bytes, respectively, with lower wall. These are search-policy results on named workloads, not bare-metal timing or a claim about the encoder core. See [Linux x86-64 measurements](webp-measurements.md#linux-x86-64-production-qualification).
 
-The development CLI and decode wall results are [reported per image](webp-measurements.md#development-cli-and-decode-comparisons): CLI output matched on 10 of 13 timed originals and on the three remaining alpha inputs in untimed checks with matching settings. All 26 decoded fixtures matched, but baseline VP8 decode took 1.202–2.830× dwebp's wall time. Timings for the three alpha inputs, decode RSS, the remaining development scoreboards and reserved holdout qualification remain open.
+[Encode instruction profiles and VP8 decode measurements](webp-measurements.md#linux-x86-64-encode-and-vp8-decode-profiles) qualify median adoption on coffee at methods 4, 5 and 6 with no encoder change. Vendored libwebp reduces VP8 decoder work and buffer-decode latency, with exact sample equivalence on the prepared development fixtures.
 
+The development CLI and decode wall results are [reported per image](webp-measurements.md#development-cli-and-decode-comparisons): CLI output matched on 10 of 13 timed originals and on the three remaining alpha inputs in untimed checks with matching settings. All 26 decoded fixtures matched, but baseline VP8 decode took 1.202–2.830× dwebp's wall time. Timings for the three alpha inputs, decode RSS, the remaining development scoreboards and reserved holdout qualification remain open.
 
 Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 

@@ -15,10 +15,14 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
     let mut buffer = vec![0; size];
     #[cfg(target_arch = "x86_64")]
-    let native = decoder.is_lossy() && img_libwebp_sys::decode_vp8(bytes, width, height, has_alpha, &mut buffer);
+    let native = decoder.is_lossy();
     #[cfg(not(target_arch = "x86_64"))]
     let native = false;
-    if !native {
+    if native {
+        #[cfg(target_arch = "x86_64")]
+        img_libwebp_sys::decode_vp8(bytes, width, height, has_alpha, &mut buffer)
+            .map_err(|status| Error::new(ErrorKind::Invalid, format!("libwebp VP8 decode failed (status {status})")))?;
+    } else {
         decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
     }
     let mut image = StillImage::from_samples(width, height, layout, buffer)?;

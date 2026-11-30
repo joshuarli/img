@@ -40,6 +40,21 @@ fn lossy_webp_preserves_actual_alpha_and_refuses_precision_reduction() {
 }
 
 #[test]
+#[cfg(target_arch = "x86_64")]
+fn malformed_vp8_reports_the_native_decode_error() {
+    let image = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap();
+    let mut bytes = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap();
+    assert_eq!(&bytes[12..16], b"VP8 ");
+    bytes.truncate(30);
+    bytes[4..8].copy_from_slice(&22u32.to_le_bytes());
+    bytes[16..20].copy_from_slice(&10u32.to_le_bytes());
+    assert!(image_webp::WebPDecoder::new(std::io::Cursor::new(&bytes)).is_ok());
+    let error = StillImage::decode(&bytes).err().unwrap();
+    assert_eq!(error.kind(), img::still::ErrorKind::Invalid);
+    assert!(error.to_string().starts_with("libwebp VP8 decode failed (status "), "{error}");
+}
+
+#[test]
 fn animated_webp_is_rejected_before_frame_extraction() {
     let mut bytes = b"RIFF\0\0\0\0WEBPVP8X\x0a\0\0\0\x02\0\0\0\x01\0\0\x01\0\0ANIM\x06\0\0\0\0\0\0\0\0\0".to_vec();
     let still = StillImage::from_rgb8(2, 2, vec![127; 12]).unwrap().encode(Format::Webp, EncodingMode::Lossless, Effort::Fast).unwrap();

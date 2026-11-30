@@ -202,15 +202,17 @@ unsafe extern "C" fn progress<F: Fn(i32) -> bool + Sync>(percent: c_int, context
 }
 
 #[cfg(target_arch = "x86_64")]
-pub fn decode_vp8(input: &[u8], width: u32, height: u32, alpha: bool, output: &mut [u8]) -> bool {
+pub fn decode_vp8(input: &[u8], width: u32, height: u32, alpha: bool, output: &mut [u8]) -> Result<(), c_int> {
+    const VP8_STATUS_INVALID_PARAM: c_int = 2;
     if width == 0 || height == 0 || width > 16_383 || height > 16_383
         || output.len() != width as usize * height as usize * if alpha { 4 } else { 3 } {
-        return false;
+        return Err(VP8_STATUS_INVALID_PARAM);
     }
-    unsafe {
+    let status = unsafe {
         img_webp_decode_vp8(input.as_ptr(), input.len(), output.as_mut_ptr(), output.len(),
-            width as c_int, height as c_int, c_int::from(alpha)) != 0
-    }
+            width as c_int, height as c_int, c_int::from(alpha))
+    };
+    if status == 0 { Ok(()) } else { Err(status) }
 }
 
 fn invalid<T>() -> Result<T, EncodeError> { Err(EncodeError::InvalidInput) }
