@@ -18,8 +18,8 @@ pub fn photographic()->Vec<(String,Vec<u8>)> {load_corpus(&root().join("corpus")
 pub fn validation()->Vec<(String,Vec<u8>,String)> {
     load_corpus(&root().join("corpus/validation")).into_iter().map(|(name,bytes)|(name,bytes,String::from("corpus/validation"))).collect()
 }
-pub fn prepared_webp() -> Vec<(String, Vec<u8>, String)> {
-    let directory = "../.work/tmp/webp-optimize-inputs";
+pub fn prepared_webp(holdout: bool) -> Vec<(String, Vec<u8>, String)> {
+    let directory = if holdout { "../.work/tmp/webp-optimize-holdout" } else { "../.work/tmp/webp-optimize-inputs" };
     load_corpus(&root().join(directory)).into_iter()
         .map(|(name, bytes)| (name, bytes, directory.to_owned()))
         .collect()

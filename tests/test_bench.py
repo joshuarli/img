@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import importlib.machinery, importlib.util, os, pathlib, shlex, subprocess, sys, tempfile, unittest
+import importlib.machinery, importlib.util, os, pathlib, runpy, shlex, subprocess, sys, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 loader = importlib.machinery.SourceFileLoader('bench', str(ROOT / 'scripts/bench'))
@@ -13,6 +13,14 @@ def names(chosen): return [w['name'] for w, _ in chosen]
 
 
 class Selection(unittest.TestCase):
+    def test_webp_holdout_uses_only_the_reserved_originals(self):
+        prepare = runpy.run_path(str(ROOT / 'benchmarks/codecs/webp-optimize-inputs.py'))
+        manifest = ROOT / 'benchmarks/corpus/qualification/manifest.json'
+        sources = prepare['holdout_originals'](ROOT, manifest)
+        self.assertEqual({path.name for path, _ in sources}, {pathlib.Path(item).name for item in bench.corpus_set('scenario', 'holdout')})
+        self.assertTrue(all(path == ROOT / '.work/qcorpus' / entry['file'] and entry['split'] == 'holdout'
+                            for path, entry in sources))
+
     def test_tier_is_a_ceiling_and_picks_the_highest_level_below_it(self):
         chosen, excluded = bench.select('change')
         self.assertIn('workflow-scored', names(chosen))

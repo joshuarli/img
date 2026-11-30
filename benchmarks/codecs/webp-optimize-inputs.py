@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare pinned WebP optimize inputs from the development originals."""
+"""Prepare pinned WebP optimize inputs from development or holdout originals."""
 
 import hashlib
 import json
@@ -20,16 +20,13 @@ def original(directory, name, manifest=None):
     return directory / name, next(entry for entry in sources if entry["file"] == name)
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: webp-optimize-inputs.py /path/to/cwebp-1.6.0")
-    cwebp = Path(sys.argv[1]).resolve(strict=True)
-    version = subprocess.check_output([cwebp, "-version"], text=True).splitlines()[0]
-    if version != "1.6.0":
-        sys.exit("expected cwebp 1.6.0")
-    root = Path(__file__).resolve().parents[2]
-    corpus = root / "benchmarks/corpus"
-    qualification = corpus / "qualification/manifest.json"
+def holdout_originals(root, manifest):
+    return [(root / ".work/qcorpus" / entry["file"], entry)
+            for entry in json.loads(manifest.read_text())["sources"]
+            if entry["split"] == "holdout"]
+
+
+def development_originals(root, corpus, qualification):
     sources = [original(corpus, name) for name in ("coffee.png", "grass.png")]
     sources += [
         original(corpus / "validation", name)
@@ -49,12 +46,29 @@ def main():
         if manifest["split"] != "dev":
             sys.exit(f"{name} is outside the development split")
         sources.append((source, manifest))
+    return sources
+
+
+def main():
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--holdout"):
+        sys.exit("usage: webp-optimize-inputs.py /path/to/cwebp-1.6.0 [--holdout]")
+    holdout = len(sys.argv) == 3
+    cwebp = Path(sys.argv[1]).resolve(strict=True)
+    version = subprocess.check_output([cwebp, "-version"], text=True).splitlines()[0]
+    if version != "1.6.0":
+        sys.exit("expected cwebp 1.6.0")
+    root = Path(__file__).resolve().parents[2]
+    corpus = root / "benchmarks/corpus"
+    qualification = corpus / "qualification/manifest.json"
+    sources = (holdout_originals(root, qualification) if holdout
+               else development_originals(root, corpus, qualification))
     for source, entry in sources:
         if digest(source) != entry["sha256"]:
             sys.exit(f"{source}: original SHA-256 differs")
 
-    variants = (("vp8", ["-m", "4", "-q", "75", "-alpha_q", "100"]),
-                ("vp8l", ["-z", "6"]))
+    variants = [("vp8", ["-m", "4", "-q", "75", "-alpha_q", "100"])]
+    if not holdout:
+        variants.append(("vp8l", ["-z", "6"]))
     entries = []
     for source, original_entry in sources:
         for label, flags in variants:
@@ -71,7 +85,7 @@ def main():
     header = {"schemaVersion": 1, "cwebpSha256": digest(cwebp)}
     scratch = root / ".work/tmp"
     scratch.mkdir(parents=True, exist_ok=True)
-    destination = scratch / "webp-optimize-inputs"
+    destination = scratch / ("webp-optimize-holdout" if holdout else "webp-optimize-inputs")
     if destination.exists():
         manifest = json.loads((destination / "manifest.json").read_text())
         expected = [{**entry, "sha256": digest(destination / entry["file"])}

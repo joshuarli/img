@@ -94,6 +94,16 @@ The measurement includes input, search, scoring and publication in
 one process on each side. Use `IMG_BENCH_DEFAULT_THREADS=1` when
 preparing the expected capture for `default` mode.
 
+For the frozen WebP holdout, prepare the reserved originals with
+`python3 -I benchmarks/codecs/webp-optimize-inputs.py "$IMG_BENCH_CWEBP_BIN" --holdout`.
+Use `IMG_BENCH_CORPUS=webp-optimize-holdout` for the untimed capture.
+This split uses the same method 4 quality 75 VP8 input preparation, at
+compression floors 75 and 80 and speed floors 78 and 86. To capture the
+entire split, omit `IMG_BENCH_FIXTURES`. Use a separate output prefix and
+pass the resulting expected capture to the same paired runner. Check
+each winning output with `dwebp` and independent `ssimulacra2` against the
+decoded prepared source.
+
 For an equal-budget WebP batch, put the prepared sources to measure in
 one directory. The `webp95` mode uses the same working-memory admission
 code and default codec threading in both processes. Set

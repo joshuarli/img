@@ -63,10 +63,11 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     let corpus = std::env::var("IMG_BENCH_CORPUS").ok();
     let mut cases = match corpus.as_deref() {
         Some("validation") => support::validation(),
-        Some("webp-optimize") => support::prepared_webp(),
+        Some("webp-optimize") => support::prepared_webp(false),
+        Some("webp-optimize-holdout") => support::prepared_webp(true),
         _ => support::photographic().into_iter().map(|(name,bytes)|(name,bytes,String::from("corpus"))).collect(),
     };
-    if !matches!(corpus.as_deref(), Some("validation" | "webp-optimize")) {
+    if !matches!(corpus.as_deref(), Some("validation" | "webp-optimize" | "webp-optimize-holdout")) {
         for (name,bytes) in support::generated() {
             let path=generated.join(&name);
             let bytes=if path.exists() {let stored=fs::read(&path)?;if !img::optimizer::samples_equal(&StillImage::decode(&bytes)?,&StillImage::decode(&stored)?) {return Err(format!("generated fixture changed; update {name} explicitly").into());}stored} else {fs::write(path,&bytes)?;bytes};
@@ -122,6 +123,11 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
             return Err("WebP optimize capture has no WebP fixtures".into());
         }
     }
+    let floors: &[f64] = if corpus.as_deref() == Some("webp-optimize-holdout") {
+        &[75.0, 78.0, 80.0, 86.0]
+    } else {
+        &[80.0, 90.0, 95.0]
+    };
     let mut records=vec![];
     for run in 0..if timed {5} else {1} {
         for (name,source,source_directory) in &cases {
@@ -130,7 +136,7 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
                 use sha2::{Digest, Sha256};
                 format!("{:x}", Sha256::digest(source))
             });
-            for target in [80.0,90.0,95.0] {
+            for &target in floors {
                 let mut order=(0..tools.len()).collect::<Vec<_>>();if run%2==1 {order.reverse();}
                 for index in order {
                     let (tool,executable,kind)=&tools[index];
