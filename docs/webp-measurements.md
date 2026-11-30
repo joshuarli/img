@@ -61,7 +61,7 @@ overhead or qualify adoption across all three methods.
 The same guest ran all 13 development originals listed below. The CLI
 comparison is file-to-file conversion at quality 75 and method 4 with
 encoder threading enabled (`img convert --effort fast` vs
-`cwebp -m 4 -q 75 -alpha_q 100 -mt -metadata all`). It includes img's
+`cwebp -m 4 -q 75 -alpha_q 100 -mt -metadata all -exact`). It includes img's
 durable publication step; it does not isolate encoding or match a decoded
 score floor. Each row retained five alternating pairs. Decode used the
 prepared VP8 and VP8L inputs from those originals, production
@@ -71,8 +71,11 @@ samples, including alpha. Both load gates passed, there was no build
 overlap, and timed outputs matched their respective preflight hashes.
 
 Wall columns are median paired ratios (img / reference). For CLI outputs
-that differed, bytes are img / cwebp. Those three comparisons were not
-verified at equivalent decoded fidelity.
+that differed, bytes are img / cwebp. The timed cwebp command used
+`-exact` while img disables it for lossy encoding. On the three alpha
+inputs with differing bytes, removing `-exact` reproduced img's timed
+output hash in all three untimed checks. The three CLI wall ratios are
+not like-for-like; they still need to be rerun with matching settings.
 
 | Original | CLI bytes | CLI wall | VP8 decode wall | VP8L decode wall |
 | --- | ---: | ---: | ---: | ---: |
