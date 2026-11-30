@@ -71,12 +71,29 @@ jobs:
           load: true
           tags: img-builder:${{ matrix.target }}
           cache-from: type=gha,scope=img-${{ matrix.target }}
-          cache-to: type=gha,mode=max,scope=img-${{ matrix.target }}
+          cache-to: type=gha,mode=min,scope=img-${{ matrix.target }}
+      - name: Restore compiler and registry caches
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/img-ci/kache
+            ${{ runner.temp }}/img-ci/cargo-registry
+            ${{ runner.temp }}/img-ci/cargo-git
+          key: img-ci-${{ matrix.target }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            img-ci-${{ matrix.target }}-
       - name: Check and test as an unprivileged user
         env:
           PLATFORM: ${{ matrix.platform }}
           TARGET: ${{ matrix.target }}
         run: |
+          cache="$RUNNER_TEMP/img-ci"
+          mkdir -p "$cache/kache" "$cache/cargo-registry" "$cache/cargo-git"
           docker run --rm --init --platform "$PLATFORM" \
             -v "$GITHUB_WORKSPACE:/img" -w /img \
+            -v "$cache/kache:/kache" \
+            -v "$cache/cargo-registry:/root/.cargo/registry" \
+            -v "$cache/cargo-git:/root/.cargo/git" \
+            -e KACHE_CACHE_DIR=/kache \
             "img-builder:$TARGET" make ci
+          sudo chown -R "$(id -u):$(id -g)" "$cache"
