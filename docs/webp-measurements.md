@@ -103,6 +103,50 @@ including the 48×48 UI input, after a large fixture. Do not use it
 to establish decode memory parity; an independently launched RSS
 measurement is still needed.
 
+## Linux x86-64 encode and VP8 decode profiles
+
+The test host was Ubuntu 22.04.5 in KVM with four visible Intel Xeon cores.
+`perf stat -e instructions:u -- true` was denied at
+`perf_event_paranoid=4`; the instruction measurements used Callgrind 3.18.1.
+The vendored and standalone libwebp 1.6.0 CMake builds both used
+`-O3 -DNDEBUG`, SIMD and threading, with SSE2, SSE4.1 and AVX2 enabled
+in their generated configuration. The Rust dist profile uses fat LTO;
+the native libwebp C objects were not built with LTO.
+
+For coffee RGB at quality 75, production img, direct vendored libwebp
+and direct upstream libwebp gave identical payloads at each method.
+Subtracting the one-encode instruction count from the five-encode count
+removes fixed input setup. The remaining img/upstream ratios were
+1.00034×, 1.00029× and 1.00015× for methods 4, 5 and 6. That does not
+explain the earlier 1.080× method-6 wall median; it rules out a comparable
+instruction overhead on this input, not a wall-time regression. The
+encoder is unchanged.
+
+For VP8, an in-process decode test wrote to caller-owned buffers, with
+opaque RGB expanded to RGBA outside the codec on both sides of the
+same-layout comparison. Subtracting one decode from three and dividing
+by two gave the following instruction counts per image:
+
+| Fixture | image-webp to RGBA8, M | libwebp same layout to RGBA8, M | libwebp direct RGBA8 with threads, M |
+| --- | ---: | ---: | ---: |
+| coffee VP8 | 68.13 | 20.59 | 18.88 |
+| mm-logo-alpha VP8 | 863.23 | 177.31 | 175.73 |
+| photo-01 VP8 | 1,960.65 | 438.05 | 378.17 |
+
+All three buffer outputs matched exactly. The same-layout comparison
+shows that omitting the expansion did not account for the instruction
+gap. The libwebp profile used SSE2 transform, filtering and RGBA
+upsampling; the image-webp path spent its instructions in Rust VP8
+coefficient parsing, filtering and upsampling.
+
+On x86-64, img now decodes still VP8 through vendored libwebp into its
+existing packed RGB or RGBA allocation, with the Rust fallback and
+container/limit checks retained. Across the 26 prepared development
+inputs, the resulting packed PAMs matched the previous img decoder and
+`dwebp 1.6.0 -mt -pam` byte for byte. VP8L is unchanged. These are
+instruction and sample-equivalence results, not a gated wall or reserved
+holdout verdict.
+
 ## Reopened qualification set
 
 Use the seven prior campaign fixtures plus six development originals from the
