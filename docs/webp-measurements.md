@@ -173,6 +173,49 @@ inputs, the resulting packed PAMs matched the previous img decoder and
 timings isolate the decoder; they are not whole-command or reserved
 holdout results.
 
+### Development CLI and lossless coverage
+
+On baseline `16def0fd6961` on the same VM, five gated pairs per
+completed cell compared file output with default threading against
+cwebp 1.6.0 `-mt`. The quality-75 CLI used method 4; the lossless
+cells used normalized PNG samples and `-z1`, `-z6`, and `-z9 -exact`.
+All completed lossless cells reproduced exact RGBA under dwebp and
+matched cwebp's output bytes. These wall ratios include file publication,
+not just encoder work.
+
+| Original | Quality 75 img/cwebp wall | Exact lossless img/cwebp wall (`z1 / z6 / z9`) | Baseline PAM decode img/dwebp wall (VP8 / VP8L) |
+| --- | ---: | --- | --- |
+| coffee.png | 0.975× | 1.179× / 1.051× / 1.060× | 2.129× / 1.049× |
+| grass.png | 0.921× | 1.155× / 1.233× / 1.109× | 1.842× / 0.995× |
+| camera.png | 1.030× | 1.153× / 1.067× / 1.099× | 2.096× / 1.085× |
+| chelsea.png | 1.057× | 1.158× / 1.023× / 1.061× | 1.764× / 1.078× |
+| mm-logo-alpha.png | not equivalent | 1.016× / 0.919× / 1.073× | 1.800× / 0.701× |
+| photopea-ui.png | 0.848× | 0.997× / gate / gate | 1.997× / 1.076× |
+| large.png | 1.043× | gate / gate / not timed | 2.238× / 1.504× |
+| photo-01.jpg | 1.129× | not timed | 2.830× / 1.121× |
+| texture-18.png | 1.096× | not timed | 1.447× / 1.014× |
+| ui-text-10.png | 2.268× | not timed | 1.202× / 1.124× |
+| ui-text-21.png | 1.262× | not timed | 1.544× / 1.130× |
+| synthetic-04.png | not equivalent | not timed | 1.541× / 0.973× |
+| synthetic-12.png | not equivalent | not timed | 1.555× / 1.009× |
+
+The three non-equivalent CLI cells used cwebp's lossy `-exact` flag
+and produced different bytes: img/cwebp wrote 42,826/67,296,
+20,282/20,220, and 13,444/13,526 bytes, respectively. Untimed cwebp
+replays without that flag matched img exactly. The quality-75 wall
+ratios above are only for byte-identical timed outputs. For lossless,
+`gate` means the untimed exactness check passed but fewer than five
+pairs passed the load gate; it is not a lossless failure.
+
+Baseline decode used nine pairs per cell and matched dwebp's RGBA8
+output for every input. The table includes PAM writing and does not
+measure the new VP8 path. The baseline decoder RSS capture was unusable.
+
+The scenario holdout preflight now builds both JPEG decode harnesses
+and materializes 136 JPEG fixtures. The scenario workflow scores JPEG,
+PNG and AVIF, not WebP. Completing that command does not, by itself,
+qualify WebP on the reserved images.
+
 ## Reopened qualification set
 
 Use the seven prior campaign fixtures plus six development originals from the
