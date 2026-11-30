@@ -20,11 +20,19 @@ The speed stretch target is met and generalized. At SSIMULACRA2 floor 78 on the 
 
 The compression stretch target is also met and generalized. At floor 75 on coffee, img produced 28,590 bytes versus the reference's 30,002 bytes (0.953×, 4.71% fewer) in 311.9 ms versus 2,227.4 ms (0.140×). Independent scores were 75.665 and 78.843. At floor 80 on grass, img produced 72,822 bytes versus 81,926 bytes (0.889×, 11.11% fewer) in 445.8 ms versus 3,673.7 ms (0.121×). Independent scores were 81.001 and 86.278. Each median is five alternating whole-process runs per side with the load gate passing before and after. Median peak RSS was 27.9 versus 83.4 MB on coffee and 33.0 versus 75.4 MB on grass.
 
+Linux ARM64 qualification reproduced the same outcomes in an OrbStack VM with eight visible CPUs. Each case used five alternating whole-process rounds per side. No run failed, output hashes were stable, and the load gate passed before and after.
+
+- Coffee floor 75: 303.5 versus 2,195.4 ms (0.138×), with 28,590 versus 30,002 bytes.
+- Grass floor 80: 432.4 versus 3,647.0 ms (0.119×), with 72,822 versus 81,926 bytes.
+- Grass floor 86: 435.1 versus 3,631.3 ms (0.120×), with both sides at 81,926 bytes.
+
+Independent `ssimulacra2` scores after `dwebp` decoding were 75.665 versus 78.843 on coffee. They were 81.001 versus 86.278 on grass floor 80 and 86.278 for both grass floor-86 outputs. Linux `ru_maxrss` medians, converted from KiB, were about 19.4 versus 59.2 MiB on coffee. Grass medians were about 21.4 versus 59.3 MiB. This is virtualized Linux ARM64 evidence, not bare-metal x86-64 timing.
+
 These scored-workflow wins are search-policy wins, not evidence of a better encoder core. img uses the same libwebp encoder. The reference evaluates fixed lossy quality candidates plus lossless levels 1, 6 and 9; a diagnostic cwebp run on coffee took about 2.1 seconds for `-z9` versus about 26 ms for quality 75 method 4. img adapts lossy quality around the score floor and uses a cheaper lossless fallback policy while reusing one scoring reference.
 
 The initial complete-CLI photographic lossy scoreboard at quality 75 method 4, five alternating file-output rounds per image with gates passing, remains: photo coffee 41.1 versus 28.6 ms (1.437×), score 69.165, 31,288 bytes; texture grass 51.6 versus 36.6 ms (1.412×), score 84.185, 82,802 bytes; UI/text Photopea 88.8 versus 73.6 ms (1.207×), score 79.374, 18,486 bytes; alpha logo 213.1 versus 181.2 ms (1.176×), score 88.897, 42,826 bytes; and 2,048×1,024 large 102.9 versus 84.0 ms (1.225×), score 77.859, 10,554 bytes. Every run succeeded, img and cwebp outputs were byte-identical per image, and both used encoder threading. These file-output ratios include img's publication cost.
 
-Threading for scored optimization used img `--jobs 1` with libwebp threading and reference `default` threading. Direct conversion used img `--jobs 1` plus libwebp threading against `cwebp -mt`. All timing evidence above is macOS ARM64. Linux and x86-64 qualification remain open.
+Threading for scored optimization used img `--jobs 1` with libwebp threading and reference `default` threading. Direct conversion used img `--jobs 1` plus libwebp threading against `cwebp -mt`. Timing evidence is macOS ARM64 plus virtualized Linux ARM64. Native x86-64 timing remains unproven.
 
 Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 
