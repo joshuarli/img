@@ -122,6 +122,20 @@ explain the earlier 1.080× method-6 wall median; it rules out a comparable
 instruction overhead on this input, not a wall-time regression. The
 encoder is unchanged.
 
+The follow-up kept 15 alternating process pairs per method and reference
+with both gates passing. Each process timed nine encodes after input
+preparation and before output-file I/O. Medians clear 1.05× for all
+three methods; method 5 had one outlying pair against each reference.
+
+| Method | Identical bytes | img/upstream wall [range] | Pairs ≤1.05× | img/vendored wall [range] |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 31,288 | 1.021× [1.003, 1.034] | 15/15 | 1.021× [0.991, 1.052] |
+| 5 | 30,018 | 1.015× [1.001, 1.753] | 14/15 | 1.022× [1.010, 1.622] |
+| 6 | 29,372 | 1.013× [0.996, 1.024] | 15/15 | 1.009× [0.970, 1.067] |
+
+The earlier method-6 1.080× median did not reproduce. These results
+qualify median adoption on coffee, not the latency tail or other inputs.
+
 For VP8, an in-process decode test wrote to caller-owned buffers, with
 opaque RGB expanded to RGBA outside the codec on both sides of the
 same-layout comparison. Subtracting one decode from three and dividing
