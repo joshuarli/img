@@ -294,6 +294,7 @@ dependencies = [
  "fdeflate",
  "glob",
  "image-webp",
+ "img-libwebp-sys",
  "jpegli-sys",
  "lexopt",
  "libavif-sys",
@@ -316,6 +317,14 @@ dependencies = [
  "zune-core",
  "zune-image",
  "zune-jpeg",
+]
+
+[[package]]
+name = "img-libwebp-sys"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "cmake",
 ]
 
 [[package]]
