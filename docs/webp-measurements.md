@@ -56,6 +56,50 @@ does not establish parity with this spread, and method 6 exceeds the
 limit on the observed median. The data do not establish a production
 overhead or qualify adoption across all three methods.
 
+### Development CLI and decode comparisons
+
+The same guest ran all 13 development originals listed below. The CLI
+comparison is file-to-file conversion at quality 75 and method 4 with
+encoder threading enabled (`img convert --effort fast` vs
+`cwebp -m 4 -q 75 -alpha_q 100 -mt -metadata all`). It includes img's
+durable publication step; it does not isolate encoding or match a decoded
+score floor. Each row retained five alternating pairs. Decode used the
+prepared VP8 and VP8L inputs from those originals, production
+`examples/webp-decode.rs` and `dwebp -mt -pam`. Each fixture retained
+nine alternating pairs. All 26 decode fixtures produced identical RGBA8
+samples, including alpha. Both load gates passed, there was no build
+overlap, and timed outputs matched their respective preflight hashes.
+
+Wall columns are median paired ratios (img / reference). For CLI outputs
+that differed, bytes are img / cwebp. Those three comparisons were not
+verified at equivalent decoded fidelity.
+
+| Original | CLI bytes | CLI wall | VP8 decode wall | VP8L decode wall |
+| --- | ---: | ---: | ---: | ---: |
+| coffee.png | identical | 0.975× | 2.129× | 1.049× |
+| grass.png | identical | 0.921× | 1.842× | 0.995× |
+| camera.png | identical | 1.030× | 2.096× | 1.085× |
+| chelsea.png | identical | 1.057× | 1.764× | 1.078× |
+| mm-logo-alpha.png | 42,826 / 67,296 | 0.857× | 1.800× | 0.701× |
+| photopea-ui.png | identical | 0.848× | 1.997× | 1.076× |
+| large.png | identical | 1.043× | 2.238× | 1.504× |
+| photo-01.jpg | identical | 1.129× | 2.830× | 1.121× |
+| texture-18.png | identical | 1.096× | 1.447× | 1.014× |
+| ui-text-10.png | identical | 2.268× | 1.202× | 1.124× |
+| ui-text-21.png | identical | 1.262× | 1.544× | 1.130× |
+| synthetic-04.png | 20,282 / 20,220 | 1.155× | 1.541× | 0.973× |
+| synthetic-12.png | 13,444 / 13,526 | 1.121× | 1.555× | 1.009× |
+
+VP8 was slower on every fixture by median wall at the packed-PAM
+boundary. This is not a decoder-only profile: img calls the production
+Rust decoder and expands opaque RGB to RGBA when writing PAM, whereas
+dwebp uses the threaded native decoder. The measurement does not
+attribute the gap to either operation. The decode RSS capture gave
+the same 112 MiB on both executables across successive fixtures,
+including the 48×48 UI input, after a large fixture. Do not use it
+to establish decode memory parity; an independently launched RSS
+measurement is still needed.
+
 ## Reopened qualification set
 
 Use the seven prior campaign fixtures plus six development originals from the
