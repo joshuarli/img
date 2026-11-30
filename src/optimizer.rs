@@ -272,6 +272,19 @@ fn warnings(image: &StillImage, format: Format, policy: MetadataPolicy) -> Vec<S
             .map(|p| format!("cross-format metadata loss: PNG {}", String::from_utf8_lossy(&p[4..8]))).collect()
     } else { vec![] }
 }
+fn validate_webp_metadata(source: &StillImage, bytes: &[u8]) -> Result<(), Error> {
+    let metadata = webpkit::read_metadata(bytes).map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))?;
+    if metadata.icc_profile.as_deref() != source.metadata.icc_profile.as_deref()
+        || metadata.exif.as_deref() != source.metadata.exif.as_deref()
+        || metadata.xmp.as_deref() != source.metadata.xmp.as_deref() {
+        return Err(Error::new(ErrorKind::Unsupported, "destination cannot preserve ICC, orientation, EXIF or XMP semantics"));
+    }
+    if !required_png_color(source).is_empty() {
+        return Err(Error::new(ErrorKind::Unsupported, "cross-format conversion cannot preserve PNG color signaling without ICC"));
+    }
+    Ok(())
+}
+
 fn validate_metadata(source: &StillImage, candidate: &StillImage, format: Format) -> Result<(), Error> {
     let icc_equal = source.metadata.icc_profile == candidate.metadata.icc_profile
         || (format == Format::Avif && candidate.metadata.icc_profile.is_none()
@@ -435,6 +448,10 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
             Some(Ok(candidate_bytes)) => {
                 encoded_any=true; evaluation.bytes=Some(candidate_bytes.len());
                 let validated=(|| {
+                    if format == Format::Webp && matches!(request.fidelity,Fidelity::Quality(_)) {
+                        validate_webp_metadata(&image,&candidate_bytes)?;
+                        return Ok(None);
+                    }
                     let candidate=StillImage::decode_cancellable(&candidate_bytes,cancelled)?;
                     validate_metadata(&image,&candidate,format)?;
                     if matches!(request.fidelity,Fidelity::Lossless) {
