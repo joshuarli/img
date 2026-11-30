@@ -2,6 +2,60 @@
 
 The current campaign baseline and measurement protocol are in the [roadmap](roadmap.md#campaign-native-webp-competitiveness). Detailed matched-score captures and reproduction context are in [BENCHMARKS](../BENCHMARKS.md). Measurements below describe the configurations tested, not a claim of current parity.
 
+## Linux x86-64 production qualification
+
+Production baseline `16def0fd6961`, on an Ubuntu 22.04.5 KVM guest with
+four visible Intel Xeon cores. Both sides use libwebp 1.6.0 with encoder
+threading enabled. The scored comparison uses img Fast with one job and
+the isolated reference's default threading, with its method 4 quality
+grid and exact lossless levels 1, 6 and 9. Both sides publish to a new
+file. The pinned coffee and grass VP8 inputs contain 31,288 and 82,802
+bytes, respectively. Use the [scored optimize runner](../BENCHMARKS.md#running-benchmarks)
+at the named floors below, with an untimed external cwebp capture to
+check the output hashes. Every retained output matched its capture and
+passed independent `ssimulacra2` scoring after `dwebp` decoding.
+
+Five alternating pairs per case passed `perf-gate-ready` before and
+`perf-gate-ready -1` after each pair, without build overlap. Wall and
+RSS columns are medians per tool; ratio spread is the range of the five
+paired wall ratios. Bytes and decoded scores are img / reference.
+
+| Workload | Floor | Wall ms | Wall ratio [range] | Bytes | Decoded score | Peak RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Coffee speed | 78 | 454.4 / 2,828.1 | 0.163 [0.158, 0.192] | 29,688 / 30,002 | 78.394 / 78.843 | 22.4 / 65.7 |
+| Grass speed | 86 | 618.9 / 4,604.0 | 0.134 [0.123, 0.138] | 81,926 / 81,926 | 86.278 / 86.278 | 23.9 / 62.9 |
+| Coffee compression | 75 | 456.4 / 2,805.3 | 0.162 [0.158, 0.178] | 28,590 / 30,002 | 75.665 / 78.843 | 22.4 / 65.9 |
+| Grass compression | 80 | 628.1 / 4,641.8 | 0.135 [0.125, 0.142] | 72,822 / 81,926 | 81.001 / 86.278 | 23.8 / 62.9 |
+
+The speed limit is 0.80× wall with no byte increase; the compression
+limit is 0.98× bytes with no wall increase. All four named cases meet
+their respective limits. This measures the search policy, not a
+different encoder core. During setup the gate refused loads from 5.39
+to 9.39 on four cores, over the 0.7-per-core ceiling. A sampled
+`vmstat` interval also showed 9% steal, but a gate refusal does not
+identify its cause. No refused or overlapping pair contributed timing.
+
+### Encoder adoption
+
+At quality 75 on coffee RGB, the production `StillImage::encode` path,
+direct C libwebp, and external cwebp returned identical payloads at
+methods 4, 5 and 6. Each side timed nine encodes in process from the
+same samples, excluding startup, input decoding and file output.
+Fifteen alternating process pairs per method passed both load gates
+without build overlap. The ratio for a pair is img's median encode
+time divided by libwebp's median encode time.
+
+| Method | Identical bytes | Median wall ratio | Pair range | Pairs ≤1.05× |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 31,288 | 1.024 | 0.951–1.261 | 12/15 |
+| 5 | 30,018 | 1.028 | 0.715–1.954 | 8/15 |
+| 6 | 29,372 | 1.080 | 0.879–1.595 | 6/15 |
+
+The method 4 median is below the limit despite outliers. Method 5
+does not establish parity with this spread, and method 6 exceeds the
+limit on the observed median. The data do not establish a production
+overhead or qualify adoption across all three methods.
+
 ## Reopened qualification set
 
 Use the seven prior campaign fixtures plus six development originals from the

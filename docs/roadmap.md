@@ -32,7 +32,13 @@ These scored-workflow wins are search-policy wins, not evidence of a better enco
 
 The initial complete-CLI photographic lossy scoreboard at quality 75 method 4, five alternating file-output rounds per image with gates passing, remains: photo coffee 41.1 versus 28.6 ms (1.437×), score 69.165, 31,288 bytes; texture grass 51.6 versus 36.6 ms (1.412×), score 84.185, 82,802 bytes; UI/text Photopea 88.8 versus 73.6 ms (1.207×), score 79.374, 18,486 bytes; alpha logo 213.1 versus 181.2 ms (1.176×), score 88.897, 42,826 bytes; and 2,048×1,024 large 102.9 versus 84.0 ms (1.225×), score 77.859, 10,554 bytes. Every run succeeded, img and cwebp outputs were byte-identical per image, and both used encoder threading. These file-output ratios include img's publication cost.
 
-Threading for scored optimization used img `--jobs 1` with libwebp threading and reference `default` threading. Direct conversion used img `--jobs 1` plus libwebp threading against `cwebp -mt`. Timing evidence is macOS ARM64 plus virtualized Linux ARM64. Native x86-64 timing remains unproven.
+Threading for scored optimization used img `--jobs 1` with libwebp threading and reference `default` threading. Direct conversion used img `--jobs 1` plus libwebp threading against `cwebp -mt`.
+
+### Current Linux x86-64 evidence
+
+The four-core KVM guest reproduced the named speed and compression wins with production libwebp 1.6.0 and default codec threading. All five alternating pairs per case passed both load gates. Independent decoded scores met the requested floors on both sides. Coffee floor 78 and grass floor 86 ran at 0.163× and 0.134× reference wall, respectively, with no byte increase. Coffee floor 75 and grass floor 80 used 0.953× and 0.889× reference bytes, respectively, with lower wall. These are search-policy results on named workloads, not bare-metal timing or a claim about the encoder core. See [Linux x86-64 measurements](webp-measurements.md#linux-x86-64-production-qualification).
+
+Lossy adoption is byte-identical, but the expanded wall-time comparisons do not establish the 1.05× limit across methods 4–6. Development scoreboards and reserved holdout qualification remain open.
 
 Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 
