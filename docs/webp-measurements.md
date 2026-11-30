@@ -165,16 +165,16 @@ divided by image-webp; brackets give the min–max pair range.
 | mm-logo-alpha VP8 | 0.290× [0.284, 0.301] | 0.286× [0.239, 0.433] |
 | photo-01 VP8 | 0.318× [0.314, 0.351] | 0.206× [0.179, 0.228] |
 
-On x86-64, img decodes still VP8 without declared alpha through vendored
-libwebp into its existing packed RGB allocation, retaining the container
-and limit checks. A failure from libwebp is returned without a Rust retry.
+On x86-64, img passes only the declared VP8 chunk payload to vendored
+libwebp for stills without declared alpha. The decoder writes into the
+existing packed RGB allocation. A native failure is returned without a
+Rust retry.
 Alpha-bearing frames stay on image-webp, preserving its handling of
 late or missing alpha chunks. VP8L is unchanged. In the original native
 decoder trial, the packed PAMs on all 26 prepared development inputs
 matched the previous img decoder and `dwebp 1.6.0 -mt -pam` byte for byte.
-The buffer
-timings isolate the decoder; they are not whole-command or reserved
-holdout results.
+The buffer timings isolate the decoder; they are not whole-command or
+reserved holdout results.
 
 ### Development lossless coverage
 

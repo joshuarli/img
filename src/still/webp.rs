@@ -20,7 +20,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let native = false;
     if native {
         #[cfg(target_arch = "x86_64")]
-        img_libwebp_sys::decode_vp8(bytes, width, height, has_alpha, &mut buffer)
+        img_libwebp_sys::decode_vp8(vp8_payload(bytes)?, width, height, &mut buffer)
             .map_err(|status| Error::new(ErrorKind::Invalid, format!("libwebp VP8 decode failed (status {status})")))?;
     } else {
         decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
@@ -33,6 +33,18 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     image.info.orientation = metadata.orientation;
     image.metadata = metadata;
     Ok(image)
+}
+
+#[cfg(target_arch = "x86_64")]
+fn vp8_payload(bytes: &[u8]) -> Result<&[u8], Error> {
+    let invalid = |e| Error::caused(ErrorKind::Invalid, e);
+    for chunk in webpkit::chunks(bytes).map_err(invalid)? {
+        let chunk = chunk.map_err(invalid)?;
+        if chunk.fourcc() == *b"VP8 " {
+            return Ok(chunk.payload());
+        }
+    }
+    Err(Error::new(ErrorKind::Invalid, "missing VP8 chunk"))
 }
 
 fn read_metadata(decoder: &mut image_webp::WebPDecoder<std::io::Cursor<&[u8]>>) -> Result<zencodec::Metadata, Error> {

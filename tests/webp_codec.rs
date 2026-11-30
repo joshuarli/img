@@ -63,6 +63,25 @@ fn lossy_webp_uses_declared_alpha_after_the_vp8_chunk() {
 
 #[test]
 #[cfg(target_arch = "x86_64")]
+fn vp8_first_partition_cannot_extend_past_its_chunk() {
+    let image = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap();
+    let mut bytes = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap();
+    assert_eq!(&bytes[12..16], b"VP8 ");
+    let tag = u32::from_le_bytes([bytes[20], bytes[21], bytes[22], 0]);
+    let declared_size = 10 + (tag >> 5) - 1;
+    assert!(bytes.len() > 20 + declared_size as usize);
+    bytes[16..20].copy_from_slice(&declared_size.to_le_bytes());
+    let riff_size = 12 + declared_size + (declared_size & 1);
+    bytes[4..8].copy_from_slice(&riff_size.to_le_bytes());
+
+    let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(&bytes)).unwrap();
+    assert!(decoder.read_image(&mut vec![0; decoder.output_buffer_size().unwrap()]).is_err());
+    let error = StillImage::decode(&bytes).err().expect("VP8 decode must not read past the chunk");
+    assert_eq!(error.kind(), img::still::ErrorKind::Invalid);
+}
+
+#[test]
+#[cfg(target_arch = "x86_64")]
 fn malformed_vp8_reports_the_native_decode_error() {
     let image = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap();
     let mut bytes = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap();
