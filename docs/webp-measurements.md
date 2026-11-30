@@ -103,6 +103,58 @@ including the 48×48 UI input, after a large fixture. Do not use it
 to establish decode memory parity; an independently launched RSS
 measurement is still needed.
 
+### Development direct lossy at verified floors
+
+The 13 WebP development originals were normalized once to 8-bit RGB or
+RGBA PNG, without resizing. For each original and method, cwebp 1.6.0
+encoded qualities 0 through 100 in steps of five. The smallest output
+whose independently decoded SSIMULACRA2 score met each floor set the
+quality for both img and cwebp. Method 4 uses img Fast; method 6 uses
+Best. Both encoders used codec threading and alpha quality 100 where
+applicable. The cwebp lossy comparison omitted `-exact` to match img.
+This is a finite grid, not a claim that every intermediate quality was
+exhausted.
+
+Five alternating pairs per timed cell passed both load gates without
+build overlap. Timings include PNG decoding and file publication;
+the grid search and independent `dwebp` plus `ssimulacra2` verification
+are outside the timed interval. All 26 timed cells produced identical
+bytes with both tools and met the floor. The other 52 did not reach
+the floor in the reference grid, so they have no like-for-like timing.
+
+These direct results use the `dbdea6e` binary. The production diff
+through `a9a4bbd` adds the VP8 frame decoder and its dispatch only. These
+CLI cases decode PNG, not WebP, and use the same WebP quality encoder,
+publication path and codec dependencies on both revisions. No timed
+sample or score verification uses img's WebP decoder.
+
+Cells give quality, identical bytes, independent score and median
+paired img/cwebp wall ratio. A dash means the reference grid missed
+the floor.
+
+| Original | m4 · 80 | m4 · 90 | m4 · 95 | m6 · 80 | m6 · 90 | m6 · 95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| coffee.png | 90, 62,814, 82.48, 0.991× | — | — | 90, 60,088, 82.36, 1.005× | — | — |
+| grass.png | 60, 71,352, 80.04, 1.024× | 90, 123,212, 92.33, 1.029× | 100, 176,330, 95.75, 1.024× | 65, 71,974, 81.00, 1.015× | 90, 122,768, 92.38, 1.007× | 100, 175,918, 95.73, 1.315× |
+| camera.png | 85, 37,290, 82.14, 1.015× | 100, 88,118, 91.00, 1.029× | — | 85, 35,772, 81.89, 1.003× | 100, 85,150, 90.73, 1.007× | — |
+| chelsea.png | 85, 24,314, 81.92, 1.034× | 95, 47,140, 90.25, 1.033× | — | 85, 23,300, 81.59, 1.037× | 95, 45,744, 90.24, 0.997× | — |
+| mm-logo-alpha.png | 30, 41,184, 84.12, 1.020× | — | — | 30, 39,016, 84.11, 1.016× | — | — |
+| photopea-ui.png | 80, 20,528, 81.94, 0.904× | — | — | 80, 20,176, 81.40, 0.896× | — | — |
+| large.png | 85, 17,216, 80.31, 0.978× | — | — | 85, 17,216, 80.31, 0.984× | — | — |
+| photo-01.jpg | 95, 1,560,004, 85.05, 0.949× | — | — | 95, 1,396,278, 84.66, 0.983× | — | — |
+| texture-18.png | — | — | — | — | — | — |
+| ui-text-10.png | — | — | — | — | — | — |
+| ui-text-21.png | 75, 6,092, 81.91, 1.203× | — | — | 70, 5,766, 80.81, 1.121× | — | — |
+| synthetic-04.png | — | — | — | — | — | — |
+| synthetic-12.png | — | — | — | — | — | — |
+
+The three paired medians above 1.05× were grass method 6 at floor 95
+(0.701–1.385× across pairs) and UI text 21 at floor 80, methods 4
+(1.194–1.628×) and 6 (1.109–1.150×). These are whole-command ratios
+and do not establish encoder-core regressions. Child peak RSS on this
+run was not isolated from the benchmark parent's pre-exec high-water
+mark, so it is not a per-tool memory comparison.
+
 ## Linux x86-64 encode and VP8 decode profiles
 
 The test host was Ubuntu 22.04.5 in KVM with four visible Intel Xeon cores.

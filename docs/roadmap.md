@@ -40,7 +40,9 @@ The four-core KVM guest reproduced the named speed and compression wins with pro
 
 [Encode instruction profiles and VP8 decode measurements](webp-measurements.md#linux-x86-64-encode-and-vp8-decode-profiles) qualify median adoption on coffee at methods 4, 5 and 6 with no encoder change. Vendored libwebp reduces VP8 decoder work and buffer-decode latency, with exact sample equivalence on the prepared development fixtures.
 
-The development CLI and decode wall results are [reported per image](webp-measurements.md#development-cli-and-decode-comparisons): CLI output matched on 10 of 13 timed originals and on the three remaining alpha inputs in untimed checks with matching settings. All 26 decoded fixtures matched, but baseline VP8 decode took 1.202–2.830× dwebp's wall time. Timings for the three alpha inputs, decode RSS, the remaining development scoreboards and reserved holdout qualification remain open.
+The development CLI and baseline decode wall results are [reported per image](webp-measurements.md#development-cli-and-decode-comparisons): CLI output matched on 10 of 13 timed originals and on the three remaining alpha inputs in untimed checks with matching settings. All 26 decoded fixtures matched, but baseline VP8 decode took 1.202–2.830× dwebp's wall time. Timings for the three alpha inputs and decode RSS remain open.
+
+The [direct lossy floor comparison](webp-measurements.md#development-direct-lossy-at-verified-floors) found byte-identical output in all 26 qualifying method/floor cells. The reference quality grid missed 52 cells. Grass method 6 at floor 95 and both UI text 21 methods at floor 80 had higher whole-command wall medians than cwebp. Complete scored search and reserved WebP holdout qualification remain open.
 
 Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 
