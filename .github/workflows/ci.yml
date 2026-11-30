@@ -71,7 +71,7 @@ jobs:
           load: true
           tags: img-builder:${{ matrix.target }}
           cache-from: type=gha,scope=img-${{ matrix.target }}
-          cache-to: type=gha,mode=max,scope=img-${{ matrix.target }}
+          cache-to: type=gha,mode=min,scope=img-${{ matrix.target }}
       - name: Restore compiler and registry caches
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -96,3 +96,4 @@ jobs:
             -v "$cache/cargo-git:/root/.cargo/git" \
             -e KACHE_CACHE_DIR=/kache \
             "img-builder:$TARGET" make ci
+          sudo chown -R "$(id -u):$(id -g)" "$cache"
