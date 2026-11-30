@@ -139,13 +139,25 @@ gap. The libwebp profile used SSE2 transform, filtering and RGBA
 upsampling; the image-webp path spent its instructions in Rust VP8
 coefficient parsing, filtering and upsampling.
 
+Nine alternating process pairs per comparison, with nine in-process
+decodes per side, passed both load gates and the build-overlap check.
+The timed boundary starts at container parsing and ends at the RGBA8
+buffer; it excludes file I/O. Median paired wall ratios are libwebp
+divided by image-webp; brackets give the min–max pair range.
+
+| Fixture | Same layout, single thread | Direct RGBA8 with threads |
+| --- | ---: | ---: |
+| coffee VP8 | 0.403× [0.395, 0.407] | 0.320× [0.315, 0.326] |
+| mm-logo-alpha VP8 | 0.290× [0.284, 0.301] | 0.286× [0.239, 0.433] |
+| photo-01 VP8 | 0.318× [0.314, 0.351] | 0.206× [0.179, 0.228] |
+
 On x86-64, img now decodes still VP8 through vendored libwebp into its
 existing packed RGB or RGBA allocation, with the Rust fallback and
 container/limit checks retained. Across the 26 prepared development
 inputs, the resulting packed PAMs matched the previous img decoder and
-`dwebp 1.6.0 -mt -pam` byte for byte. VP8L is unchanged. These are
-instruction and sample-equivalence results, not a gated wall or reserved
-holdout verdict.
+`dwebp 1.6.0 -mt -pam` byte for byte. VP8L is unchanged. The buffer
+timings isolate the decoder; they are not whole-command or reserved
+holdout results.
 
 ## Reopened qualification set
 
