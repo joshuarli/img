@@ -1,6 +1,6 @@
 # WebP measurements
 
-The current campaign baseline and measurement protocol are in the [roadmap](roadmap.md#campaign-webp-hillclimb). Detailed matched-score captures and reproduction context are in [BENCHMARKS](../BENCHMARKS.md). Measurements below describe the configurations tested, not a claim of current parity.
+The current campaign baseline and measurement protocol are in the [roadmap](roadmap.md#campaign-native-webp-competitiveness). Detailed matched-score captures and reproduction context are in [BENCHMARKS](../BENCHMARKS.md). Measurements below describe the configurations tested, not a claim of current parity.
 
 ## Reopened qualification set
 

@@ -2,70 +2,62 @@
 
 ## Status
 
-Paused 2026-11-29 for vacation. Local `.work/` was deleted on 2026-11-29 after publishing the scratch archives. Say “resume the roadmap” to restart WebP qualification.
+Active 2026-11-29. The WebP campaign is reoriented around native CLI competitiveness. The earlier pure-Rust-first hillclimb order is superseded.
 
-The compact candidate at `c344c5e` passed the Linux ARM64 default-thread Fast optimize batch. Finish macOS ARM64 and Linux x86-64 in both thread modes and Linux ARM64 in single-thread mode. Then continue the scored workflow, direct encode, decode and holdout gates below. The parked row-seed trial at `8958413` still needs admitted timing and final narrow tests. [Compact batch evidence](webp-measurements.md#combine-the-content-selected-routes)
+Master still encodes production WebP through the vendored Webpkit snapshot. The vendored libwebp baseline is not wired yet. Experimental Webpkit branches and their evidence remain available, but do not report their results as master results.
 
-Run from the repo root on each benchmark host. Use the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and CMake 4.2.0 on macOS. Put the reference tools on PATH before preparing inputs. Use the same CPU affinity for both tools on Linux and run physical-host preflight and postflight for guest captures.
+The next checkpoint is a production libwebp encoder path that preserves img's input, metadata, cancellation, admission and publication contracts. After that checkpoint, measure the photographic lossy scoreboard before changing encoder search policy.
+
+Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 
 ```sh
-git fetch origin
-exclude=$(git rev-parse --git-path info/exclude)
-rg -qxF '/.work/' "$exclude" || printf '%s\n' '/.work/' >> "$exclude"
-mkdir -p .work/tmp .work/wt
+mkdir -p .work/tmp
 export TMPDIR="$PWD/.work/tmp" CARGO_BUILD_JOBS=4 RUSTC_WRAPPER=kache
-git worktree add --detach .work/wt/webp-resume c344c5e
-python3 -I scripts/qualification-corpus .work/qcorpus
-export IMG_BENCH_CWEBP_BIN="$(command -v cwebp)"
-webp_inputs=$(python3 -I benchmarks/codecs/webp-optimize-inputs.py "$IMG_BENCH_CWEBP_BIN")
-cargo build --locked --profile dist --features build-binary --bin img \
-  --manifest-path .work/wt/webp-resume/Cargo.toml --target-dir "$PWD/.work/tmp/webp-candidate"
-cargo build --locked --profile dist --manifest-path benchmarks/codecs/cwebp-reference/Cargo.toml \
-  --target-dir "$PWD/.work/tmp/cwebp-reference"
-LOOPS_SCRATCH="$PWD/.work/bench/loops" sh benchmarks/codecs/loops-build.sh
-git archive origin/archive/webp-scratch tmp/webp-combined-routes/env.sh \
-  tmp/webp-parity/arm64-photopea-workflow/trial-env.sh | tar -x -C .work
-. .work/tmp/webp-combined-routes/env.sh
 ```
 
-Reestablish reference winner identity against the external cwebp search using the [benchmark commands](../BENCHMARKS.md#running-benchmarks). Then run the paired batch. Set `WEBP_BATCH_THREADS=default` for the other mode and use CPUs 0–3 on the Linux qualification hosts.
+## Performance policy — 2026-11-29
 
-```sh
-export WEBP_BATCH_THREADS=single
-export BATCH_VERIFIER="$PWD/.work/bench/loops/target-img/release/verify"
-mkdir -p ".work/tmp/webp-batch/$WEBP_BATCH_THREADS"
-perf-gate-ready
-python3 -I benchmarks/codecs/batch.py ".work/tmp/webp-batch/$WEBP_BATCH_THREADS/capture.json" 5 \
-  "$webp_inputs" webp95 img="$PWD/.work/tmp/webp-candidate/dist/img" \
-  cwebp-search-optimize="$PWD/.work/tmp/cwebp-reference/dist/webp-in-process-reference" -- 2
-perf-gate-ready -1
-```
+Optimize wall time and output bytes at independently verified fidelity. Successful batch throughput is the batch wall-time measure. Memory and admission budgets are constraints: measure peak RSS and report it against the operating budget, but do not require parity with reference RSS. Total CPU time is not an acceptance criterion. Record host architecture, available cores, thread settings and load gates.
 
-The rebuild recipes were recorded during winddown and await the next run. The linked checkout index is `git show origin/archive/webp-lanes:lanes.tsv`. Restore a listed snapshot with `git worktree add --detach .work/wt/restored-webp SNAPSHOT`. Restore individual recipes with `git archive origin/archive/webp-scratch PATH | tar -x -C .work`. For historical duplicate files, use the blob IDs in `git show origin/archive/webp-scratch:inventory.tsv` and `git cat-file blob OID`. Prior qualification records remain on `origin/archive/img-scratch`.
+## Campaign: native WebP competitiveness
 
-For older mixed-format sets, run `python3 -I benchmarks/codecs/batch-sets.py .work/qcorpus .work/tmp/webp-candidate/dist/img .work/sets > .work/sets.sha`. The WebP scratch archive has the additional subset memberships and checksum files under `sets/` and `bench/sets/`. For JPEG decode fixtures, run `benchmarks/codecs/decode-prepare jpeg .work/bench/decode/jpeg .work/qcorpus`. Pre-rewrite history is backed up outside this checkout at `~/Backups/git-history-trim/img-20261128.pVJg2S`. Use its `REPORT.md` and bundles for historical rollback.
+Make the native CLI WebP encoder competitive with pinned libwebp 1.6.0, then improve the measured frontier where a change earns its complexity. Vendored libwebp is the native production baseline. Webpkit remains the pure-Rust browser codec, the compatibility path for dimensions outside libwebp's encoder limit, and an experimental encoder lane. A custom production route must show a repeatable held-out benefit and use a simple selection rule.
 
-## Performance policy — 2026-11-28
+Native C/C++, narrow FFI, upstream SIMD and assembly are allowed. Copyleft production dependencies and Windows support remain out of scope. Preserve correctness, color, metadata, exact alpha, input and output limits, cancellation and publication behavior.
 
-Optimize wall time, successful batch throughput and encoded bytes at independently verified fidelity. Preserve admission budgets and measure peak RSS. Record host architecture, available cores, thread settings and load gates. Total CPU time and historical CPU targets stay outside acceptance.
+Report these workloads separately. A lossless-heavy optimize result is not evidence of photographic lossy parity.
 
-## Campaign: WebP hillclimb
-
-Match or beat the pinned libwebp tools across supported still-image workloads. WebP stays experimental until every row qualifies on macOS ARM64, Linux ARM64 and Linux x86-64.
-
-| Workload | Reference | Parity requirement |
+| Scoreboard | Reference | Required report |
 | --- | --- | --- |
-| Direct lossy encode | `cwebp -m4` and `-m6` quality sweeps | Match or improve output bytes, wall time and peak RSS at matched decoded SSIMULACRA2, with exact alpha. |
-| Direct lossless encode | `cwebp -z1`, `-z6` and `-z9` with `-exact` | Match or improve bytes, wall time and peak RSS at each operating point, with pixel-exact RGBA including hidden RGB. |
-| Scored `convert`, `optimize` and batch | A frozen cwebp search over both lossy and lossless settings | Complete every supported case the reference completes under the same score floor and publication rules. Match or improve winner bytes, workflow wall and peak RSS. Match or exceed successful batch throughput at the same memory budget. |
-| Still decode | `dwebp` | Match or improve wall time and peak RSS for VP8 and VP8L with equivalent decoded samples and the same output and I/O boundary. |
+| Direct lossy encode from identical prepared samples | libwebp or cwebp methods 4 and 6 at actual decoded SSIMULACRA2 floors | Verified bytes and achieved score, wall time at the stated boundary, success coverage, thread configuration and peak RSS. Report photos, textures, UI/text and alpha separately. Include images above 1 MP. |
+| Complete CLI conversion | cwebp 1.6.0 | Whole-command wall time and output bytes, with encoder-boundary overhead identified separately. |
+| Complete scored optimization | An equally capable cwebp candidate search | Every encode, decode, score and publication step. Compare winner bytes, wall time and successful coverage at the same floor. Label search-policy wins separately from direct-encoder wins. |
+| Direct lossless encode | `cwebp -z1`, `-z6` and `-z9` with `-exact` | Pixel-exact RGBA including hidden RGB, bytes, wall time and peak RSS. |
+| Still decode | `dwebp` 1.6.0 | Equivalent decoded samples and output boundary, wall time and peak RSS for VP8 and VP8L. |
 
-Use the same img configuration for all gates at a given operating point. Require img-to-reference ratios at or below 1.00 for bytes, wall and peak RSS and at or above 1.00 for successful throughput. Report each workload stratum and fixture. A gate stays open while an individual regression or measurement uncertainty remains unresolved. Preserve color, metadata, precision, input limits and effort monotonicity. Use the existing pure-Rust encoder boundary and the independent decoder checks. [Codec contracts](CODEC-BOUNDARY.md)
+The same numeric quality setting is not matched fidelity. Use interpolation only for diagnosis. Confirm acceptance with actual encoded outputs. Retain failures and unreachable targets.
 
-1. Finish the development baselines against pinned libwebp 1.6.0. Record five admitted pairs for encode and workflow timing and nine for decode, per fixture and thread mode. Use the same CPU affinity and I/O boundary for both tools. Run `perf-gate-ready` before and after each measurement and discard build overlaps. Record whole-process peak RSS and equivalent successful work for fixed-budget batches. [Benchmark commands](../BENCHMARKS.md#running-benchmarks)
-2. Close the lossless and scored-workflow gaps first. Measure matching, transforms and allocation costs. Compare complete search winners at the same score floor, including the lossless candidates and identity fallback in optimize. [Lossless and scored evidence](webp-measurements.md#direct-lossless-against-cwebp)
-3. Close the lossy rate-distortion and decode gaps. Compare all matched-score operating points for methods 4 and 6. Compare VP8 and VP8L decodes with byte-identical packed RGBA at the same output boundary. [Lossy and decoder evidence](webp-measurements.md#matched-direct-lossy-timing-on-linux)
-4. Qualify the candidate on the separate 50-image holdout. Run release and Rayon/oracle Webpkit tests, the alloc-only check, and img's `webp_codec`, `codec_boundary` and `optimizer` suites. Check encoded output with dwebp and publish the matrix with `make benchmark-verify`. [Verification commands](https://github.com/joshuarli/img/blob/2318e74/docs/roadmap.md#acceptance)
+### Acceptance targets
+
+1. Adoption: at an equivalent in-process boundary, produce identical payloads when input samples and configuration are identical. Reach at most 1.05× upstream encoding wall time. Measure complete CLI overhead separately and explain any remaining gap.
+2. Speed improvement: reach at most 0.80× reference wall time with no byte increase at verified fidelity on a named workload.
+3. Compression improvement: reach at most 0.98× reference bytes with no wall-time increase at verified fidelity on a named workload.
+4. Generalization: qualify promising changes on the reserved holdout and the supported native platforms. Publish per-image regressions and failures.
+
+These are falsifiable targets for named workloads. Do not claim universal dominance across every image, method and platform without evidence.
+
+### Execution order
+
+1. Freeze and reproduce the failing comparison. Capture the reported approximately 3× wall-time gap and the 89 versus 87.7 score result if its input and commands are available. Record input and output hashes, bytes, dimensions, image class, exact metric, tool revisions, settings and threading. If the original case is unavailable, use the photographic development inputs, state that limitation and continue.
+2. Vendor pinned libwebp 1.6.0 with full notices, provenance and upstream SIMD configuration. Build it statically through the existing native-code conventions. Use a small ownership-safe adapter. Do not add a backend registry or configuration framework.
+3. Cover the supported input formats and metadata paths. For WebP input, test direct YUV handling and measure any YUV→RGB→YUV round trip introduced by the current pipeline.
+4. Prove output and configuration equivalence before comparing wall time. Then measure the photographic lossy scoreboard. Keep master, experimental-branch and unqualified claims separate.
+5. Improve the baseline through bounded experiments. For workflow improvements, investigate preparation and scoring reuse, redundant conversions, candidate count and bounded parallel work. Compare against an equally capable reference search.
+6. If the custom Rust VP8 lane continues, test isolated hypotheses: a method-4-like preset that retains prediction and entropy tools while reducing trellis work, provable early exits in mode and 4×4 searches, accurate neighboring contexts in rate estimates, no chroma trellis, and finalist-only luma trellis. Do not select the existing internal Fast tier as-is; it disables several useful coding tools together. Do not globally disable 4×4 prediction above 1 MP without evidence that doing so improves that image's frontier.
+7. Apply SIMD to measured remaining hotspots. Optimizations intended to change only execution must preserve exact output.
+8. Screen a hypothesis on the development set before expensive multiplatform qualification. Reuse the existing harnesses. Revert failed experiments and remove unused tuning switches.
+
+The next handoff must show whether the original complaint is reproduced and what explains it, native adoption results against upstream and cwebp, and one measured improvement or a clearly rejected hypothesis. Separate current production results, experimental results and unqualified claims. The deliverable is a faster or smaller verified output supported by a reproducible comparison.
 
 ## Reliability
 

@@ -7,7 +7,7 @@ leadership in encode/decode and complete CLI wall time, successful batch
 throughput, and output size against current, competently configured competitors.
 Fidelity, metadata/color, precision, exact alpha, memory limits and publication
 behavior remain constraints. No copyleft
-enters production; WebP is a separate campaign ([roadmap.md#campaign-webp-hillclimb](roadmap.md#campaign-webp-hillclimb)).
+enters production; WebP is a separate campaign ([roadmap.md#campaign-native-webp-competitiveness](roadmap.md#campaign-native-webp-competitiveness)).
 
 **Metric policy (2026-11-28).** Total CPU time is removed from current reports,
 targets and acceptance gates. Parallel work may use more CPU to finish sooner.
