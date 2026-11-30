@@ -37,6 +37,17 @@ On a 4-core host the first `make test` builds everything from cold, which
 takes about 40 minutes. `CARGO_BUILD_JOBS=4` bounds memory. `make test` sets
 `TMPDIR=.work/tmp`; `.work/` is disposable scratch.
 
+## Contract tests
+
+- CLI flags, exit codes (0, 2, 3, 4, 5), JSON schema 1, streams, traversal and collisions: `tests/cli.rs`, `tests/baseline.rs`, `src/exit.rs`, `tests/deadlock.rs`, `tests/signals.rs`, `tests/timestamps.rs`.
+- Format and input limits: `tests/jpeg_codec.rs`, `tests/png_codec.rs`, `tests/webp_codec.rs`, `tests/avif_codec.rs`, `tests/codec_boundary.rs`, `tests/color_fidelity.rs`.
+- Library API (`still`, `optimizer`, `publication`, `limits`, `error`, retained `operations`): `tests/optimizer.rs`, `tests/perceptual_score.rs`, unit tests in `src/`. The binary, tests, examples and benches are the only in-repo callers.
+
+`make test` runs the all-features suite, the GNU-tar package test and
+`tests/test_bench.py`. The package test needs GNU tar: Linux CI hosts and
+`release.yml` run it, while macOS and the Alpine image skip it. There is no
+corrupt-input fuzz harness.
+
 ## Release packaging
 
 `scripts/package-release.py` builds the published `.tar.xz` archives and

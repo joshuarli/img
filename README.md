@@ -7,7 +7,6 @@ This branch contains an operation-first CLI with breaking changes from 0.14.0.
 In `~/usr`, run `sh sync tools img` with `gh` authenticated for this private
 repository. Prereleases provide checksummed macOS ARM64 and static Linux
 ARM64/x86-64 binaries. See [installation and release verification](docs/RELEASE.md).
-To build from source and run the checks, see [setting up a development host](docs/DEVELOPMENT.md).
 
 Optimize a file at the default minimum SSIMULACRA2 score of 95:
 
@@ -58,23 +57,15 @@ Run `img --help` for the complete command reference and examples. See [CLI contr
 [AVIF limitations](docs/AVIF.md), and [independent scoring](docs/SCORING.md).
 [Benchmark evidence](BENCHMARKS.md) distinguishes measured results from deferred gates.
 
-Supported hosts are macOS ARM64 and Linux ARM64/x86-64. For source builds,
-packaging and contributing, see [setting up a development host](docs/DEVELOPMENT.md).
-Open defects are tracked in [TODO.md](TODO.md).
+Supported hosts are macOS ARM64 and Linux ARM64/x86-64. For source builds and
+checks, see [DEVELOPMENT.md](docs/DEVELOPMENT.md). Open defects are in [TODO.md](TODO.md).
 
-img's source is licensed under **Apache-2.0**; the upstream MIT notice is
-preserved. The production dependency closure contains no copyleft of any kind:
-every production dependency is permissively licensed (MIT, Apache-2.0, Zlib,
-BSD-2/3-Clause, ISC, Unicode-3.0, CC0-1.0 or a permissive dual license; the one
-`license-file` entry, `quantizr`, is verbatim MIT). The AVIF container reader is
-implemented in-tree. Binary distributions carry no AGPL, GPL or MPL obligations.
-No commercial codec license is assumed. See [license provenance](docs/PROVENANCE.md)
-and the license files.
+img's source is Apache-2.0 with the upstream MIT notice preserved. Every
+production dependency is permissively licensed, so binary distributions carry
+no copyleft obligations. See [license provenance](docs/PROVENANCE.md) and the
+license files.
 
-## Permissive WebP encoder
-
-img uses a vendored snapshot of the MIT/Apache-2.0 Webpkit codec in `codecs/webpkit/`. [Import provenance](docs/WEBP-IMPORT.md)
-
-The WebP backend is experimental. In the seven-fixture campaign, img was competitive with cwebp on lossless output size, with substantial gaps in wall time and peak memory. img Fast passed all 21 scored cases and the tested cwebp grid passed 11. On those shared cases with default threads, img used 0.59× the bytes and 2.59× the wall time. [WebP campaign results](BENCHMARKS.md#webp-campaign-results)
-
-The non-WebP codec campaign status, selected upstream implementations and their measured results against the Zen codecs are in [`docs/CODECS.md`](docs/CODECS.md); vendored sources are recorded in [`docs/VENDOR.md`](docs/VENDOR.md).
+The WebP backend is experimental; its measured results are in
+[BENCHMARKS.md#webp-campaign-results](BENCHMARKS.md#webp-campaign-results).
+The JPEG, PNG and AVIF campaign results are in [CODECS.md](docs/CODECS.md), and
+vendored sources are in [VENDOR.md](docs/VENDOR.md).

@@ -154,8 +154,8 @@ is compiled.
   peaks at 41 instead of 73 B/px of footprint and takes about 15-20% longer.
 - Regeneration: unpack the published crate, reapply the patch with
   `git diff` from the vendoring commit, and confirm bit-identical scores with
-  `benchmarks/codecs/score/build.sh` (`IMG_BASE` at an unpatched checkout) plus
-  `tests/metric_reference.rs`.
+  `make metric-reference-check` and the score loop built by
+  `benchmarks/codecs/loops-build.sh` (`IMG_BASE` at an unpatched checkout).
 
 ## Updating a snapshot
 
