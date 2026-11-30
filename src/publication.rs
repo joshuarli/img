@@ -168,7 +168,7 @@ impl Pending {
 }
 
 #[cfg(target_os="macos")]
-unsafe extern "C" { fn renameatx_np(old_dirfd: libc::c_int, old: *const libc::c_char, new_dirfd: libc::c_int, new: *const libc::c_char, flags: libc::c_uint) -> libc::c_int; }
+unsafe extern "C" { unsafe fn renameatx_np(old_dirfd: libc::c_int, old: *const libc::c_char, new_dirfd: libc::c_int, new: *const libc::c_char, flags: libc::c_uint) -> libc::c_int; }
 
 fn unsupported_exclusive_rename(error: &io::Error) -> bool {
     let Some(errno)=error.raw_os_error() else {return false;};
