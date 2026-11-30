@@ -52,7 +52,7 @@ These are falsifiable targets for named workloads. Do not claim universal domina
 
 ### Execution order
 
-1. Freeze and reproduce the failing comparison. Capture the reported approximately 3× wall-time gap and the 89 versus 87.7 score result if its input and commands are available. Record input and output hashes, bytes, dimensions, image class, exact metric, tool revisions, settings and threading. If the original case is unavailable, use the photographic development inputs, state that limitation and continue.
+1. Freeze and reproduce the failing comparison. The input and commands for the reported approximately 3× wall-time gap and 89 versus 87.7 score result are unavailable, so use the photographic development inputs, state that limitation and continue. For every retained comparison, record input and output hashes, bytes, dimensions, image class, exact metric, tool revisions, settings and threading.
 2. Vendor pinned libwebp 1.6.0 with full notices, provenance and upstream SIMD configuration. Build it statically through the existing native-code conventions. Use a small ownership-safe adapter. Do not add a backend registry or configuration framework.
 3. Cover the supported input formats and metadata paths. For WebP input, test direct YUV handling and measure any YUV→RGB→YUV round trip introduced by the current pipeline.
 4. Prove output and configuration equivalence before comparing wall time. Then measure the photographic lossy scoreboard. Keep master, experimental-branch and unqualified claims separate.
@@ -61,7 +61,7 @@ These are falsifiable targets for named workloads. Do not claim universal domina
 7. Apply SIMD to measured remaining hotspots. Optimizations intended to change only execution must preserve exact output.
 8. Screen a hypothesis on the development set before expensive multiplatform qualification. Reuse the existing harnesses. Revert failed experiments and remove unused tuning switches.
 
-The next handoff must show whether the original complaint is reproduced and what explains it, native adoption results against upstream and cwebp, and one measured improvement or a clearly rejected hypothesis. Separate current production results, experimental results and unqualified claims. The deliverable is a faster or smaller verified output supported by a reproducible comparison.
+The next handoff must state that the original complaint cannot be reproduced without its missing input and commands, show native adoption results against upstream and cwebp, and show one measured improvement or a clearly rejected hypothesis. Separate current production results, experimental results and unqualified claims. The deliverable is a faster or smaller verified output supported by a reproducible comparison.
 
 ## Reliability
 
