@@ -1,5 +1,5 @@
 mod common;
-use img::{optimizer::{self, Fidelity, FormatSelection, MetadataPolicy, Operation, Request}, perceptual::ScoreTarget, still::{Effort, EncodingMode, Format, Quality, SampleLayout, StillImage}};
+use img::{optimizer::{self, Fidelity, FormatSelection, MetadataPolicy, Operation, Request}, perceptual::ScoreTarget, still::{Effort, EncodingMode, ErrorKind, Format, Quality, SampleLayout, StillImage}};
 fn source() -> Vec<u8> { StillImage::from_rgb8(48,32,common::pixels(48,32)).unwrap().encode(Format::Png,EncodingMode::Lossless,Effort::Fast).unwrap() }
 #[test]
 fn global_budget_smallest_evaluated_winner_and_repeatability() {
@@ -98,6 +98,37 @@ fn jpeg_strip_cannot_copy_late_segments_or_trailing_payloads() {
 fn direct_quality_is_refused_for_a_lossless_only_png_representation() {
     let gray=StillImage::from_samples(16,16,SampleLayout::Gray8,vec![80;256]).unwrap().encode(Format::Png,EncodingMode::Lossless,Effort::Fast).unwrap();
     assert!(optimizer::process(&gray,Request {fidelity:Fidelity::Quality(Quality::new(80.0).unwrap()),..Request::default()}).is_err());
+}
+
+
+#[test]
+fn webp_source_lossy_quality_matches_the_direct_yuv_reference_path() {
+    use sha2::Digest;
+    let image=StillImage::decode(include_bytes!("files/generated/rgb.png")).unwrap();
+    let source=image.encode(Format::Webp,EncodingMode::Quality(Quality::new(75.0).unwrap()),Effort::Fast).unwrap();
+    let result=optimizer::process(&source,Request { operation:Operation::Convert(Format::Webp),fidelity:Fidelity::Quality(Quality::new(75.0).unwrap()),effort:Effort::Fast,..Request::default() }).unwrap();
+    assert_eq!(result.bytes.len(),13796);
+    assert_eq!(format!("{:x}",sha2::Sha256::digest(&result.bytes)),"0ef479d32a1032d484819b09fad072680539858b7418004e4cb53ebc2d5ca24c");
+}
+
+
+
+#[test]
+fn alpha_webp_source_lossy_quality_matches_the_direct_yuv_reference_path() {
+    use sha2::Digest;
+    let image=StillImage::decode(include_bytes!("../benchmarks/corpus/generated/transparent.png")).unwrap();
+    let source=image.encode(Format::Webp,EncodingMode::Quality(Quality::new(75.0).unwrap()),Effort::Fast).unwrap();
+    let result=optimizer::process(&source,Request { operation:Operation::Convert(Format::Webp),fidelity:Fidelity::Quality(Quality::new(75.0).unwrap()),effort:Effort::Fast,..Request::default() }).unwrap();
+    assert_eq!(result.bytes.len(),330);
+    assert_eq!(format!("{:x}",sha2::Sha256::digest(&result.bytes)),"2689ff3579810a16f08f5c495a4dbe495340084a609603f66db13436259a103a");
+}
+
+#[test]
+fn truncated_webp_source_remains_an_input_decode_error() {
+    let image=StillImage::decode(include_bytes!("files/generated/rgb.png")).unwrap();
+    let source=image.encode(Format::Webp,EncodingMode::Quality(Quality::new(75.0).unwrap()),Effort::Fast).unwrap();
+    let error=match optimizer::process(&source[..40],Request { operation:Operation::Convert(Format::Webp),fidelity:Fidelity::Quality(Quality::new(75.0).unwrap()),effort:Effort::Fast,..Request::default() }) { Err(error) => error, Ok(_) => panic!("truncated WebP source unexpectedly encoded") };
+    assert_eq!(error.kind(),ErrorKind::Invalid);
 }
 
 #[test]

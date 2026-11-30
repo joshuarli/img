@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "webp/decode.h"
 #include "webp/encode.h"
 #include "webp/mux.h"
 
@@ -33,6 +34,21 @@ typedef struct {
 } ImgWebPEncodeRequest;
 
 typedef struct {
+  const uint8_t* input;
+  size_t input_size;
+  float quality;
+  int method;
+  int exact;
+  int thread_level;
+  int alpha_quality;
+  ImgWebPProgress progress;
+  void* progress_user_data;
+  ImgWebPChunk icc;
+  ImgWebPChunk exif;
+  ImgWebPChunk xmp;
+} ImgWebPSourceEncodeRequest;
+
+typedef struct {
   uint8_t* bytes;
   size_t size;
 } ImgWebPBuffer;
@@ -57,8 +73,8 @@ static int ChunkIsValid(ImgWebPChunk chunk) {
   return chunk.size == 0 || chunk.data != NULL;
 }
 
-static int HasMetadata(const ImgWebPEncodeRequest* request) {
-  return request->icc.size != 0 || request->exif.size != 0 || request->xmp.size != 0;
+static int HasMetadata(ImgWebPChunk icc, ImgWebPChunk exif, ImgWebPChunk xmp) {
+  return icc.size != 0 || exif.size != 0 || xmp.size != 0;
 }
 
 static int SetChunk(WebPMux* mux, const char fourcc[4], ImgWebPChunk chunk) {
@@ -69,7 +85,7 @@ static int SetChunk(WebPMux* mux, const char fourcc[4], ImgWebPChunk chunk) {
   return WebPMuxSetChunk(mux, fourcc, &data, 1) == WEBP_MUX_OK;
 }
 
-static int CopyMetadata(const ImgWebPEncodeRequest* request, const uint8_t* encoded, size_t encoded_size, ImgWebPBuffer* output) {
+static int CopyMetadata(ImgWebPChunk icc, ImgWebPChunk exif, ImgWebPChunk xmp, const uint8_t* encoded, size_t encoded_size, ImgWebPBuffer* output) {
   WebPData source_data;
   WebPData assembled;
   WebPMux* mux;
@@ -80,9 +96,9 @@ static int CopyMetadata(const ImgWebPEncodeRequest* request, const uint8_t* enco
   assembled.size = 0;
   mux = WebPMuxCreate(&source_data, 0);
   if (mux == NULL) return 0;
-  if (SetChunk(mux, "ICCP", request->icc) &&
-      SetChunk(mux, "EXIF", request->exif) &&
-      SetChunk(mux, "XMP ", request->xmp) &&
+  if (SetChunk(mux, "ICCP", icc) &&
+      SetChunk(mux, "EXIF", exif) &&
+      SetChunk(mux, "XMP ", xmp) &&
       WebPMuxAssemble(mux, &assembled) == WEBP_MUX_OK &&
       assembled.bytes != NULL) {
     output->bytes = (uint8_t*)assembled.bytes;
@@ -164,12 +180,119 @@ int img_webp_encode(const ImgWebPEncodeRequest* request, ImgWebPBuffer* output) 
     goto cleanup;
   }
   if (writer.mem == NULL) goto cleanup;
-  if (HasMetadata(request)) {
-    if (CopyMetadata(request, writer.mem, writer.size, output)) {
+  if (HasMetadata(request->icc, request->exif, request->xmp)) {
+    if (CopyMetadata(request->icc, request->exif, request->xmp, writer.mem, writer.size, output)) {
       status = IMG_WEBP_OK;
     } else {
       status = IMG_WEBP_METADATA_FAILED;
     }
+  } else {
+    output->bytes = writer.mem;
+    output->size = writer.size;
+    writer.mem = NULL;
+    writer.size = 0;
+    status = IMG_WEBP_OK;
+  }
+
+cleanup:
+  WebPPictureFree(&picture);
+  WebPMemoryWriterClear(&writer);
+  return status;
+}
+
+static int SourceProgressForward(int percent, const WebPPicture* picture) {
+  const ImgWebPSourceEncodeRequest* request = (const ImgWebPSourceEncodeRequest*)picture->user_data;
+  return request->progress == NULL || request->progress(percent, request->progress_user_data);
+}
+
+static int ImportWebPPictureYUV(const uint8_t* input, size_t input_size, WebPPicture* picture) {
+  WebPDecoderConfig decoder;
+  int width;
+  int height;
+  int alpha;
+  size_t uv_size;
+  VP8StatusCode decode_status;
+
+  if (!WebPInitDecoderConfig(&decoder)) return IMG_WEBP_ABI_MISMATCH;
+  if (WebPGetFeatures(input, input_size, &decoder.input) != VP8_STATUS_OK ||
+      decoder.input.has_animation) {
+    return IMG_WEBP_INVALID_ARGUMENT;
+  }
+  width = decoder.input.width;
+  height = decoder.input.height;
+  if (width <= 0 || height <= 0 || width > WEBP_MAX_DIMENSION || height > WEBP_MAX_DIMENSION) {
+    return IMG_WEBP_INVALID_ARGUMENT;
+  }
+  alpha = decoder.input.has_alpha != 0;
+  picture->width = width;
+  picture->height = height;
+  picture->use_argb = 0;
+  picture->colorspace = alpha ? WEBP_YUV420A : WEBP_YUV420;
+  if (!WebPPictureAlloc(picture)) return IMG_WEBP_IMPORT_FAILED;
+
+  decoder.output.is_external_memory = 1;
+  decoder.output.colorspace = alpha ? MODE_YUVA : MODE_YUV;
+  uv_size = (size_t)((height + 1) / 2) * (size_t)picture->uv_stride;
+  decoder.output.u.YUVA.y = picture->y;
+  decoder.output.u.YUVA.u = picture->u;
+  decoder.output.u.YUVA.v = picture->v;
+  decoder.output.u.YUVA.a = picture->a;
+  decoder.output.u.YUVA.y_stride = picture->y_stride;
+  decoder.output.u.YUVA.u_stride = picture->uv_stride;
+  decoder.output.u.YUVA.v_stride = picture->uv_stride;
+  decoder.output.u.YUVA.a_stride = picture->a_stride;
+  decoder.output.u.YUVA.y_size = (size_t)height * (size_t)picture->y_stride;
+  decoder.output.u.YUVA.u_size = uv_size;
+  decoder.output.u.YUVA.v_size = uv_size;
+  decoder.output.u.YUVA.a_size = (size_t)height * (size_t)picture->a_stride;
+
+  decode_status = WebPDecode(input, input_size, &decoder);
+  WebPFreeDecBuffer(&decoder.output);
+  return decode_status == VP8_STATUS_OK ? IMG_WEBP_OK : IMG_WEBP_IMPORT_FAILED;
+}
+
+int img_webp_encode_webp_lossy(const ImgWebPSourceEncodeRequest* request, ImgWebPBuffer* output) {
+  WebPConfig config;
+  WebPPicture picture;
+  WebPMemoryWriter writer;
+  int status = IMG_WEBP_ENCODE_FAILED;
+  int encoded_ok;
+
+  if (request == NULL || output == NULL || request->input == NULL || request->input_size == 0 ||
+      !ChunkIsValid(request->icc) || !ChunkIsValid(request->exif) || !ChunkIsValid(request->xmp)) {
+    return IMG_WEBP_INVALID_ARGUMENT;
+  }
+  output->bytes = NULL;
+  output->size = 0;
+  if (!WebPConfigInit(&config) || !WebPPictureInit(&picture)) return IMG_WEBP_ABI_MISMATCH;
+  config.quality = request->quality;
+  config.method = request->method;
+  config.alpha_quality = request->alpha_quality;
+  config.exact = request->exact != 0;
+  config.thread_level = request->thread_level != 0;
+  if (!WebPValidateConfig(&config)) return IMG_WEBP_INVALID_CONFIG;
+
+  WebPMemoryWriterInit(&writer);
+  picture.writer = WebPMemoryWrite;
+  picture.custom_ptr = &writer;
+  picture.progress_hook = SourceProgressForward;
+  picture.user_data = (void*)request;
+  status = ImportWebPPictureYUV(request->input, request->input_size, &picture);
+  if (status != IMG_WEBP_OK) goto cleanup;
+
+  encoded_ok = WebPEncode(&config, &picture);
+  if (!encoded_ok) {
+    status = picture.error_code == VP8_ENC_ERROR_USER_ABORT
+        ? IMG_WEBP_CANCELLED : IMG_WEBP_ENCODE_FAILED;
+    goto cleanup;
+  }
+  if (writer.mem == NULL) {
+    status = IMG_WEBP_ENCODE_FAILED;
+    goto cleanup;
+  }
+  if (HasMetadata(request->icc, request->exif, request->xmp)) {
+    status = CopyMetadata(request->icc, request->exif, request->xmp, writer.mem, writer.size, output)
+        ? IMG_WEBP_OK : IMG_WEBP_METADATA_FAILED;
   } else {
     output->bytes = writer.mem;
     output->size = writer.size;

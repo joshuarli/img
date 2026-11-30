@@ -42,6 +42,22 @@ struct ImgWebPEncodeRequest {
 }
 
 #[repr(C)]
+struct ImgWebPSourceEncodeRequest {
+    input: *const u8,
+    input_size: usize,
+    quality: c_float,
+    method: c_int,
+    exact: c_int,
+    thread_level: c_int,
+    alpha_quality: c_int,
+    progress: Option<ProgressCallback>,
+    progress_user_data: *mut c_void,
+    icc: ImgWebPChunk,
+    exif: ImgWebPChunk,
+    xmp: ImgWebPChunk,
+}
+
+#[repr(C)]
 struct ImgWebPBuffer {
     bytes: *mut u8,
     size: usize,
@@ -61,6 +77,7 @@ impl Drop for ImgWebPBuffer {
 unsafe extern "C" {
     fn img_webp_encoder_version() -> c_int;
     fn img_webp_encode(request: *const ImgWebPEncodeRequest, output: *mut ImgWebPBuffer) -> c_int;
+    fn img_webp_encode_webp_lossy(request: *const ImgWebPSourceEncodeRequest, output: *mut ImgWebPBuffer) -> c_int;
     fn img_webp_buffer_free(buffer: *mut ImgWebPBuffer);
 }
 
@@ -80,6 +97,19 @@ pub enum Mode {
     Lossless { level: u8 },
     /// VP8 compression with a libwebp quality and method.
     Lossy { quality: f32, method: u8 },
+}
+
+/// Lossy operating point and encoder-wide controls for direct WebP input.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LossySettings {
+    /// libwebp quality factor in the inclusive range 0 through 100.
+    pub quality: f32,
+    /// libwebp search method in the inclusive range 0 through 6.
+    pub method: u8,
+    /// Preserve hidden RGB values under transparent pixels.
+    pub exact: bool,
+    /// Let libwebp use its internal worker threads.
+    pub threaded: bool,
 }
 
 /// Encoder-wide controls shared by lossy and lossless operation.
@@ -171,6 +201,25 @@ unsafe extern "C" fn progress<F: Fn(i32) -> bool + Sync>(percent: c_int, context
 
 fn invalid<T>() -> Result<T, EncodeError> { Err(EncodeError::InvalidInput) }
 
+fn output_result(status: c_int, output: ImgWebPBuffer) -> Result<Vec<u8>, EncodeError> {
+    match status {
+        IMG_WEBP_OK => {
+            debug_assert!(!output.bytes.is_null());
+            // SAFETY: the shim reports ownership and length of a contiguous encoded buffer.
+            let bytes = unsafe { std::slice::from_raw_parts(output.bytes, output.size) }.to_vec();
+            Ok(bytes)
+        },
+        IMG_WEBP_INVALID_ARGUMENT => Err(EncodeError::InvalidInput),
+        IMG_WEBP_ABI_MISMATCH => Err(EncodeError::AbiMismatch),
+        IMG_WEBP_INVALID_CONFIG => Err(EncodeError::InvalidSettings),
+        IMG_WEBP_IMPORT_FAILED => Err(EncodeError::ImportFailed),
+        IMG_WEBP_METADATA_FAILED => Err(EncodeError::MetadataFailed),
+        IMG_WEBP_CANCELLED => Err(EncodeError::Cancelled),
+        IMG_WEBP_ENCODE_FAILED => Err(EncodeError::EncodeFailed),
+        _ => Err(EncodeError::EncodeFailed),
+    }
+}
+
 /// Encode one still image. The input rows must be tightly packed.
 ///
 /// # Errors
@@ -216,27 +265,49 @@ pub fn encode<F: Fn(i32) -> bool + Sync>(width: u32, height: u32, samples: Sampl
     // SAFETY: `samples` and metadata outlive this synchronous call, the request and output
     // pointers are valid, and the shim retains no pointers after returning.
     let status = unsafe { img_webp_encode(&raw, &mut output) };
-    match status {
-        IMG_WEBP_OK => {
-            debug_assert!(!output.bytes.is_null());
-            // SAFETY: the shim reports ownership and length of a contiguous encoded buffer.
-            let bytes = unsafe { std::slice::from_raw_parts(output.bytes, output.size) }.to_vec();
-            Ok(bytes)
-        },
-        IMG_WEBP_INVALID_ARGUMENT => Err(EncodeError::InvalidInput),
-        IMG_WEBP_ABI_MISMATCH => Err(EncodeError::AbiMismatch),
-        IMG_WEBP_INVALID_CONFIG => Err(EncodeError::InvalidSettings),
-        IMG_WEBP_IMPORT_FAILED => Err(EncodeError::ImportFailed),
-        IMG_WEBP_METADATA_FAILED => Err(EncodeError::MetadataFailed),
-        IMG_WEBP_CANCELLED => Err(EncodeError::Cancelled),
-        IMG_WEBP_ENCODE_FAILED => Err(EncodeError::EncodeFailed),
-        _ => Err(EncodeError::EncodeFailed),
+    output_result(status, output)
+}
+
+/// Re-encode a still WebP bitstream through its native YUV planes without an RGB round trip.
+///
+/// # Errors
+///
+/// Returns [`EncodeError`] when the input is not a valid still WebP image,
+/// the operating point is invalid, encoding or metadata assembly fails, or
+/// the progress predicate requests cancellation.
+pub fn encode_webp_lossy<F: Fn(i32) -> bool + Sync>(input: &[u8], settings: LossySettings, metadata: Metadata<'_>, progress_callback: Option<&F>) -> Result<Vec<u8>, EncodeError> {
+    if input.is_empty() { return invalid(); }
+    if !settings.quality.is_finite() || !(0.0..=100.0).contains(&settings.quality) || settings.method > 6 {
+        return Err(EncodeError::InvalidSettings);
     }
+    let mut raw = ImgWebPSourceEncodeRequest {
+        input: input.as_ptr(),
+        input_size: input.len(),
+        quality: settings.quality,
+        method: c_int::from(settings.method),
+        exact: c_int::from(settings.exact),
+        thread_level: c_int::from(settings.threaded),
+        alpha_quality: 100,
+        progress: None,
+        progress_user_data: std::ptr::null_mut(),
+        icc: ImgWebPChunk::new(metadata.icc),
+        exif: ImgWebPChunk::new(metadata.exif),
+        xmp: ImgWebPChunk::new(metadata.xmp),
+    };
+    if let Some(callback) = progress_callback {
+        raw.progress = Some(progress::<F>);
+        raw.progress_user_data = (callback as *const F).cast_mut().cast();
+    }
+    let mut output = ImgWebPBuffer::default();
+    // SAFETY: `input` and metadata outlive this synchronous call, the request and output
+    // pointers are valid, and the shim retains no pointers after returning.
+    let status = unsafe { img_webp_encode_webp_lossy(&raw, &mut output) };
+    output_result(status, output)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{encode, encoder_version, EncodeError, Metadata, Mode, Samples, Settings};
+    use super::{encode, encode_webp_lossy, encoder_version, EncodeError, LossySettings, Metadata, Mode, Samples, Settings};
 
     #[test]
     fn cancellation_stops_encoding() {
@@ -244,6 +315,17 @@ mod tests {
         let stop = |_| false;
         let error = encode(64, 64, Samples::Rgba(&rgba), Settings { mode: Mode::Lossy { quality: 75.0, method: 4 }, exact: true, threaded: false }, Metadata::default(), Some(&stop)).unwrap_err();
         assert_eq!(error, EncodeError::Cancelled);
+    }
+
+    #[test]
+    fn webp_source_reencode_is_deterministic() {
+        let rgb: Vec<u8> = (0..32 * 32 * 3).map(|i| ((i * 17) % 251) as u8).collect();
+        let source = encode(32, 32, Samples::Rgb(&rgb), Settings { mode: Mode::Lossy { quality: 75.0, method: 4 }, exact: false, threaded: false }, Metadata::default(), None::<&fn(i32) -> bool>).unwrap();
+        let settings = LossySettings { quality: 75.0, method: 4, exact: false, threaded: false };
+        let first = encode_webp_lossy(&source, settings, Metadata::default(), None::<&fn(i32) -> bool>).unwrap();
+        let second = encode_webp_lossy(&source, settings, Metadata::default(), None::<&fn(i32) -> bool>).unwrap();
+        assert!(!first.is_empty());
+        assert_eq!(first, second);
     }
 
     #[test]

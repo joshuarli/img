@@ -306,6 +306,30 @@ pub fn process(bytes: &[u8], request: Request) -> Result<Outcome, Error> {
 pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::cancellation::Cancellation) -> Result<Outcome, Error> {
     if cancelled.is_cancelled() { return Err(Error::new(ErrorKind::Invalid,"processing cancelled")); }
     if matches!(request.fidelity, Fidelity::Lossless) && request.max_dimension.is_some() { return Err(Error::new(ErrorKind::Invalid, "lossless conflicts with resizing")); }
+    if let (Operation::Convert(Format::Webp), Fidelity::Quality(quality)) = (request.operation, request.fidelity)
+        && request.metadata == MetadataPolicy::Keep && request.max_dimension.is_none()
+        && matches!(Format::sniff(bytes), Ok(Format::Webp))
+    {
+        crate::still::limits().check_input_size(bytes.len() as u64).map_err(|e| Error::caused(ErrorKind::Limit, e))?;
+        let (width, height, metadata) = crate::still::webp::inspect_source(bytes)?;
+        if width <= 16_383 && height <= 16_383 {
+            let start = Instant::now();
+            let encoded = crate::still::webp::encode_lossy_webp_source(bytes, quality, request.effort, &metadata, cancelled);
+            let encode_ms = start.elapsed().as_secs_f64() * 1000.0;
+            match encoded {
+                Ok(candidate_bytes) => return Ok(Outcome {
+                    format: Format::Webp,
+                    unchanged: false,
+                    score: None,
+                    warnings: vec![],
+                    evaluations: vec![Evaluation { format: Format::Webp, quality: Some(quality.value()), sampling: None, bytes: Some(candidate_bytes.len()), score: None, encode_ms, probe_ms: None, failure: None }],
+                    bytes: candidate_bytes,
+                }),
+                Err(error) if cancelled.is_cancelled() => return Err(error),
+                Err(_) => {},
+            }
+        }
+    }
     let mut image = StillImage::decode_cancellable(bytes,cancelled)?;
     let source_format = image.format();
     let (width,height)=image.dimensions();
@@ -435,6 +459,10 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
                 let t = Instant::now();
                 let r = match (sampling, quality) {
                     (Some(sampling), Some(q)) => image.encode_jpeg_cancellable(Quality::new(q).unwrap(), sampling, if repack_attempt { Effort::Balanced } else { request.effort }, cancelled),
+                    (None, Some(q)) if format == Format::Webp && source_format == Format::Webp
+                        && width <= 16_383 && height <= 16_383
+                        && request.max_dimension.is_none() && request.metadata == MetadataPolicy::Keep =>
+                        crate::still::webp::encode_lossy_webp_source(bytes, Quality::new(q).unwrap(), request.effort, &image.metadata, cancelled),
                     _ => image.encode_cancellable(format,quality.map(|q|EncodingMode::Quality(Quality::new(q).unwrap())).unwrap_or(EncodingMode::Lossless),request.effort,cancelled),
                 };
                 encode_ms = t.elapsed().as_secs_f64()*1000.0;

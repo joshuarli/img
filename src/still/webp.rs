@@ -1,4 +1,4 @@
-use super::{Effort, EncodingMode, Error, ErrorKind, Format, SampleLayout, StillImage, MAX_METADATA_BYTES};
+use super::{Effort, EncodingMode, Error, ErrorKind, Format, Quality, SampleLayout, StillImage, MAX_METADATA_BYTES};
 use std::borrow::Cow;
 
 pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> Result<StillImage, Error> {
@@ -9,14 +9,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let (width, height) = decoder.dimensions();
     super::check_dimensions(width, height)?;
     decoder.set_memory_limit(super::IMAGE_MEMORY_BYTES as usize);
-    let icc = decoder.icc_profile().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
-    let exif = decoder.exif_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
-    let xmp = decoder.xmp_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
-    let metadata_bytes = [&icc, &exif, &xmp].into_iter().flatten()
-        .try_fold(0usize, |n, b| n.checked_add(b.len()));
-    if metadata_bytes.is_none_or(|n| n > MAX_METADATA_BYTES) {
-        return Err(Error::new(ErrorKind::Limit, "decoded metadata exceeds 8 MiB"));
-    }
+    let metadata = read_metadata(&mut decoder)?;
     let has_alpha = decoder.has_alpha();
     let layout = if has_alpha { SampleLayout::Rgba8 } else { SampleLayout::Rgb8 };
     let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
@@ -27,6 +20,20 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     image.info.format = zencodec::ImageFormat::WebP;
     image.info.has_alpha = has_alpha;
     image.info.source_color.bit_depth = Some(8);
+    image.info.orientation = metadata.orientation;
+    image.metadata = metadata;
+    Ok(image)
+}
+
+fn read_metadata(decoder: &mut image_webp::WebPDecoder<std::io::Cursor<&[u8]>>) -> Result<zencodec::Metadata, Error> {
+    let icc = decoder.icc_profile().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    let exif = decoder.exif_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    let xmp = decoder.xmp_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    let metadata_bytes = [&icc, &exif, &xmp].into_iter().flatten()
+        .try_fold(0usize, |n, b| n.checked_add(b.len()));
+    if metadata_bytes.is_none_or(|n| n > MAX_METADATA_BYTES) {
+        return Err(Error::new(ErrorKind::Limit, "decoded metadata exceeds 8 MiB"));
+    }
     let mut metadata = zencodec::Metadata::none();
     if let Some(icc) = icc { metadata = metadata.with_icc(icc); }
     if let Some(orientation) = exif.as_deref().and_then(zencodec::helpers::parse_exif_orientation) {
@@ -34,9 +41,17 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     }
     if let Some(exif) = exif { metadata = metadata.with_exif(exif); }
     if let Some(xmp) = xmp { metadata = metadata.with_xmp(xmp); }
-    image.metadata = metadata;
-    image.info.orientation = image.metadata.orientation;
-    Ok(image)
+    Ok(metadata)
+}
+
+pub(crate) fn inspect_source(bytes: &[u8]) -> Result<(u32, u32, zencodec::Metadata), Error> {
+    let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes))
+        .map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    if decoder.is_animated() { return Err(Error::new(ErrorKind::Unsupported, "WebP animation is unsupported")); }
+    let (width, height) = decoder.dimensions();
+    super::check_dimensions(width, height)?;
+    let metadata = read_metadata(&mut decoder)?;
+    Ok((width, height, metadata))
 }
 
 fn encode_samples(image: &StillImage) -> (Cow<'_, [u8]>, usize) {
@@ -76,6 +91,36 @@ fn libwebp_mode(mode: EncodingMode, effort: Effort) -> img_libwebp_sys::Mode {
         (EncodingMode::Quality(quality), Effort::Balanced) => img_libwebp_sys::Mode::Lossy { quality: quality.value(), method: 5 },
         (EncodingMode::Quality(quality), Effort::Best) => img_libwebp_sys::Mode::Lossy { quality: quality.value(), method: 6 },
     }
+}
+
+pub(crate) fn encode_lossy_webp_source(source: &[u8], quality: Quality, effort: Effort, metadata: &zencodec::Metadata, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+    if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
+    let method = match effort {
+        Effort::Fast => 4,
+        Effort::Balanced => 5,
+        Effort::Best => 6,
+    };
+    let settings = img_libwebp_sys::LossySettings {
+        quality: quality.value(),
+        method,
+        exact: false,
+        threaded: true,
+    };
+    let chunks = img_libwebp_sys::Metadata {
+        icc: metadata.icc_profile.as_deref(),
+        exif: metadata.exif.as_deref(),
+        xmp: metadata.xmp.as_deref(),
+    };
+    let progress = |_| !stop.is_cancelled();
+    let bytes = img_libwebp_sys::encode_webp_lossy(source, settings, chunks, Some(&progress)).map_err(|error| {
+        if error == img_libwebp_sys::EncodeError::Cancelled {
+            Error::new(ErrorKind::Invalid, "operation cancelled")
+        } else {
+            Error::new(ErrorKind::Encode, error.to_string())
+        }
+    })?;
+    super::limits().check_output_size(bytes.len() as u64).map_err(|e| Error::caused(ErrorKind::Limit, e))?;
+    Ok(bytes)
 }
 
 fn encode_webkit(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
