@@ -3,13 +3,21 @@ use std::time::Duration;
 
 use img::still::{Description, MAX_INPUT_BYTES};
 
-pub(crate) fn memory_limit() -> Result<u64, &'static str> {
-    let probed = img::limits::SystemBudget::probe(1).per_image_bytes();
-    match std::env::var("IMG_MEMORY_BUDGET").ok().map(|value| value.parse::<u64>()) {
+fn resolve_memory_budget(value: Option<&str>, system: img::limits::SystemBudget) -> Result<u64, &'static str> {
+    let probed = system.per_image_bytes();
+    match value {
         None => Ok(probed),
-        Some(Ok(cap)) if cap > 0 => Ok(probed.min(cap)),
-        Some(_) => Err("IMG_MEMORY_BUDGET must be a positive byte count"),
+        Some(value) if value.eq_ignore_ascii_case("host") => Ok(system.available_memory.max(probed)),
+        Some(value) => match value.parse::<u64>() {
+            Ok(cap) if cap > 0 => Ok(probed.min(cap)),
+            _ => Err("IMG_MEMORY_BUDGET must be a positive byte count or 'host'"),
+        },
     }
+}
+
+pub(crate) fn memory_limit() -> Result<u64, &'static str> {
+    let value = std::env::var("IMG_MEMORY_BUDGET").ok();
+    resolve_memory_budget(value.as_deref(), img::limits::SystemBudget::probe(1))
 }
 
 pub(crate) fn webp_working_reservation(header: &Description, input: usize) -> u64 {
@@ -103,5 +111,42 @@ impl Drop for Reserved<'_> {
         let mut free = self.budget.free.lock().unwrap_or_else(|error| error.into_inner());
         *free = (*free + self.bytes).min(self.budget.total);
         self.budget.released.notify_all();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::resolve_memory_budget;
+
+    fn system() -> img::limits::SystemBudget {
+        img::limits::SystemBudget {
+            available_memory: 8 * 1024 * 1024 * 1024,
+            address_cap: u64::MAX,
+            concurrency: 1,
+        }
+    }
+
+    #[test]
+    fn default_budget_keeps_half_of_available_memory() {
+        assert_eq!(resolve_memory_budget(None, system()), Ok(4 * 1024 * 1024 * 1024));
+    }
+
+    #[test]
+    fn host_budget_uses_all_available_memory() {
+        assert_eq!(resolve_memory_budget(Some("host"), system()), Ok(8 * 1024 * 1024 * 1024));
+        assert_eq!(resolve_memory_budget(Some("HOST"), system()), Ok(8 * 1024 * 1024 * 1024));
+        assert_eq!(resolve_memory_budget(Some("Host"), system()), Ok(8 * 1024 * 1024 * 1024));
+    }
+
+    #[test]
+    fn numeric_budget_only_lowers_the_probed_value() {
+        assert_eq!(resolve_memory_budget(Some("2147483648"), system()), Ok(2 * 1024 * 1024 * 1024));
+        assert_eq!(resolve_memory_budget(Some("17179869184"), system()), Ok(4 * 1024 * 1024 * 1024));
+    }
+
+    #[test]
+    fn invalid_budget_is_rejected() {
+        assert!(resolve_memory_budget(Some("0"), system()).is_err());
+        assert!(resolve_memory_budget(Some("lots"), system()).is_err());
     }
 }
