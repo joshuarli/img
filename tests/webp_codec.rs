@@ -40,6 +40,28 @@ fn lossy_webp_preserves_actual_alpha_and_refuses_precision_reduction() {
 }
 
 #[test]
+fn lossy_webp_uses_declared_alpha_after_the_vp8_chunk() {
+    let samples = transparent();
+    let image = StillImage::from_samples(32, 24, SampleLayout::Rgba8, samples.clone()).unwrap();
+    let mut bytes = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap();
+    assert_eq!(&bytes[12..16], b"VP8X");
+    assert_ne!(bytes[20] & 0x10, 0);
+    assert_eq!(&bytes[30..34], b"ALPH");
+    let alpha_size = u32::from_le_bytes(bytes[34..38].try_into().unwrap()) as usize;
+    let alpha_end = 38 + alpha_size + (alpha_size & 1);
+    assert_eq!(&bytes[alpha_end..alpha_end + 4], b"VP8 ");
+    bytes[30..].rotate_left(alpha_end - 30);
+
+    let decoded = StillImage::decode(&bytes).unwrap();
+    assert_eq!(decoded.samples().chunks_exact(4).map(|p| p[3]).collect::<Vec<_>>(), samples.chunks_exact(4).map(|p| p[3]).collect::<Vec<_>>());
+
+    bytes.truncate(bytes.len() - (alpha_end - 30));
+    let size = (bytes.len() - 8) as u32;
+    bytes[4..8].copy_from_slice(&size.to_le_bytes());
+    assert!(StillImage::decode(&bytes).is_err());
+}
+
+#[test]
 #[cfg(target_arch = "x86_64")]
 fn malformed_vp8_reports_the_native_decode_error() {
     let image = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap();

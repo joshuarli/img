@@ -15,7 +15,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
     let mut buffer = vec![0; size];
     #[cfg(target_arch = "x86_64")]
-    let native = decoder.is_lossy();
+    let native = !has_alpha && decoder.is_lossy();
     #[cfg(not(target_arch = "x86_64"))]
     let native = false;
     if native {
