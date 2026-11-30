@@ -42,7 +42,9 @@ The four-core KVM guest reproduced the named speed and compression wins with pro
 
 The development CLI and baseline decode wall results are [reported per image](webp-measurements.md#development-cli-and-decode-comparisons): CLI output matched on 10 of 13 timed originals and on the three remaining alpha inputs in untimed checks with matching settings. All 26 decoded fixtures matched, but baseline VP8 decode took 1.202–2.830× dwebp's wall time. Timings for the three alpha inputs and decode RSS remain open.
 
-The [direct lossy floor comparison](webp-measurements.md#development-direct-lossy-at-verified-floors) found byte-identical output in all 26 qualifying method/floor cells. The reference quality grid missed 52 cells. Grass method 6 at floor 95 and both UI text 21 methods at floor 80 had higher whole-command wall medians than cwebp. Complete scored search and reserved WebP holdout qualification remain open.
+The [direct lossy floor comparison](webp-measurements.md#development-direct-lossy-at-verified-floors) found byte-identical output in all 26 qualifying method/floor cells. The reference quality grid missed 52 cells. Grass method 6 at floor 95 and both UI text 21 methods at floor 80 had higher whole-command wall medians than cwebp.
+
+The [full development scored search](webp-measurements.md#development-full-scored-search) used master `a9a4bbd` and verified both outputs at all 78 floors. Img was no slower and no larger in 46 cells. Five wall medians were higher (all on the alpha logo), and 30 cells produced larger outputs. Reserved WebP holdout qualification remains open.
 
 Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 

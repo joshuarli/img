@@ -155,6 +155,57 @@ and do not establish encoder-core regressions. Child peak RSS on this
 run was not isolated from the benchmark parent's pre-exec high-water
 mark, so it is not a per-tool memory comparison.
 
+### Development full scored search
+
+On master `a9a4bbd`, img Fast and the pinned libwebp 1.6.0 in-process
+reference optimized all 26 prepared VP8 and VP8L sources at floors 80,
+90 and 95. The reference searched method 4 qualities 0/25/50/75/95/100
+and exact lossless levels 1/6/9, and could retain the input unchanged.
+Its selected output matched the external cwebp search by SHA-256 in all
+78 cells. All timed outputs matched preflight hashes and both tools met
+every floor under independent `dwebp` and `ssimulacra2` verification.
+
+All 78 cells retained five alternating pairs with both load gates passing.
+The runner discarded five build-overlap attempts and one attempt where
+the host became busy. Median paired wall ranged from 0.038× to 1.326×.
+Five cells had higher wall medians, all on the logo with alpha; 30 had
+larger outputs, including three of those five. In 46 cells img was no
+slower and no larger. These are observed paired medians, not significance
+claims; where the range crosses 1.0, the pairs disagree on wall ordering.
+
+Cells give bytes and independently decoded scores (img/reference),
+then median paired wall ratio [range] and disposition. A score of 100
+does not by itself imply a size reduction; either tool can keep the source.
+
+| Original | Prepared source | 80 | 90 | 95 |
+| --- | --- | --- | --- | --- |
+| coffee.png | coffee-vp8.webp | 30,920/31,288 (0.988×), 80.303/100.000, 0.134× wall [0.078, 0.171]; within | 31,288/31,288 (1.000×), 100.000/100.000, 0.151× wall [0.141, 0.157]; within | 31,288/31,288 (1.000×), 100.000/100.000, 0.149× wall [0.140, 0.150]; within |
+| coffee.png | coffee-vp8l.webp | 53,672/87,442 (0.614×), 80.731/86.499, 0.151× wall [0.128, 0.157]; within | 339,206/336,030 (1.009×), 100.000/100.000, 0.161× wall [0.160, 0.166]; size regression | 339,206/336,030 (1.009×), 100.000/100.000, 0.161× wall [0.160, 0.162]; size regression |
+| grass.png | grass-vp8.webp | 72,822/81,926 (0.889×), 81.001/86.278, 0.122× wall [0.119, 0.125]; within | 82,802/82,802 (1.000×), 100.000/100.000, 0.116× wall [0.091, 0.125]; within | 82,802/82,802 (1.000×), 100.000/100.000, 0.129× wall [0.116, 0.131]; within |
+| grass.png | grass-vp8l.webp | 71,352/82,802 (0.862×), 80.036/84.195, 0.148× wall [0.146, 0.158]; within | 114,330/146,582 (0.780×), 91.134/94.420, 0.153× wall [0.106, 0.201]; within | 155,406/176,330 (0.881×), 95.093/95.747, 0.159× wall [0.159, 0.160]; within |
+| camera.png | camera-vp8.webp | 25,022/25,320 (0.988×), 81.758/100.000, 0.161× wall [0.144, 0.165]; within | 25,320/25,320 (1.000×), 100.000/100.000, 0.163× wall [0.160, 0.167]; within | 25,320/25,320 (1.000×), 100.000/100.000, 0.162× wall [0.158, 0.278]; within |
+| camera.png | camera-vp8l.webp | 37,290/64,648 (0.577×), 82.136/89.230, 0.149× wall [0.139, 0.155]; within | 77,884/88,118 (0.884×), 90.527/91.002, 0.158× wall [0.152, 0.168]; within | 126,758/123,720 (1.025×), 100.000/100.000, 0.149× wall [0.148, 0.150]; size regression |
+| chelsea.png | chelsea-vp8.webp | 19,992/19,992 (1.000×), 100.000/100.000, 0.106× wall [0.104, 0.107]; within | 19,992/19,992 (1.000×), 100.000/100.000, 0.107× wall [0.106, 0.107]; within | 19,992/19,992 (1.000×), 100.000/100.000, 0.106× wall [0.101, 0.107]; within |
+| chelsea.png | chelsea-vp8l.webp | 27,534/50,250 (0.548×), 82.101/90.006, 0.081× wall [0.065, 0.089]; within | 53,680/64,648 (0.830×), 90.570/91.468, 0.083× wall [0.082, 0.086]; within | 159,906/159,700 (1.001×), 100.000/100.000, 0.084× wall [0.074, 0.086]; size regression |
+| mm-logo-alpha.png | mm-logo-alpha-vp8.webp | 43,170/63,492 (0.680×), 81.853/84.998, 1.023× wall [1.005, 1.138]; wall regression | 66,202/67,296 (0.984×), 90.585/100.000, 1.055× wall [0.937, 1.099]; wall regression | 67,296/67,296 (1.000×), 100.000/100.000, 0.980× wall [0.760, 1.009]; within |
+| mm-logo-alpha.png | mm-logo-alpha-vp8l.webp | 24,624/23,696 (1.039×), 100.000/100.000, 1.326× wall [1.242, 1.748]; wall and size regression | 24,624/23,696 (1.039×), 100.000/100.000, 1.299× wall [1.232, 1.330]; wall and size regression | 24,624/23,696 (1.039×), 100.000/100.000, 1.292× wall [0.954, 1.322]; wall and size regression |
+| photopea-ui.png | photopea-ui-vp8.webp | 16,530/16,530 (1.000×), 80.400/80.400, 0.726× wall [0.704, 0.742]; within | 18,486/18,486 (1.000×), 100.000/100.000, 0.775× wall [0.703, 1.494]; within | 18,486/18,486 (1.000×), 100.000/100.000, 0.714× wall [0.703, 0.741]; within |
+| photopea-ui.png | photopea-ui-vp8l.webp | 18,108/18,302 (0.989×), 80.530/80.744, 0.806× wall [0.714, 2.455]; within | 30,052/28,792 (1.044×), 100.000/100.000, 0.787× wall [0.629, 0.850]; size regression | 30,052/28,792 (1.044×), 100.000/100.000, 0.780× wall [0.765, 0.794]; size regression |
+| large.png | large-vp8.webp | 9,912/10,362 (0.957×), 83.073/87.621, 0.338× wall [0.310, 0.357]; within | 10,554/10,554 (1.000×), 100.000/100.000, 0.321× wall [0.261, 0.335]; within | 10,554/10,554 (1.000×), 100.000/100.000, 0.328× wall [0.322, 0.337]; within |
+| large.png | large-vp8l.webp | 6,124/4,668 (1.312×), 100.000/100.000, 0.422× wall [0.397, 0.455]; size regression | 6,124/4,668 (1.312×), 100.000/100.000, 0.423× wall [0.392, 0.430]; size regression | 6,124/4,668 (1.312×), 100.000/100.000, 0.428× wall [0.410, 0.437]; size regression |
+| photo-01.jpg | photo-01-vp8.webp | 334,042/334,042 (1.000×), 100.000/100.000, 0.323× wall [0.321, 0.341]; within | 334,042/334,042 (1.000×), 100.000/100.000, 0.366× wall [0.344, 0.401]; within | 334,042/334,042 (1.000×), 100.000/100.000, 0.342× wall [0.338, 0.361]; within |
+| photo-01.jpg | photo-01-vp8l.webp | 1,069,336/1,583,592 (0.675×), 82.443/84.986, 0.308× wall [0.287, 0.316]; within | 6,871,012/6,868,670 (1.000×), 100.000/100.000, 0.326× wall [0.287, 0.335]; size regression | 6,871,012/6,868,670 (1.000×), 100.000/100.000, 0.332× wall [0.321, 0.347]; size regression |
+| texture-18.png | texture-18-vp8.webp | 65,720/65,720 (1.000×), 100.000/100.000, 0.055× wall [0.053, 0.056]; within | 65,720/65,720 (1.000×), 100.000/100.000, 0.058× wall [0.054, 0.068]; within | 65,720/65,720 (1.000×), 100.000/100.000, 0.056× wall [0.053, 0.056]; within |
+| texture-18.png | texture-18-vp8l.webp | 195,204/193,158 (1.011×), 100.000/100.000, 0.039× wall [0.038, 0.059]; size regression | 195,204/193,158 (1.011×), 100.000/100.000, 0.040× wall [0.039, 0.042]; size regression | 195,204/193,158 (1.011×), 100.000/100.000, 0.038× wall [0.032, 0.040]; size regression |
+| ui-text-10.png | ui-text-10-vp8.webp | 920/920 (1.000×), 100.000/100.000, 0.160× wall [0.120, 0.365]; within | 920/920 (1.000×), 100.000/100.000, 0.139× wall [0.130, 0.188]; within | 920/920 (1.000×), 100.000/100.000, 0.182× wall [0.132, 0.192]; within |
+| ui-text-10.png | ui-text-10-vp8l.webp | 192/188 (1.021×), 100.000/100.000, 0.712× wall [0.639, 1.339]; size regression | 192/188 (1.021×), 100.000/100.000, 0.746× wall [0.684, 1.298]; size regression | 192/188 (1.021×), 100.000/100.000, 0.731× wall [0.340, 1.689]; size regression |
+| ui-text-21.png | ui-text-21-vp8.webp | 6,024/6,024 (1.000×), 87.841/87.841, 0.162× wall [0.118, 0.185]; within | 6,092/6,092 (1.000×), 100.000/100.000, 0.173× wall [0.159, 0.177]; within | 6,092/6,092 (1.000×), 100.000/100.000, 0.177× wall [0.160, 0.179]; within |
+| ui-text-21.png | ui-text-21-vp8l.webp | 532/530 (1.004×), 100.000/100.000, 0.270× wall [0.210, 0.273]; size regression | 532/530 (1.004×), 100.000/100.000, 0.270× wall [0.250, 0.274]; size regression | 532/530 (1.004×), 100.000/100.000, 0.278× wall [0.273, 0.293]; size regression |
+| synthetic-04.png | synthetic-04-vp8.webp | 20,220/19,826 (1.020×), 100.000/82.346, 0.054× wall [0.043, 0.076]; size regression | 20,220/20,220 (1.000×), 100.000/100.000, 0.067× wall [0.053, 0.080]; within | 20,220/20,220 (1.000×), 100.000/100.000, 0.054× wall [0.049, 0.064]; within |
+| synthetic-04.png | synthetic-04-vp8l.webp | 4,576/4,308 (1.062×), 100.000/100.000, 0.109× wall [0.106, 0.142]; size regression | 4,576/4,308 (1.062×), 100.000/100.000, 0.118× wall [0.096, 0.136]; size regression | 4,576/4,308 (1.062×), 100.000/100.000, 0.121× wall [0.111, 0.159]; size regression |
+| synthetic-12.png | synthetic-12-vp8.webp | 13,128/13,206 (0.994×), 83.434/84.684, 0.051× wall [0.049, 0.075]; within | 13,526/13,526 (1.000×), 100.000/100.000, 0.051× wall [0.048, 0.056]; within | 13,526/13,526 (1.000×), 100.000/100.000, 0.049× wall [0.046, 0.063]; within |
+| synthetic-12.png | synthetic-12-vp8l.webp | 2,872/2,762 (1.040×), 100.000/100.000, 0.117× wall [0.082, 0.157]; size regression | 2,872/2,762 (1.040×), 100.000/100.000, 0.131× wall [0.113, 0.176]; size regression | 2,872/2,762 (1.040×), 100.000/100.000, 0.112× wall [0.095, 0.157]; size regression |
+
 ## Linux x86-64 encode and VP8 decode profiles
 
 The test host was Ubuntu 22.04.5 in KVM with four visible Intel Xeon cores.
