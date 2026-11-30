@@ -6,7 +6,7 @@
     "aarch64-unknown-linux-musl",
     "x86_64-unknown-linux-musl"
   ],
-  "sourceRevision": "e73123c002d8deb9a86780ad68a673eda881b751",
+  "sourceRevision": "7a0bc7c4a56810cbd3ccf8e2c763bb51cb1e82a8",
   "packages": [
     {
       "name": "adler2",
@@ -304,6 +304,15 @@
       "repository": null,
       "source": "path",
       "hasBuildScript": false
+    },
+    {
+      "name": "img-libwebp-sys",
+      "version": "0.1.0",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseSelected": "BSD-3-Clause",
+      "repository": null,
+      "source": "path",
+      "hasBuildScript": true
     },
     {
       "name": "indexmap",

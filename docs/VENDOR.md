@@ -7,6 +7,15 @@ unless its entry lists local patches. `scripts/check-native-build` compiles the
 release binary and fails if any native source outside an allowlisted snapshot
 is compiled.
 
+## libwebp 1.6.0
+
+- Role: WebP encoding (`src/still/webp.rs` through `codecs/libwebp-sys`); decoding remains `image-webp`.
+- Upstream: <https://github.com/webmproject/libwebp>, tag `v1.6.0`, tag object `b7e29b9d75bd31422b00c2a446d49d7af06c328d`, commit `4fa21912338357f89e4fd51cf2368325b59e9bd9`, tree `3a7830b9713d9187cf1211862d4571ff58b0d507`.
+- License: BSD-3-Clause (`vendor/libwebp/COPYING`) with the upstream patent grant (`vendor/libwebp/PATENTS`).
+- Local changes: none. The snapshot retains the library sources and build files needed for the static encoder, mux and SharpYUV libraries; tests, examples, image input helpers and command-line tools are omitted.
+- Build: CMake, static `webp`, `webpmux` and `sharpyuv` libraries, upstream SIMD enabled, tools and extras disabled. The narrow C shim owns `WebPPicture`, `WebPMemoryWriter` and `WebPMux` cleanup, imports tightly packed RGB/RGBA samples, forwards encoder progress as cooperative cancellation, and muxes ICC, EXIF and XMP chunks supplied by img.
+- Regeneration: verify the `v1.6.0` tag and commit above in a fresh upstream clone, replace the retained files without local edits, then run the WebP tests and `make native-build-check`.
+
 ## libjpeg-turbo 3.2.1
 
 - Role: JPEG sample decoding (`src/still/jpeg.rs` through

@@ -1,0 +1,11 @@
+[package]
+name = "img-libwebp-sys"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-3-Clause"
+publish = false
+links = "img_libwebp"
+
+[build-dependencies]
+cc = "1"
+cmake = "0.1"

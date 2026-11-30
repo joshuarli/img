@@ -22,8 +22,8 @@ The system packages on other distributions:
 
 | Need | Debian/Ubuntu package | Used by |
 | --- | --- | --- |
-| C and C++ compilers, make | `build-essential`, `clang` | jpegli, libjpeg-turbo, libaom, libavif, dav1d, libdeflate |
-| `cmake` | `cmake` | libjpeg-turbo, libaom |
+| C and C++ compilers, make | `build-essential`, `clang` | jpegli, libjpeg-turbo, libaom, libavif, dav1d, libwebp, libdeflate |
+| `cmake` | `cmake` | libjpeg-turbo, libaom, libwebp |
 | `nasm` | `nasm` | x86-64 assembly in dav1d, libaom, libjpeg-turbo |
 | `perl` | `perl` | libaom's build |
 | `pkg-config`, system dav1d | `pkg-config`, `libdav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |

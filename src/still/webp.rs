@@ -39,15 +39,14 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     Ok(image)
 }
 
-fn rgba(image: &StillImage) -> Cow<'_, [u8]> {
+fn encode_samples(image: &StillImage) -> (Cow<'_, [u8]>, usize) {
     let samples = image.sample_bytes();
-    let packed = match (image.is_grayscale(), image.has_alpha()) {
-        (false, true) => return samples,
-        (false, false) => samples.chunks_exact(3).flat_map(|px| [px[0], px[1], px[2], 255]).collect(),
-        (true, true) => samples.chunks_exact(2).flat_map(|px| [px[0], px[0], px[0], px[1]]).collect(),
-        (true, false) => samples.iter().flat_map(|&g| [g, g, g, 255]).collect(),
-    };
-    Cow::Owned(packed)
+    match (image.is_grayscale(), image.has_alpha()) {
+        (false, true) => (samples, 4),
+        (false, false) => (samples, 3),
+        (true, true) => (Cow::Owned(samples.chunks_exact(2).flat_map(|px| [px[0], px[0], px[0], px[1]]).collect()), 4),
+        (true, false) => (Cow::Owned(samples.iter().flat_map(|&g| [g, g, g]).collect()), 3),
+    }
 }
 
 fn webkit_metadata(image: &StillImage) -> webpkit::Metadata {
@@ -57,90 +56,131 @@ fn webkit_metadata(image: &StillImage) -> webpkit::Metadata {
         .with_xmp(image.metadata.xmp.as_deref().map(<[u8]>::to_vec))
 }
 
-// Fast effort skips the Best-tier transform search, which is where the remaining
-// lossless byte wins on photographic content live; codec level 1 still runs
-// cross-color, optimal parse and meta-Huffman shots. For the photographic
-// mid-band (>= `DEEP_LOSSLESS_FAST_MIN_PIXELS`, <= `DEEP_LOSSLESS_FAST_MAX_PIXELS`)
-// level 6 closes the measured gap to the withdrawn closure's lossless bytes (coffee
-// 386,802 -> 353,630 vs 359,054), at roughly 8 s per encode. The sub-16,384 px small
-// tier also rides level 6 under the owner's 2026-11-15 extension: the fine tile-bit
-// grid for those fixtures costs sub-millisecond planning (transparent.png's lossless
-// candidate encodes 200 -> 110 B), and the small synthetics measure byte-identical at
-// L6. Other bands stay at level 1; the 2 MP large fixture stays out (its L6 wall
-// measured ~290 s).
-const DEEP_LOSSLESS_FAST_MIN_PIXELS: u64 = 200_000;
-const DEEP_LOSSLESS_FAST_MAX_PIXELS: u64 = 400_000;
-const DEEP_LOSSLESS_FAST_SMALL_MAX_PIXELS: u64 = 16_384;
-
-fn fast_lossless_effort(pixels: u64) -> webpkit::Effort {
-    if pixels <= DEEP_LOSSLESS_FAST_SMALL_MAX_PIXELS
-        || (DEEP_LOSSLESS_FAST_MIN_PIXELS..=DEEP_LOSSLESS_FAST_MAX_PIXELS).contains(&pixels)
-    {
-        webpkit::Effort::level(6)
-    } else {
-        webpkit::Effort::level(1)
-    }
-}
-
-fn webkit_effort(mode: EncodingMode, effort: Effort, pixels: u64) -> webpkit::Effort {
+fn webkit_effort(mode: EncodingMode, effort: Effort) -> webpkit::Effort {
     match (mode, effort) {
-        (EncodingMode::Lossless, Effort::Fast) => fast_lossless_effort(pixels),
-        (EncodingMode::Lossless, Effort::Balanced) => webpkit::Effort::AUTO,
+        (EncodingMode::Lossless, Effort::Fast) => webpkit::Effort::level(1),
+        (EncodingMode::Lossless, Effort::Balanced) => webpkit::Effort::level(6),
         (EncodingMode::Lossless, Effort::Best) => webpkit::Effort::level(9),
-        (EncodingMode::Quality(_), Effort::Fast) => webpkit::Effort::AUTO,
+        (EncodingMode::Quality(_), Effort::Fast) => webpkit::Effort::level(1),
         (EncodingMode::Quality(_), Effort::Balanced) => webpkit::Effort::AUTO,
         (EncodingMode::Quality(_), Effort::Best) => webpkit::Effort::level(9),
     }
 }
 
-pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
-    let (width, height) = image.dimensions();
-    encode_with_effort(image, mode, webkit_effort(mode, effort, u64::from(width) * u64::from(height)), effort == Effort::Fast, stop)
+fn libwebp_mode(mode: EncodingMode, effort: Effort) -> img_libwebp_sys::Mode {
+    match (mode, effort) {
+        (EncodingMode::Lossless, Effort::Fast) => img_libwebp_sys::Mode::Lossless { level: 1 },
+        (EncodingMode::Lossless, Effort::Balanced) => img_libwebp_sys::Mode::Lossless { level: 6 },
+        (EncodingMode::Lossless, Effort::Best) => img_libwebp_sys::Mode::Lossless { level: 9 },
+        (EncodingMode::Quality(quality), Effort::Fast) => img_libwebp_sys::Mode::Lossy { quality: quality.value(), method: 4 },
+        (EncodingMode::Quality(quality), Effort::Balanced) => img_libwebp_sys::Mode::Lossy { quality: quality.value(), method: 5 },
+        (EncodingMode::Quality(quality), Effort::Best) => img_libwebp_sys::Mode::Lossy { quality: quality.value(), method: 6 },
+    }
 }
 
-pub(crate) fn probe(image: &StillImage, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
-    encode_with_effort(image, EncodingMode::Lossless, webpkit::Effort::level(0), false, stop)
-}
-
-fn encode_with_effort(image: &StillImage, mode: EncodingMode, effort: webpkit::Effort, fast_alpha: bool, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+fn encode_webkit(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
     let (width, height) = image.dimensions();
     let dims = webpkit::Dimensions::new(width, height)
         .map_err(|_| Error::new(ErrorKind::Limit, "WebP dimensions are outside 1..=16384"))?;
     let metadata = webkit_metadata(image);
+    let webkit_effort = webkit_effort(mode, effort);
     let result = if mode == EncodingMode::Lossless && !image.is_grayscale() && !image.has_alpha() {
         webpkit::Encoder::lossless()
-            .effort(effort)
+            .effort(webkit_effort)
             .metadata(metadata)
             .encode_rgb_ref(dims, &image.sample_bytes())
     } else {
-        let samples = rgba(image);
+        let packed = image.sample_bytes();
+        let samples: Cow<'_, [u8]> = match (image.is_grayscale(), image.has_alpha()) {
+            (false, true) => packed,
+            (false, false) => Cow::Owned(packed.chunks_exact(3).flat_map(|px| [px[0], px[1], px[2], 255]).collect()),
+            (true, true) => Cow::Owned(packed.chunks_exact(2).flat_map(|px| [px[0], px[0], px[0], px[1]]).collect()),
+            (true, false) => Cow::Owned(packed.iter().flat_map(|&g| [g, g, g, 255]).collect()),
+        };
         let reference = webpkit::ImageRef::new(dims, webpkit::PixelLayout::Rgba8, &samples)
             .map_err(|e| Error::new(ErrorKind::Invalid, e.to_string()))?;
         match mode {
             EncodingMode::Lossless => webpkit::Encoder::lossless()
-                .effort(effort)
+                .effort(webkit_effort)
                 .metadata(metadata)
                 .encode_ref(reference),
-            EncodingMode::Quality(quality) => {
-                let encoder = webpkit::Encoder::lossy()
-                    .effort(effort)
-                    .quality((quality.value().round() as u8).clamp(0, 100));
-                // Fast effort bounds the lossless ALPH filter search to one estimated
-                // predictor: the exhaustive four-filter trial re-encodes the whole
-                // alpha plane per filter, which dominates lossy encode time on large
-                // transparent inputs. Balanced and Best keep the exhaustive default.
-                let encoder = if fast_alpha {
-                    encoder.tuning(webpkit::LossyTuning::new().with_alpha_filter(webpkit::AlphaFilterMode::Fast))
-                } else {
-                    encoder
-                };
-                encoder.metadata(metadata).encode_ref(reference)
-            },
+            EncodingMode::Quality(quality) => webpkit::Encoder::lossy()
+                .effort(webkit_effort)
+                .quality((quality.value().round() as u8).clamp(0, 100))
+                .metadata(metadata)
+                .encode_ref(reference),
         }
     };
-    let bytes = result.map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))?;
+    result.map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))
+}
+
+fn encode_libwebp(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+    if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
+    if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
+    let (samples, channels) = encode_samples(image);
+    let samples = match channels {
+        3 => img_libwebp_sys::Samples::Rgb(samples.as_ref()),
+        _ => img_libwebp_sys::Samples::Rgba(samples.as_ref()),
+    };
+    let metadata = img_libwebp_sys::Metadata {
+        icc: image.metadata.icc_profile.as_deref(),
+        exif: image.metadata.exif.as_deref(),
+        xmp: image.metadata.xmp.as_deref(),
+    };
+    let settings = img_libwebp_sys::Settings {
+        mode: libwebp_mode(mode, effort),
+        exact: mode == EncodingMode::Lossless,
+        threaded: true,
+    };
+    encode_libwebp_settings(image, samples, metadata, settings, stop)
+}
+
+fn encode_libwebp_settings(image: &StillImage, samples: img_libwebp_sys::Samples<'_>, metadata: img_libwebp_sys::Metadata<'_>, settings: img_libwebp_sys::Settings, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+    let (width, height) = image.dimensions();
+    let progress = |_| !stop.is_cancelled();
+    img_libwebp_sys::encode(width, height, samples, settings, metadata, Some(&progress)).map_err(|error| {
+        if error == img_libwebp_sys::EncodeError::Cancelled {
+            Error::new(ErrorKind::Invalid, "operation cancelled")
+        } else {
+            Error::new(ErrorKind::Encode, error.to_string())
+        }
+    })
+}
+
+pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+    let (width, height) = image.dimensions();
+    let bytes = if width > 16_383 || height > 16_383 {
+        encode_webkit(image, mode, effort, stop)?
+    } else {
+        encode_libwebp(image, mode, effort, stop)?
+    };
     super::limits().check_output_size(bytes.len() as u64).map_err(|e| Error::caused(ErrorKind::Limit, e))?;
     Ok(bytes)
+}
+
+pub(crate) fn probe(image: &StillImage, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+    let (width, height) = image.dimensions();
+    if width > 16_383 || height > 16_383 {
+        return encode_webkit(image, EncodingMode::Lossless, Effort::Fast, stop);
+    }
+    if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
+    if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
+    let (samples, channels) = encode_samples(image);
+    let samples = match channels {
+        3 => img_libwebp_sys::Samples::Rgb(samples.as_ref()),
+        _ => img_libwebp_sys::Samples::Rgba(samples.as_ref()),
+    };
+    let metadata = img_libwebp_sys::Metadata {
+        icc: image.metadata.icc_profile.as_deref(),
+        exif: image.metadata.exif.as_deref(),
+        xmp: image.metadata.xmp.as_deref(),
+    };
+    let settings = img_libwebp_sys::Settings {
+        mode: img_libwebp_sys::Mode::Lossless { level: 0 },
+        exact: true,
+        threaded: true,
+    };
+    encode_libwebp_settings(image, samples, metadata, settings, stop)
 }

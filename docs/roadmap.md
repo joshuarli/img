@@ -4,9 +4,13 @@
 
 Active 2026-11-29. The WebP campaign is reoriented around native CLI competitiveness. The earlier pure-Rust-first hillclimb order is superseded.
 
-Master still encodes production WebP through the vendored Webpkit snapshot. The vendored libwebp baseline is not wired yet. Experimental Webpkit branches and their evidence remain available, but do not report their results as master results.
+Master now encodes production WebP through vendored libwebp 1.6.0. Webpkit remains the pure-Rust browser and experimental lane; its archived branches and evidence remain available, but do not report their results as master results.
 
-The next checkpoint is a production libwebp encoder path that preserves img's input, metadata, cancellation, admission and publication contracts. After that checkpoint, measure the photographic lossy scoreboard before changing encoder search policy.
+The first macOS ARM64 adoption oracle is byte-equivalence: for `tests/files/generated/rgb.png`, img matched cwebp 1.6.0 byte for byte at quality 75 method 4 and lossless level 6; for the photographic `benchmarks/corpus/coffee.png`, img matched cwebp byte for byte at quality 75 methods 4, 5 and 6. These runs used a release binary, RGB PNG input, libwebp alpha quality 100 and threaded encoding.
+
+Complete CLI conversion timing is measured but not yet competitive. On macOS ARM64, five alternating rounds per side with `perf-gate-ready` passing before and after, process startup included, `img --jobs 1` plus libwebp threading against `cwebp -mt`, coffee quality 75 ran at median wall times of 40.3 versus 27.7 ms at method 4 (1.455×), 41.8 versus 30.2 ms at method 5 (1.383×), and 57.9 versus 48.6 ms at method 6 (1.190×). Every run exited successfully and outputs were byte-identical at each method. Because both sides use the same libwebp encoder configuration, the remaining gap is outside the encoder core; exact decomposition among input decode, preparation, publication and process startup is unresolved. Direct in-process encoder timing has not been measured yet, so the 1.05× adoption target remains open rather than failed.
+
+The next checkpoint is the photographic lossy scoreboard. Measure direct encode, complete CLI conversion and scored optimization separately. WebP-to-WebP lossy input is a known non-equivalent path: re-encoding the 600×400 cwebp coffee output at quality 75 method 4 produced different bytes through img and cwebp (29,582 versus 30,002 bytes on macOS ARM64), because the production pipeline currently decodes to RGB/RGBA and pays a YUV→RGB→YUV round trip while cwebp can decode directly into YUV planes. Do not read the smaller size as a compression win; score and input-preparation equivalence are not established.
 
 Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 
@@ -21,7 +25,7 @@ Optimize wall time and output bytes at independently verified fidelity. Successf
 
 ## Campaign: native WebP competitiveness
 
-Make the native CLI WebP encoder competitive with pinned libwebp 1.6.0, then improve the measured frontier where a change earns its complexity. Vendored libwebp is the native production baseline. Webpkit remains the pure-Rust browser codec, the compatibility path for dimensions outside libwebp's encoder limit, and an experimental encoder lane. A custom production route must show a repeatable held-out benefit and use a simple selection rule.
+Make the native CLI WebP encoder competitive with pinned libwebp 1.6.0, then improve the measured frontier where a change earns its complexity. Vendored libwebp is the native production baseline. Webpkit remains the pure-Rust browser codec and an experimental encoder lane. The 16,384-pixel edge outside libwebp's encoder limit is an open compatibility gap because the production decoder rejects it. A custom production route must show a repeatable held-out benefit and use a simple selection rule.
 
 Native C/C++, narrow FFI, upstream SIMD and assembly are allowed. Copyleft production dependencies and Windows support remain out of scope. Preserve correctness, color, metadata, exact alpha, input and output limits, cancellation and publication behavior.
 
