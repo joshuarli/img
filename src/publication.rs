@@ -167,6 +167,37 @@ impl Pending {
     }
 }
 
+#[cfg(target_os="macos")]
+unsafe extern "C" { fn renameatx_np(old_dirfd: libc::c_int, old: *const libc::c_char, new_dirfd: libc::c_int, new: *const libc::c_char, flags: libc::c_uint) -> libc::c_int; }
+
+fn unsupported_exclusive_rename(error: &io::Error) -> bool {
+    let Some(errno)=error.raw_os_error() else {return false;};
+    errno==libc::ENOSYS||errno==libc::EINVAL||errno==libc::ENOTSUP||errno==libc::EOPNOTSUPP
+}
+
+#[cfg(target_os="macos")]
+fn rename_new_exclusive_when_supported(dir:&File,old:&CString,target:&CString)->io::Result<bool> {
+    // SAFETY: dir is live, both names are NUL-terminated, and no pointer is retained.
+    let result=unsafe{renameatx_np(dir.as_raw_fd(),old.as_ptr(),dir.as_raw_fd(),target.as_ptr(),libc::RENAME_EXCL)};
+    if result==0 {return Ok(true);}
+    let error=io::Error::last_os_error();
+    if unsupported_exclusive_rename(&error) {return Ok(false);}
+    Err(error)
+}
+
+#[cfg(target_os="linux")]
+fn rename_new_exclusive_when_supported(dir:&File,old:&CString,target:&CString)->io::Result<bool> {
+    // SAFETY: dir is live, both names are NUL-terminated, and no pointer is retained.
+    let result=unsafe{libc::syscall(libc::SYS_renameat2,dir.as_raw_fd(),old.as_ptr(),dir.as_raw_fd(),target.as_ptr(),libc::RENAME_NOREPLACE)};
+    if result==0 {return Ok(true);}
+    let error=io::Error::last_os_error();
+    if unsupported_exclusive_rename(&error) {return Ok(false);}
+    Err(error)
+}
+
+#[cfg(not(any(target_os="macos",target_os="linux")))]
+fn rename_new_exclusive_when_supported(_dir:&File,_old:&CString,_target:&CString)->io::Result<bool> {Ok(false)}
+
 /// Flush and sync a destination-directory temporary file, then publish atomically.
 /// A new destination never overwrites any existing directory entry.
 pub fn publish(bytes: &[u8], destination: Destination<'_>, modified: Option<std::time::SystemTime>) -> Result<(), PublishError> {
@@ -189,22 +220,32 @@ pub fn publish_cancellable(bytes: &[u8], destination: Destination<'_>, modified:
         pending.file.flush()?;
         pending.file.sync_all()?;
         if cancellation.is_cancelled() {return Err(io::Error::new(io::ErrorKind::Interrupted,"publication cancelled"));}
+        let mut moved=false;
         let result = match &destination {
             Destination::New(_) => {
-                // SAFETY: directory descriptors and both NUL-terminated names remain live. linkat fails atomically if target exists.
-                unsafe { libc::linkat(pending.dir.as_raw_fd(), pending.name.as_ptr(), pending.dir.as_raw_fd(), target.as_ptr(), 0) }
+                if rename_new_exclusive_when_supported(&pending.dir,&pending.name,&target)? {
+                    moved=true;
+                    0
+                } else {
+                    // SAFETY: directory descriptors and both NUL-terminated names remain live. linkat fails atomically if target exists.
+                    unsafe { libc::linkat(pending.dir.as_raw_fd(), pending.name.as_ptr(), pending.dir.as_raw_fd(), target.as_ptr(), 0) }
+                }
             },
             Destination::Replace(source) => {
                 source.verify()?;
                 // SAFETY: source authority was revalidated and both names are relative to the same live directory.
-                unsafe { libc::renameat(pending.dir.as_raw_fd(), pending.name.as_ptr(), pending.dir.as_raw_fd(), target.as_ptr()) }
+                let result=unsafe { libc::renameat(pending.dir.as_raw_fd(), pending.name.as_ptr(), pending.dir.as_raw_fd(), target.as_ptr()) };
+                if result==0 {moved=true;}
+                result
             },
         };
         if result < 0 { return Err(io::Error::last_os_error()); }
         committed = true;
-        // SAFETY: this name is owned by pending. It may already be absent after renameat.
-        let removed = unsafe { libc::unlinkat(pending.dir.as_raw_fd(), pending.name.as_ptr(), 0) };
-        if removed < 0 && !matches!(destination, Destination::Replace(_)) { return Err(io::Error::last_os_error()); }
+        if !moved {
+            // SAFETY: this name is owned by pending.
+            let removed = unsafe { libc::unlinkat(pending.dir.as_raw_fd(), pending.name.as_ptr(), 0) };
+            if removed < 0 { return Err(io::Error::last_os_error()); }
+        }
         pending.dir.sync_all()?;
         Ok(())
     })();
