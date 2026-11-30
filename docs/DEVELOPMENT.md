@@ -82,9 +82,13 @@ for the pins, the archive difference and the proof.
 
 - **kache**: a compiler cache. `make` uses it as `RUSTC_WRAPPER` when it is
   on `PATH` and builds without it otherwise. Release binaries:
-  github.com/joshuarli/kache (the `Dockerfile` pins Linux checksums).
+  github.com/joshuarli/kache (the `Dockerfile` pins Linux checksums). The Linux
+  jobs restore and save its store between runs, keyed by `Cargo.lock` and
+  `rust-toolchain.toml`; they mount it at `$KACHE_CACHE_DIR` and keep the
+  daemon's runtime directory in the workspace scratch.
 - **CI shape**: `docker build -t img-ci . && docker run --rm -v "$PWD":/img img-ci make ci`
-  runs the Linux musl CI checks.
+  runs the Linux musl CI checks. Mounting a store directory at `/kache` with
+  `-e KACHE_CACHE_DIR=/kache` reuses compiled entries from an earlier run.
 - **Benchmarks** (`scripts/bench`, [BENCHMARKS.md](../BENCHMARKS.md)):
   - `perf-gate-ready` on `PATH` (from the owner's dotfiles) gates every timed round.
   - The qualification corpus is materialized with

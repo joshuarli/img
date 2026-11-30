@@ -2,7 +2,11 @@
 set -eu
 cd "$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 export TMPDIR="$PWD/.work/tmp" RUSTC_WRAPPER=kache
-mkdir -p "$TMPDIR" "${CARGO_TARGET_DIR:-target}"
+export KACHE_CACHE_DIR="${KACHE_CACHE_DIR:-$TMPDIR/kache}"
+# CI restores the store between runs, so its daemon endpoint and locks stay in the
+# scratch directory instead of travelling with the entries.
+export KACHE_RUNTIME_DIR="${KACHE_RUNTIME_DIR:-$TMPDIR/kache-runtime}"
+mkdir -p "$TMPDIR" "${CARGO_TARGET_DIR:-target}" "$KACHE_CACHE_DIR" "$KACHE_RUNTIME_DIR"
 cargo check --locked --no-default-features
 cargo check --locked --no-default-features --features build-binary
 cargo clippy --locked --all-features --all-targets
@@ -12,8 +16,11 @@ if [ "$(id -u)" -eq 0 ]; then
     git config --global --add safe.directory "$PWD"
     adduser -D verifier
     chmod o+rx /root
-    chown -R verifier /root/.cargo "${CARGO_TARGET_DIR:-target}" "$TMPDIR"
-    KACHE_CACHE_DIR="$TMPDIR/kache-verifier" su -p verifier -s /bin/sh -c 'make test'
+    # The verifier shares the store, so the root daemon has to release it before ownership moves.
+    kache daemon stop
+    chown -R verifier /root/.cargo "${CARGO_TARGET_DIR:-target}" "$TMPDIR" "$KACHE_CACHE_DIR"
+    KACHE_RUNTIME_DIR="$TMPDIR/kache-runtime-verifier" su -p verifier -s /bin/sh -c 'make test'
+    KACHE_RUNTIME_DIR="$TMPDIR/kache-runtime-verifier" kache daemon stop
 else
     make test
 fi
