@@ -546,6 +546,31 @@ and materializes 136 JPEG fixtures. The scenario workflow scores JPEG,
 PNG and AVIF, not WebP. Completing that command does not, by itself,
 qualify WebP on the reserved images.
 
+## Opaque VP8 Fast midpoint trial
+
+The trial adds one method-4 lossy midpoint using the existing refinement
+rule for opaque VP8-to-WebP Fast scored optimization. It leaves alpha and
+VP8L inputs unchanged and only lets the extra candidate replace an
+incumbent if it is smaller and passes the same fidelity check.
+
+The trial was not adopted: it does not meet the requirement that every
+named and development cell run in at most 0.80× the libwebp 1.6.0
+reference wall time. On the development alpha logo at floor 75, six
+load-gated groups gave a median of 0.895× (0.842–0.997×); the median
+for unchanged img was 0.876×. Both img builds returned
+43,170 bytes with independent SSIMULACRA2 81.853, versus 63,492 bytes
+and 84.998 for the reference. Neither img build schedules the extra
+midpoint on this input; this is an existing speed miss, not a measured
+regression caused by the probe.
+
+On the x86-64 KVM guest, the dist builds timed the optimizer or reference
+search inside the process, from the encoded input bytes to the selected
+output bytes, excluding file I/O and publication. Each development group
+ran pre-change img, the trial, and the pinned libwebp search; six groups
+covered every run order. Timed outputs were hash-checked and scored
+separately with `dwebp` and `ssimulacra2`, restoring any embedded ICC
+profile before comparing decoded samples.
+
 ## Reopened qualification set
 
 Use the seven prior campaign fixtures plus six development originals from the
