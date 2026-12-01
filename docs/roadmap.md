@@ -48,7 +48,7 @@ The [full development scored search](webp-measurements.md#development-full-score
 
 On the [50-original reserved x86-64 WebP holdout](webp-measurements.md#reserved-x86-64-webp-holdout), both frozen speed floors met the target on all 50 inputs. With ICC preserved in independent verification, the frozen compression floors met the target on 30/50 (75) and 12/50 (80), with 58 size misses and no fidelity misses. All median wall ratios were below 0.71×. Identity ties and byte-identical encodes cannot reach 0.98× against an equally capable reference without a smaller candidate that meets the byte limit and passes the fidelity floor. The named compression wins do not generalize across the split.
 
-The [opaque VP8 Fast midpoint trial](webp-measurements.md#opaque-vp8-fast-midpoint-trial) was not adopted. The all-cell 0.80× wall requirement was already missed on the alpha logo, where the probe is inactive and leaves output unchanged.
+The [opaque VP8 Fast midpoint trial](webp-measurements.md#opaque-vp8-fast-midpoint-trial) was not adopted. The opaque Photopea UI cell at floor 75 moved from 0.734× to 0.812× reference wall, crossing the 0.80× limit. The trial increased bytes in no cell and moved the frozen holdout compression counts from 30/50 to 31/50 at floor 75 and 12/50 to 14/50 at floor 80, but production retains the pre-change search.
 
 Run builds from the repo root with the pinned Rust toolchain, kache, `perf-gate-ready`, cwebp and dwebp 1.6.0, and the repository-local TMPDIR. Put disposable files under `.work/tmp` and worktrees under `.work/wt`.
 

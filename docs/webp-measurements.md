@@ -553,15 +553,24 @@ rule for opaque VP8-to-WebP Fast scored optimization. It leaves alpha and
 VP8L inputs unchanged and only lets the extra candidate replace an
 incumbent if it is smaller and passes the same fidelity check.
 
-The trial was not adopted: it does not meet the requirement that every
-named and development cell run in at most 0.80× the libwebp 1.6.0
-reference wall time. On the development alpha logo at floor 75, six
-load-gated groups gave a median of 0.895× (0.842–0.997×); the median
-for unchanged img was 0.876×. Both img builds returned
-43,170 bytes with independent SSIMULACRA2 81.853, versus 63,492 bytes
-and 84.998 for the reference. Neither img build schedules the extra
-midpoint on this input; this is an existing speed miss, not a measured
-regression caused by the probe.
+The trial was not adopted. The criterion was relative to pre-change img:
+cells already at or below 0.80× the libwebp 1.6.0 reference wall had
+to stay within that limit, existing misses could not get slower beyond
+paired timing noise, and output bytes could not increase. Of 106 named
+and development cells, 98 met the wall limit before the change and 97
+met it with the trial. The sole crossing was opaque Photopea UI VP8 at
+floor 75: median wall rose from 0.734× to 0.812× reference. The trial
+was slower than pre-change img in all six paired groups, with a median
+ratio of 1.093× (1.012–1.596×). It reduced output from 15,482 to
+15,326 bytes and still passed independent fidelity (76.571 before,
+75.782 with the trial). No existing wall miss got slower in all six
+groups.
+
+The trial produced smaller winners in 9 of 106 cells (0.43–3.34%
+smaller) and increased bytes in none. It introduced no independent
+fidelity misses. One existing miss, `photo-01-vp8l.webp` at floor 75,
+scored 74.9991 in both builds with byte-identical output; VP8L did not
+exercise the probe.
 
 On the x86-64 KVM guest, the dist builds timed the optimizer or reference
 search inside the process, from the encoded input bytes to the selected
@@ -570,6 +579,18 @@ ran pre-change img, the trial, and the pinned libwebp search; six groups
 covered every run order. Timed outputs were hash-checked and scored
 separately with `dwebp` and `ssimulacra2`, restoring any embedded ICC
 profile before comparing decoded samples.
+
+The midpoint build also completed one confirmation on the frozen
+50-source holdout at floors 75 and 80, with five load-gated pairs
+against the same reference per cell and no tuning. Under the
+compression target (≤0.98× reference bytes, no wall increase versus
+reference, and both independent scores at or above the floor), the
+counts moved from **30/50 to 31/50** at floor 75 and **12/50 to 14/50**
+at floor 80. The new passes were `photo-17.jpg` at 75 and
+`grayscale-original-17.jpg` and `ui-text-17.png` at 80. No earlier
+pass was lost. The trial reduced bytes in 27 of 100 holdout cells,
+increased bytes in none, and all independent scores met their floors.
+These counts describe the experimental build, not production.
 
 ## Reopened qualification set
 
