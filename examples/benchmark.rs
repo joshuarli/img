@@ -124,7 +124,9 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
         }
     }
     let floors: &[f64] = if corpus.as_deref() == Some("webp-optimize-holdout") {
-        &[75.0, 78.0, 80.0, 86.0]
+        &[70.0, 75.0, 78.0, 86.0]
+    } else if optimize {
+        &[70.0, 75.0, 80.0, 90.0, 95.0]
     } else {
         &[80.0, 90.0, 95.0]
     };

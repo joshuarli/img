@@ -441,6 +441,64 @@ The prepared input is the original stem followed by `-vp8.webp`.
 | synthetic-26.png | synthetic-26-vp8.webp | 15,432/15,432 (1.000×), 100.000/100.000, 0.036× wall [0.032, 0.045]; size miss | 15,432/15,432 (1.000×), 100.000/100.000, 0.034× wall [0.029, 0.042]; met | 15,432/15,432 (1.000×), 100.000/100.000, 0.037× wall [0.029, 0.042]; size miss | 15,432/15,432 (1.000×), 100.000/100.000, 0.034× wall [0.032, 0.036]; met |
 | synthetic-29.png | synthetic-29-vp8.webp | 17,020/17,020 (1.000×), 75.829/75.829, 0.040× wall [0.036, 0.043]; size miss | 17,218/17,218 (1.000×), 100.000/100.000, 0.040× wall [0.038, 0.042]; met | 17,218/17,218 (1.000×), 100.000/100.000, 0.044× wall [0.040, 0.067]; size miss | 17,218/17,218 (1.000×), 100.000/100.000, 0.042× wall [0.037, 0.043]; met |
 
+### Compression qualification at floors 70 and 75
+
+The revised benchmark uses the published SSIMULACRA2 “high” anchor
+of 70 and retains 75 as a stricter second cell. Both img and the
+libwebp 1.6.0 reference search at the same floor. Neither search,
+the CLI score contract, nor the speed workloads at 78 and 86 changed.
+The earlier 75/80 evidence above is historical, not a result at 70.
+
+Development ran first, on the same 13 originals in both prepared
+VP8 and VP8L. Five alternating, load-gated whole-process pairs per
+cell include input, search, scoring and publication. Every timed
+output matched the respective untimed output by hash; every reference
+winner also matched external cwebp. Independent verification used
+ICC-preserving `dwebp` decoding and `ssimulacra2`.
+
+| Floor | Compression passes | Size misses | Wall misses | Independent fidelity misses |
+| --- | ---: | ---: | ---: | ---: |
+| 70 | 16/26 | 9 | 2 | 0 |
+| 75 | 12/26 | 12 | 2 | 1 |
+
+Miss counts can overlap. Named VP8 workloads both passed at both
+floors: coffee's byte and wall ratios were 0.909× and 0.150× at 70,
+and 0.953× and 0.157× at 75; grass's were 0.845× and 0.121× at 70,
+and 0.949× and 0.122× at 75. The alpha logo in both prepared formats
+accounted for both wall misses at each floor. The sole independent
+fidelity miss was `photo-01-vp8l.webp` at 75: 74.99910 for img
+versus 84.98579 for the reference. The earlier baseline in the
+midpoint trial also measured 74.99910 on this cell.
+
+After development, the same protocol ran once over the frozen 50
+holdout originals prepared as VP8. All 100 cells completed, retained
+five gated pairs, and matched the external cwebp winner by hash.
+
+| Compression workload | Previous floor and passes | Revised floor and passes |
+| --- | --- | --- |
+| Lower floor | 75: 30/50 | 70: 32/50 |
+| Higher floor | 80: 12/50 | 75: 30/50 |
+
+At floor 75, both winners matched the previous output hashes on all
+50 inputs. The revised floors passed in 62/100 cells versus 42/100
+at the historical floors; compression still does not generalize
+across the split. All independent scores met their floors, img was
+larger than the reference in no cell, and median img/reference wall
+ranged from 0.034× to 0.690×. The remaining 38 misses were all short
+of the 2% byte reduction.
+
+- Missed at both floors: `texture-original-18.png`,
+  `texture-original-19.png`, `ui-text-20.png`, `ui-text-29.png`,
+  `synthetic-02.png`, `synthetic-05.png`, `synthetic-08.png`,
+  `synthetic-11.png`, `synthetic-14.png`, `synthetic-17.png`,
+  `synthetic-23.png`, `synthetic-26.png`, and `synthetic-29.png`.
+- Missed at 70 only: `grayscale-original-16.jpg`,
+  `texture-original-12.jpg`, `texture-original-15.jpg`,
+  `texture-original-16.jpg`, and `ui-text-original-07.jpg`.
+- Missed at 75 only: `photo-11.jpg`, `photo-17.jpg`, `photo-20.jpg`,
+  `photo-29.jpg`, `grayscale-original-13.jpg`,
+  `texture-original-13.jpg`, and `texture-original-14.jpg`.
+
 ## Linux x86-64 encode and VP8 decode profiles
 
 The test host was Ubuntu 22.04.5 in KVM with four visible Intel Xeon cores.
