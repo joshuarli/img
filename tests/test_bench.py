@@ -1,6 +1,8 @@
 import sys
 sys.dont_write_bytecode = True
 import importlib.machinery, importlib.util, os, pathlib, runpy, shlex, subprocess, sys, tempfile, unittest
+import struct, zlib
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 loader = importlib.machinery.SourceFileLoader('bench', str(ROOT / 'scripts/bench'))
@@ -58,6 +60,33 @@ class Selection(unittest.TestCase):
         self.assertTrue(holdout)
         self.assertFalse(dev & holdout)
         self.assertTrue(set(bench.corpus_set('scenario')) <= dev)
+
+
+class WebpFidelity(unittest.TestCase):
+    def test_decoded_png_preserves_webp_profile_without_changing_pixels(self):
+        verify = runpy.run_path(str(ROOT / 'benchmarks/codecs/webp-fidelity.py'))
+        png = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de'
+                            '0000000c49444154789c63606060000000040001f61738550000000049454e44ae426082')
+        profile = b'profile with odd len!'
+        with tempfile.TemporaryDirectory() as directory:
+            source, decoded = (pathlib.Path(directory) / name for name in ('source.webp', 'decoded.png'))
+            for icc in (None, profile):
+                chunk = b'' if icc is None else b'ICCP' + struct.pack('<I', len(icc)) + icc + b'\0'
+                body = b'WEBP' + chunk
+                source.write_bytes(b'RIFF' + struct.pack('<I', len(body)) + body)
+                with patch('subprocess.run', side_effect=lambda *_args, **_kwargs: decoded.write_bytes(png)) as decoder:
+                    verify['decode_for_score']('dwebp', source, decoded)
+                    decoder.assert_called_once_with(['dwebp', '-quiet', source, '-o', decoded], check=True)
+                output = decoded.read_bytes()
+                if icc is None:
+                    self.assertEqual(output, png)
+                else:
+                    length = struct.unpack_from('>I', output, 33)[0]
+                    name, payload = output[37:41], output[41:41 + length]
+                    self.assertEqual(name, b'iCCP')
+                    self.assertEqual(zlib.decompress(payload.split(b'\0', 1)[1][1:]), profile)
+                    self.assertEqual(struct.unpack_from('>I', output, 41 + length)[0], zlib.crc32(name + payload))
+                    self.assertEqual(output[:33] + output[45 + length:], png)
 
 
 class Guards(unittest.TestCase):

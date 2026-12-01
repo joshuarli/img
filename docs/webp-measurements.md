@@ -186,6 +186,9 @@ and exact lossless levels 1/6/9, and could retain the input unchanged.
 Its selected output matched the external cwebp search by SHA-256 in all
 78 cells. All timed outputs matched preflight hashes and both tools met
 every floor under independent `dwebp` and `ssimulacra2` verification.
+Rechecking the six scored Chelsea VP8/VP8L cells with the embedded ICC
+profile restored left all scores unchanged. The four retained Chelsea
+direct lossy winners also kept their scores at the published precision.
 
 All 78 cells retained five alternating pairs with both load gates passing.
 The runner discarded five build-overlap attempts and one attempt where
@@ -353,11 +356,29 @@ gates passing and no build overlaps.
 Speed generalizes on this VM: **50/50** at each of floors 78 and 86
 met the ≤0.80× wall limit with no byte increase and both independent
 scores passing. Compression does **not** generalize across the whole
-split: **29/50** meet the ≤0.98× byte limit without a wall increase at
-floor 75 and **11/50** at floor 80. The remaining misses are 20 and 38
-size misses, respectively, and one fidelity miss at each floor, both
-on `texture-original-10.jpg`. There were no reference floor misses,
-failed runs, or median wall misses; medians spanned 0.027–0.706×.
+split: **30/50** meet the ≤0.98× byte limit without a wall increase at
+floor 75 and **12/50** at floor 80. The remaining misses are 20 and 38
+size misses, respectively. There were no floor misses, failed runs,
+or median wall misses; medians spanned 0.027–0.706×.
+
+The independent verifier now restores the embedded ICC profile to each
+dwebp PNG before scoring without changing its samples. The original
+verifier dropped ICC and falsely reported two misses on
+`texture-original-10.jpg`: restoring ICC raises img's scores from
+74.691 to 75.063 and 79.827 to 80.270. The audit covered all 36 cells
+on nine ICC-tagged holdout sources, reusing retained winners or
+reproducing their hashes with the frozen settings. No new candidate
+settings were evaluated. The byte counts, winner hashes and timing
+pairs are unchanged.
+
+At floors 75 and 80, respectively, 7 and 31 size misses retained the
+input unchanged on both sides, and 6 and 2 selected byte-identical
+encodes. Neither an identity tie nor a byte-identical encode can reach
+0.98× against an equally capable reference unless a candidate small
+enough to clear the byte limit also passes the fidelity floor. Img was
+smaller by less than 2% in another 7 and 4 cells. The only reference
+size win was `synthetic-08.png` at floor 80: lossy `-exact` produced
+15,230 bytes versus 15,316 without it at the same quality and method.
 Across cells the median peak process RSS ranged from 33.1 to 673.4 MiB
 for img and 33.1 to 1,650.5 MiB for the reference; process RSS includes
 the runner's inherited high-water floor. These results apply to
@@ -369,15 +390,15 @@ The prepared input is the original stem followed by `-vp8.webp`.
 
 | Original | Prepared source | 75 | 78 | 80 | 86 |
 | --- | --- | --- | --- | --- | --- |
-| photo-02.jpg | photo-02-vp8.webp | 2,335,860/2,672,676 (0.874×), 77.192/83.778, 0.683× wall [0.664, 0.757]; met | 2,494,910/2,672,676 (0.933×), 80.467/83.778, 0.692× wall [0.685, 0.747]; met | 2,529,370/2,672,676 (0.946×), 81.178/83.778, 0.706× wall [0.652, 0.735]; met | 2,724,610/2,724,610 (1.000×), 100.000/100.000, 0.649× wall [0.631, 0.739]; met |
+| photo-02.jpg | photo-02-vp8.webp | 2,335,860/2,672,676 (0.874×), 76.200/83.020, 0.683× wall [0.664, 0.757]; met | 2,494,910/2,672,676 (0.933×), 79.605/83.020, 0.692× wall [0.685, 0.747]; met | 2,529,370/2,672,676 (0.946×), 80.343/83.020, 0.706× wall [0.652, 0.735]; met | 2,724,610/2,724,610 (1.000×), 100.000/100.000, 0.649× wall [0.631, 0.739]; met |
 | photo-05.jpg | photo-05-vp8.webp | 363,058/401,628 (0.904×), 76.157/100.000, 0.652× wall [0.604, 0.665]; met | 401,628/401,628 (1.000×), 100.000/100.000, 0.678× wall [0.636, 0.722]; met | 401,628/401,628 (1.000×), 100.000/100.000, 0.660× wall [0.625, 0.674]; size miss | 401,628/401,628 (1.000×), 100.000/100.000, 0.681× wall [0.655, 0.702]; met |
 | photo-08.jpg | photo-08-vp8.webp | 995,084/1,037,782 (0.959×), 76.551/100.000, 0.422× wall [0.413, 0.444]; met | 1,037,782/1,037,782 (1.000×), 100.000/100.000, 0.423× wall [0.381, 0.444]; met | 1,037,782/1,037,782 (1.000×), 100.000/100.000, 0.434× wall [0.419, 0.441]; size miss | 1,037,782/1,037,782 (1.000×), 100.000/100.000, 0.425× wall [0.404, 0.466]; met |
 | photo-11.jpg | photo-11-vp8.webp | 240,126/242,978 (0.988×), 76.831/76.646, 0.402× wall [0.365, 0.416]; size miss | 251,172/254,966 (0.985×), 79.294/100.000, 0.440× wall [0.424, 0.469]; met | 254,966/254,966 (1.000×), 100.000/100.000, 0.450× wall [0.324, 0.471]; size miss | 254,966/254,966 (1.000×), 100.000/100.000, 0.420× wall [0.370, 0.476]; met |
-| photo-14.jpg | photo-14-vp8.webp | 423,654/451,260 (0.939×), 78.326/100.000, 0.632× wall [0.598, 0.660]; met | 446,020/451,260 (0.988×), 79.596/100.000, 0.643× wall [0.616, 0.658]; met | 451,260/451,260 (1.000×), 100.000/100.000, 0.624× wall [0.591, 0.640]; size miss | 451,260/451,260 (1.000×), 100.000/100.000, 0.639× wall [0.629, 0.656]; met |
+| photo-14.jpg | photo-14-vp8.webp | 423,654/451,260 (0.939×), 76.989/100.000, 0.632× wall [0.598, 0.660]; met | 446,020/451,260 (0.988×), 78.308/100.000, 0.643× wall [0.616, 0.658]; met | 451,260/451,260 (1.000×), 100.000/100.000, 0.624× wall [0.591, 0.640]; size miss | 451,260/451,260 (1.000×), 100.000/100.000, 0.639× wall [0.629, 0.656]; met |
 | photo-17.jpg | photo-17-vp8.webp | 500,278/508,574 (0.984×), 76.651/77.772, 0.644× wall [0.565, 0.668]; size miss | 536,404/550,182 (0.975×), 78.036/100.000, 0.659× wall [0.639, 0.851]; met | 550,182/550,182 (1.000×), 100.000/100.000, 0.617× wall [0.574, 0.673]; size miss | 550,182/550,182 (1.000×), 100.000/100.000, 0.649× wall [0.612, 0.650]; met |
 | photo-20.jpg | photo-20-vp8.webp | 29,686/29,686 (1.000×), 75.658/75.658, 0.349× wall [0.307, 0.368]; size miss | 32,170/32,170 (1.000×), 100.000/100.000, 0.383× wall [0.360, 0.402]; met | 32,170/32,170 (1.000×), 100.000/100.000, 0.364× wall [0.340, 0.410]; size miss | 32,170/32,170 (1.000×), 100.000/100.000, 0.353× wall [0.341, 0.411]; met |
 | photo-23.jpg | photo-23-vp8.webp | 81,340/83,210 (0.978×), 76.713/79.676, 0.406× wall [0.398, 0.481]; met | 83,210/83,210 (1.000×), 79.676/79.676, 0.416× wall [0.390, 0.445]; met | 85,262/85,262 (1.000×), 100.000/100.000, 0.434× wall [0.408, 0.486]; size miss | 85,262/85,262 (1.000×), 100.000/100.000, 0.409× wall [0.380, 0.426]; met |
-| photo-26.jpg | photo-26-vp8.webp | 187,130/192,258 (0.973×), 76.129/77.741, 0.362× wall [0.348, 0.381]; met | 198,928/198,928 (1.000×), 100.000/100.000, 0.352× wall [0.328, 0.368]; met | 198,928/198,928 (1.000×), 100.000/100.000, 0.358× wall [0.336, 0.362]; size miss | 198,928/198,928 (1.000×), 100.000/100.000, 0.365× wall [0.348, 0.368]; met |
+| photo-26.jpg | photo-26-vp8.webp | 187,130/192,258 (0.973×), 76.126/77.723, 0.362× wall [0.348, 0.381]; met | 198,928/198,928 (1.000×), 100.000/100.000, 0.352× wall [0.328, 0.368]; met | 198,928/198,928 (1.000×), 100.000/100.000, 0.358× wall [0.336, 0.362]; size miss | 198,928/198,928 (1.000×), 100.000/100.000, 0.365× wall [0.348, 0.368]; met |
 | photo-29.jpg | photo-29-vp8.webp | 1,112,578/1,123,402 (0.990×), 75.468/76.748, 0.233× wall [0.220, 0.235]; size miss | 1,171,492/1,177,142 (0.995×), 79.221/100.000, 0.241× wall [0.234, 0.247]; met | 1,177,142/1,177,142 (1.000×), 100.000/100.000, 0.244× wall [0.227, 0.273]; size miss | 1,177,142/1,177,142 (1.000×), 100.000/100.000, 0.243× wall [0.198, 0.328]; met |
 | grayscale-original-10.jpg | grayscale-original-10-vp8.webp | 351,508/360,892 (0.974×), 75.929/78.487, 0.239× wall [0.213, 0.256]; met | 360,892/360,892 (1.000×), 78.487/78.487, 0.247× wall [0.242, 0.256]; met | 378,432/378,432 (1.000×), 100.000/100.000, 0.263× wall [0.231, 0.270]; size miss | 378,432/378,432 (1.000×), 100.000/100.000, 0.265× wall [0.250, 0.300]; met |
 | grayscale-original-11.jpg | grayscale-original-11-vp8.webp | 441,002/506,708 (0.870×), 75.480/82.979, 0.255× wall [0.250, 0.271]; met | 467,974/506,708 (0.924×), 79.138/82.979, 0.259× wall [0.246, 0.263]; met | 488,788/506,708 (0.965×), 80.936/82.979, 0.248× wall [0.240, 0.252]; met | 526,690/526,690 (1.000×), 100.000/100.000, 0.259× wall [0.222, 0.269]; met |
@@ -389,7 +410,7 @@ The prepared input is the original stem followed by `-vp8.webp`.
 | grayscale-original-17.jpg | grayscale-original-17-vp8.webp | 398,754/442,280 (0.902×), 75.968/82.061, 0.268× wall [0.256, 0.284]; met | 417,522/442,280 (0.944×), 78.455/82.061, 0.266× wall [0.242, 0.278]; met | 436,230/442,280 (0.986×), 80.936/82.061, 0.269× wall [0.236, 0.304]; size miss | 460,304/460,304 (1.000×), 100.000/100.000, 0.253× wall [0.223, 0.337]; met |
 | grayscale-original-18.jpg | grayscale-original-18-vp8.webp | 183,350/207,674 (0.883×), 75.496/80.378, 0.343× wall [0.329, 0.358]; met | 201,946/207,674 (0.972×), 78.942/80.378, 0.345× wall [0.327, 0.373]; met | 207,674/207,674 (1.000×), 80.378/80.378, 0.337× wall [0.312, 0.383]; size miss | 233,806/233,806 (1.000×), 100.000/100.000, 0.358× wall [0.325, 0.380]; met |
 | grayscale-original-19.jpg | grayscale-original-19-vp8.webp | 434,860/456,628 (0.952×), 76.163/78.035, 0.280× wall [0.266, 0.287]; met | 456,628/456,628 (1.000×), 78.035/78.035, 0.282× wall [0.241, 0.309]; met | 497,696/497,696 (1.000×), 100.000/100.000, 0.271× wall [0.238, 0.332]; size miss | 497,696/497,696 (1.000×), 100.000/100.000, 0.268× wall [0.254, 0.320]; met |
-| texture-original-10.jpg | texture-original-10-vp8.webp | 573,752/649,638 (0.883×), 74.691/82.011, 0.354× wall [0.329, 0.381]; floor miss | 614,596/649,638 (0.946×), 78.525/82.011, 0.350× wall [0.346, 0.379]; met | 624,402/649,638 (0.961×), 79.827/82.011, 0.357× wall [0.294, 0.447]; floor miss | 661,278/661,278 (1.000×), 100.000/100.000, 0.359× wall [0.336, 0.415]; met |
+| texture-original-10.jpg | texture-original-10-vp8.webp | 573,752/649,638 (0.883×), 75.063/82.414, 0.354× wall [0.329, 0.381]; met | 614,596/649,638 (0.946×), 79.000/82.414, 0.350× wall [0.346, 0.379]; met | 624,402/649,638 (0.961×), 80.270/82.414, 0.357× wall [0.294, 0.447]; met | 661,278/661,278 (1.000×), 100.000/100.000, 0.359× wall [0.336, 0.415]; met |
 | texture-original-11.jpg | texture-original-11-vp8.webp | 1,110,264/1,279,668 (0.868×), 75.460/83.005, 0.371× wall [0.345, 0.387]; met | 1,189,170/1,279,668 (0.929×), 79.253/83.005, 0.378× wall [0.359, 0.383]; met | 1,220,270/1,279,668 (0.954×), 80.704/83.005, 0.373× wall [0.354, 0.394]; met | 1,304,582/1,304,582 (1.000×), 100.000/100.000, 0.356× wall [0.331, 0.382]; met |
 | texture-original-12.jpg | texture-original-12-vp8.webp | 59,588/62,808 (0.949×), 75.118/80.045, 0.377× wall [0.366, 0.385]; met | 61,484/62,808 (0.979×), 78.335/80.045, 0.378× wall [0.372, 0.386]; met | 62,808/62,808 (1.000×), 80.045/80.045, 0.374× wall [0.355, 0.382]; size miss | 64,030/64,030 (1.000×), 100.000/100.000, 0.382× wall [0.377, 0.393]; met |
 | texture-original-13.jpg | texture-original-13-vp8.webp | 317,108/317,108 (1.000×), 77.022/77.022, 0.358× wall [0.333, 0.367]; size miss | 331,840/341,248 (0.972×), 78.352/100.000, 0.371× wall [0.357, 0.375]; met | 341,248/341,248 (1.000×), 100.000/100.000, 0.364× wall [0.355, 0.368]; size miss | 341,248/341,248 (1.000×), 100.000/100.000, 0.361× wall [0.313, 0.406]; met |

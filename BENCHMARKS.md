@@ -101,8 +101,10 @@ This split uses the same method 4 quality 75 VP8 input preparation, at
 compression floors 75 and 80 and speed floors 78 and 86. To capture the
 entire split, omit `IMG_BENCH_FIXTURES`. Use a separate output prefix and
 pass the resulting expected capture to the same paired runner. Check
-each winning output with `dwebp` and independent `ssimulacra2` against the
-decoded prepared source.
+each winning output against the prepared source with
+`python3 -I benchmarks/codecs/webp-fidelity.py dwebp ssimulacra2 SOURCE.webp WINNER.webp`.
+This uses dwebp samples and restores each WebP's ICC profile in its decoded PNG
+before independent scoring; dwebp alone discards the profile.
 
 For an equal-budget WebP batch, put the prepared sources to measure in
 one directory. The `webp95` mode uses the same working-memory admission
