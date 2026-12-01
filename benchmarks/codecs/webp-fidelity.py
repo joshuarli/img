@@ -64,4 +64,5 @@ if __name__ == "__main__":
     if len(sys.argv) != 5:
         sys.exit("usage: webp-fidelity.py DWEBP SSIMULACRA2 REFERENCE.webp CANDIDATE.webp")
     with tempfile.TemporaryDirectory(prefix="webp-fidelity-") as directory:
-        print(f"{score(*map(Path, sys.argv[1:]), Path(directory)):.8f}")
+        dwebp, ssimulacra2, reference, candidate = sys.argv[1:]
+        print(f"{score(dwebp, ssimulacra2, Path(reference), Path(candidate), Path(directory)):.8f}")
