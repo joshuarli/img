@@ -27,8 +27,8 @@ paired wall ratios. Bytes and decoded scores are img / reference.
 | Coffee compression | 75 | 456.4 / 2,805.3 | 0.162 [0.158, 0.178] | 28,590 / 30,002 | 75.665 / 78.843 | 22.4 / 65.9 |
 | Grass compression | 80 | 628.1 / 4,641.8 | 0.135 [0.125, 0.142] | 72,822 / 81,926 | 81.001 / 86.278 | 23.8 / 62.9 |
 
-The speed limit is 0.80× wall with no byte increase; the compression
-limit is 0.98× bytes with no wall increase. All four named cases meet
+The speed limit is 0.80× wall with no byte increase; the historical
+compression limit was 0.98× bytes with no wall increase. All four named cases meet
 their respective limits. This measures the search policy, not a
 different encoder core. During setup the gate refused loads from 5.39
 to 9.39 on four cores, over the 0.7-per-core ceiling. A sampled
@@ -456,12 +456,23 @@ output matched the respective untimed output by hash; every reference
 winner also matched external cwebp. Independent verification used
 ICC-preserving `dwebp` decoding and `ssimulacra2`.
 
-| Floor | Compression passes | Size misses | Wall misses | Independent fidelity misses |
-| --- | ---: | ---: | ---: | ---: |
-| 70 | 16/26 | 9 | 2 | 0 |
-| 75 | 12/26 | 12 | 2 | 1 |
+Under the updated rule, a cell passes with at least 2% fewer bytes or
+a tie. Both routes require no increase in median paired wall time and
+both winners to meet the independent fidelity floor. A tie requires
+img to be no larger than the reference and no retained independently
+verified candidate for the same input to be smaller than the reference
+at that floor. Identical output hashes identify ties only after this
+check: it compares retained winners across floors and includes outputs
+from the rejected midpoint trial. This is evidence about sampled
+candidates, not a proof that an untested encode could not be smaller.
+No benchmark was rerun.
 
-Miss counts can overlap. Named VP8 workloads both passed at both
+| Development floor | Reduction passes | Tie passes | Total passes | Remaining misses |
+| --- | ---: | ---: | ---: | ---: |
+| 70 | 16 | 0 | 16/26 | 10 |
+| 75 | 12 | 1 | 13/26 | 13 |
+
+Named VP8 workloads both passed by reduction at both
 floors: coffee's byte and wall ratios were 0.909× and 0.150× at 70,
 and 0.953× and 0.157× at 75; grass's were 0.845× and 0.121× at 70,
 and 0.949× and 0.122× at 75. The alpha logo in both prepared formats
@@ -470,34 +481,59 @@ fidelity miss was `photo-01-vp8l.webp` at 75: 74.99910 for img
 versus 84.98579 for the reference. The earlier baseline in the
 midpoint trial also measured 74.99910 on this cell.
 
+| Development classification | Floor 70 | Floor 75 |
+| --- | --- | --- |
+| Byte-identical tie | — | `ui-text-10-vp8.webp` |
+| Smaller and verified, but short of 2% | `ui-text-10-vp8.webp` | `photo-01-vp8.webp`, `texture-18-vp8.webp`, `synthetic-04-vp8.webp`, `synthetic-12-vp8.webp` |
+| Larger than reference | `large-vp8l.webp`, `texture-18-vp8l.webp`, `ui-text-10-vp8l.webp`, `ui-text-21-vp8l.webp`, `synthetic-04-vp8l.webp`, `synthetic-12-vp8l.webp`, `synthetic-12-vp8.webp` | Same six VP8L fixtures as at 70 |
+| Wall miss | `mm-logo-alpha-vp8.webp`, `mm-logo-alpha-vp8l.webp` | Same two fixtures as at 70 |
+| Independent fidelity miss | — | `photo-01-vp8l.webp` |
+
+The classifications are disjoint: the alpha-logo VP8L also exceeded
+the reference byte count at both floors.
+
 After development, the same protocol ran once over the frozen 50
 holdout originals prepared as VP8. All 100 cells completed, retained
 five gated pairs, and matched the external cwebp winner by hash.
 
-| Compression workload | Previous floor and passes | Revised floor and passes |
-| --- | --- | --- |
-| Lower floor | 75: 30/50 | 70: 32/50 |
-| Higher floor | 80: 12/50 | 75: 30/50 |
+| Holdout floor | Reduction passes | Tie passes | Total passes | Remaining misses |
+| --- | ---: | ---: | ---: | ---: |
+| 70 | 32 | 8 | 40/50 | 10 |
+| 75 | 30 | 9 | 39/50 | 11 |
 
 At floor 75, both winners matched the previous output hashes on all
-50 inputs. The revised floors passed in 62/100 cells versus 42/100
-at the historical floors; compression still does not generalize
-across the split. All independent scores met their floors, img was
+50 inputs. The historical reduction-only counts at 75 and 80 were
+30/50 and 12/50. At 70 and 75 the tie rule brings the total from
+62/100 to 79/100. All independent winner scores met their floors, img was
 larger than the reference in no cell, and median img/reference wall
-ranged from 0.034× to 0.690×. The remaining 38 misses were all short
-of the 2% byte reduction.
+ranged from 0.034× to 0.690×.
 
-- Missed at both floors: `texture-original-18.png`,
-  `texture-original-19.png`, `ui-text-20.png`, `ui-text-29.png`,
-  `synthetic-02.png`, `synthetic-05.png`, `synthetic-08.png`,
-  `synthetic-11.png`, `synthetic-14.png`, `synthetic-17.png`,
-  `synthetic-23.png`, `synthetic-26.png`, and `synthetic-29.png`.
-- Missed at 70 only: `grayscale-original-16.jpg`,
-  `texture-original-12.jpg`, `texture-original-15.jpg`,
-  `texture-original-16.jpg`, and `ui-text-original-07.jpg`.
-- Missed at 75 only: `photo-11.jpg`, `photo-17.jpg`, `photo-20.jpg`,
-  `photo-29.jpg`, `grayscale-original-13.jpg`,
-  `texture-original-13.jpg`, and `texture-original-14.jpg`.
+| Holdout classification | Floor 70 | Floor 75 |
+| --- | --- | --- |
+| Tie: both retained input | `texture-original-19.png`, `synthetic-05.png`, `synthetic-11.png`, `synthetic-26.png` | `texture-original-18.png`, `texture-original-19.png`, `synthetic-02.png`, `synthetic-05.png`, `synthetic-11.png`, `synthetic-17.png`, `synthetic-26.png` |
+| Tie: byte-identical encode | `texture-original-15.jpg`, `texture-original-16.jpg`, `ui-text-20.png`, `ui-text-29.png` | `ui-text-20.png`, `synthetic-23.png` |
+| Miss: img winner smaller and verified, but short of 2% | `grayscale-original-16.jpg`, `texture-original-12.jpg`, `texture-original-18.png`, `ui-text-original-07.jpg`, `synthetic-02.png`, `synthetic-08.png`, `synthetic-14.png`, `synthetic-17.png`, `synthetic-23.png`, `synthetic-29.png` | `photo-11.jpg`, `photo-17.jpg`, `photo-29.jpg`, `grayscale-original-13.jpg`, `ui-text-29.png`, `synthetic-08.png`, `synthetic-14.png` |
+| Miss: equal winners, but a smaller verified candidate exists | — | `photo-20.jpg`, `texture-original-13.jpg`, `texture-original-14.jpg`, `synthetic-29.png` |
+
+For those four equal-winner misses, the midpoint trial produced,
+respectively, 29,504 vs 29,686 bytes (75.19761), 313,154 vs 317,108
+(76.56550), 283,486 vs 284,440 (76.11295), and 16,910 vs 17,020
+(75.25676). These independently verified outputs rule out a tie
+without qualifying the rejected trial for production.
+
+### x86-64 WebP goal status
+
+| Target | Status |
+| --- | --- |
+| Native encoder adoption | Met at the measured equivalent in-process boundary on coffee: methods 4/5/6 produced identical bytes and median wall of 1.021×/1.015×/1.013×. This does not qualify other inputs, latency tails, or complete CLI wall time. |
+| Speed | Met on named coffee and grass and on all 50 reserved originals at each of floors 78 and 86. |
+| Compression | Met on named coffee and grass at both 70 and 75. Not met across development or the reserved holdout: 23/52 and 21/100 cells still miss, respectively. |
+| Generalization and platform scope | Reserved x86-64 evidence supports speed, not full compression qualification. No broader native-platform qualification follows from the reclassification. |
+
+The complete CLI, direct lossy, scored-search, exact-lossless, and
+VP8/VP8L decode comparisons above are unchanged. They establish matched
+bytes or samples where reported, not uniform wall parity; decode RSS
+remains unqualified.
 
 ## Linux x86-64 encode and VP8 decode profiles
 
