@@ -205,7 +205,7 @@ pub fn decode_vp8(input: &[u8], width: u32, height: u32, output: &mut [u8]) -> R
     decode_frame(input, width, height, output, 1, false)
 }
 
-/// Decode a raw VP8L payload into a packed RGB or RGBA buffer.
+/// Decode a VP8L chunk (header and payload) into a packed RGB or RGBA buffer.
 ///
 /// # Errors
 /// Returns a libwebp decoder status if the bitstream, dimensions, or buffer

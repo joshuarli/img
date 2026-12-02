@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "src/dec/webpi_dec.h"
 #include "webp/decode.h"
@@ -252,7 +253,12 @@ static int ImportWebPPictureYUV(const uint8_t* input, size_t input_size, WebPPic
   if (WebPParseHeaders(&headers) != VP8_STATUS_OK) return IMG_WEBP_INVALID_ARGUMENT;
   frame = input + headers.offset;
   frame_size = headers.compressed_size;
-  if (!headers.is_lossless && headers.alpha_data != NULL) {
+  if (headers.is_lossless && headers.offset >= 8 &&
+      memcmp(frame - 8, "VP8L", 4) == 0) {
+    // Keep the chunk header: a valid VP8L payload can be shorter than 12 bytes.
+    frame -= 8;
+    frame_size += 8;
+  } else if (!headers.is_lossless && headers.alpha_data != NULL) {
     // libwebp accepts the internal ALPH + VP8 chunk sequence without RIFF.
     const uint8_t* alpha_chunk = headers.alpha_data - 8;
     frame_size += (size_t)(frame - alpha_chunk);

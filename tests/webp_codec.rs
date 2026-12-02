@@ -1,5 +1,6 @@
 mod common;
 
+use img::optimizer::{self, Fidelity, Operation, Request};
 use img::still::{Effort, EncodingMode, Format, Quality, SampleLayout, StillImage};
 
 fn transparent() -> Vec<u8> {
@@ -102,6 +103,48 @@ fn malformed_vp8_reports_the_native_decode_error() {
     let error = StillImage::decode(&bytes).err().unwrap();
     assert_eq!(error.kind(), img::still::ErrorKind::Invalid);
     assert!(error.to_string().starts_with("libwebp VP8 decode failed (status "), "{error}");
+}
+
+#[test]
+fn compact_vp8l_decodes_at_the_side_limit() {
+    let bytes = compact_vp8l(16_384);
+    let decoded = StillImage::decode(&bytes).expect("compact 16,384px VP8L must decode");
+    assert_eq!(decoded.dimensions(), (16_384, 1));
+    assert_eq!(decoded.sample_bytes().as_ref(), vec![0; 16_384 * 3]);
+    let error = optimizer::process(&bytes, webp_quality_request()).err().expect("the lossless side limit must not be accepted for lossy conversion");
+    assert!(error.to_string().contains("lossy WebP supports at most 16383 pixels per side"), "{error}");
+}
+
+#[test]
+fn compact_vp8l_supports_direct_quality_conversion() {
+    let bytes = compact_vp8l(1);
+    assert_eq!(StillImage::decode(&bytes).unwrap().sample_bytes().as_ref(), &[0; 3]);
+    let native = img_libwebp_sys::encode_webp_lossy(&bytes, img_libwebp_sys::LossySettings {
+        quality: 75.0,
+        method: 4,
+        exact: false,
+        threaded: true,
+    }, img_libwebp_sys::Metadata::default(), None::<&fn(i32) -> bool>)
+        .expect("direct import must accept a framed nine-byte VP8L payload");
+    let outcome = optimizer::process(&bytes, webp_quality_request()).unwrap();
+    assert_eq!(outcome.bytes, native);
+}
+
+fn compact_vp8l(width: u32) -> Vec<u8> {
+    // Five single-symbol Huffman trees encode opaque black without per-pixel bits.
+    let mut bytes = b"RIFF\x16\0\0\0WEBPVP8L\x09\0\0\0\x2f".to_vec();
+    bytes.extend_from_slice(&(width - 1).to_le_bytes());
+    bytes.extend_from_slice(&[0x88, 0x88, 0xfe, 0x07, 0]);
+    bytes
+}
+
+fn webp_quality_request() -> Request {
+    Request {
+        operation: Operation::Convert(Format::Webp),
+        fidelity: Fidelity::Quality(Quality::new(75.0).unwrap()),
+        effort: Effort::Fast,
+        ..Request::default()
+    }
 }
 
 #[test]

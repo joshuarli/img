@@ -18,8 +18,8 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let native = !has_alpha && decoder.is_lossy();
     #[cfg(not(target_arch = "x86_64"))]
     let native = false;
-    if let Some(payload) = vp8l_edge {
-        img_libwebp_sys::decode_vp8l(payload, width, height, &mut buffer, has_alpha)
+    if let Some(chunk) = vp8l_edge {
+        img_libwebp_sys::decode_vp8l(chunk, width, height, &mut buffer, has_alpha)
             .map_err(|status| Error::new(ErrorKind::Invalid, format!("libwebp VP8L decode failed (status {status})")))?;
     } else if native {
         #[cfg(target_arch = "x86_64")]
@@ -55,7 +55,8 @@ pub(super) fn dimensions<'a>(decoder: &image_webp::WebPDecoder<std::io::Cursor<&
     if (width == 0 || height == 0) && bytes.get(12..16) == Some(b"VP8L") {
         let payload = frame_payload(bytes, *b"VP8L")?;
         if payload.len() < 5 { return Err(Error::new(ErrorKind::Invalid, "truncated VP8L frame header")); }
-        return Ok((if width == 0 { 16_384 } else { width }, if height == 0 { 16_384 } else { height }, Some(payload)));
+        let chunk = &bytes[12..20 + payload.len()];
+        return Ok((if width == 0 { 16_384 } else { width }, if height == 0 { 16_384 } else { height }, Some(chunk)));
     }
     Ok((width, height, None))
 }
