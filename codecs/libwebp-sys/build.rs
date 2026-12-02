@@ -22,6 +22,7 @@ fn main() {
         .define("WEBP_BUILD_LIBWEBPMUX", "ON")
         .build();
     cc::Build::new()
+        .include(&webp)
         .include(webp.join("src"))
         .include(dst.join("include"))
         .warnings(false)

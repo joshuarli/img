@@ -76,8 +76,7 @@ impl Drop for ImgWebPBuffer {
 
 unsafe extern "C" {
     fn img_webp_encoder_version() -> c_int;
-    #[cfg(target_arch = "x86_64")]
-    fn img_webp_decode_vp8(input: *const u8, input_size: usize, output: *mut u8, output_size: usize, width: c_int, height: c_int) -> c_int;
+    fn img_webp_decode_frame(input: *const u8, input_size: usize, output: *mut u8, output_size: usize, width: c_int, height: c_int, format: c_int, alpha: c_int) -> c_int;
     fn img_webp_encode(request: *const ImgWebPEncodeRequest, output: *mut ImgWebPBuffer) -> c_int;
     fn img_webp_encode_webp_lossy(request: *const ImgWebPSourceEncodeRequest, output: *mut ImgWebPBuffer) -> c_int;
     fn img_webp_buffer_free(buffer: *mut ImgWebPBuffer);
@@ -203,14 +202,29 @@ unsafe extern "C" fn progress<F: Fn(i32) -> bool + Sync>(percent: c_int, context
 
 #[cfg(target_arch = "x86_64")]
 pub fn decode_vp8(input: &[u8], width: u32, height: u32, output: &mut [u8]) -> Result<(), c_int> {
+    decode_frame(input, width, height, output, 1, false)
+}
+
+/// Decode a raw VP8L payload into a packed RGB or RGBA buffer.
+///
+/// # Errors
+/// Returns a libwebp decoder status if the bitstream, dimensions, or buffer
+/// do not match the requested output layout.
+pub fn decode_vp8l(input: &[u8], width: u32, height: u32, output: &mut [u8], alpha: bool) -> Result<(), c_int> {
+    decode_frame(input, width, height, output, 2, alpha)
+}
+
+fn decode_frame(input: &[u8], width: u32, height: u32, output: &mut [u8], format: c_int, alpha: bool) -> Result<(), c_int> {
     const VP8_STATUS_INVALID_PARAM: c_int = 2;
-    if width == 0 || height == 0 || width > 16_383 || height > 16_383
-        || output.len() != width as usize * height as usize * 3 {
+    let side = if format == 1 { 16_383 } else { 16_384 };
+    if width == 0 || height == 0 || width > side || height > side
+        || output.len() != width as usize * height as usize * if alpha { 4 } else { 3 } {
         return Err(VP8_STATUS_INVALID_PARAM);
     }
+    // SAFETY: the slices remain live and the output length matches the validated layout.
     let status = unsafe {
-        img_webp_decode_vp8(input.as_ptr(), input.len(), output.as_mut_ptr(), output.len(),
-            width as c_int, height as c_int)
+        img_webp_decode_frame(input.as_ptr(), input.len(), output.as_mut_ptr(), output.len(),
+            width as c_int, height as c_int, format, c_int::from(alpha))
     };
     if status == 0 { Ok(()) } else { Err(status) }
 }

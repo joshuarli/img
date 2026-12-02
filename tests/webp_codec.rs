@@ -62,7 +62,6 @@ fn lossy_webp_uses_declared_alpha_after_the_vp8_chunk() {
 }
 
 #[test]
-#[cfg(target_arch = "x86_64")]
 fn vp8_first_partition_cannot_extend_past_its_chunk() {
     let image = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap();
     let mut bytes = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap();
@@ -77,6 +76,16 @@ fn vp8_first_partition_cannot_extend_past_its_chunk() {
     let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(&bytes)).unwrap();
     assert!(decoder.read_image(&mut vec![0; decoder.output_buffer_size().unwrap()]).is_err());
     let error = StillImage::decode(&bytes).err().expect("VP8 decode must not read past the chunk");
+    assert_eq!(error.kind(), img::still::ErrorKind::Invalid);
+
+    use img::optimizer::{Fidelity, Operation, Request, process};
+    let request = Request {
+        operation: Operation::Convert(Format::Webp),
+        fidelity: Fidelity::Quality(Quality::new(75.0).unwrap()),
+        effort: Effort::Fast,
+        ..Request::default()
+    };
+    let error = process(&bytes, request).err().expect("direct quality conversion must reject a truncated VP8 chunk");
     assert_eq!(error.kind(), img::still::ErrorKind::Invalid);
 }
 
@@ -93,6 +102,34 @@ fn malformed_vp8_reports_the_native_decode_error() {
     let error = StillImage::decode(&bytes).err().unwrap();
     assert_eq!(error.kind(), img::still::ErrorKind::Invalid);
     assert!(error.to_string().starts_with("libwebp VP8 decode failed (status "), "{error}");
+}
+
+#[test]
+fn vp8l_round_trips_at_the_still_image_side_limit() {
+    for (width, height) in [(16_384, 1), (1, 16_384)] {
+        let rgb = common::pixels(width, height);
+        let (layout, samples) = if height == 1 { (SampleLayout::Rgb8, rgb) } else {
+            (SampleLayout::Rgba8, rgb.as_chunks::<3>().0.iter().enumerate().flat_map(|(i, &[r, g, b])| [r, g, b, i as u8]).collect())
+        };
+        let image = StillImage::from_samples(width, height, layout, samples.clone()).unwrap();
+        let bytes = image.encode(Format::Webp, EncodingMode::Lossless, Effort::Fast).unwrap();
+        let description = img::still::describe(&bytes).unwrap();
+        assert_eq!((description.width, description.height), (width, height));
+        let decoded = StillImage::decode(&bytes).unwrap();
+        assert_eq!(decoded.dimensions(), (width, height));
+        assert_eq!(decoded.sample_bytes().as_ref(), samples);
+        use img::optimizer::{Fidelity, Operation, Request, process};
+        let outcome = process(&bytes, Request {
+            operation: Operation::Convert(Format::Webp),
+            fidelity: Fidelity::Lossless,
+            effort: Effort::Fast,
+            ..Request::default()
+        }).unwrap();
+        assert_eq!(StillImage::decode(&outcome.bytes).unwrap().sample_bytes().as_ref(), samples);
+        let error = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap_err();
+        assert_eq!(error.kind(), img::still::ErrorKind::Limit);
+        assert!(error.to_string().contains("lossy WebP supports at most 16383 pixels per side"));
+    }
 }
 
 #[test]

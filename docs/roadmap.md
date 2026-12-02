@@ -2,9 +2,13 @@
 
 ## Status
 
-Active 2026-11-29. The WebP campaign is reoriented around native CLI competitiveness. The earlier pure-Rust-first hillclimb order is superseded.
+**WebP performance campaign paused.** See the [production scoreboard](webp-measurements.md#production-scoreboard). Vendored libwebp 1.6.0 is the native WebP encoder; Webpkit remains the browser and experimental lane and encodes lossless VP8L at the 16,384-pixel side limit. The stabilization pass is separate from [publishing the prerelease and verifying an installed artifact](RELEASE.md).
 
-Master encodes production WebP through vendored libwebp 1.6.0. Webpkit remains the pure-Rust browser and experimental lane and the oversized-dimension fallback. Do not report archived Webpkit branch results as master results.
+**Known limitations:** Alpha-heavy VP8L search is not represented in the VP8-only holdout; the development alpha logo is both slower and larger than the reference at the revised floors. Alpha VP8 still uses image-webp for ordinary decoding and remains slower than dwebp on the reported x86-64 fixtures. Whole-command file output includes atomic, durable publication that costs wall time; encoder parity does not remove it.
+
+**Stretch goals, not release blockers:** Broader compression wins beyond the 2% threshold, uniform CLI and decode parity, and performance generalization across more inputs and native platforms are not required to ship this milestone.
+
+Reopen for a real input or batch that is materially slower or larger than a well-configured reference, an upstream release with a worthwhile improvement, a profile pointing to a simple change with substantial expected payoff, or a correctness or compatibility defect.
 
 The original input and commands for the reported approximately 3× wall-time gap and 89 versus 87.7 score result are unavailable. The campaign uses the photographic development and generalization inputs instead; do not block on reproducing that case.
 
@@ -63,7 +67,7 @@ Optimize wall time and output bytes at independently verified fidelity. Successf
 
 ## Campaign: native WebP competitiveness
 
-Make the native CLI WebP encoder competitive with pinned libwebp 1.6.0, then improve the measured frontier where a change earns its complexity. Vendored libwebp is the native production baseline. Webpkit remains the pure-Rust browser codec and an experimental encoder lane. The 16,384-pixel edge outside libwebp's encoder limit is an open compatibility gap because the production decoder rejects it. A custom production route must show a repeatable held-out benefit and use a simple selection rule.
+This paused campaign made the native CLI WebP encoder competitive with pinned libwebp 1.6.0. The following protocol records how to qualify a future change if a reopening trigger is met. A custom production route must show a repeatable held-out benefit and use a simple selection rule.
 
 Native C/C++, narrow FFI, upstream SIMD and assembly are allowed. Copyleft production dependencies and Windows support remain out of scope. Preserve correctness, color, metadata, exact alpha, input and output limits, cancellation and publication behavior.
 

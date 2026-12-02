@@ -34,9 +34,9 @@ fn pixel_limits(max_width: u64, max_height: u64, max_pixels: u64, binding: Bindi
 }
 
 #[test]
-fn webp_cap_matches_libwebp_constant() {
+fn webp_cap_admits_the_maximum_lossless_side() {
     let caps = format_caps(ImageFormatId::WebP);
-    assert_eq!(caps.max_side, 16383);
+    assert_eq!(caps.max_side, 16384);
 }
 
 #[test]
@@ -152,8 +152,8 @@ fn format_cap_binds_when_memory_is_plentiful() {
         PipelineCost::for_encoder(ImageFormatId::WebP),
     );
 
-    assert_eq!(limits.max_width, 16383);
-    assert_eq!(limits.max_height, 16383);
+    assert_eq!(limits.max_width, 16384);
+    assert_eq!(limits.max_height, 16384);
 }
 
 #[test]

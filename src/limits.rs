@@ -46,9 +46,8 @@ impl FormatCaps {
 ///
 /// # Sources
 ///
-/// - WebP: `WEBP_MAX_DIMENSION` in libwebp's `src/webp/encode.h`, documented as
-///   the inclusive maximum width/height. This is the codec's own published
-///   constant, so it is safe to encode here.
+/// - WebP: VP8L stores each dimension minus one in 14 bits. Lossy encoding
+///   uses the separate libwebp limit of 16383.
 /// - AVIF: the AV1 bitstream limit for a coded image, stated in the AVIF
 ///   specification (Profiles Overview) as 65536x65536 at `seq_level_idx=31`.
 ///   This bounds what a decoder must accept; it is *not* a promise that the
@@ -67,9 +66,9 @@ impl FormatCaps {
 pub const fn format_caps(format: ImageFormatId) -> FormatCaps {
     match format {
         ImageFormatId::WebP => FormatCaps {
-            max_side: 16383,
+            max_side: 16384,
             max_pixels: u64::MAX,
-            source: "libwebp WEBP_MAX_DIMENSION",
+            source: "WebP lossless bitstream specification: 14-bit side minus one",
         },
         ImageFormatId::Avif => FormatCaps {
             max_side: 65536,

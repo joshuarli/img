@@ -40,12 +40,14 @@ from vendored crate availability. Linux release builds require the repository's
 musl/mold environment. See [license provenance](PROVENANCE.md) before distributing
 or modifying the permissively licensed work.
 
-The private repository requires authenticated GitHub access. `~/usr` installs
-the latest published SHA-named prerelease; it checks the selected archive
-against its manifest before installing and retains previous bytes on failure.
-The sync tool dependency installs gh, but does not log in or change repository
-visibility. Validate an installation through the public sync entrypoint in a
-scratch HOME before using it on a host.
+An authorized maintainer dispatches the workflow; the publication job uses
+GitHub's built-in token with `contents: write`. The workflow declares no
+separate release secret or environment approval. `~/usr` reads the public
+releases Atom feed, selects the newest `release-` entry by update time and
+requires a full SHA in the tag. It checks the platform archive against
+`SHA256SUMS` before installing and retains previous bytes on failure.
+Validate an installation through the public sync entrypoint in a scratch
+HOME before using it on a host.
 
 After downloading a release, verify all packages before extraction:
 

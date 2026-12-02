@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "src/dec/webpi_dec.h"
 #include "webp/decode.h"
 #include "webp/encode.h"
 #include "webp/mux.h"
@@ -205,23 +206,24 @@ static int SourceProgressForward(int percent, const WebPPicture* picture) {
   return request->progress == NULL || request->progress(percent, request->progress_user_data);
 }
 
-int img_webp_decode_vp8(const uint8_t* input, size_t input_size, uint8_t* output,
-                        size_t output_size, int width, int height) {
+int img_webp_decode_frame(const uint8_t* input, size_t input_size, uint8_t* output,
+                          size_t output_size, int width, int height, int format,
+                          int alpha) {
   WebPDecoderConfig config;
   VP8StatusCode status;
   if (!WebPInitDecoderConfig(&config)) return VP8_STATUS_INVALID_PARAM;
   status = WebPGetFeatures(input, input_size, &config.input);
   if (status != VP8_STATUS_OK) return status;
-  if (config.input.format != 1 || config.input.has_animation ||
+  if (config.input.format != format || config.input.has_animation ||
       config.input.width != width || config.input.height != height ||
-      config.input.has_alpha) {
+      config.input.has_alpha != alpha) {
     return VP8_STATUS_INVALID_PARAM;
   }
   config.options.use_threads = 1;
   config.output.is_external_memory = 1;
-  config.output.colorspace = MODE_RGB;
+  config.output.colorspace = alpha ? MODE_RGBA : MODE_RGB;
   config.output.u.RGBA.rgba = output;
-  config.output.u.RGBA.stride = width * 3;
+  config.output.u.RGBA.stride = width * (alpha ? 4 : 3);
   config.output.u.RGBA.size = output_size;
   status = WebPDecode(input, input_size, &config);
   WebPFreeDecBuffer(&config.output);
@@ -230,6 +232,9 @@ int img_webp_decode_vp8(const uint8_t* input, size_t input_size, uint8_t* output
 
 static int ImportWebPPictureYUV(const uint8_t* input, size_t input_size, WebPPicture* picture) {
   WebPDecoderConfig decoder;
+  WebPHeaderStructure headers = {0};
+  const uint8_t* frame;
+  size_t frame_size;
   int width;
   int height;
   int alpha;
@@ -240,6 +245,18 @@ static int ImportWebPPictureYUV(const uint8_t* input, size_t input_size, WebPPic
   if (WebPGetFeatures(input, input_size, &decoder.input) != VP8_STATUS_OK ||
       decoder.input.has_animation) {
     return IMG_WEBP_INVALID_ARGUMENT;
+  }
+  headers.data = input;
+  headers.data_size = input_size;
+  headers.have_all_data = 1;
+  if (WebPParseHeaders(&headers) != VP8_STATUS_OK) return IMG_WEBP_INVALID_ARGUMENT;
+  frame = input + headers.offset;
+  frame_size = headers.compressed_size;
+  if (!headers.is_lossless && headers.alpha_data != NULL) {
+    // libwebp accepts the internal ALPH + VP8 chunk sequence without RIFF.
+    const uint8_t* alpha_chunk = headers.alpha_data - 8;
+    frame_size += (size_t)(frame - alpha_chunk);
+    frame = alpha_chunk;
   }
   width = decoder.input.width;
   height = decoder.input.height;
@@ -269,7 +286,7 @@ static int ImportWebPPictureYUV(const uint8_t* input, size_t input_size, WebPPic
   decoder.output.u.YUVA.v_size = uv_size;
   decoder.output.u.YUVA.a_size = (size_t)height * (size_t)picture->a_stride;
 
-  decode_status = WebPDecode(input, input_size, &decoder);
+  decode_status = WebPDecode(frame, frame_size, &decoder);
   WebPFreeDecBuffer(&decoder.output);
   return decode_status == VP8_STATUS_OK ? IMG_WEBP_OK : IMG_WEBP_IMPORT_FAILED;
 }

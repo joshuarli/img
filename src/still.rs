@@ -365,7 +365,7 @@ pub fn describe(bytes: &[u8]) -> Result<Description, Error> {
         },
         Format::Webp => {
             let mut decoder=image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
-            let (width,height)=decoder.dimensions();
+            let (width,height,_)=webp::dimensions(&decoder,bytes)?;
             check_dimensions(width,height)?;
             let icc=decoder.icc_profile().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
             let exif=decoder.exif_metadata().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;

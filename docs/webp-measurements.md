@@ -2,6 +2,45 @@
 
 The current campaign baseline and measurement protocol are in the [roadmap](roadmap.md#campaign-native-webp-competitiveness). Detailed matched-score captures and reproduction context are in [BENCHMARKS](../BENCHMARKS.md). Measurements below describe the configurations tested, not a claim of current parity.
 
+## Production scoreboard
+
+These are the retained production results, not a benchmark rerun for
+stabilization. The [capture and replay commands](../BENCHMARKS.md#running-benchmarks)
+include corpus preparation, output-hash verification, and independent scoring.
+The [raw x86-64 campaign records](../benchmarks/results/codecs/webp/)
+contain the paired timings, bytes, and verification data. The earlier
+holdout capture retains the historical 75/80 observations; see the
+published tables below for the ICC audit and tie reclassification.
+
+| Workload | Production result | Detailed evidence |
+| --- | --- | --- |
+| x86-64 in-process coffee encode, methods 4/5/6 | Identical bytes; median wall 1.021×/1.015×/1.013× upstream across 15 alternating pairs per method | [Encoder profiles and paired results](#linux-x86-64-encode-and-vp8-decode-profiles) |
+| Direct lossy / exact lossless | 26/26 qualifying lossy cells and 39/39 lossless cells matched cwebp bytes; 52 lossy grid cells unqualified | [Direct lossy](#development-direct-lossy-at-verified-floors), [lossless and CLI](#current-master-development-reruns) |
+| Packed decode / complete CLI | 26/26 decode fixtures matched dwebp samples; equivalent CLI settings matched bytes on all 13 originals. Wall parity is not uniform; decode RSS remains unqualified. | [Per-image CLI and decode evidence](#current-master-development-reruns) |
+| Search speed, named and reserved VP8 | Named coffee and grass passed; reserved holdout: 50/50 at each of 78 and 86 | [Per-image holdout evidence](#reserved-x86-64-webp-holdout) |
+| Search compression, named and reserved VP8 | Named coffee and grass passed both floors. Reserved holdout: 70: 32 reduction passes + 8 qualifying ties; 75: 30 reduction passes + 9 qualifying ties. 21 target misses, no byte, wall or fidelity regressions. | [Per-image compression classifications](#compression-qualification-at-floors-70-and-75) |
+
+Freeze the acceptance definitions: compare median of interleaved, load-gated
+wall ratios at the same workload boundary and count output-file bytes. Both
+winners must meet the exact requested floor in ICC-preserving independent
+SSIMULACRA2; do not round or add a tolerance. A speed pass is ≤0.80× wall
+without a byte increase. A compression pass is ≤0.98× bytes or a verified
+tie, with ≤1.00× wall. Equal bytes are not a qualifying tie if retained evidence
+shows a smaller passing candidate.
+
+Report bytes separately from target passes and wall or fidelity misses:
+
+| Compression matrix | Smaller | Equal | Larger | Wall misses | Fidelity misses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Development, 70 | 18 | 0 | 8 | 2 | 0 |
+| Development, 75 | 18 | 1 | 7 | 2 | 1 |
+| Holdout, 70 | 42 | 8 | 0 | 0 | 0 |
+| Holdout, 75 | 37 | 13 | 0 | 0 | 0 |
+
+Wall and fidelity misses can overlap the byte categories. The higher
+compression pass count after moving floors and counting ties is an
+accounting change, not another encoder improvement.
+
 ## Linux x86-64 production qualification
 
 Production baseline `16def0fd6961`, on an Ubuntu 22.04.5 KVM guest with
@@ -479,7 +518,10 @@ and 0.949× and 0.122× at 75. The alpha logo in both prepared formats
 accounted for both wall misses at each floor. The sole independent
 fidelity miss was `photo-01-vp8l.webp` at 75: 74.99910 for img
 versus 84.98579 for the reference. The earlier baseline in the
-midpoint trial also measured 74.99910 on this cell.
+midpoint trial also measured 74.99910 on this cell. Disposition:
+keep it as a fidelity miss under the exact-floor policy. It is
+0.00090 below the gate; neither rounding the reported score to 75
+nor passing img's internal score can turn it into a qualification pass.
 
 | Development classification | Floor 70 | Floor 75 |
 | --- | --- | --- |
@@ -520,20 +562,6 @@ respectively, 29,504 vs 29,686 bytes (75.19761), 313,154 vs 317,108
 (76.56550), 283,486 vs 284,440 (76.11295), and 16,910 vs 17,020
 (75.25676). These independently verified outputs rule out a tie
 without qualifying the rejected trial for production.
-
-### x86-64 WebP goal status
-
-| Target | Status |
-| --- | --- |
-| Native encoder adoption | Met at the measured equivalent in-process boundary on coffee: methods 4/5/6 produced identical bytes and median wall of 1.021×/1.015×/1.013×. This does not qualify other inputs, latency tails, or complete CLI wall time. |
-| Speed | Met on named coffee and grass and on all 50 reserved originals at each of floors 78 and 86. |
-| Compression | Met on named coffee and grass at both 70 and 75. Not met across development or the reserved holdout: 23/52 and 21/100 cells still miss, respectively. |
-| Generalization and platform scope | Reserved x86-64 evidence supports speed, not full compression qualification. No broader native-platform qualification follows from the reclassification. |
-
-The complete CLI, direct lossy, scored-search, exact-lossless, and
-VP8/VP8L decode comparisons above are unchanged. They establish matched
-bytes or samples where reported, not uniform wall parity; decode RSS
-remains unqualified.
 
 ## Linux x86-64 encode and VP8 decode profiles
 

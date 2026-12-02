@@ -13,10 +13,10 @@
 
 ## Permissive boundary and oracles
 
-The native CLI WebP encoder baseline is being established as vendored libwebp, built statically from pinned upstream source with its BSD-style `COPYING` notice and separate `PATENTS` grant retained. This direction supersedes the earlier pure-Rust production-encoder requirement. Webpkit remains the pure-Rust browser codec, the compatibility path for dimensions outside libwebp's encoder limit, and an experimental encoder lane. A custom production route must earn its place through repeatable held-out measurements and a simple selection rule. See [roadmap.md#campaign-native-webp-competitiveness](roadmap.md#campaign-native-webp-competitiveness).
+The native CLI encodes WebP with vendored libwebp 1.6.0, built statically with upstream `COPYING` and `PATENTS` retained. Webpkit remains the pure-Rust browser codec, the lossless encoder at the 16,384-pixel side limit, and an experimental lane. See the [production scoreboard](webp-measurements.md#production-scoreboard).
 
 Use cwebp/dwebp and libwebp releases as behavioral and measurement references at the pinned version. The current zenwebp release has AGPL/commercial terms: do not copy, adapt, translate or paraphrase its AGPL source, tables, tests or private implementation into this permissive codec. Run its published binaries/API only in a separate disposable oracle harness where legal, with version and license recorded. Test inputs/outputs and observable behavior can be compared; keep the record of implementation provenance independent of the AGPL source.
 
 A C-to-Rust translation of libwebp would be a derivative port, not a clean-room rewrite. Port specific verified permissive routines only where evidence justifies them, with upstream notices and patent terms retained.
 
-This import **did not replace** `zenwebp` in `img` when it landed; the subsequent permissive-codec branch wired the snapshot in as a path dependency of the production WebP encoder, and that branch is what master currently carries until the libwebp baseline lands. Do not claim encoder parity from lossless-heavy scored optimize wins. Consult [roadmap.md#campaign-native-webp-competitiveness](roadmap.md#campaign-native-webp-competitiveness) for adoption and improvement gates.
+The source import did not replace `zenwebp` by itself. The subsequent permissive-codec branch made Webpkit the production encoder; vendored libwebp later became the native baseline. Scored optimization wins measure the search policy, not encoder-core parity.

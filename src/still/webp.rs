@@ -6,21 +6,24 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes))
         .map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
     if decoder.is_animated() { return Err(Error::new(ErrorKind::Unsupported, "WebP animation is unsupported")); }
-    let (width, height) = decoder.dimensions();
+    let (width, height, vp8l_edge) = dimensions(&decoder, bytes)?;
     super::check_dimensions(width, height)?;
     decoder.set_memory_limit(super::IMAGE_MEMORY_BYTES as usize);
     let metadata = read_metadata(&mut decoder)?;
     let has_alpha = decoder.has_alpha();
     let layout = if has_alpha { SampleLayout::Rgba8 } else { SampleLayout::Rgb8 };
-    let size = decoder.output_buffer_size().ok_or_else(|| Error::new(ErrorKind::Limit, "WebP output size overflow"))?;
+    let size = width as usize * height as usize * if has_alpha { 4 } else { 3 };
     let mut buffer = vec![0; size];
     #[cfg(target_arch = "x86_64")]
     let native = !has_alpha && decoder.is_lossy();
     #[cfg(not(target_arch = "x86_64"))]
     let native = false;
-    if native {
+    if let Some(payload) = vp8l_edge {
+        img_libwebp_sys::decode_vp8l(payload, width, height, &mut buffer, has_alpha)
+            .map_err(|status| Error::new(ErrorKind::Invalid, format!("libwebp VP8L decode failed (status {status})")))?;
+    } else if native {
         #[cfg(target_arch = "x86_64")]
-        img_libwebp_sys::decode_vp8(vp8_payload(bytes)?, width, height, &mut buffer)
+        img_libwebp_sys::decode_vp8(frame_payload(bytes, *b"VP8 ")?, width, height, &mut buffer)
             .map_err(|status| Error::new(ErrorKind::Invalid, format!("libwebp VP8 decode failed (status {status})")))?;
     } else {
         decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
@@ -35,16 +38,26 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     Ok(image)
 }
 
-#[cfg(target_arch = "x86_64")]
-fn vp8_payload(bytes: &[u8]) -> Result<&[u8], Error> {
+fn frame_payload(bytes: &[u8], fourcc: [u8; 4]) -> Result<&[u8], Error> {
     let invalid = |e| Error::caused(ErrorKind::Invalid, e);
     for chunk in webpkit::chunks(bytes).map_err(invalid)? {
         let chunk = chunk.map_err(invalid)?;
-        if chunk.fourcc() == *b"VP8 " {
+        if chunk.fourcc() == fourcc {
             return Ok(chunk.payload());
         }
     }
-    Err(Error::new(ErrorKind::Invalid, "missing VP8 chunk"))
+    Err(Error::new(ErrorKind::Invalid, "missing WebP frame chunk"))
+}
+
+pub(super) fn dimensions<'a>(decoder: &image_webp::WebPDecoder<std::io::Cursor<&[u8]>>, bytes: &'a [u8]) -> Result<(u32, u32, Option<&'a [u8]>), Error> {
+    let (width, height) = decoder.dimensions();
+    // image-webp 0.2.4 masks simple VP8L dimensions after adding one, wrapping the maximum to zero.
+    if (width == 0 || height == 0) && bytes.get(12..16) == Some(b"VP8L") {
+        let payload = frame_payload(bytes, *b"VP8L")?;
+        if payload.len() < 5 { return Err(Error::new(ErrorKind::Invalid, "truncated VP8L frame header")); }
+        return Ok((if width == 0 { 16_384 } else { width }, if height == 0 { 16_384 } else { height }, Some(payload)));
+    }
+    Ok((width, height, None))
 }
 
 fn read_metadata(decoder: &mut image_webp::WebPDecoder<std::io::Cursor<&[u8]>>) -> Result<zencodec::Metadata, Error> {
@@ -70,7 +83,7 @@ pub(crate) fn inspect_source(bytes: &[u8]) -> Result<(u32, u32, zencodec::Metada
     let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes))
         .map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
     if decoder.is_animated() { return Err(Error::new(ErrorKind::Unsupported, "WebP animation is unsupported")); }
-    let (width, height) = decoder.dimensions();
+    let (width, height, _) = dimensions(&decoder, bytes)?;
     super::check_dimensions(width, height)?;
     let metadata = read_metadata(&mut decoder)?;
     Ok((width, height, metadata))
@@ -91,17 +104,6 @@ fn webkit_metadata(image: &StillImage) -> webpkit::Metadata {
         .with_icc_profile(image.metadata.icc_profile.as_deref().map(<[u8]>::to_vec))
         .with_exif(image.metadata.exif.as_deref().map(<[u8]>::to_vec))
         .with_xmp(image.metadata.xmp.as_deref().map(<[u8]>::to_vec))
-}
-
-fn webkit_effort(mode: EncodingMode, effort: Effort) -> webpkit::Effort {
-    match (mode, effort) {
-        (EncodingMode::Lossless, Effort::Fast) => webpkit::Effort::level(1),
-        (EncodingMode::Lossless, Effort::Balanced) => webpkit::Effort::level(6),
-        (EncodingMode::Lossless, Effort::Best) => webpkit::Effort::level(9),
-        (EncodingMode::Quality(_), Effort::Fast) => webpkit::Effort::level(1),
-        (EncodingMode::Quality(_), Effort::Balanced) => webpkit::Effort::AUTO,
-        (EncodingMode::Quality(_), Effort::Best) => webpkit::Effort::level(9),
-    }
 }
 
 fn libwebp_mode(mode: EncodingMode, effort: Effort) -> img_libwebp_sys::Mode {
@@ -145,40 +147,21 @@ pub(crate) fn encode_lossy_webp_source(source: &[u8], quality: Quality, effort: 
     Ok(bytes)
 }
 
-fn encode_webkit(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+fn encode_lossless_edge(image: &StillImage, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
     let (width, height) = image.dimensions();
     let dims = webpkit::Dimensions::new(width, height)
         .map_err(|_| Error::new(ErrorKind::Limit, "WebP dimensions are outside 1..=16384"))?;
-    let metadata = webkit_metadata(image);
-    let webkit_effort = webkit_effort(mode, effort);
-    let result = if mode == EncodingMode::Lossless && !image.is_grayscale() && !image.has_alpha() {
-        webpkit::Encoder::lossless()
-            .effort(webkit_effort)
-            .metadata(metadata)
-            .encode_rgb_ref(dims, &image.sample_bytes())
+    let level = match effort { Effort::Fast => 1, Effort::Balanced => 6, Effort::Best => 9 };
+    let encoder = webpkit::Encoder::lossless().effort(webpkit::Effort::level(level)).metadata(webkit_metadata(image));
+    let (samples, channels) = encode_samples(image);
+    let result = if channels == 3 {
+        encoder.encode_rgb_ref(dims, &samples)
     } else {
-        let packed = image.sample_bytes();
-        let samples: Cow<'_, [u8]> = match (image.is_grayscale(), image.has_alpha()) {
-            (false, true) => packed,
-            (false, false) => Cow::Owned(packed.chunks_exact(3).flat_map(|px| [px[0], px[1], px[2], 255]).collect()),
-            (true, true) => Cow::Owned(packed.chunks_exact(2).flat_map(|px| [px[0], px[0], px[0], px[1]]).collect()),
-            (true, false) => Cow::Owned(packed.iter().flat_map(|&g| [g, g, g, 255]).collect()),
-        };
         let reference = webpkit::ImageRef::new(dims, webpkit::PixelLayout::Rgba8, &samples)
             .map_err(|e| Error::new(ErrorKind::Invalid, e.to_string()))?;
-        match mode {
-            EncodingMode::Lossless => webpkit::Encoder::lossless()
-                .effort(webkit_effort)
-                .metadata(metadata)
-                .encode_ref(reference),
-            EncodingMode::Quality(quality) => webpkit::Encoder::lossy()
-                .effort(webkit_effort)
-                .quality((quality.value().round() as u8).clamp(0, 100))
-                .metadata(metadata)
-                .encode_ref(reference),
-        }
+        encoder.encode_ref(reference)
     };
     result.map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))
 }
@@ -219,7 +202,8 @@ fn encode_libwebp_settings(image: &StillImage, samples: img_libwebp_sys::Samples
 pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     let (width, height) = image.dimensions();
     let bytes = if width > 16_383 || height > 16_383 {
-        encode_webkit(image, mode, effort, stop)?
+        if mode != EncodingMode::Lossless { return Err(Error::new(ErrorKind::Limit, "lossy WebP supports at most 16383 pixels per side")); }
+        encode_lossless_edge(image, effort, stop)?
     } else {
         encode_libwebp(image, mode, effort, stop)?
     };
@@ -230,7 +214,7 @@ pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, sto
 pub(crate) fn probe(image: &StillImage, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     let (width, height) = image.dimensions();
     if width > 16_383 || height > 16_383 {
-        return encode_webkit(image, EncodingMode::Lossless, Effort::Fast, stop);
+        return encode(image, EncodingMode::Lossless, Effort::Fast, stop);
     }
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
