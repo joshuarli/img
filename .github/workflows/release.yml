@@ -235,6 +235,11 @@ jobs:
             exit 1
           fi
 
+      - name: Update apt package indexes
+        run: sudo apt-get update
+      - name: Install musl for the packaging runtime
+        run: sudo apt-get install -y --no-install-recommends musl
+
       - name: Validate and package release artifacts
         run: |
           python3 tests/test_package_release.py
