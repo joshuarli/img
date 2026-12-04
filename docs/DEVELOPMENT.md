@@ -15,10 +15,10 @@ make lint test
 ```
 
 `scripts/setup-dev` installs the distribution packages, the fleet's owned
-musl clang, mold and cmake, rustup with a musl host
+musl clang, mold, cmake and git, rustup with a musl host
 (`<arch>-unknown-linux-musl`), and the pinned nightly from
 `rust-toolchain.toml` with `rust-src` and `clippy`. It then fetches the locked
-crates. It installs no distribution compiler: clang, mold, cmake and the AVIF
+crates. It installs no distribution compiler: clang, mold, cmake, git and the AVIF
 test oracle's dav1d come from the owned releases pinned in
 `.github/tools.lock.json`, installed through `bootstrap/buildlib-run`.
 `.work/musl/env` puts the toolchain on `PATH` and sets the build environment
