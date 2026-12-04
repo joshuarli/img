@@ -1,27 +1,127 @@
 #!/bin/sh
-# Installs the packages and pinned Rust toolchain that `make lint test` needs on Debian, Ubuntu or Alpine.
+# Installs what `make lint test` needs on Debian, Ubuntu or Alpine: distribution packages, the owned
+# musl clang and mold, a musl Rust host and the pinned toolchain. It writes .work/musl/env, which
+# `make lint test` needs sourced first.
 set -eu
 cd "$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
+root=$PWD
+fail() { printf 'setup-dev: %s\n' "$*" >&2; exit 1; }
 sudo=
 if [ "$(id -u)" -ne 0 ]; then sudo=sudo; fi
+case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64|arm64) arch=aarch64 ;;
+    *) fail "unsupported architecture: $(uname -m)" ;;
+esac
+host=$arch-unknown-linux-musl
+# The musl release whose libc the pinned owned LLVM bundles; Debian ships its headers only in
+# musl-dev, which depends on gcc.
+musl_version=1.2.6
+musl_sha256=d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a
 if command -v apt-get >/dev/null; then
+    distro=debian
     $sudo apt-get update
+    # No distribution compiler: C and C++ come from the owned musl clang below, and musl provides
+    # the loader for the musl Rust host. musl-dev is left out because it depends on gcc.
     DEBIAN_FRONTEND=noninteractive $sudo apt-get install -y --no-install-recommends \
-        build-essential ca-certificates clang cmake curl git libdav1d-dev nasm perl pkg-config python3
+        ca-certificates cmake curl git gzip linux-libc-dev make musl nasm perl pkg-config python3 xz-utils
 elif command -v apk >/dev/null; then
-    $sudo apk add --no-cache build-base clang cmake curl dav1d-dev git linux-headers make mold nasm perl pkgconf python3 rustup tar
+    distro=alpine
+    $sudo apk add --no-cache cmake curl dav1d-dev git libgcc linux-headers make musl-dev nasm perl pkgconf python3 rustup tar xz
 else
-    echo "setup-dev: unsupported distribution; install the packages listed in docs/DEVELOPMENT.md" >&2
-    exit 1
+    fail 'unsupported distribution; install the packages listed in docs/DEVELOPMENT.md'
 fi
+
+dev=$root/.work/musl
+mkdir -p "$root/.work/tmp" "$dev"
+export TMPDIR="$root/.work/tmp"
+scratch=$(mktemp -d "$TMPDIR/setup-dev.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# The vendored buildlib predates the kache entries in the CI lock, so install from a lock that
+# carries only the tools this script needs.
+sh bootstrap/buildlib-run scripts/select-tools-lock.py .github/tools.lock.json "$dev/tools.lock.json" \
+    llvm mold ffmpeg-play-sdk
+sh bootstrap/buildlib-run -m buildlib tools install llvm mold ffmpeg-play-sdk --lock "$dev/tools.lock.json" > "$dev/tools"
+llvm=$(sed -n 1p "$dev/tools")
+mold=$(sed -n 2p "$dev/tools")
+play_sdk=$(sed -n 3p "$dev/tools")
+[ -x "$llvm/clang" ] && [ -x "$mold/ld.mold" ] && [ -f "$play_sdk/lib/pkgconfig/dav1d.pc" ] ||
+    fail 'buildlib installed an unexpected tool layout'
+
+# The owned clang targets musl and finds its libc, crt objects and compiler-rt itself; the sysroot
+# supplies only the headers. Alpine's /usr/include is musl already. On Debian they are installed
+# from the musl release the owned LLVM bundles, beside Debian's kernel headers.
+sysroot=
+if [ "$distro" = debian ]; then
+    sysroot=$dev/sysroot
+    rm -rf "$sysroot"
+    mkdir -p "$sysroot/usr/include"
+    timeout 300 curl --fail --location --proto '=https' --tlsv1.2 -sS -o "$scratch/musl.tar.gz" \
+        "https://musl.libc.org/releases/musl-$musl_version.tar.gz"
+    printf '%s  %s\n' "$musl_sha256" "$scratch/musl.tar.gz" > "$scratch/musl.sha256"
+    sha256sum -c "$scratch/musl.sha256" >/dev/null || fail "musl-$musl_version.tar.gz checksum mismatch"
+    tar -C "$scratch" -xzf "$scratch/musl.tar.gz"
+    make -s -C "$scratch/musl-$musl_version" ARCH="$arch" includedir="$sysroot/usr/include" install-headers
+    for entry in linux asm-generic drm misc mtd rdma sound video xen; do
+        if [ -e "/usr/include/$entry" ] && [ ! -e "$sysroot/usr/include/$entry" ]; then
+            ln -s "/usr/include/$entry" "$sysroot/usr/include/"
+        fi
+    done
+    ln -s "/usr/include/$arch-linux-gnu/asm" "$sysroot/usr/include/asm"
+    # The owned libc.so is a linker script naming the sysroot's loader, which Debian's musl provides.
+    mkdir -p "$sysroot/lib"
+    ln -s "/lib/ld-musl-$arch.so.1" "$sysroot/lib/ld-musl-$arch.so.1"
+fi
+rm -rf "${dev:?}/bin"
+mkdir -p "$dev/bin"
+for pair in cc:clang c++:clang++ clang:clang clang++:clang++; do
+    printf '#!/bin/sh\nexec %s%s "$@"\n' "$llvm/${pair#*:}" "${sysroot:+ --sysroot=$sysroot}" > "$dev/bin/${pair%%:*}"
+    chmod +x "$dev/bin/${pair%%:*}"
+done
+
+# The musl Rust host links -lgcc_s and loads libgcc_s.so.1. Alpine's libgcc package provides it;
+# Debian ships only a glibc build, so build one from the owned LLVM's libunwind and install it in
+# the directory only the musl loader searches.
+if [ "$distro" = alpine ]; then
+    [ -e /usr/lib/libgcc_s.so ] || $sudo ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so
+else
+    musl_lib=/usr/lib/$arch-linux-musl
+    builtins=$("$dev/bin/cc" --rtlib=compiler-rt -print-libgcc-file-name)
+    "$dev/bin/cc" -shared -nostdlib -Wl,-soname,libgcc_s.so.1 -o "$dev/libgcc_s.so.1" \
+        -Wl,--whole-archive "$llvm/../lib/libunwind.a" -Wl,--no-whole-archive "$builtins" -lc
+    if ! cmp -s "$dev/libgcc_s.so.1" "$musl_lib/libgcc_s.so.1"; then
+        $sudo install -m 644 "$dev/libgcc_s.so.1" "$musl_lib/libgcc_s.so.1"
+    fi
+    [ -e "$musl_lib/libgcc_s.so" ] || $sudo ln -s libgcc_s.so.1 "$musl_lib/libgcc_s.so"
+    mkdir -p "$sysroot/usr/lib"
+    ln -s "$musl_lib/libgcc_s.so" "$sysroot/usr/lib/libgcc_s.so"
+fi
+
+upper=$(printf '%s' "$arch" | tr '[:lower:]' '[:upper:]')
+{
+    printf 'export PATH="%s:%s:%s:%s:\044PATH"\n' "$dev/bin" "$llvm" "$mold" "$HOME/.cargo/bin"
+    printf 'export CC=clang CXX=clang++ AR=llvm-ar CXXSTDLIB=c++\n'
+    printf 'export RUSTFLAGS="-C link-arg=-fuse-ld=mold -C target-feature=-crt-static"\n'
+    printf 'export CARGO_TARGET_%s_UNKNOWN_LINUX_MUSL_LINKER=clang\n' "$upper"
+    # Debian's libdav1d-dev is a glibc build; the AVIF reference helper links the owned
+    # ffmpeg-play-sdk's static dav1d instead, and nothing else may resolve through pkg-config.
+    if [ "$distro" = debian ]; then printf 'export PKG_CONFIG_LIBDIR="%s"\n' "$play_sdk/lib/pkgconfig"; fi
+} > "$dev/env"
+
+PATH="$HOME/.cargo/bin:$PATH"
 if ! command -v rustup >/dev/null; then
     if command -v rustup-init >/dev/null; then
-        rustup-init -y --default-toolchain none --no-modify-path
+        rustup-init -y --default-toolchain none --default-host "$host" --no-modify-path
     else
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --no-modify-path
+        timeout 300 curl --fail --proto '=https' --tlsv1.2 -sS -o "$scratch/rustup-init.sh" https://sh.rustup.rs
+        sh "$scratch/rustup-init.sh" -y --default-toolchain none --default-host "$host" --no-modify-path
     fi
 fi
-PATH="$HOME/.cargo/bin:$PATH"
-rustup toolchain install "$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" --component rust-src --component clippy
+rustup set default-host "$host"
+channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+[ -n "$channel" ] || fail 'rust-toolchain.toml names no channel'
+rustup toolchain install "$channel" --component rust-src --component clippy
 cargo fetch --locked
-echo "setup-dev: done; add \$HOME/.cargo/bin to PATH, then run make lint test"
+echo "setup-dev: done; run '. .work/musl/env', then make lint test"

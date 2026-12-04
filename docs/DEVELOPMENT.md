@@ -10,28 +10,46 @@ On Debian, Ubuntu or Alpine:
 ```sh
 git clone git@github.com:joshuarli/img && cd img
 ./scripts/setup-dev
-export PATH="$HOME/.cargo/bin:$PATH"
+. .work/musl/env
 make lint test
 ```
 
-`scripts/setup-dev` installs the system packages, rustup, and the pinned
-nightly from `rust-toolchain.toml` with `rust-src` and `clippy`. It then
-fetches the locked crates. Run it again whenever the pinned toolchain changes.
+`scripts/setup-dev` installs the distribution packages, the fleet's owned
+musl clang and mold, rustup with a musl host
+(`<arch>-unknown-linux-musl`), and the pinned nightly from
+`rust-toolchain.toml` with `rust-src` and `clippy`. It then fetches the locked
+crates. It installs no distribution compiler: clang, mold and the AVIF test
+oracle's dav1d come from the owned releases pinned in
+`.github/tools.lock.json`, installed through `bootstrap/buildlib-run`.
+`.work/musl/env` puts the toolchain on `PATH` and sets the build environment
+the `Dockerfile` uses (`CC=clang`, mold, `-C target-feature=-crt-static`).
+Source it in every new shell, and run the script again whenever the pinned
+toolchain or tools change.
 
-The system packages on other distributions:
+| Need | Debian/Ubuntu | Alpine | Used by |
+| --- | --- | --- | --- |
+| C and C++ compilers, linker | owned clang and mold | owned clang and mold | jpegli, libjpeg-turbo, libaom, libavif, dav1d, libwebp, libdeflate |
+| musl headers and loader | `musl`, `linux-libc-dev`, headers from the musl release the owned LLVM bundles | `musl-dev`, `linux-headers` | the owned clang and the musl Rust host |
+| `libgcc_s.so.1` for the musl Rust host | built from the owned LLVM's libunwind | `libgcc` | rustc, proc macros, build scripts |
+| `cmake`, `make` | `cmake`, `make` | `cmake`, `make` | libjpeg-turbo, libaom, libwebp |
+| `nasm` | `nasm` | `nasm` | x86-64 assembly in dav1d, libaom, libjpeg-turbo |
+| `perl` | `perl` | `perl` | libaom's build |
+| `pkg-config`, reference dav1d | `pkg-config`, owned `ffmpeg-play-sdk` | `pkgconf`, `dav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |
+| `git`, `python3` (3.11+), GNU `tar` | `git`, `python3` | `git`, `python3`, `tar` | `tests/test_bench.py`, `tests/test_package_release.py` |
 
-| Need | Debian/Ubuntu package | Used by |
-| --- | --- | --- |
-| C and C++ compilers, make | `build-essential`, `clang` | jpegli, libjpeg-turbo, libaom, libavif, dav1d, libwebp, libdeflate |
-| `cmake` | `cmake` | libjpeg-turbo, libaom, libwebp |
-| `nasm` | `nasm` | x86-64 assembly in dav1d, libaom, libjpeg-turbo |
-| `perl` | `perl` | libaom's build |
-| `pkg-config`, system dav1d | `pkg-config`, `libdav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |
-| `git`, `python3` (3.11+), GNU `tar` | `git`, `python3` | `tests/test_bench.py`, `tests/test_package_release.py` |
+All production codecs are vendored and compiled from source. The reference
+dav1d serves only as a test oracle. Debian's `libdav1d-dev` is a glibc build,
+so on Debian and Ubuntu the oracle links the static, upstream-Meson dav1d from
+the owned `ffmpeg-play-sdk`, and `PKG_CONFIG_LIBDIR` points only there.
 
-All production codecs are vendored and compiled from source. The system
-dav1d serves only as a test oracle. Under Alpine/musl, use the environment
-from the `Dockerfile` (`CC=clang`, mold, `-C target-feature=-crt-static`).
+The owned clang targets musl only. On Debian and Ubuntu, `setup-dev` gives it
+a sysroot under `.work/musl/sysroot` holding the headers of the musl release
+the owned LLVM bundles (Debian's `musl-dev` depends on gcc) and Debian's kernel
+headers, and `cc`, `c++`, `clang` and `clang++` wrappers in `.work/musl/bin` that pass
+it. The musl Rust host loads `libgcc_s.so.1`, which Debian ships only for
+glibc, so the script links one from the owned LLVM's `libunwind.a` and
+installs it in `/usr/lib/<arch>-linux-musl`, which only the musl loader
+searches.
 
 On a 4-core host the first `make test` builds everything from cold, which
 takes about 40 minutes. `CARGO_BUILD_JOBS=4` bounds memory. `make test` sets
@@ -43,8 +61,8 @@ takes about 40 minutes. `CARGO_BUILD_JOBS=4` bounds memory. `make test` sets
 - Format and input limits: `tests/jpeg_codec.rs`, `tests/png_codec.rs`, `tests/webp_codec.rs`, `tests/avif_codec.rs`, `tests/codec_boundary.rs`, `tests/color_fidelity.rs`.
 - Library API (`still`, `optimizer`, `publication`, `limits`, `error`, retained `operations`): `tests/optimizer.rs`, `tests/perceptual_score.rs`, unit tests in `src/`. The binary, tests, examples and benches are the only in-repo callers.
 
-`make test` runs the all-features suite, the GNU-tar package test and
-`tests/test_bench.py`. The package test needs GNU tar: Linux CI hosts and
+`make test` runs the all-features suite, the GNU-tar package test,
+`tests/test_bench.py` and `tests/test_select_tools_lock.py`. The package test needs GNU tar: Linux CI hosts and
 `release.yml` run it, while macOS and the Alpine image skip it. There is no
 corrupt-input fuzz harness.
 
