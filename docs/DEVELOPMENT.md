@@ -10,11 +10,11 @@ On Debian, Ubuntu or Alpine:
 ```sh
 git clone git@github.com:joshuarli/img && cd img
 ./scripts/setup-dev
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$HOME/.local/share/img-dev/bin:$PATH"
 make lint test
 ```
 
-`scripts/setup-dev` installs the system packages, rustup, and the pinned
+`scripts/setup-dev` installs the system packages, the pinned owned `cmake`, rustup, and the pinned
 nightly from `rust-toolchain.toml` with `rust-src` and `clippy`. It then
 fetches the locked crates. Run it again whenever the pinned toolchain changes.
 
@@ -23,7 +23,7 @@ The system packages on other distributions:
 | Need | Debian/Ubuntu package | Used by |
 | --- | --- | --- |
 | C and C++ compilers, make | `build-essential`, `clang` | jpegli, libjpeg-turbo, libaom, libavif, dav1d, libwebp, libdeflate |
-| `cmake` | `cmake` | libjpeg-turbo, libaom, libwebp |
+| `cmake` | the cmake-build release pinned in `.github/tools.lock.json`, installed by `scripts/setup-dev` (add `~/.local/share/img-dev/bin` to `PATH`) | libjpeg-turbo, libaom, libwebp |
 | `nasm` | `nasm` | x86-64 assembly in dav1d, libaom, libjpeg-turbo |
 | `perl` | `perl` | libaom's build |
 | `pkg-config`, system dav1d | `pkg-config`, `libdav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |

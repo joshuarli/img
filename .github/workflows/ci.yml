@@ -33,10 +33,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Install development references
-        run: brew install cmake dav1d webp little-cms2 pkgconf
+        run: brew install dav1d webp little-cms2 pkgconf
       - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
         with:
-          tools: kache
+          tools: cmake kache
           lock: .github/tools.lock.json
       - name: Install pinned Rust
         run: rustup show active-toolchain
