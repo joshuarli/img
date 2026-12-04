@@ -98,7 +98,12 @@ jobs:
           cache-to: type=gha,mode=max,scope=img-${{ matrix.target }}
       - name: Install macOS development references
         if: matrix.docker_platform == ''
-        run: brew install cmake dav1d webp little-cms2 pkgconf
+        run: brew install dav1d webp little-cms2 pkgconf
+      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+        if: matrix.docker_platform == ''
+        with:
+          tools: cmake
+          lock: .github/tools.lock.json
       - name: Install pinned macOS kache
         if: matrix.docker_platform == ''
         run: scripts/install-ci-kache

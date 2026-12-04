@@ -7,13 +7,27 @@ if [ "$(id -u)" -ne 0 ]; then sudo=sudo; fi
 if command -v apt-get >/dev/null; then
     $sudo apt-get update
     DEBIAN_FRONTEND=noninteractive $sudo apt-get install -y --no-install-recommends \
-        build-essential ca-certificates clang cmake curl git libdav1d-dev nasm perl pkg-config python3
+        build-essential ca-certificates clang curl git libdav1d-dev musl nasm perl pkg-config python3 xz-utils
 elif command -v apk >/dev/null; then
-    $sudo apk add --no-cache build-base clang cmake curl dav1d-dev git linux-headers make mold nasm perl pkgconf python3 rustup tar
+    $sudo apk add --no-cache build-base clang curl dav1d-dev git linux-headers make mold nasm perl pkgconf python3 rustup tar xz
 else
     echo "setup-dev: unsupported distribution; install the packages listed in docs/DEVELOPMENT.md" >&2
     exit 1
 fi
+# CMake comes from the owned cmake-build release pinned in .github/tools.lock.json, installed through
+# the buildlib release that .github/workflows/ci.yml pins for its setup action.
+buildlib_rev=e17359d523dcc5eaa2639e675b98c40b3a17294d
+tools_home="${XDG_DATA_HOME:-$HOME/.local/share}/img-dev"
+if [ ! -f "$tools_home/buildlib/.rev-$buildlib_rev" ]; then
+    rm -rf "$tools_home/buildlib"
+    mkdir -p "$tools_home/buildlib"
+    git -C "$tools_home/buildlib" init -q
+    git -C "$tools_home/buildlib" fetch -q --depth 1 https://github.com/laputa-systems/buildlib "$buildlib_rev"
+    git -C "$tools_home/buildlib" checkout -q FETCH_HEAD
+    : > "$tools_home/buildlib/.rev-$buildlib_rev"
+fi
+cmake_bin=$(sh "$tools_home/buildlib/setup/buildlib" tools install cmake --lock .github/tools.lock.json --cache "$tools_home/tools")
+ln -sfn "$cmake_bin" "$tools_home/bin"
 if ! command -v rustup >/dev/null; then
     if command -v rustup-init >/dev/null; then
         rustup-init -y --default-toolchain none --no-modify-path
@@ -24,4 +38,4 @@ fi
 PATH="$HOME/.cargo/bin:$PATH"
 rustup toolchain install "$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" --component rust-src --component clippy
 cargo fetch --locked
-echo "setup-dev: done; add \$HOME/.cargo/bin to PATH, then run make lint test"
+echo "setup-dev: done; add \$HOME/.cargo/bin and $tools_home/bin to PATH, then run make lint test"
