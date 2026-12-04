@@ -1,6 +1,6 @@
 # AVIF candidates
 
-The tables retain historical CPU measurements. Current reports use wall time and output size, with memory as a resource constraint ([policy](../roadmap.md#performance-policy--2026-11-28)).
+The tables retain historical CPU measurements. Current reports use wall time and output size, with memory as a resource constraint ([policy](../roadmap.md#performance-policy--2026-11-29)).
 
 This is an ARM64 macOS comparison of eight-bit AVIF encoders and decoders on scaled, untagged opaque color inputs. Zen is a benchmark reference only and is ineligible for production.
 
