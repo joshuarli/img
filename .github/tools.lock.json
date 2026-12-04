@@ -47,6 +47,29 @@
       "tag": "release-fdb098969e501918275485685ef4298b4c9fb8e3",
       "version": "3.15.1"
     },
+    "ffmpeg-play-sdk": {
+      "assets": {
+        "aarch64-apple-darwin": {
+          "name": "ffmpeg-play-sdk-9.0.2-aarch64-apple-darwin.tar.xz",
+          "sha256": "436c9e3818be8e61f72fda9c0b500dee8a224d2e1af8887433d8aaf695a452d4",
+          "size": 7839132
+        },
+        "aarch64-unknown-linux-musl": {
+          "name": "ffmpeg-play-sdk-9.0.2-aarch64-unknown-linux-musl.tar.xz",
+          "sha256": "ba65aa26d435c07e39d14744611b17eaac100045ceefdc32d6cbea51a487e899",
+          "size": 11362532
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "ffmpeg-play-sdk-9.0.2-x86_64-unknown-linux-musl.tar.xz",
+          "sha256": "8bbcaeee4e6fa9c5504bbcf237caa3a439bea8765388dc54b54826ccd3693a1f",
+          "size": 16879216
+        }
+      },
+      "product": "ffmpeg-play-sdk",
+      "repository": "laputa-systems/ffmpeg-build",
+      "tag": "release-941c35359d442b01d14ef386ce9b381ac234bd52",
+      "version": "9.0.2"
+    },
     "kache": {
       "assets": {
         "aarch64-apple-darwin": {
@@ -92,6 +115,42 @@
       "repository": "joshuarli/kache",
       "tag": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
       "version": ""
+    },
+    "llvm": {
+      "assets": {
+        "aarch64-unknown-linux-musl": {
+          "name": "llvm-23.1.5-aarch64-unknown-linux-musl.tar.xz",
+          "sha256": "8f527ec413f5f60b51bb3e3ab66f10c8e25163f10df1670b03f764c312c42486",
+          "size": 95321324
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz",
+          "sha256": "a510d92bbe1123a9fdac792581d1090b8c1075a083f0748922275e8bdc51c4f0",
+          "size": 102486216
+        }
+      },
+      "product": "llvm",
+      "repository": "laputa-systems/llvm-prebuilt-musl",
+      "tag": "release-074de1d26996f1154b5ea80757c37caa906cebca",
+      "version": "23.1.5"
+    },
+    "mold": {
+      "assets": {
+        "aarch64-unknown-linux-musl": {
+          "name": "mold-3.0.0-aarch64-linux-musl.tar.gz",
+          "sha256": "c2e8e5a14c397036e070630d758956913ce4318834f3ff9000bd95809d3c1090",
+          "size": 7667019
+        },
+        "x86_64-unknown-linux-musl": {
+          "name": "mold-3.0.0-x86_64-linux-musl.tar.gz",
+          "sha256": "4ff71e43c5a73a7c46e7ac93c676e78c22981eb9b54218268aef01949dab92ab",
+          "size": 7979082
+        }
+      },
+      "product": "mold",
+      "repository": "joshuarli/mold",
+      "tag": "mold-musl-3.0.0-5d3f385",
+      "version": "3.0.0"
     }
   }
 }
