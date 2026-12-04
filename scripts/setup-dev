@@ -24,7 +24,7 @@ if command -v apt-get >/dev/null; then
     # No distribution compiler: C and C++ come from the owned musl clang below, and musl provides
     # the loader for the musl Rust host. musl-dev is left out because it depends on gcc.
     DEBIAN_FRONTEND=noninteractive $sudo apt-get install -y --no-install-recommends \
-        ca-certificates curl git gzip linux-libc-dev make musl nasm perl pkg-config python3 xz-utils
+        ca-certificates curl git gzip linux-libc-dev make musl nasm perl pkg-config procps python3 xz-utils
 elif command -v apk >/dev/null; then
     distro=alpine
     $sudo apk add --no-cache curl dav1d-dev git libgcc linux-headers make musl-dev nasm perl pkgconf python3 rustup tar xz

@@ -36,6 +36,7 @@ toolchain or tools change.
 | `nasm` | `nasm` | `nasm` | x86-64 assembly in dav1d, libaom, libjpeg-turbo |
 | `perl` | `perl` | `perl` | libaom's build |
 | `pkg-config`, reference dav1d | `pkg-config`, owned `ffmpeg-play-sdk` | `pkgconf`, `dav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |
+| `ps`, `pgrep` | `procps` | BusyBox | `tests/test_bench.py`, `scripts/bench` |
 | `git`, `python3` (3.11+), GNU `tar` | `git`, `python3` | `git`, `python3`, `tar` | `tests/test_bench.py`, `tests/test_package_release.py` |
 
 All production codecs are vendored and compiled from source. The reference
