@@ -10,7 +10,7 @@ test:
 	@mkdir -p .work/tmp
 	cargo test --locked --all-features
 	@if tar --version 2>/dev/null | grep -q 'GNU tar'; then python3 tests/test_package_release.py; else echo 'skipping tests/test_package_release.py: it needs GNU tar (release.yml runs it)'; fi
-	python3 -m unittest -q tests.test_bench tests.test_select_tools_lock
+	python3 -m unittest -q tests.test_bench
 
 lint:
 	@mkdir -p .work/tmp

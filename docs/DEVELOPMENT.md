@@ -15,11 +15,11 @@ make lint test
 ```
 
 `scripts/setup-dev` installs the distribution packages, the fleet's owned
-musl clang and mold, rustup with a musl host
+musl clang, mold and cmake, rustup with a musl host
 (`<arch>-unknown-linux-musl`), and the pinned nightly from
 `rust-toolchain.toml` with `rust-src` and `clippy`. It then fetches the locked
-crates. It installs no distribution compiler: clang, mold and the AVIF test
-oracle's dav1d come from the owned releases pinned in
+crates. It installs no distribution compiler: clang, mold, cmake and the AVIF
+test oracle's dav1d come from the owned releases pinned in
 `.github/tools.lock.json`, installed through `bootstrap/buildlib-run`.
 `.work/musl/env` puts the toolchain on `PATH` and sets the build environment
 the `Dockerfile` uses (`CC=clang`, mold, `-C target-feature=-crt-static`).
@@ -31,7 +31,8 @@ toolchain or tools change.
 | C and C++ compilers, linker | owned clang and mold | owned clang and mold | jpegli, libjpeg-turbo, libaom, libavif, dav1d, libwebp, libdeflate |
 | musl headers and loader | `musl`, `linux-libc-dev`, headers from the musl release the owned LLVM bundles | `musl-dev`, `linux-headers` | the owned clang and the musl Rust host |
 | `libgcc_s.so.1` for the musl Rust host | built from the owned LLVM's libunwind | `libgcc` | rustc, proc macros, build scripts |
-| `cmake`, `make` | `cmake`, `make` | `cmake`, `make` | libjpeg-turbo, libaom, libwebp |
+| `cmake` | owned cmake | owned cmake | libjpeg-turbo, libaom, libwebp |
+| `make` | `make` | `make` | the codec builds and `setup-dev` |
 | `nasm` | `nasm` | `nasm` | x86-64 assembly in dav1d, libaom, libjpeg-turbo |
 | `perl` | `perl` | `perl` | libaom's build |
 | `pkg-config`, reference dav1d | `pkg-config`, owned `ffmpeg-play-sdk` | `pkgconf`, `dav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |
@@ -61,8 +62,8 @@ takes about 40 minutes. `CARGO_BUILD_JOBS=4` bounds memory. `make test` sets
 - Format and input limits: `tests/jpeg_codec.rs`, `tests/png_codec.rs`, `tests/webp_codec.rs`, `tests/avif_codec.rs`, `tests/codec_boundary.rs`, `tests/color_fidelity.rs`.
 - Library API (`still`, `optimizer`, `publication`, `limits`, `error`, retained `operations`): `tests/optimizer.rs`, `tests/perceptual_score.rs`, unit tests in `src/`. The binary, tests, examples and benches are the only in-repo callers.
 
-`make test` runs the all-features suite, the GNU-tar package test,
-`tests/test_bench.py` and `tests/test_select_tools_lock.py`. The package test needs GNU tar: Linux CI hosts and
+`make test` runs the all-features suite, the GNU-tar package test and
+`tests/test_bench.py`. The package test needs GNU tar: Linux CI hosts and
 `release.yml` run it, while macOS and the Alpine image skip it. There is no
 corrupt-input fuzz harness.
 

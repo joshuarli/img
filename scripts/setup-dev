@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs what `make lint test` needs on Debian, Ubuntu or Alpine: distribution packages, the owned
-# musl clang and mold, a musl Rust host and the pinned toolchain. It writes .work/musl/env, which
-# `make lint test` needs sourced first.
+# musl clang, mold and cmake, a musl Rust host and the pinned toolchain. It writes .work/musl/env,
+# which `make lint test` needs sourced first.
 set -eu
 cd "$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 root=$PWD
@@ -24,10 +24,10 @@ if command -v apt-get >/dev/null; then
     # No distribution compiler: C and C++ come from the owned musl clang below, and musl provides
     # the loader for the musl Rust host. musl-dev is left out because it depends on gcc.
     DEBIAN_FRONTEND=noninteractive $sudo apt-get install -y --no-install-recommends \
-        ca-certificates cmake curl git gzip linux-libc-dev make musl nasm perl pkg-config python3 xz-utils
+        ca-certificates curl git gzip linux-libc-dev make musl nasm perl pkg-config python3 xz-utils
 elif command -v apk >/dev/null; then
     distro=alpine
-    $sudo apk add --no-cache cmake curl dav1d-dev git libgcc linux-headers make musl-dev nasm perl pkgconf python3 rustup tar xz
+    $sudo apk add --no-cache curl dav1d-dev git libgcc linux-headers make musl-dev nasm perl pkgconf python3 rustup tar xz
 else
     fail 'unsupported distribution; install the packages listed in docs/DEVELOPMENT.md'
 fi
@@ -39,15 +39,12 @@ scratch=$(mktemp -d "$TMPDIR/setup-dev.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-# The vendored buildlib predates the kache entries in the CI lock, so install from a lock that
-# carries only the tools this script needs.
-sh bootstrap/buildlib-run scripts/select-tools-lock.py .github/tools.lock.json "$dev/tools.lock.json" \
-    llvm mold ffmpeg-play-sdk
-sh bootstrap/buildlib-run -m buildlib tools install llvm mold ffmpeg-play-sdk --lock "$dev/tools.lock.json" > "$dev/tools"
+sh bootstrap/buildlib-run -m buildlib tools install llvm mold ffmpeg-play-sdk cmake --lock .github/tools.lock.json > "$dev/tools"
 llvm=$(sed -n 1p "$dev/tools")
 mold=$(sed -n 2p "$dev/tools")
 play_sdk=$(sed -n 3p "$dev/tools")
-[ -x "$llvm/clang" ] && [ -x "$mold/ld.mold" ] && [ -f "$play_sdk/lib/pkgconfig/dav1d.pc" ] ||
+cmake=$(sed -n 4p "$dev/tools")
+[ -x "$llvm/clang" ] && [ -x "$mold/ld.mold" ] && [ -f "$play_sdk/lib/pkgconfig/dav1d.pc" ] && [ -x "$cmake/cmake" ] ||
     fail 'buildlib installed an unexpected tool layout'
 
 # The owned clang targets musl and finds its libc, crt objects and compiler-rt itself; the sysroot
@@ -101,7 +98,7 @@ fi
 
 upper=$(printf '%s' "$arch" | tr '[:lower:]' '[:upper:]')
 {
-    printf 'export PATH="%s:%s:%s:%s:\044PATH"\n' "$dev/bin" "$llvm" "$mold" "$HOME/.cargo/bin"
+    printf 'export PATH="%s:%s:%s:%s:%s:\044PATH"\n' "$dev/bin" "$llvm" "$mold" "$cmake" "$HOME/.cargo/bin"
     printf 'export CC=clang CXX=clang++ AR=llvm-ar CXXSTDLIB=c++\n'
     printf 'export RUSTFLAGS="-C link-arg=-fuse-ld=mold -C target-feature=-crt-static"\n'
     printf 'export CARGO_TARGET_%s_UNKNOWN_LINUX_MUSL_LINKER=clang\n' "$upper"
