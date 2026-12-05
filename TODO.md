@@ -1,5 +1,5 @@
 Prefix: RIMG
-Next: 28
+Next: 31
 
 Priorities are assumed from impact and likelihood. Evidence was reproduced against `ba5f682175a746e80f351a6908b555fa7d0ce09c`; CI failures are outside this review.
 
@@ -93,6 +93,24 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** none
 - **Effort:** S
 
+### RIMG-28 · P3 · Report the batch input-count bound in --help and as a --json failure
+
+- **Area:** CLI
+- **Where:** src/runtime.rs:38,51; img help; docs/CLI.md
+- **Problem:** img 0.14.0 (release c4c89a4) rejects a --file-list of 344398 paths with plain-text "input file count exceeds 100000" on stderr and exit 2; with --json stdout is empty, so a batch driver gets no JSON error object to parse. The bound is in docs/CLI.md but not in img help or optimize/inspect --help. The two checks also disagree: runtime.rs:38 uses jobs.len()>=MAX_FILES while :51 uses jobs.len()>MAX_FILES. Found while inspecting 344k archived Instagram JPEGs; the consumer had to split the list into 50k chunks.
+- **Recommendation:** State the 100000-file bound in the help for every batch command, emit a schemaVersion:1 JSON failure object under --json for this usage error, and make both checks enforce the same boundary with a test at exactly 100000 and 100001 inputs.
+- **Fix with:** none
+- **Effort:** S
+
+### RIMG-29 · P3 · Pass gain-map JPEGs through lossless optimize unchanged instead of failing
+
+- **Area:** optimize
+- **Where:** src/still.rs:250; docs/CODEC-BOUNDARY.md (same-format lossless JPEG byte copy)
+- **Problem:** Same-format lossless JPEG optimize is documented as a byte copy, yet img optimize --lossless still fails JPEGs with MPF auxiliary images or HDR gain maps (input.unsupported, exit 3). In a random 300-file sample of Instagram JPEGs (2025–2026 uploads), 40 (13%) were refused this way, so a whole-archive --lossless run exits 3 even though every refused file would have been copied unchanged. img inspect reads the same files fine.
+- **Recommendation:** When the selected path is the lossless same-format byte copy, report such inputs as status unchanged (with a warning naming the auxiliary image or gain map) rather than input.unsupported; keep refusing them for every re-encoding path. Add a fixture test with an MPF gain-map JPEG under --lossless.
+- **Fix with:** none
+- **Effort:** S
+
 ### RIMG-15 · P4 · Resolve AVIF sniffing of short ftyp boxes
 
 - **Area:** format detection
@@ -146,3 +164,13 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Recommendation:** Identify reachable encoder failure cases and test their observable errors with appropriate controlled inputs.
 - **Fix with:** test-audit
 - **Effort:** M
+
+### RIMG-30 · P4 · Offer lossless JPEG entropy optimization that preserves auxiliary images
+
+- **Area:** optimize · JPEG
+- **Where:** src/still.rs JPEG lossless path; docs/OPTIMIZATION.md
+- **Problem:** img optimize on already-compressed Instagram JPEGs saves 0%: --lossless is a byte copy and the default score-95 search returns every file unchanged (260/260 and 70/70 in samples). jpegtran -copy all -optimize -progressive on the same 290-file sample saved 3.48% (60.4 MB to 58.3 MB) with identical coefficients, about 2.6 GB on a 75 GB archive. jpegtran drops trailing MPF gain-map images, so it is not a safe substitute for HDR JPEGs.
+- **Recommendation:** Add a coefficient-preserving JPEG path (Huffman table optimization and progressive rescan) for --lossless that keeps metadata and MPF auxiliary images byte-identical, verified by decoded-sample equality and by comparing the auxiliary payloads before and after.
+- **Fix with:** none
+- **Effort:** M
+
