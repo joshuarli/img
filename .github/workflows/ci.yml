@@ -34,19 +34,19 @@ jobs:
           persist-credentials: false
       - name: Install development references
         run: brew install dav1d webp little-cms2 pkgconf
-      - uses: laputa-systems/buildlib/setup@e17359d523dcc5eaa2639e675b98c40b3a17294d # v0.5.0
+      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           tools: cmake kache
           lock: .github/tools.lock.json
       - name: Install pinned Rust
         run: rustup show active-toolchain
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+        uses: laputa-systems/buildlib/kache-restore@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           target: native-macos
       - run: make lint
       - run: make test
-      - uses: laputa-systems/buildlib/kache-save@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+      - uses: laputa-systems/buildlib/kache-save@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
