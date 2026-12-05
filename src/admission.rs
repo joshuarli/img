@@ -121,7 +121,6 @@ mod tests {
     fn system() -> img::limits::SystemBudget {
         img::limits::SystemBudget {
             available_memory: 8 * 1024 * 1024 * 1024,
-            address_cap: u64::MAX,
             concurrency: 1,
         }
     }

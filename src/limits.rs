@@ -197,21 +197,6 @@ impl ImageFormatId {
 const MEMORY_SAFETY_NUM: u64 = 1;
 const MEMORY_SAFETY_DEN: u64 = 2;
 
-/// Largest contiguous allocation assumed to be obtainable on a 32-bit process.
-///
-/// A `Vec<u8>` needs one contiguous virtual range. On 32-bit targets the
-/// address space is 2 GiB (4 GiB with `LARGEADDRESSAWARE`), and fragmentation
-/// routinely prevents a single large block even when the free total looks
-/// sufficient — that is the difference between a failed allocation and a real
-/// OOM. Cap below the theoretical maximum to leave room for the rest of the
-/// process image.
-#[cfg(target_pointer_width = "32")]
-const ADDRESS_SPACE_CAP: u64 = 768 * 1024 * 1024;
-
-/// On 64-bit targets the address space is not the binding constraint.
-#[cfg(not(target_pointer_width = "32"))]
-const ADDRESS_SPACE_CAP: u64 = u64::MAX;
-
 /// Fallback per-image budget when the machine cannot be probed.
 ///
 /// Probing fails on unsupported platforms, inside restricted sandboxes, or when
@@ -306,8 +291,6 @@ impl PipelineCost {
 pub struct SystemBudget {
     /// Free memory in bytes, or 0 when the platform could not be probed.
     pub available_memory: u64,
-    /// Largest byte allocation assumed obtainable in one contiguous range.
-    pub address_cap: u64,
     /// Number of images processed simultaneously.
     pub concurrency: usize,
 }
@@ -320,7 +303,6 @@ impl SystemBudget {
     pub fn probe(concurrency: usize) -> Self {
         Self {
             available_memory: probe_available_memory(),
-            address_cap: ADDRESS_SPACE_CAP,
             concurrency: concurrency.max(1),
         }
     }
@@ -341,7 +323,7 @@ impl SystemBudget {
         // zero rather than risk a division panic.
         let concurrency = self.concurrency.max(1) as u64;
 
-        (usable.min(self.address_cap) / concurrency).max(1)
+        (usable / concurrency).max(1)
     }
 
     /// Whether the reported figure came from a real probe.
