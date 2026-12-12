@@ -27,7 +27,7 @@ fn help()->String {
             if applies { option_help(&mut text,option); }
         }
     }
-    text.push_str("\nInputs are sniffed as JPEG, PNG, WebP or AVIF. Use '-' for stdin; quote globs.\nNo implicit resizing, alpha flattening, precision reduction or HDR conversion.\nMultiple inputs and directories require --out-dir or --in-place for transformations.\nConvert needs a concrete format or output extension. Default output names are\nNAME.optimized.EXT and NAME.converted.EXT.\nExisting destinations are refused. No environment inputs are required.\nExit codes: 0 success, 2 usage, 3 input/score, 4 output, 5 mixed/partial.\n\nExamples:\n");
+    text.push_str("\nInputs are sniffed as JPEG, PNG, WebP or AVIF. Use '-' for stdin; quote globs.\nNo implicit resizing, alpha flattening, precision reduction or HDR conversion.\nMultiple inputs and directories require --out-dir or --in-place for transformations.\nBatch inputs are limited to 100000 files; file lists are limited to 128 MiB.\nConvert needs a concrete format or output extension. Default output names are\nNAME.optimized.EXT and NAME.converted.EXT.\nExisting destinations are refused. No environment inputs are required.\nExit codes: 0 success, 2 usage, 3 input/score, 4 output, 5 mixed/partial.\n\nExamples:\n");
     for spec in command::COMMANDS { text.push_str(&format!("  {}\n",spec.example)); }
     text.push_str("\n"); text.push_str(FOOTER); text
 }

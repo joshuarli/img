@@ -75,6 +75,40 @@ fn version_reports_maintainer_footer_on_a_terminal_only() {
     }
 }
 #[test]
+fn batch_input_count_bound_reports_usage_and_json_failure() {
+    let scratch=common::Scratch::new("cli-input-bound");
+    assert!(String::from_utf8(success(args(&["--help"])).stdout).unwrap().contains("100000"));
+    let list=scratch.0.join("inputs.list");
+    let write_list=|count:usize| {
+        let mut file=fs::File::create(&list).unwrap();
+        for index in 0..count {writeln!(file,"missing-{index:06}.png").unwrap();}
+    };
+    for command in ["optimize","convert","inspect"] {
+        write_list(100_001);
+        let output=run(&[std::ffi::OsStr::new(command),"--file-list".as_ref(),list.as_os_str()]);
+        assert_eq!(output.status.code(),Some(2),"{command}");
+        assert!(output.stdout.is_empty(),"{command}");
+        assert!(String::from_utf8_lossy(&output.stderr).contains("100000"),"{command}");
+    }
+    write_list(100_001);
+    let reported=run(&["optimize".as_ref(),"--file-list".as_ref(),list.as_os_str(),"--json".as_ref()]);
+    assert_eq!(reported.status.code(),Some(2));
+    let report:Value=serde_json::from_slice(&reported.stdout).unwrap();
+    assert_eq!(report["schemaVersion"],1);
+    assert!(report["results"].as_array().unwrap().is_empty());
+    let failures=report["failures"].as_array().unwrap();
+    assert_eq!(failures.len(),1);
+    assert_eq!(failures[0]["input"],Value::Null);
+    assert_eq!(failures[0]["output"],Value::Null);
+    assert_eq!(failures[0]["kind"],"usage");
+    assert_eq!(failures[0]["exitCode"],2);
+    assert!(failures[0]["message"].as_str().unwrap().contains("100000"));
+    write_list(100_000);
+    let allowed=run(&["inspect".as_ref(),"--file-list".as_ref(),list.as_os_str()]);
+    assert_eq!(allowed.status.code(),Some(3));
+    assert!(!String::from_utf8_lossy(&allowed.stderr).contains("100000"));
+}
+#[test]
 fn optimize_defaults_identity_conversion_inference_and_json_schema() {
     let scratch=common::Scratch::new("cli-operations");let input=scratch.0.join("space ! café.png");let samples=common::write_png(&input,48,32);
     let output=json(run(&["optimize".as_ref(),input.as_os_str(),"--json".as_ref(),"--effort".as_ref(),"fast".as_ref()]));

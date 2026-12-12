@@ -66,15 +66,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** test-audit
 - **Effort:** M
 
-### RIMG-28 · P3 · Report the batch input-count bound in --help and as a --json failure
-
-- **Area:** CLI
-- **Where:** src/runtime.rs:38,51; img help; docs/CLI.md
-- **Problem:** img 0.14.0 (release c4c89a4) rejects a --file-list of 344398 paths with plain-text "input file count exceeds 100000" on stderr and exit 2; with --json stdout is empty, so a batch driver gets no JSON error object to parse. The bound is in docs/CLI.md but not in img help or optimize/inspect --help. The two checks also disagree: runtime.rs:38 uses jobs.len()>=MAX_FILES while :51 uses jobs.len()>MAX_FILES. Found while inspecting 344k archived Instagram JPEGs; the consumer had to split the list into 50k chunks.
-- **Recommendation:** State the 100000-file bound in the help for every batch command, emit a schemaVersion:1 JSON failure object under --json for this usage error, and make both checks enforce the same boundary with a test at exactly 100000 and 100001 inputs.
-- **Fix with:** none
-- **Effort:** S
-
 ### RIMG-29 · P3 · Pass gain-map JPEGs through lossless optimize unchanged instead of failing
 
 - **Area:** optimize
