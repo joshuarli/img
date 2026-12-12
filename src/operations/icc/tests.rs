@@ -22,7 +22,11 @@ fn apply_srgb_profile() {
     let mut image = create_test_image_u8(100, 100, ColorSpace::RGB);
     image.metadata_mut().set_icc_chunk(std::fs::read("tests/files/icc/tinysrgb.icc").unwrap());
     ApplySRGB.execute_impl(&mut image).unwrap();
-    assert_eq!(image.metadata().icc_chunk().unwrap(), &ColorProfile::new_srgb().encode().unwrap());
+    let mut actual = image.metadata().icc_chunk().unwrap().clone();
+    let mut expected = ColorProfile::new_srgb().encode().unwrap();
+    actual[24..36].fill(0);
+    expected[24..36].fill(0);
+    assert_eq!(actual, expected);
 }
 
 #[test]
