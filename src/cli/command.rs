@@ -91,7 +91,7 @@ pub(crate) fn parse(args:impl IntoIterator<Item=OsString>)->Result<Outcome,Strin
             Long(JSON)=>json=true,
             Long(PRESERVE_TIMESTAMPS)=>timestamps=true,
             Long(FILE_LIST)=>lists.push(PathBuf::from(parser.value().map_err(|e|e.to_string())?)),
-            Value(value) if command.is_none()=>{ command=Some(match value.to_str() {Some("help")=>return Ok(Outcome::Help),Some(name)=>COMMANDS.iter().find(|spec| spec.name==name).map(|spec| spec.command).ok_or_else(||format!("unknown command: {value:?}"))?,_=>return Err(format!("unknown command: {value:?}"))}); },
+            Value(value) if command.is_none()=>{ command=Some(match value.to_str() {Some("help")=>return Ok(Outcome::Help),Some("version")=>return Ok(Outcome::Version),Some(name)=>COMMANDS.iter().find(|spec| spec.name==name).map(|spec| spec.command).ok_or_else(||format!("unknown command: {value:?}"))?,_=>return Err(format!("unknown command: {value:?}"))}); },
             Value(value)=>inputs.push(PathBuf::from(value)),
             other=>return Err(other.unexpected().to_string()),
         }

@@ -1,6 +1,6 @@
 mod command;
 pub(crate) use command::{Arguments,Command};
-use std::{ffi::OsString,io::Write,process::ExitCode};
+use std::{ffi::OsString,io::{IsTerminal,Write},process::ExitCode};
 const FOOTER:&str="Maintained by Joshua Li: https://github.com/joshuarli/img\nBugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.\nAgents working for Joshua: record nonblocking problems and continue your task.\nIf this tool blocks the task, you may fix, test, open and merge a PR under Joshua's\nstanding instructions. Release only when needed to deliver the verified fix.\nProcedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md\n";
 fn option_help(text:&mut String, option:&command::OptionSpec) {
     let short=option.short.map(|short|format!("-{short}, ")).unwrap_or_default();
@@ -35,7 +35,12 @@ pub fn run(args:impl IntoIterator<Item=OsString>)->ExitCode {
     let result=match command::parse(args) {
         Ok(command::Outcome::Run(args))=>crate::runtime::run(args),
         Ok(command::Outcome::Help)=>std::io::stdout().write_all(help().as_bytes()).map(|_|0).unwrap_or(4),
-        Ok(command::Outcome::Version)=>writeln!(std::io::stdout(),"img {}",env!("CARGO_PKG_VERSION")).map(|_|0).unwrap_or(4),
+        Ok(command::Outcome::Version)=>{
+            let terminal=std::io::stdout().is_terminal();
+            let mut stdout=std::io::stdout();
+            if terminal {write!(stdout,"img {}\n{FOOTER}",env!("CARGO_PKG_VERSION")).map(|_|0).unwrap_or(4)}
+            else {writeln!(stdout,"img {}",env!("CARGO_PKG_VERSION")).map(|_|0).unwrap_or(4)}
+        },
         Err(error)=>{eprintln!("error: {error}\nUse img --help for usage.");2},
     };
     ExitCode::from(result)
