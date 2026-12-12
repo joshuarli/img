@@ -12,15 +12,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** none
 - **Effort:** M
 
-### RIMG-18 · P2 · Test source replacement identity after path substitution
-
-- **Area:** publication tests
-- **Where:** src/publication.rs Source::verify; tests/codec_boundary.rs
-- **Problem:** A mutation replacing either identity mismatch with a requirement that both mismatch survived. A path can be replaced while the originally opened descriptor still identifies the original file, so the earlier equivalence rationale is unproven.
-- **Recommendation:** Add an isolated replacement test that changes the named file while preserving the opened file and asserts rejection.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### RIMG-26 · P2 · test_bench overlap test fails in the Linux CI image
 
 - **Area:** Tests

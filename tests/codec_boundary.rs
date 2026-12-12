@@ -105,6 +105,21 @@ fn replacement_requires_unchanged_open_source() {
 }
 
 #[test]
+fn replacement_rejects_substituted_path_with_open_source_intact() {
+    let scratch = common::Scratch::new("boundary-replace-substituted");
+    let target = scratch.0.join("source.bin");
+    fs::write(&target, b"original").unwrap();
+    let source = ReplacementSource::open(&target).unwrap();
+    let substitute = scratch.0.join("substitute.bin");
+    fs::write(&substitute, b"substituted file").unwrap();
+    fs::rename(&substitute, &target).unwrap();
+    let error = publish(b"stale", Destination::Replace(&source), None).unwrap_err();
+    assert!(!error.committed());
+    assert!(error.to_string().contains("source changed"), "{error}");
+    assert_eq!(fs::read(&target).unwrap(), b"substituted file");
+}
+
+#[test]
 fn replacement_lock_is_released_when_its_process_exits() {
     use std::{io::{BufRead,BufReader},process::{Command,Stdio}};
     const OWNER_PATH:&str="IMG_TEST_REPLACEMENT_OWNER_PATH";
