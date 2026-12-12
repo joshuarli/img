@@ -4,7 +4,7 @@ use std::{borrow::Cow, fmt, io::Read};
 use zenpixels::{PixelBuffer, PixelDescriptor};
 
 pub(crate) mod png;
-mod jpeg;
+pub(crate) mod jpeg;
 mod avif;
 mod avif_container;
 mod av1;

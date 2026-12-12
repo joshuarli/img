@@ -109,6 +109,36 @@ fn batch_input_count_bound_reports_usage_and_json_failure() {
     assert!(!String::from_utf8_lossy(&allowed.stderr).contains("100000"));
 }
 #[test]
+fn lossless_optimize_passes_gain_map_jpeg_through_unchanged() {
+    let scratch=common::Scratch::new("cli-gain-map");
+    let base=fs::read("tests/files/jpeg/baseline-420.jpg").unwrap();
+    assert!(base.starts_with(&[0xFF,0xD8]));
+    let mut gain_map=vec![0xFF,0xD8,0xFF,0xE2,0x00,0x0C];
+    gain_map.extend_from_slice(b"MPF\0");
+    gain_map.extend_from_slice(&[0;6]);
+    gain_map.extend_from_slice(&base[2..]);
+    let input=scratch.0.join("gain-map.jpg");
+    fs::write(&input,&gain_map).unwrap();
+    let refused=run(&["optimize".as_ref(),input.as_os_str(),"--json".as_ref()]);
+    assert_eq!(refused.status.code(),Some(3));
+    let report:Value=serde_json::from_slice(&refused.stdout).unwrap();
+    assert!(report["results"].as_array().unwrap().is_empty());
+    assert_eq!(report["failures"][0]["kind"],"input.unsupported");
+    let stripped=run(&["optimize".as_ref(),input.as_os_str(),"--lossless".as_ref(),"--strip-metadata".as_ref(),"--json".as_ref()]);
+    assert_eq!(stripped.status.code(),Some(3));
+    let report:Value=serde_json::from_slice(&stripped.stdout).unwrap();
+    assert_eq!(report["failures"][0]["kind"],"input.unsupported");
+    let reported=json(run(&["optimize".as_ref(),input.as_os_str(),"--lossless".as_ref(),"--json".as_ref()]));
+    assert!(reported["failures"].as_array().unwrap().is_empty());
+    let result=&reported["results"][0];
+    assert_eq!(result["status"],"unchanged");
+    assert_eq!(result["format"],"jpg");
+    let warnings=result["warnings"].as_array().unwrap();
+    assert_eq!(warnings.len(),1);
+    assert!(warnings[0].as_str().unwrap().contains("auxiliary"));
+    assert_eq!(fs::read(scratch.0.join("gain-map.optimized.jpg")).unwrap(),gain_map);
+}
+#[test]
 fn optimize_defaults_identity_conversion_inference_and_json_schema() {
     let scratch=common::Scratch::new("cli-operations");let input=scratch.0.join("space ! café.png");let samples=common::write_png(&input,48,32);
     let output=json(run(&["optimize".as_ref(),input.as_os_str(),"--json".as_ref(),"--effort".as_ref(),"fast".as_ref()]));

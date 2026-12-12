@@ -66,15 +66,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** test-audit
 - **Effort:** M
 
-### RIMG-29 · P3 · Pass gain-map JPEGs through lossless optimize unchanged instead of failing
-
-- **Area:** optimize
-- **Where:** src/still.rs:250; docs/CODEC-BOUNDARY.md (same-format lossless JPEG byte copy)
-- **Problem:** Same-format lossless JPEG optimize is documented as a byte copy, yet img optimize --lossless still fails JPEGs with MPF auxiliary images or HDR gain maps (input.unsupported, exit 3). In a random 300-file sample of Instagram JPEGs (2025–2026 uploads), 40 (13%) were refused this way, so a whole-archive --lossless run exits 3 even though every refused file would have been copied unchanged. img inspect reads the same files fine.
-- **Recommendation:** When the selected path is the lossless same-format byte copy, report such inputs as status unchanged (with a warning naming the auxiliary image or gain map) rather than input.unsupported; keep refusing them for every re-encoding path. Add a fixture test with an MPF gain-map JPEG under --lossless.
-- **Fix with:** none
-- **Effort:** S
-
 ### RIMG-15 · P4 · Resolve AVIF sniffing of short ftyp boxes
 
 - **Area:** format detection
