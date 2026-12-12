@@ -175,6 +175,22 @@ fn symlinks_directories_aliases_and_native_names_are_safe() {
 }
 
 #[test]
+fn directory_stream_descriptors_are_released_in_an_isolated_process() {
+    use std::process::Command;
+    const RELEASE_PATH:&str="IMG_TEST_DIRECTORY_STREAM_RELEASE";
+    if let Some(path)=std::env::var_os(RELEASE_PATH) {
+        // SAFETY: lowering only this process's soft and hard descriptor ceiling needs no privilege.
+        assert_eq!(unsafe {libc::setrlimit(libc::RLIMIT_NOFILE,&libc::rlimit{rlim_cur:64,rlim_max:64})},0);
+        for _ in 0..1000 {read_directory(Path::new(&path)).unwrap();}
+        return;
+    }
+    let scratch=common::Scratch::new("directory-stream-release");let target=scratch.0.join("listed");fs::create_dir(&target).unwrap();
+    fs::write(target.join("a.txt"),b"a").unwrap();
+    let output=Command::new(std::env::current_exe().unwrap()).args(["--exact","directory_stream_descriptors_are_released_in_an_isolated_process","--nocapture"]).env(RELEASE_PATH,&target).output().unwrap();
+    assert!(output.status.success(),"{}",String::from_utf8_lossy(&output.stderr));
+}
+
+#[test]
 fn cancelled_publication_has_no_visible_destination() {
     let scratch=common::Scratch::new("cancel-publication");let output=scratch.0.join("output.png");
     let cancellation=img::cancellation::Cancellation::default();cancellation.cancel();

@@ -30,15 +30,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** test-audit
 - **Effort:** L
 
-### RIMG-17 · P3 · Test directory stream descriptor cleanup
-
-- **Area:** publication tests
-- **Where:** src/publication.rs read_directory Entries::drop; tests/codec_boundary.rs
-- **Problem:** A mutation removing directory stream cleanup survived because concurrent tests prevent reliable process-wide descriptor counting; the leak is untested.
-- **Recommendation:** Exercise directory reads in an isolated process and assert descriptors are released.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### RIMG-19 · P3 · Mutation-test webpkit bitstream writers
 
 - **Area:** webpkit tests
