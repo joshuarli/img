@@ -213,6 +213,12 @@ fn container_signatures_are_matched_whole() {
     for refused in [&b"\0\0\0\x18ftypmif1\0\0\0\0mif1msf1"[..], b"\0\0\0\x18moovavif\0\0\0\0avifavis", b"\0\0\0\x18ftypheic\0\0\0\0mif1heic"] {
         assert_eq!(sniff(refused), Err(ErrorKind::Unsupported), "{refused:?}");
     }
+    let short_ftyp = b"\0\0\0\x18ftypavif\0\0\0\0avifmif1";
+    assert_eq!(short_ftyp.len(), 24);
+    assert_eq!(Format::sniff(short_ftyp).unwrap_err().kind(), ErrorKind::Unsupported);
+    let mut padded = short_ftyp.to_vec();
+    padded.resize(32, 0);
+    assert_eq!(Format::sniff(&padded).map_err(|error| error.kind()), Ok(Format::Avif));
 }
 
 #[test]

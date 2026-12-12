@@ -132,6 +132,9 @@ impl Format {
     }
 
     /// Detect a container from bytes, independently of its filename.
+    /// Identify the container from a prefix of at least 32 bytes. Shorter prefixes
+    /// are refused even when they hold a complete smaller box, so AVIF brand
+    /// detection can scan the full declared ftyp window.
     pub fn sniff(bytes: &[u8]) -> Result<Self, Error> {
         if bytes.starts_with(b"\x89PNG\r\n\x1a\n") { return Ok(Self::Png); }
         if bytes.starts_with(b"\xff\xd8\xff") { return Ok(Self::Jpeg); }

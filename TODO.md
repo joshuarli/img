@@ -57,15 +57,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** test-audit
 - **Effort:** M
 
-### RIMG-15 · P4 · Resolve AVIF sniffing of short ftyp boxes
-
-- **Area:** format detection
-- **Where:** src/still.rs Format::sniff
-- **Problem:** A 24-byte AVIF ftyp box alone is classified unsupported because sniffing requires bytes 8 through 31.
-- **Recommendation:** Document the minimum sniff length or recognize brands within the declared box size, with a boundary test.
-- **Fix with:** none
-- **Effort:** S
-
 ### RIMG-16 · P4 · Measure branch coverage of critical contracts
 
 - **Area:** test tooling
