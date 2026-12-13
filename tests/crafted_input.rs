@@ -35,6 +35,42 @@ fn isobmff_box(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
     bytes
 }
 
+fn full_box(kind: &[u8; 4], version: u8, payload: &[u8]) -> Vec<u8> {
+    let mut body = vec![version, 0, 0, 0];
+    body.extend_from_slice(payload);
+    isobmff_box(kind, &body)
+}
+
+#[derive(Default)]
+struct BitWriter {
+    bytes: Vec<u8>,
+    current: u8,
+    filled: u8,
+}
+
+impl BitWriter {
+    fn bits(&mut self, value: u32, count: u32) {
+        for shift in (0..count).rev() {
+            self.current = (self.current << 1) | ((value >> shift) as u8 & 1);
+            self.filled += 1;
+            if self.filled == 8 {
+                self.bytes.push(self.current);
+                self.current = 0;
+                self.filled = 0;
+            }
+        }
+    }
+
+    fn finish(&mut self) {
+        if self.filled > 0 {
+            self.current <<= 8 - self.filled;
+            self.bytes.push(self.current);
+            self.current = 0;
+            self.filled = 0;
+        }
+    }
+}
+
 fn webp_with_canvas(width: u32, height: u32) -> Vec<u8> {
     let still = StillImage::from_rgb8(2, 2, vec![127; 12]).unwrap()
         .encode(Format::Webp, img::still::EncodingMode::Lossless, img::still::Effort::Fast).unwrap();
@@ -173,6 +209,73 @@ fn avif_counts_and_extent_overruns_are_bounded() {
         let error = StillImage::decode(&fixture[..end]).err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Invalid, "truncated to {end}");
     }
+}
+
+#[test]
+fn avif_sequence_header_dimensions_are_limited_before_plane_decode() {
+    let mut header = BitWriter::default();
+    header.bits(0, 3);
+    header.bits(1, 1);
+    header.bits(1, 1);
+    header.bits(0, 5);
+    header.bits(14, 4);
+    header.bits(3, 4);
+    header.bits(16384, 15);
+    header.bits(15, 4);
+    header.bits(1, 1);
+    for _ in 0..8 {
+        header.bits(0, 1);
+    }
+    header.finish();
+    assert_eq!(header.bytes.len(), 6);
+    let mut obu = vec![0x0Au8, header.bytes.len() as u8];
+    obu.extend_from_slice(&header.bytes);
+    let ftyp = isobmff_box(b"ftyp", b"avif\0\0\0\0mif1");
+    let pitm = full_box(b"pitm", 0, &1u16.to_be_bytes());
+    let mut infe_payload = 1u16.to_be_bytes().to_vec();
+    infe_payload.extend_from_slice(&0u16.to_be_bytes());
+    infe_payload.extend_from_slice(b"avif");
+    infe_payload.push(0);
+    let iinf_body = [1u16.to_be_bytes().to_vec(), full_box(b"infe", 2, &infe_payload)].concat();
+    let iinf = full_box(b"iinf", 0, &iinf_body);
+    let mut av1c_payload = vec![0x81u8, 0x00, 0x0C, 0x00];
+    av1c_payload.extend_from_slice(&obu);
+    let mut ipma_body = 1u16.to_be_bytes().to_vec();
+    ipma_body.extend_from_slice(&1u16.to_be_bytes());
+    ipma_body.push(1);
+    ipma_body.push(1);
+    let iprp_body = [isobmff_box(b"ipco", &isobmff_box(b"av1C", &av1c_payload)), full_box(b"ipma", 0, &ipma_body)].concat();
+    let iprp = isobmff_box(b"iprp", &iprp_body);
+    let meta_len = 8 + 4 + pitm.len() + 30 + iinf.len() + iprp.len();
+    let mdat_offset = (ftyp.len() + meta_len + 8) as u32;
+    let mut iloc_body = vec![0x44u8, 0x00];
+    iloc_body.extend_from_slice(&1u16.to_be_bytes());
+    iloc_body.extend_from_slice(&1u16.to_be_bytes());
+    iloc_body.extend_from_slice(&0u16.to_be_bytes());
+    iloc_body.extend_from_slice(&1u16.to_be_bytes());
+    iloc_body.extend_from_slice(&mdat_offset.to_be_bytes());
+    iloc_body.extend_from_slice(&(obu.len() as u32).to_be_bytes());
+    let iloc = full_box(b"iloc", 0, &iloc_body);
+    assert_eq!(iloc.len(), 30);
+    let mut meta_body = vec![0u8, 0, 0, 0];
+    meta_body.extend_from_slice(&pitm);
+    meta_body.extend_from_slice(&iloc);
+    meta_body.extend_from_slice(&iinf);
+    meta_body.extend_from_slice(&iprp);
+    let mut bytes = ftyp;
+    bytes.extend_from_slice(&isobmff_box(b"meta", &meta_body));
+    bytes.extend_from_slice(&isobmff_box(b"mdat", &obu));
+    let error = StillImage::decode(&bytes).err().unwrap();
+    assert_limit(error, "width 16385 exceeds limit 16384");
+}
+
+#[test]
+fn avif_ispe_mismatch_does_not_gate_decode_on_sequence_dimensions() {
+    let mut bytes = avif_fixture();
+    let at = bytes.windows(4).position(|window| window == b"ispe").expect("encoded avif fixture carries an ispe box");
+    bytes[at + 8..at + 12].copy_from_slice(&100000u32.to_be_bytes());
+    bytes[at + 12..at + 16].copy_from_slice(&100000u32.to_be_bytes());
+    assert_eq!(StillImage::decode(&bytes).unwrap().dimensions(), (16, 16));
 }
 
 #[test]

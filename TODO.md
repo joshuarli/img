@@ -39,15 +39,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** test-audit
 - **Effort:** L
 
-### RIMG-25 · P3 · Cover oversized AVIF headers before decode allocation
-
-- **Area:** avif tests
-- **Where:** tests/crafted_input.rs; src/still/avif.rs; src/still/avif_container.rs
-- **Problem:** No crafted oversized AVIF header test establishes that dimension limits reject input before plane allocation. The parser ignores ispe and takes frame dimensions from the AV1 sequence header, so an ispe-only fixture cannot prove the intended boundary.
-- **Recommendation:** Craft an oversized AV1 sequence header in an AVIF fixture and assert the public limit error before plane allocation; assess ispe mismatch behavior separately.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### RIMG-16 · P4 · Measure branch coverage of critical contracts
 
 - **Area:** test tooling
