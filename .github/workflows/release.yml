@@ -28,7 +28,7 @@ jobs:
     outputs:
       default_branch: ${{ steps.ref.outputs.default_branch }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -79,15 +79,15 @@ jobs:
             docker_platform: linux/arm64
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/setup-buildx-action@v4.4.1
         if: matrix.docker_platform != ''
       - name: Build Linux release image
         if: matrix.docker_platform != ''
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: Dockerfile
@@ -99,7 +99,7 @@ jobs:
       - name: Install macOS development references
         if: matrix.docker_platform == ''
         run: brew install dav1d webp little-cms2 pkgconf
-      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+      - uses: laputa-systems/buildlib/setup@v0.15.0
         if: matrix.docker_platform == ''
         with:
           tools: cmake
@@ -110,7 +110,7 @@ jobs:
       - name: Install Rust toolchain
         if: matrix.docker_platform == ''
         run: rustup show active-toolchain
-      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: swatinem/rust-cache@v2.9.3
         if: matrix.docker_platform == ''
         with:
           key: ${{ matrix.runner }}-${{ matrix.target }}
@@ -137,7 +137,7 @@ jobs:
               make release TARGET=${{ matrix.target }}
               cp target/${{ matrix.target }}/dist/img img-${{ matrix.target }}-static
             '
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: img-${{ matrix.target }}
           path: img-${{ matrix.target }}*
@@ -151,7 +151,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
@@ -159,7 +159,7 @@ jobs:
         run: |
           rustup show active-toolchain
           scripts/package-source img-source.tar.xz
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: img-source
           path: img-source.tar.xz
@@ -197,11 +197,11 @@ jobs:
               exit 1
             fi
           fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: img-*
           path: dist

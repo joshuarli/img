@@ -29,24 +29,24 @@ jobs:
     env:
       KACHE_BUILD_SCRIPT_CACHE: 0
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Install development references
         run: brew install dav1d webp little-cms2 pkgconf
-      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+      - uses: laputa-systems/buildlib/setup@v0.15.0
         with:
           tools: cmake kache
           lock: .github/tools.lock.json
       - name: Install pinned Rust
         run: rustup show active-toolchain
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+        uses: laputa-systems/buildlib/kache-restore@v0.15.0
         with:
           target: native-macos
       - run: make lint
       - run: make test
-      - uses: laputa-systems/buildlib/kache-save@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+      - uses: laputa-systems/buildlib/kache-save@v0.15.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -68,12 +68,12 @@ jobs:
             target: aarch64-unknown-linux-musl
             platform: linux/arm64
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/setup-buildx-action@v4.4.1
       - name: Build Linux image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           platforms: ${{ matrix.platform }}
@@ -82,7 +82,7 @@ jobs:
           cache-from: type=gha,scope=img-${{ matrix.target }}
           cache-to: type=gha,mode=min,scope=img-${{ matrix.target }}
       - name: Restore compiler and registry caches
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@v6.1.0
         with:
           path: |
             ${{ runner.temp }}/img-ci/kache
