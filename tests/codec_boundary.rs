@@ -2,6 +2,8 @@ mod common;
 
 use std::{fs, io::{self, Read}, os::unix::{ffi::OsStringExt, fs::symlink}, path::Path, sync::{Arc, Barrier}};
 use img::{publication::{create_parent, destination_key, publish, read_directory, Destination, ReplacementSource, Source}, still::{StillImage, ErrorKind, MAX_DIMENSION, MAX_INPUT_BYTES, Format, EncodingMode, Effort}};
+struct RemoveOnDrop<'a>(&'a Path);
+impl Drop for RemoveOnDrop<'_> { fn drop(&mut self) { let _ = fs::remove_dir_all(self.0); } }
 
 #[test]
 fn read_bounded_accepts_exactly_the_cap_and_refuses_one_more_byte() {
@@ -105,6 +107,21 @@ fn replacement_requires_unchanged_open_source() {
 }
 
 #[test]
+fn replacement_rejects_substituted_path_with_open_source_intact() {
+    let scratch = common::Scratch::new("boundary-replace-substituted");
+    let target = scratch.0.join("source.bin");
+    fs::write(&target, b"original").unwrap();
+    let source = ReplacementSource::open(&target).unwrap();
+    let substitute = scratch.0.join("substitute.bin");
+    fs::write(&substitute, b"substituted file").unwrap();
+    fs::rename(&substitute, &target).unwrap();
+    let error = publish(b"stale", Destination::Replace(&source), None).unwrap_err();
+    assert!(!error.committed());
+    assert!(error.to_string().contains("source changed"), "{error}");
+    assert_eq!(fs::read(&target).unwrap(), b"substituted file");
+}
+
+#[test]
 fn replacement_lock_is_released_when_its_process_exits() {
     use std::{io::{BufRead,BufReader},process::{Command,Stdio}};
     const OWNER_PATH:&str="IMG_TEST_REPLACEMENT_OWNER_PATH";
@@ -160,6 +177,22 @@ fn symlinks_directories_aliases_and_native_names_are_safe() {
 }
 
 #[test]
+fn directory_stream_descriptors_are_released_in_an_isolated_process() {
+    use std::process::Command;
+    const RELEASE_PATH:&str="IMG_TEST_DIRECTORY_STREAM_RELEASE";
+    if let Some(path)=std::env::var_os(RELEASE_PATH) {
+        // SAFETY: lowering only this process's soft and hard descriptor ceiling needs no privilege.
+        assert_eq!(unsafe {libc::setrlimit(libc::RLIMIT_NOFILE,&libc::rlimit{rlim_cur:64,rlim_max:64})},0);
+        for _ in 0..1000 {read_directory(Path::new(&path)).unwrap();}
+        return;
+    }
+    let scratch=common::Scratch::new("directory-stream-release");let target=scratch.0.join("listed");fs::create_dir(&target).unwrap();
+    fs::write(target.join("a.txt"),b"a").unwrap();
+    let output=Command::new(std::env::current_exe().unwrap()).args(["--exact","directory_stream_descriptors_are_released_in_an_isolated_process","--nocapture"]).env(RELEASE_PATH,&target).output().unwrap();
+    assert!(output.status.success(),"{}",String::from_utf8_lossy(&output.stderr));
+}
+
+#[test]
 fn cancelled_publication_has_no_visible_destination() {
     let scratch=common::Scratch::new("cancel-publication");let output=scratch.0.join("output.png");
     let cancellation=img::cancellation::Cancellation::default();cancellation.cancel();
@@ -182,6 +215,12 @@ fn container_signatures_are_matched_whole() {
     for refused in [&b"\0\0\0\x18ftypmif1\0\0\0\0mif1msf1"[..], b"\0\0\0\x18moovavif\0\0\0\0avifavis", b"\0\0\0\x18ftypheic\0\0\0\0mif1heic"] {
         assert_eq!(sniff(refused), Err(ErrorKind::Unsupported), "{refused:?}");
     }
+    let short_ftyp = b"\0\0\0\x18ftypavif\0\0\0\0avifmif1";
+    assert_eq!(short_ftyp.len(), 24);
+    assert_eq!(Format::sniff(short_ftyp).unwrap_err().kind(), ErrorKind::Unsupported);
+    let mut padded = short_ftyp.to_vec();
+    padded.resize(32, 0);
+    assert_eq!(Format::sniff(&padded).map_err(|error| error.kind()), Ok(Format::Avif));
 }
 
 #[test]
@@ -197,6 +236,17 @@ fn destination_key_resolves_missing_ancestors_without_creating_them() {
     assert!(bare.is_absolute() && bare.ends_with("bare-output.png"), "{bare:?}");
     fs::write(scratch.0.join("plain-file"), b"file").unwrap();
     assert!(destination_key(&scratch.0.join("plain-file/output.png")).is_err(), "a file ancestor must not resolve");
+}
+
+#[test]
+fn create_parent_ignores_stale_errno_on_fresh_directories() {
+    let probe = std::path::PathBuf::from(format!("create-parent-errno-{}", std::process::id()));
+    let _cleanup = RemoveOnDrop(&probe);
+    assert!(probe.symlink_metadata().is_err());
+    let leaf = probe.join("deeper/output.png");
+    create_parent(&leaf).unwrap();
+    assert!(probe.join("deeper").is_dir());
+    assert!(!leaf.exists());
 }
 
 #[test]

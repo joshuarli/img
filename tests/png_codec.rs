@@ -137,6 +137,24 @@ fn compressed_text_counts_toward_the_cumulative_metadata_limit() {
 }
 
 #[test]
+fn unrepresentable_jpeg_xmp_is_refused_by_png_encoding() {
+    let image = StillImage::from_rgb8(8, 8, vec![128; 8 * 8 * 3]).unwrap();
+    let base = image.encode(Format::Jpeg, EncodingMode::Quality(Quality::new(90.0).unwrap()), Effort::Fast).unwrap();
+    for payload in [b"<x\0mp/>".as_slice(), b"\xff\xfe invalid".as_slice()] {
+        let mut input = base[..2].to_vec();
+        input.extend_from_slice(&[255, 225]);
+        let body = [b"http://ns.adobe.com/xap/1.0/\0".as_slice(), payload].concat();
+        input.extend_from_slice(&((body.len() + 2) as u16).to_be_bytes());
+        input.extend_from_slice(&body);
+        input.extend_from_slice(&base[2..]);
+        let source = StillImage::decode(&input).unwrap();
+        let error = source.encode(Format::Png, EncodingMode::Lossless, Effort::Fast).err().unwrap();
+        assert_eq!(error.kind(), img::still::ErrorKind::Unsupported);
+        assert!(error.to_string().contains("XMP"), "{error}");
+    }
+}
+
+#[test]
 fn layout_sensitive_png_metadata_is_never_silently_discarded() {
     let image = StillImage::from_rgb8(8, 8, [80, 90, 100].repeat(64)).unwrap();
     let mut original = Vec::new();

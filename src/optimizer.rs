@@ -330,6 +330,16 @@ pub fn process_cancellable(bytes: &[u8], request: Request, cancelled: &crate::ca
             }
         }
     }
+    if matches!(request.fidelity, Fidelity::Lossless) && (request.metadata == MetadataPolicy::Keep || strip_compliant(bytes, Format::Jpeg)) {
+        let same_jpeg = match request.operation {
+            Operation::Optimize(FormatSelection::Source) => matches!(Format::sniff(bytes), Ok(Format::Jpeg)),
+            Operation::Optimize(FormatSelection::Exact(format)) | Operation::Convert(format) => format == Format::Jpeg,
+            Operation::Optimize(FormatSelection::Auto) => false,
+        };
+        if same_jpeg && let Some(warning) = crate::still::jpeg::lossless_passthrough_warning(bytes) {
+            return Ok(Outcome { bytes: bytes.to_vec(), format: Format::Jpeg, unchanged: true, score: None, evaluations: vec![], warnings: vec![warning.to_string()] });
+        }
+    }
     let mut image = StillImage::decode_cancellable(bytes,cancelled)?;
     let source_format = image.format();
     let (width,height)=image.dimensions();

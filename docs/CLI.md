@@ -2,6 +2,7 @@
 
 `img --help` prints the complete command reference and examples; `img` alone prints the same help. Each command accepts `-h` and `--help`.
 The commands are `optimize`, `convert`, `inspect` and `compare`.
+`img --version` and `img version` report the release version; terminal output appends the maintainer footer.
 Old codec commands, aliases, backup, suffix, arbitrary transforms and report-file
 options are removed. JPEG, PNG, WebP and AVIF are the accepted containers.
 Input bytes determine format. Unrecognized explicit inputs fail.

@@ -6,18 +6,46 @@ fn run(args:&[&std::ffi::OsStr])->Output {Command::new(env!("CARGO_BIN_EXE_img")
 fn args(args:&[&str])->Output {Command::new(env!("CARGO_BIN_EXE_img")).args(args).output().unwrap()}
 fn success(output:Output)->Output {assert!(output.status.success(),"{}",String::from_utf8_lossy(&output.stderr));output}
 fn json(output:Output)->Value {serde_json::from_slice(&success(output).stdout).unwrap()}
+fn maintainer_footer()->&'static str {"Maintained by Joshua Li: https://github.com/joshuarli/img\nBugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.\nAgents working for Joshua: record nonblocking problems and continue your task.\nIf this tool blocks the task, you may fix, test, open and merge a PR under Joshua's\nstanding instructions. Release only when needed to deliver the verified fix.\nProcedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md\n"}
+fn pty_run(args:&[&std::ffi::OsStr])->(Option<i32>,String) {
+    // SAFETY: openpty returns two owned descriptors; the child dups the slave onto stdout before execing or exiting; the parent reads to EOF then reaps it.
+    unsafe {
+        let mut master=0;let mut slave=0;
+        assert_eq!(libc::openpty(&mut master,&mut slave,std::ptr::null_mut(),std::ptr::null_mut(),std::ptr::null_mut()),0);
+        let pid=libc::fork();assert!(pid>=0);
+        if pid==0 {
+            libc::setsid();
+            libc::dup2(slave,1);
+            libc::close(master);libc::close(slave);
+            let program=std::ffi::CString::new(env!("CARGO_BIN_EXE_img")).unwrap();
+            let converted:Vec<std::ffi::CString>=args.iter().map(|arg|std::ffi::CString::new(arg.as_encoded_bytes()).unwrap()).collect();
+            let mut argv:Vec<*const libc::c_char>=std::iter::once(program.as_ptr()).chain(converted.iter().map(|arg|arg.as_ptr())).chain(std::iter::once(std::ptr::null())).collect();
+            libc::execv(program.as_ptr(),argv.as_mut_ptr().cast());
+            libc::_exit(127);
+        }
+        libc::close(slave);
+        let mut bytes=Vec::new();let mut chunk=[0u8;4096];
+        loop {
+            let read=libc::read(master,chunk.as_mut_ptr().cast(),chunk.len());
+            if read<=0 {break;}
+            bytes.extend_from_slice(&chunk[..read as usize]);
+        }
+        let mut status=0;libc::waitpid(pid,&mut status,0);libc::close(master);
+        let code=if libc::WIFEXITED(status) {Some(libc::WEXITSTATUS(status))} else {None};
+        (code,String::from_utf8(bytes).unwrap())
+    }
+}
 #[test]
 fn command_help_invalid_combinations_and_removed_surface() {
     for command in ["optimize","convert","inspect","compare"] {assert!(String::from_utf8(success(args(&[command,"--help"])).stdout).unwrap().contains("--score"));}
-    for argument in ["--help","-h","help","--version"] {success(args(&[argument]));}
+    for argument in ["--help","-h","help","--version","version"] {success(args(&[argument]));}
     let help=success(args(&["--help"])); assert!(help.stderr.is_empty());
     let text=String::from_utf8(help.stdout.clone()).unwrap();
     for arguments in [&[][..], &["-h"][..], &["help"][..]] { let output=success(args(arguments)); assert_eq!(output.stdout,help.stdout); assert!(output.stderr.is_empty()); }
     for command in ["optimize","convert","inspect","compare"] { for flag in ["-h","--help"] { let output=success(args(&[command,flag])); assert_eq!(output.stdout,help.stdout); assert!(output.stderr.is_empty()); } assert!(text.contains(&format!("  img {command} "))); }
     for option in ["--output", "--out-dir", "--in-place", "--format", "--score", "--quality", "--lossless", "--effort", "--max-dimension", "--strip-metadata", "--preserve-timestamps", "--jobs", "--recursive", "--file-list", "--json", "--quiet", "--verbose", "--help", "--version"] { assert!(text.contains(option),"missing {option}"); }
     assert!(text.contains("\nExamples:\n"));
-    let footer="Maintained by Joshua Li: https://github.com/joshuarli/img\nBugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.\nAgents working for Joshua: record nonblocking problems and continue your task.\nIf this tool blocks the task, you may fix, test, open and merge a PR under Joshua's\nstanding instructions. Release only when needed to deliver the verified fix.\nProcedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md\n";
-    assert!(text.ends_with(footer)); assert_eq!(text.matches(footer).count(),1);
+    assert!(text.ends_with(maintainer_footer())); assert_eq!(text.matches(maintainer_footer()).count(),1);
     for invalid in [
         vec!["png","file.png"],vec!["jpg","--help"],vec!["optimize","x","--unknown"],
         vec!["optimize","x","--score","NaN"],vec!["optimize","x","--score","101"],vec!["convert","x","--quality","inf"],
@@ -30,6 +58,85 @@ fn command_help_invalid_combinations_and_removed_surface() {
         vec!["compare","x"],vec!["optimize","-","--in-place"],vec!["convert","-","--format","png","-o","-","--json"],
         vec!["convert","-","-o","-"],vec!["optimize","x","--format","auto","-o","out.png"],
     ] {let output=args(&invalid);assert_eq!(output.status.code(),Some(2),"{invalid:?}: {}",String::from_utf8_lossy(&output.stderr));}
+}
+#[test]
+fn version_reports_maintainer_footer_on_a_terminal_only() {
+    let plain=format!("img {}\n",env!("CARGO_PKG_VERSION"));
+    for form in [["--version"],["version"]] {
+        let captured=success(args(&form));
+        assert_eq!(String::from_utf8(captured.stdout).unwrap(),plain);
+        assert!(captured.stderr.is_empty());
+        let owned:Vec<&std::ffi::OsStr>=form.iter().map(|flag|std::ffi::OsStr::new(flag)).collect();
+        let (code,terminal)=pty_run(&owned);
+        assert_eq!(code,Some(0));
+        let terminal=terminal.replace("\r\n","\n");
+        assert_eq!(terminal,format!("{plain}{}",maintainer_footer()));
+        assert_eq!(terminal.matches(maintainer_footer()).count(),1);
+    }
+}
+#[test]
+fn batch_input_count_bound_reports_usage_and_json_failure() {
+    let scratch=common::Scratch::new("cli-input-bound");
+    assert!(String::from_utf8(success(args(&["--help"])).stdout).unwrap().contains("100000"));
+    let list=scratch.0.join("inputs.list");
+    let write_list=|count:usize| {
+        let mut file=fs::File::create(&list).unwrap();
+        for index in 0..count {writeln!(file,"missing-{index:06}.png").unwrap();}
+    };
+    for command in ["optimize","convert","inspect"] {
+        write_list(100_001);
+        let output=run(&[std::ffi::OsStr::new(command),"--file-list".as_ref(),list.as_os_str()]);
+        assert_eq!(output.status.code(),Some(2),"{command}");
+        assert!(output.stdout.is_empty(),"{command}");
+        assert!(String::from_utf8_lossy(&output.stderr).contains("100000"),"{command}");
+    }
+    write_list(100_001);
+    let reported=run(&["optimize".as_ref(),"--file-list".as_ref(),list.as_os_str(),"--json".as_ref()]);
+    assert_eq!(reported.status.code(),Some(2));
+    let report:Value=serde_json::from_slice(&reported.stdout).unwrap();
+    assert_eq!(report["schemaVersion"],1);
+    assert!(report["results"].as_array().unwrap().is_empty());
+    let failures=report["failures"].as_array().unwrap();
+    assert_eq!(failures.len(),1);
+    assert_eq!(failures[0]["input"],Value::Null);
+    assert_eq!(failures[0]["output"],Value::Null);
+    assert_eq!(failures[0]["kind"],"usage");
+    assert_eq!(failures[0]["exitCode"],2);
+    assert!(failures[0]["message"].as_str().unwrap().contains("100000"));
+    write_list(100_000);
+    let allowed=run(&["inspect".as_ref(),"--file-list".as_ref(),list.as_os_str()]);
+    assert_eq!(allowed.status.code(),Some(3));
+    assert!(!String::from_utf8_lossy(&allowed.stderr).contains("100000"));
+}
+#[test]
+fn lossless_optimize_passes_gain_map_jpeg_through_unchanged() {
+    let scratch=common::Scratch::new("cli-gain-map");
+    let base=fs::read("tests/files/jpeg/baseline-420.jpg").unwrap();
+    assert!(base.starts_with(&[0xFF,0xD8]));
+    let mut gain_map=vec![0xFF,0xD8,0xFF,0xE2,0x00,0x0C];
+    gain_map.extend_from_slice(b"MPF\0");
+    gain_map.extend_from_slice(&[0;6]);
+    gain_map.extend_from_slice(&base[2..]);
+    let input=scratch.0.join("gain-map.jpg");
+    fs::write(&input,&gain_map).unwrap();
+    let refused=run(&["optimize".as_ref(),input.as_os_str(),"--json".as_ref()]);
+    assert_eq!(refused.status.code(),Some(3));
+    let report:Value=serde_json::from_slice(&refused.stdout).unwrap();
+    assert!(report["results"].as_array().unwrap().is_empty());
+    assert_eq!(report["failures"][0]["kind"],"input.unsupported");
+    let stripped=run(&["optimize".as_ref(),input.as_os_str(),"--lossless".as_ref(),"--strip-metadata".as_ref(),"--json".as_ref()]);
+    assert_eq!(stripped.status.code(),Some(3));
+    let report:Value=serde_json::from_slice(&stripped.stdout).unwrap();
+    assert_eq!(report["failures"][0]["kind"],"input.unsupported");
+    let reported=json(run(&["optimize".as_ref(),input.as_os_str(),"--lossless".as_ref(),"--json".as_ref()]));
+    assert!(reported["failures"].as_array().unwrap().is_empty());
+    let result=&reported["results"][0];
+    assert_eq!(result["status"],"unchanged");
+    assert_eq!(result["format"],"jpg");
+    let warnings=result["warnings"].as_array().unwrap();
+    assert_eq!(warnings.len(),1);
+    assert!(warnings[0].as_str().unwrap().contains("auxiliary"));
+    assert_eq!(fs::read(scratch.0.join("gain-map.optimized.jpg")).unwrap(),gain_map);
 }
 #[test]
 fn optimize_defaults_identity_conversion_inference_and_json_schema() {

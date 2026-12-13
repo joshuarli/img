@@ -35,7 +35,7 @@ impl Failure {
 struct Job {input:PathBuf,relative:PathBuf,format:Option<Format>,id:Option<(u64,u64)>,failure:Option<Failure>,destinations:Vec<(Format,PathBuf)>}
 struct Completed {value:Value,input:PathBuf,output:Option<PathBuf>,status:&'static str}
 fn discover(path:&Path,relative:&Path,args:&Arguments,output_root:Option<(u64,u64)>,jobs:&mut Vec<Job>)->Result<bool,String> {
-    if jobs.len()>=MAX_FILES {return Err("input file count exceeds 100000".into());}
+    if jobs.len()>MAX_FILES {return Err("input file count exceeds 100000".into());}
     match fs::symlink_metadata(path) {
         Ok(meta) if meta.is_dir()=>{
             if output_root.is_some() && publication::directory_file_id(path).ok()==output_root {return Ok(true);}
@@ -53,7 +53,7 @@ fn discover(path:&Path,relative:&Path,args:&Arguments,output_root:Option<(u64,u6
             }
             Ok(true)
         },
-        _=>{jobs.push(Job {input:path.to_owned(),relative:relative.to_owned(),format:None,id:None,failure:None,destinations:vec![]});Ok(false)},
+        _=>{jobs.push(Job {input:path.to_owned(),relative:relative.to_owned(),format:None,id:None,failure:None,destinations:vec![]});if jobs.len()>MAX_FILES {return Err("input file count exceeds 100000".into());}Ok(false)},
     }
 }
 fn expand(args:&Arguments)->Result<(Vec<Job>,bool),String> {
@@ -488,6 +488,15 @@ mod tests {
         assert_eq!(error.kind,"input.limit");fs::remove_dir_all(root).unwrap();
     }
 }
+fn usage_error(args:&Arguments,message:impl ToString)->u8 {
+    let message=message.to_string();
+    eprintln!("error: {message}");
+    if args.json {
+        let data=serde_json::to_vec(&json!({"schemaVersion":1,"results":[],"failures":[{"input":null,"output":null,"kind":"usage","message":message,"exitCode":2}]})).map_err(io::Error::other).and_then(|mut data| {data.push(b'\n');stdout_bytes(&data,true)});
+        if let Err(error)=data {eprintln!("output: {error}");return 4;}
+    }
+    2
+}
 fn report(args:&Arguments,completed:Vec<Result<Completed,Failure>>)->u8 {
     let mut results=vec![];let mut failures=vec![];let mut categories=BTreeSet::new();let mut successes=0;
     for result in completed {
@@ -517,11 +526,11 @@ fn report(args:&Arguments,completed:Vec<Result<Completed,Failure>>)->u8 {
 pub(crate) fn run(args:Arguments)->u8 {
     let _signals=match Signals::install() {Ok(guard)=>guard,Err(e)=>{eprintln!("cannot install signal handlers: {e}");return 4;}};
     let result=(|| {
-        let jobs=match plan(&args) {Ok(jobs)=>jobs,Err(error)=>{eprintln!("error: {error}");return 2;}};
+        let jobs=match plan(&args) {Ok(jobs)=>jobs,Err(error)=>return usage_error(&args,error)};
         let cpu=std::thread::available_parallelism().map(usize::from).unwrap_or(1);
         let memory=match memory_limit() {
             Ok(cap)=>cap,
-            Err(error)=>{eprintln!("error: {error}");return 2;},
+            Err(error)=>return usage_error(&args,error),
         };
         let workers=args.jobs.min(cpu).min(jobs.len()).max(1);
         let budget=MemoryBudget::new(memory,&CANCELLED);

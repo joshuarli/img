@@ -86,6 +86,14 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
     }
 }
 
+pub(crate) fn lossless_passthrough_warning(bytes: &[u8]) -> Option<&'static str> {
+    let structure=structure(bytes).ok()?;
+    if structure.auxiliary && structure.hdr {return Some("JPEG auxiliary image and HDR gain map preserved without processing; passed through unchanged");}
+    if structure.auxiliary {return Some("JPEG auxiliary image preserved without processing; passed through unchanged");}
+    if structure.hdr {return Some("JPEG HDR gain map preserved without processing; passed through unchanged");}
+    None
+}
+
 use super::{Effort, EncodingMode, Format, SampleLayout, StillImage, MAX_METADATA_BYTES};
 
 pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, structure: &Structure) -> Result<StillImage, super::Error> {
