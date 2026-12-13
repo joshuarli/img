@@ -2,6 +2,8 @@ mod common;
 
 use std::{fs, io::{self, Read}, os::unix::{ffi::OsStringExt, fs::symlink}, path::Path, sync::{Arc, Barrier}};
 use img::{publication::{create_parent, destination_key, publish, read_directory, Destination, ReplacementSource, Source}, still::{StillImage, ErrorKind, MAX_DIMENSION, MAX_INPUT_BYTES, Format, EncodingMode, Effort}};
+struct RemoveOnDrop<'a>(&'a Path);
+impl Drop for RemoveOnDrop<'_> { fn drop(&mut self) { let _ = fs::remove_dir_all(self.0); } }
 
 #[test]
 fn read_bounded_accepts_exactly_the_cap_and_refuses_one_more_byte() {
@@ -234,6 +236,17 @@ fn destination_key_resolves_missing_ancestors_without_creating_them() {
     assert!(bare.is_absolute() && bare.ends_with("bare-output.png"), "{bare:?}");
     fs::write(scratch.0.join("plain-file"), b"file").unwrap();
     assert!(destination_key(&scratch.0.join("plain-file/output.png")).is_err(), "a file ancestor must not resolve");
+}
+
+#[test]
+fn create_parent_ignores_stale_errno_on_fresh_directories() {
+    let probe = std::path::PathBuf::from(format!("create-parent-errno-{}", std::process::id()));
+    let _cleanup = RemoveOnDrop(&probe);
+    assert!(probe.symlink_metadata().is_err());
+    let leaf = probe.join("deeper/output.png");
+    create_parent(&leaf).unwrap();
+    assert!(probe.join("deeper").is_dir());
+    assert!(!leaf.exists());
 }
 
 #[test]

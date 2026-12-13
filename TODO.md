@@ -39,15 +39,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** test-audit
 - **Effort:** L
 
-### RIMG-24 · P3 · Resolve surviving publication mutations
-
-- **Area:** publication tests
-- **Where:** src/publication.rs create_parent, read_directory, publish_cancellable; tests/codec_boundary.rs; tests/cli.rs
-- **Problem:** The mutation review left surviving create_parent errno and read_directory bound comparisons, and a publish_cancellable syscall-result mutation was accepted without a direct fault test. Their equivalence or coverage needs a reproducible disposition.
-- **Recommendation:** Reproduce each survivor, prove equivalence where applicable, and add behavioral tests for any meaningful change.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### RIMG-25 · P3 · Cover oversized AVIF headers before decode allocation
 
 - **Area:** avif tests
