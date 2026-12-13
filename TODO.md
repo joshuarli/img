@@ -75,15 +75,6 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 - **Fix with:** dead-code-archaeology
 - **Effort:** M
 
-### RIMG-23 · P4 · Exercise codec encode error paths
-
-- **Area:** codec tests
-- **Where:** src/still/png.rs; src/still/avif.rs
-- **Problem:** The coverage review left codec failure arms in the PNG and AVIF encode paths unexercised by its selected fixtures.
-- **Recommendation:** Identify reachable encoder failure cases and test their observable errors with appropriate controlled inputs.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### RIMG-30 · P4 · Offer lossless JPEG entropy optimization that preserves auxiliary images
 
 - **Area:** optimize · JPEG

@@ -89,6 +89,11 @@ fn unverified_alpha_lossless_precision_and_gray_are_explicitly_refused() {
         let image = StillImage::from_samples(8, 8, layout, samples).unwrap();
         assert!(image.encode(Format::Avif, mode(), Effort::Fast).is_err());
     }
+    let rgb16: Vec<_> = (0..8 * 8 * 3).flat_map(|i| (i as u16).to_ne_bytes()).collect();
+    let image = StillImage::from_samples(8, 8, SampleLayout::Rgb16, rgb16).unwrap();
+    let error = image.encode(Format::Avif, mode(), Effort::Fast).err().unwrap();
+    assert_eq!(error.kind(), img::still::ErrorKind::Unsupported);
+    assert!(error.to_string().contains("eight-bit"), "{error}");
 }
 
 #[test]
