@@ -46,6 +46,13 @@ Process a directory with bounded image workers:
 img optimize ./images --recursive --out-dir ./out --jobs 8
 ```
 
+Write optimized JPEGs beside their sources in place, skipping outputs that
+already exist:
+
+```sh
+img optimize ./images --recursive --alongside --format jpg
+```
+
 Stream one image through a concrete format:
 
 ```sh

@@ -43,7 +43,7 @@ fn command_help_invalid_combinations_and_removed_surface() {
     let text=String::from_utf8(help.stdout.clone()).unwrap();
     for arguments in [&[][..], &["-h"][..], &["help"][..]] { let output=success(args(arguments)); assert_eq!(output.stdout,help.stdout); assert!(output.stderr.is_empty()); }
     for command in ["optimize","convert","inspect","compare"] { for flag in ["-h","--help"] { let output=success(args(&[command,flag])); assert_eq!(output.stdout,help.stdout); assert!(output.stderr.is_empty()); } assert!(text.contains(&format!("  img {command} "))); }
-    for option in ["--output", "--out-dir", "--in-place", "--format", "--score", "--quality", "--lossless", "--effort", "--max-dimension", "--strip-metadata", "--preserve-timestamps", "--jobs", "--recursive", "--file-list", "--json", "--quiet", "--verbose", "--help", "--version"] { assert!(text.contains(option),"missing {option}"); }
+    for option in ["--output", "--out-dir", "--alongside", "--in-place", "--format", "--score", "--quality", "--lossless", "--effort", "--max-dimension", "--strip-metadata", "--preserve-timestamps", "--jobs", "--recursive", "--file-list", "--json", "--quiet", "--verbose", "--help", "--version"] { assert!(text.contains(option),"missing {option}"); }
     assert!(text.contains("\nExamples:\n"));
     assert!(text.ends_with(maintainer_footer())); assert_eq!(text.matches(maintainer_footer()).count(),1);
     for invalid in [
@@ -55,6 +55,8 @@ fn command_help_invalid_combinations_and_removed_surface() {
         vec!["optimize","x","--quiet","--verbose"],vec!["optimize","x","--format","auto","--in-place"],
         vec!["convert","x","--format","auto"],vec!["optimize","x","--in-place","-o","x.png"],
         vec!["convert","x","-o","x.png","--out-dir","out"],vec!["inspect","x","--quality","80"],
+        vec!["optimize","x","--alongside","--in-place"],vec!["convert","x","--alongside","--out-dir","out"],
+        vec!["optimize","-","--alongside"],vec!["inspect","x","--alongside"],
         vec!["compare","x"],vec!["optimize","-","--in-place"],vec!["convert","-","--format","png","-o","-","--json"],
         vec!["convert","-","-o","-"],vec!["optimize","x","--format","auto","-o","out.png"],
     ] {let output=args(&invalid);assert_eq!(output.status.code(),Some(2),"{invalid:?}: {}",String::from_utf8_lossy(&output.stderr));}
@@ -236,6 +238,19 @@ fn traversal_auto_order_output_exclusion_and_collisions() {
     assert!(results.iter().all(|r|r["output"].as_str().unwrap().contains(".png.optimized.")));
     let out2=root.join("out2");let duplicate=run(&["convert".as_ref(),root.join("a.png").as_os_str(),root.join("a.png").as_os_str(),"--out-dir".as_ref(),out2.as_os_str(),"--format".as_ref(),"png".as_ref(),"--lossless".as_ref()]);assert_eq!(duplicate.status.code(),Some(3));assert!(!out2.exists());
     let exists=run(&["convert".as_ref(),root.join("a.png").as_os_str(),"-o".as_ref(),root.join("b.png").as_os_str(),"--lossless".as_ref()]);assert_eq!(exists.status.code(),Some(4));
+}
+#[test]
+fn alongside_batch_writes_beside_sources_and_skips_reruns() {
+    let scratch=common::Scratch::new("cli-alongside");let root=scratch.0.join("images");fs::create_dir_all(root.join("nested")).unwrap();
+    for name in ["a.png","nested/b.png"] {common::write_png(&root.join(name),24,16);}
+    let source=fs::read(root.join("a.png")).unwrap();
+    let report=json(run(&["convert".as_ref(),root.as_os_str(),"--recursive".as_ref(),"--alongside".as_ref(),"--format".as_ref(),"jpg".as_ref(),"--score".as_ref(),"0".as_ref(),"--effort".as_ref(),"fast".as_ref(),"--jobs".as_ref(),"4".as_ref(),"--json".as_ref()]));
+    let results=report["results"].as_array().unwrap();assert_eq!(results.len(),2);assert!(results.iter().all(|r|r["status"]=="written"));
+    assert!(root.join("a.converted.jpg").is_file() && root.join("nested/b.converted.jpg").is_file());
+    assert_eq!(fs::read(root.join("a.png")).unwrap(),source,"alongside must not replace the source");
+    let rerun=json(run(&["convert".as_ref(),root.as_os_str(),"--recursive".as_ref(),"--alongside".as_ref(),"--format".as_ref(),"jpg".as_ref(),"--score".as_ref(),"0".as_ref(),"--effort".as_ref(),"fast".as_ref(),"--json".as_ref()]));
+    let results=rerun["results"].as_array().unwrap();assert_eq!(results.len(),2);assert!(results.iter().all(|r|r["status"]=="skipped"));
+    assert!(!root.join("a.converted.converted.jpg").exists() && !root.join("nested/b.converted.converted.jpg").exists());
 }
 #[test]
 fn streams_verify_before_binary_stdout_and_broken_pipe_is_output_failure() {

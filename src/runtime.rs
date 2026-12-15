@@ -32,8 +32,11 @@ impl Failure {
     fn new(input:&Path,output:Option<&Path>,kind:&'static str,message:impl ToString,code:u8)->Self {Self {input:input.to_owned(),output:output.map(Path::to_owned),kind,message:message.to_string(),code}}
     fn value(&self)->Value {json!({"input":self.input.to_str(),"output":self.output.as_ref().and_then(|p|p.to_str()),"kind":self.kind,"message":self.message,"exitCode":self.code})}
 }
-struct Job {input:PathBuf,relative:PathBuf,format:Option<Format>,id:Option<(u64,u64)>,failure:Option<Failure>,destinations:Vec<(Format,PathBuf)>}
+struct Job {input:PathBuf,relative:PathBuf,format:Option<Format>,id:Option<(u64,u64)>,failure:Option<Failure>,skipped:Option<PathBuf>,destinations:Vec<(Format,PathBuf)>}
 struct Completed {value:Value,input:PathBuf,output:Option<PathBuf>,status:&'static str}
+fn generated_output(path:&Path)->bool {
+    path.file_stem().and_then(|stem|stem.to_str()).is_some_and(|stem|stem.ends_with(".optimized")||stem.ends_with(".converted"))
+}
 fn discover(path:&Path,relative:&Path,args:&Arguments,output_root:Option<(u64,u64)>,jobs:&mut Vec<Job>)->Result<bool,String> {
     if jobs.len()>MAX_FILES {return Err("input file count exceeds 100000".into());}
     match fs::symlink_metadata(path) {
@@ -41,19 +44,19 @@ fn discover(path:&Path,relative:&Path,args:&Arguments,output_root:Option<(u64,u6
             if output_root.is_some() && publication::directory_file_id(path).ok()==output_root {return Ok(true);}
 
             match publication::read_directory(path) {
-                Err(error)=>jobs.push(Job {input:path.to_owned(),relative:relative.to_owned(),format:None,id:None,failure:Some(Failure::new(path,None,"input.io",error,3)),destinations:vec![]}),
+                Err(error)=>jobs.push(Job {input:path.to_owned(),relative:relative.to_owned(),format:None,id:None,failure:Some(Failure::new(path,None,"input.io",error,3)),skipped:None,destinations:vec![]}),
                 Ok(entries)=>for entry in entries {
                     let child=path.join(&entry.name);let rel=relative.join(&entry.name);
                     if entry.directory && Some(entry.file_id)==output_root {continue;}
-                    if entry.symlink {jobs.push(Job {input:child.clone(),relative:rel,format:None,id:None,failure:Some(Failure::new(&child,None,"input.symlink","symlink traversal entries are refused",3)),destinations:vec![]});}
+                    if entry.symlink {jobs.push(Job {input:child.clone(),relative:rel,format:None,id:None,failure:Some(Failure::new(&child,None,"input.symlink","symlink traversal entries are refused",3)),skipped:None,destinations:vec![]});}
                     else if entry.directory && args.recursive {discover(&child,&rel,args,output_root,jobs)?;}
-                    else if entry.file && child.extension().and_then(Format::from_extension).is_some() {jobs.push(Job {input:child,relative:rel,format:None,id:None,failure:None,destinations:vec![]});}
+                    else if entry.file && child.extension().and_then(Format::from_extension).is_some() {if args.alongside && generated_output(&child) {continue;} jobs.push(Job {input:child,relative:rel,format:None,id:None,failure:None,skipped:None,destinations:vec![]});}
                     if jobs.len()>MAX_FILES {return Err("input file count exceeds 100000".into());}
                 },
             }
             Ok(true)
         },
-        _=>{jobs.push(Job {input:path.to_owned(),relative:relative.to_owned(),format:None,id:None,failure:None,destinations:vec![]});if jobs.len()>MAX_FILES {return Err("input file count exceeds 100000".into());}Ok(false)},
+        _=>{if args.alongside && generated_output(path) {return Ok(false);}jobs.push(Job {input:path.to_owned(),relative:relative.to_owned(),format:None,id:None,failure:None,skipped:None,destinations:vec![]});if jobs.len()>MAX_FILES {return Err("input file count exceeds 100000".into());}Ok(false)},
     }
 }
 fn expand(args:&Arguments)->Result<(Vec<Job>,bool),String> {
@@ -110,9 +113,9 @@ fn output_name(job:&Job,format:Format,args:&Arguments,batch:bool)->PathBuf {
 fn plan(args:&Arguments)->Result<Vec<Job>,String> {
     if args.json && args.inputs.iter().chain(args.lists.iter()).chain(args.output.iter()).chain(args.out_dir.iter()).any(|p|p.to_str().is_none()) {return Err("JSON requires UTF-8 paths; no files were written".into());}
     let (mut jobs,directory)=if args.command==Command::Compare {
-        (args.inputs.iter().map(|p|Job {input:p.clone(),relative:p.clone(),format:None,id:None,failure:None,destinations:vec![]}).collect(),false)
+        (args.inputs.iter().map(|p|Job {input:p.clone(),relative:p.clone(),format:None,id:None,failure:None,skipped:None,destinations:vec![]}).collect(),false)
     } else {expand(args)?};
-    if (jobs.len()>1||directory) && matches!(args.command,Command::Optimize|Command::Convert) && args.out_dir.is_none() && !args.in_place {return Err("multiple inputs and directories require out-dir or in-place".into());}
+    if (jobs.len()>1||directory) && matches!(args.command,Command::Optimize|Command::Convert) && args.out_dir.is_none() && !args.in_place && !args.alongside {return Err("multiple inputs and directories require out-dir, in-place or alongside".into());}
     if args.output.is_some() && jobs.len()!=1 {return Err("output requires exactly one input".into());}
     let batch=jobs.len()>1||directory;
     if args.json && jobs.iter().any(|j|j.input.to_str().is_none()) {return Err("JSON requires UTF-8 input paths; no files were written".into());}
@@ -149,13 +152,13 @@ fn plan(args:&Arguments)->Result<Vec<Job>,String> {
             if args.json && path.to_str().is_none() {return Err("JSON requires UTF-8 destination paths; no files were written".into());}
             let checked=(|| {
                 let key=publication::destination_key(&path).map_err(|e|Failure::new(&job.input,Some(&path),"output.path",e,4))?;
-                outputs.entry(key).or_default().push(index);
                 match fs::symlink_metadata(&path) {
                     Ok(meta)=>{
                         let authorized=args.in_place && meta.is_file() && !meta.file_type().is_symlink() && Some((meta.dev(),meta.ino()))==job.id;
-                        if !authorized {return Err(Failure::new(&job.input,Some(&path),"output.exists","destination exists or aliases an input",4));}
+                        if args.alongside {job.skipped=Some(path.clone());}
+                        else if !authorized {return Err(Failure::new(&job.input,Some(&path),"output.exists","destination exists or aliases an input",4));}
                     },
-                    Err(e) if e.kind()==io::ErrorKind::NotFound=>{},
+                    Err(e) if e.kind()==io::ErrorKind::NotFound=>{outputs.entry(key).or_default().push(index);},
                     Err(e)=>return Err(Failure::new(&job.input,Some(&path),"output.io",e,4)),
                 }
                 Ok(())
@@ -278,6 +281,12 @@ fn scored_reservation(pixels:u64,alpha:bool,headroom:u64,fast_limit:u64)->(u64,R
 }
 fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Failure> {
     if let Some(failure)=&job.failure {return Err(failure.clone());}
+    if let Some(output)=&job.skipped {
+        let input_bytes=fs::metadata(&job.input).map(|meta|meta.len()).unwrap_or(0);
+        let output_bytes=fs::metadata(output).map(|meta|meta.len()).unwrap_or(0);
+        let format=output.extension().and_then(Format::from_extension).map(|format|format.extension()).unwrap_or("unknown");
+        return Ok(Completed {input:job.input.clone(),output:Some(output.clone()),status:"skipped",value:json!({"input":job.input.to_str(),"output":output.to_str(),"format":format,"inputBytes":input_bytes,"outputBytes":output_bytes,"score":null,"elapsedMs":0.0,"status":"skipped","warnings":[]})});
+    }
     if args.verbose {eprintln!("{}: admitted",job.input.display());}
     let start=Instant::now();
     let _directory=if args.in_place {Some(InPlaceDirectory::acquire(&job.input,&CANCELLED).map_err(|e|Failure::new(&job.input,None,if e.kind()==io::ErrorKind::Interrupted {"input.cancelled"} else {"input.io"},e,3))?)} else {None};
@@ -481,7 +490,7 @@ mod tests {
         let make=|name:&str,size:u32| {
             let path=root.join(name);let mut encoder=png::Encoder::new(fs::File::create(&path).unwrap(),size,size);
             encoder.set_color(png::ColorType::Rgb);encoder.write_header().unwrap().write_image_data(&vec![128;size as usize*size as usize*3]).unwrap();
-            Job {input:path.clone(),relative:path,format:Some(Format::Png),id:None,failure:None,destinations:vec![]}
+            Job {input:path.clone(),relative:path,format:Some(Format::Png),id:None,failure:None,skipped:None,destinations:vec![]}
         };
         let jobs=[make("reference.png",8),make("candidate.png",256)];
         let error=match compare(&jobs,262_144) {Err(error)=>error,Ok(_)=>panic!("oversized candidate was admitted")};

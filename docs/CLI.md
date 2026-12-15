@@ -15,7 +15,12 @@ Explicit format and output extension must agree.
 Auto requires optimize, conflicts with explicit output and in-place, and uses
 `<filename-with-source-extension>.optimized.<winner-extension>` under out-dir.
 
-Multiple inputs and directories require out-dir or in-place for transformations.
+Multiple inputs and directories require out-dir, in-place or alongside for transformations.
+Alongside writes each output beside its source, so a tree can be processed in
+place without an out-dir. It never replaces a source: an existing destination
+is reported `skipped`, and inputs whose stem already ends in `.optimized` or
+`.converted` are ignored so a rerun cannot compound its own outputs. It
+conflicts with out-dir, output and in-place, and refuses stdin.
 Directory children are sorted by native filenames, recursively when requested.
 Each input root's relative directory layout is retained under out-dir.
 The output subtree is excluded by directory identity, including case variants. Unrelated discovered extensions are skipped.
@@ -106,7 +111,7 @@ Batches are best effort with one transaction per file.
 Each array follows input order, including with concurrent workers.
 Results contain `input`, nullable `output`, `format`, `inputBytes`, nullable
 `outputBytes`, nullable `score`, `elapsedMs`, `status` and `warnings`.
-Statuses are `written`, `unchanged`, `inspected` and `compared`.
+Statuses are `written`, `unchanged`, `skipped`, `inspected` and `compared`.
 Inspect adds `image` with width, height, bitDepth, alpha, grayscale, ICC/CICP,
 orientation, animation, grid, rotationCcwDegrees, mirrorAxis, pixelAspectRatio,
 hdrMetadata, EXIF and XMP header details.

@@ -12,6 +12,7 @@ const VERBOSE: &str = "verbose";
 const JSON: &str = "json";
 const OUTPUT: &str = "output";
 const OUT_DIR: &str = "out-dir";
+const ALONGSIDE: &str = "alongside";
 const FORMAT: &str = "format";
 const SCORE: &str = "score";
 const QUALITY: &str = "quality";
@@ -32,6 +33,7 @@ pub(crate) const OPTIONS: &[OptionSpec] = &[
     OptionSpec { name: JSON, short: None, value: "", description: "Emit one ordered schemaVersion:1 object", scope: OptionScope::Common },
     OptionSpec { name: OUTPUT, short: Some(OUTPUT_SHORT), value: "PATH", description: "One output; '-' writes binary stdout", scope: OptionScope::Transform },
     OptionSpec { name: OUT_DIR, short: None, value: "DIR", description: "Batch destination; conflicts with --output and --in-place", scope: OptionScope::Transform },
+    OptionSpec { name: ALONGSIDE, short: None, value: "", description: "Write each output beside its source; conflicts with --output, --out-dir and --in-place", scope: OptionScope::Transform },
     OptionSpec { name: FORMAT, short: None, value: "FORMAT", description: "jpeg, png, webp, avif; optimize defaults to source format and permits auto", scope: OptionScope::Transform },
     OptionSpec { name: SCORE, short: None, value: "NUMBER", description: "Minimum SSIMULACRA2 0..100 (default 95)", scope: OptionScope::Transform },
     OptionSpec { name: QUALITY, short: None, value: "NUMBER", description: "Encoder control 0..100; conflicts with --score", scope: OptionScope::Transform },
@@ -57,7 +59,7 @@ pub(crate) const COMMANDS: &[CommandSpec] = &[
 pub(crate) enum Command { Optimize,Convert,Inspect,Compare }
 #[derive(Clone)]
 pub(crate) struct Arguments {
-    pub command:Command,pub inputs:Vec<PathBuf>,pub output:Option<PathBuf>,pub out_dir:Option<PathBuf>,pub in_place:bool,
+    pub command:Command,pub inputs:Vec<PathBuf>,pub output:Option<PathBuf>,pub out_dir:Option<PathBuf>,pub in_place:bool,pub alongside:bool,
     pub format:Option<Format>,pub auto:bool,pub fidelity:Fidelity,pub effort:Effort,pub metadata:MetadataPolicy,pub max_dimension:Option<NonZeroU32>,
     pub jobs:usize,pub recursive:bool,pub quiet:bool,pub verbose:bool,pub json:bool,pub timestamps:bool,pub lists:Vec<PathBuf>,
 }
@@ -67,7 +69,7 @@ pub(crate) fn parse(args:impl IntoIterator<Item=OsString>)->Result<Outcome,Strin
     let mut args=args.into_iter().peekable();
     if args.peek().is_none() {return Ok(Outcome::Help);}
     let mut parser=lexopt::Parser::from_args(args);
-    let mut command=None;let mut inputs=vec![];let mut output=None;let mut out_dir=None;let mut in_place=false;let mut format=None;let mut auto=false;
+    let mut command=None;let mut inputs=vec![];let mut output=None;let mut out_dir=None;let mut in_place=false;let mut alongside=false;let mut format=None;let mut auto=false;
     let mut score=None;let mut quality=None;let mut lossless=false;let mut effort=Effort::Balanced;let mut metadata=MetadataPolicy::Keep;let mut max_dimension=None;
     let mut jobs=1;let mut recursive=false;let mut quiet=false;let mut verbose=false;let mut json=false;let mut timestamps=false;let mut lists=vec![];let mut processing_option=false;
     while let Some(arg)=parser.next().map_err(|e|e.to_string())? {
@@ -77,6 +79,7 @@ pub(crate) fn parse(args:impl IntoIterator<Item=OsString>)->Result<Outcome,Strin
             Short(OUTPUT_SHORT)|Long(OUTPUT)=>output=Some(PathBuf::from(parser.value().map_err(|e|e.to_string())?)),
             Long(OUT_DIR)=>out_dir=Some(PathBuf::from(parser.value().map_err(|e|e.to_string())?)),
             Long(IN_PLACE)=>in_place=true,
+            Long(ALONGSIDE)=>alongside=true,
             Long(FORMAT)=>{ processing_option=true;let value=parser.value().map_err(|e|e.to_string())?; if value=="auto" { auto=true;format=None; } else { format=Some(Format::from_extension(&value).ok_or("format must be jpeg, png, webp, avif or auto")?);auto=false; } },
             Long(SCORE)=>{processing_option=true;let value:f64=parser.value().map_err(|e|e.to_string())?.parse().map_err(|_|"invalid score")?;score=Some(ScoreTarget::new(value).map_err(|e|e.to_string())?);},
             Long(QUALITY)=>{processing_option=true;let value:f32=parser.value().map_err(|e|e.to_string())?.parse().map_err(|_|"invalid quality")?;quality=Some(Quality::new(value).map_err(|e|e.to_string())?);},
@@ -101,16 +104,17 @@ pub(crate) fn parse(args:impl IntoIterator<Item=OsString>)->Result<Outcome,Strin
     if quiet && verbose {return Err("quiet and verbose conflict".into());}
     if output.is_some() && out_dir.is_some() {return Err("output and out-dir conflict".into());}
     if in_place && (output.is_some()||out_dir.is_some()) {return Err("in-place conflicts with explicit destinations".into());}
+    if alongside && (output.is_some()||out_dir.is_some()||in_place) {return Err("alongside conflicts with output, out-dir and in-place".into());}
     if score.is_some() && quality.is_some() {return Err("score and quality conflict".into());}
     if lossless && (score.is_some()||quality.is_some()||max_dimension.is_some()) {return Err("lossless conflicts with score, quality and resizing".into());}
     if auto && (command!=Command::Optimize||output.is_some()||in_place) {return Err("auto requires optimize and conflicts with output and in-place".into());}
     if command==Command::Convert && in_place {return Err("conversion cannot replace a source in place; use optimize".into());}
-    if matches!(command,Command::Inspect|Command::Compare) && (processing_option||output.is_some()||out_dir.is_some()||in_place||timestamps) {return Err("inspect and compare accept no transformation or output options".into());}
+    if matches!(command,Command::Inspect|Command::Compare) && (processing_option||output.is_some()||out_dir.is_some()||in_place||alongside||timestamps) {return Err("inspect and compare accept no transformation or output options".into());}
     if command==Command::Compare && (inputs.len()!=2||!lists.is_empty()||recursive) {return Err("compare requires exactly two explicit inputs".into());}
-    if inputs.iter().any(|p|p==std::path::Path::new("-")) && (inputs.len()!=1||!lists.is_empty()||in_place) {return Err("stdin requires one input and no in-place".into());}
+    if inputs.iter().any(|p|p==std::path::Path::new("-")) && (inputs.len()!=1||!lists.is_empty()||in_place||alongside) {return Err("stdin requires one input and no in-place or alongside".into());}
     if output.as_deref()==Some(std::path::Path::new("-")) && (format.is_none()||auto||json||inputs.len()!=1||!lists.is_empty()) {return Err("binary stdout requires one input, concrete explicit format and no JSON".into());}
     let fidelity=if lossless {Fidelity::Lossless} else if let Some(q)=quality {Fidelity::Quality(q)} else {Fidelity::Score(score.unwrap_or_default())};
-    Ok(Outcome::Run(Arguments {command,inputs,output,out_dir,in_place,format,auto,fidelity,effort,metadata,max_dimension,jobs,recursive,quiet,verbose,json,timestamps,lists}))
+    Ok(Outcome::Run(Arguments {command,inputs,output,out_dir,in_place,alongside,format,auto,fidelity,effort,metadata,max_dimension,jobs,recursive,quiet,verbose,json,timestamps,lists}))
 }
 
 #[cfg(test)]
