@@ -1,32 +1,23 @@
 Prefix: RIMG
 Next: 31
 
-Priorities are assumed from impact and likelihood. Evidence was reproduced against `ba5f682175a746e80f351a6908b555fa7d0ce09c`; CI failures are outside this review.
+Priorities are assumed from impact and likelihood.
 
-### RIMG-13 · P2 · Confirm the benchmark evidence-test repairs on supported hosts
-
-- **Area:** tests · bench
-- **Where:** tests/test_bench.py (Evidence); BENCH_DISPOSITIONS
-- **Problem:** CI run 46123620618 at `7fc9d30` reproduced both causes: artifact-verification tests judged real fake-program wall-time noise against performance budgets, and Alpine could neither dispatch the renamed BusyBox `sleep` applet nor run the BSD `ps -axo` process query. The Nov 28 metric-policy patch isolates resource values in the test subprocesses, compiles a portable fake build process, and uses checked `ps -e -o` output. All 22 harness tests pass on the local Linux host; supported-host CI confirmation remains. The printed `UNDISPOSED bytes bad` is the intentional negative case in `Budgets.test_cases_over_the_limit_need_a_disposition`, not an undisposed production result.
-- **Recommendation:** Confirm the repaired suite on macOS and both Linux CI hosts; retain the real wall/size gates and overlap rejection. RIMG-26 tracks repeated Alpine/macOS coverage.
-- **Fix with:** none
-- **Effort:** M
-
-### RIMG-26 · P2 · test_bench overlap test fails in the Linux CI image
+### RIMG-26 · P2 · Confirm benchmark overlap-test stability on Alpine and macOS
 
 - **Area:** Tests
-- **Where:** tests/test_bench.py:219
-- **Problem:** In the img-builder image built from the repository Dockerfile (docker build . then docker run --init -v $PWD:$PWD -w $PWD img-builder sh -c 'git config --global --add safe.directory "*" && python3 -m unittest -q tests.test_bench.Evidence.test_a_round_overlapping_a_build_is_discarded_with_its_disposition'), the test fails 3 of 3 runs on origin/master 137ad9e with: Regex didn't match: '^discarded: overlapped fakebuild \(pid \d+\)$' not found in 'kept'. make ci fails on it the same way, so Linux CI cannot pass. Observed 2026-11-25 on an x86_64 Linux host.
-- **Recommendation:** The Nov 28 patch fixes the BusyBox applet-name and unsupported `ps -x` causes described in RIMG-13; the repaired overlap and two resource-sensitive artifact tests each pass 20/20 repetitions on the local Linux host. Confirm the overlap test passes 20 of 20 runs in the Linux CI image and on macOS; do not disable overlap detection to pass the test.
+- **Where:** tests/test_bench.py:307; .github/workflows/ci.yml
+- **Problem:** The overlap test used to keep a contaminated round in the Alpine image. Commit `72e9b93` replaced the renamed BusyBox applet with a portable fake build process and switched to a portable process query. The repaired test passed 20/20 on the local Linux host, and CI run [49016086989](https://github.com/joshuarli/img/actions/runs/49016086989) passed the full suite on macOS ARM64 and both Linux musl architectures. Equivalent repeated-run evidence on Alpine and macOS is still missing.
+- **Recommendation:** Run `python3 -m unittest -q tests.test_bench.Evidence.test_a_round_overlapping_a_build_is_discarded_with_its_disposition` 20 times in the Linux CI image and on macOS. Retain the assertion that the overlapping round is discarded.
 - **Fix with:** none
 - **Effort:** S
 
 ### RIMG-12 · P3 · Mutation-test the codec decode bodies with a decode fuzz harness
 
 - **Area:** Tests
-- **Where:** src/still/ codec modules (png, jpeg, avif, av1, avif_container); tests/crafted_input.rs
-- **Problem:** The bounded mutation trials did not cover all codec decode bodies, including the remaining JPEG marker-walker mutants, and corrupt-input coverage stops at the crafted cases in tests/crafted_input.rs.
-- **Recommendation:** Add a decode fuzz harness at StillImage::decode/describe with a corpus seeded from tests/fixtures, then run sharded cargo mutants over the codec bodies and disposition survivors.
+- **Where:** src/still.rs; src/still/ codec modules; tests/crafted_input.rs; tests/jpeg_codec.rs
+- **Problem:** The bounded mutation trials left codec decode bodies unqualified, including the remaining JPEG marker-walker mutants. Crafted regressions cover PNG, WebP, AVIF and JPEG error paths. The bounded public-entry fuzz harness tracked in the roadmap is still missing.
+- **Recommendation:** Add a bounded fuzz harness for `StillImage::decode` and `img::still::describe`, seeded from tests/fixtures. Run sharded cargo-mutants trials over the codec decode bodies and record the disposition of survivors.
 - **Fix with:** test-audit
 - **Effort:** L
 
@@ -43,17 +34,17 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 
 - **Area:** test tooling
 - **Where:** src/still.rs; src/publication.rs; src/runtime.rs; src/exit.rs
-- **Problem:** The existing LLVM coverage instrumentation reports line and region coverage but no branch coverage, leaving branch coverage unmeasured.
-- **Recommendation:** Find a compatible branch coverage tool and report critical-contract branches without treating the figure as a gate.
+- **Problem:** The LLVM coverage audit in PR #14 reported line and region coverage. The critical-contract branches still lack a recorded coverage result.
+- **Recommendation:** Check whether the pinned toolchain can produce branch coverage and use compatible tooling to report it for the critical contracts. Keep the result informational.
 - **Fix with:** test-audit
 - **Effort:** M
 
 ### RIMG-20 · P4 · Decide where to run the independent WebP oracle
 
 - **Area:** webpkit tests
-- **Where:** codecs/webpkit/Cargo.toml oracle; tests/webp_codec.rs
-- **Problem:** Independent libwebp checks live in img rather than webpkit; the optional oracle feature and libwebp-sys dependency have no imported oracle implementation, and in-crate FFI would require an unsafe-code decision.
-- **Recommendation:** Decide whether an independent test can run without expanding the unsafe grant; retain a working oracle or remove the unused feature and dependency with owner approval.
+- **Where:** codecs/webpkit/Cargo.toml:23; codecs/webpkit/tests/conformance.rs; codecs/webpkit/src/lossy.rs:339; tests/webp_codec.rs
+- **Problem:** Webpkit's conformance test checks frozen `dwebp` pixel outputs, and img has live libwebp checks. Webpkit's optional `oracle` feature enables test hooks and the `libwebp-sys` dependency. The imported crate has no live differential test that calls that dependency.
+- **Recommendation:** Decide whether to add live differential tests within the existing unsafe-code boundary or retire the unused dependency and any hooks with no remaining consumers. Preserve the frozen conformance checks.
 - **Fix with:** test-audit
 - **Effort:** M
 
@@ -61,7 +52,7 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 
 - **Area:** library api
 - **Where:** src/limits.rs; src/error.rs; examples/scratch-*.rs
-- **Problem:** Several exported limits and error helpers have no repository consumer, and seven scratch examples have no references; external consumers and reproduction needs were not settled.
+- **Problem:** Some exported limits and error helpers have only test callers, including `LimitSet::suggested_side` and `input_config_error`. There are 15 tracked `scratch-*.rs` examples. Their reproduction value and the library API's external consumers have yet to be established.
 - **Recommendation:** Assess consumers and reproduction needs before deciding whether to remove the unused surface and examples.
 - **Fix with:** dead-code-archaeology
 - **Effort:** M
@@ -78,8 +69,8 @@ Priorities are assumed from impact and likelihood. Evidence was reproduced again
 ### RIMG-30 · P4 · Offer lossless JPEG entropy optimization that preserves auxiliary images
 
 - **Area:** optimize · JPEG
-- **Where:** src/still.rs JPEG lossless path; docs/OPTIMIZATION.md
-- **Problem:** img optimize on already-compressed Instagram JPEGs saves 0%: --lossless is a byte copy and the default score-95 search returns every file unchanged (260/260 and 70/70 in samples). jpegtran -copy all -optimize -progressive on the same 290-file sample saved 3.48% (60.4 MB to 58.3 MB) with identical coefficients, about 2.6 GB on a 75 GB archive. jpegtran drops trailing MPF gain-map images, so it is not a safe substitute for HDR JPEGs.
+- **Where:** src/optimizer.rs:333 and :366; docs/OPTIMIZATION.md:22
+- **Problem:** Same-format lossless JPEG optimization copies the original bytes, including MPF auxiliary images and HDR gain maps since `c41ba35`. In the archive trials, the default score-95 search returned every file unchanged (260/260 and 70/70 in separate samples). A 290-file `jpegtran -copy all -optimize -progressive` trial saved 3.48% (60.4 MB to 58.3 MB) with identical coefficients. That command drops trailing MPF gain-map images.
 - **Recommendation:** Add a coefficient-preserving JPEG path (Huffman table optimization and progressive rescan) for --lossless that keeps metadata and MPF auxiliary images byte-identical, verified by decoded-sample equality and by comparing the auxiliary payloads before and after.
 - **Fix with:** none
 - **Effort:** M
