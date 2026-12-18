@@ -22,7 +22,7 @@ defaults:
 jobs:
   macos:
     name: Check and test (macOS ARM64)
-    runs-on: xcode-27
+    runs-on: ${{ github.repository == 'joshuarli/img' && github.ref == 'refs/heads/master' && github.event_name == 'push' && 'smol-macos-arm64-xcode27' || 'xcode-27' }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -42,8 +42,8 @@ jobs:
         uses: laputa-systems/buildlib/kache-restore@v0.15.0
         with:
           target: native-macos
-      - run: make lint
-      - run: make test
+      - run: /usr/bin/time -l make lint
+      - run: /usr/bin/time -l make test
       - uses: laputa-systems/buildlib/kache-save@v0.15.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
