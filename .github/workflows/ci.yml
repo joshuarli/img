@@ -94,7 +94,22 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
           TARGET: ${{ matrix.target }}
-        run: python3 scripts/ci-container.py
+        run: |
+          # The container runs as root and scripts/ci-check gives the checkout root, the store and the registries to
+          # its verifier user, so hand them back to the runner whatever make ci returns.
+          cache="$RUNNER_TEMP/img-ci"
+          mkdir -p "$KACHE_CACHE_DIR" "$cache/cargo-registry" "$cache/cargo-git"
+          status=0
+          docker run --rm --init --platform "$PLATFORM" \
+            -v "$GITHUB_WORKSPACE:/img" -w /img \
+            -v "$KACHE_CACHE_DIR:/kache" \
+            -v "$cache/cargo-registry:/root/.cargo/registry" \
+            -v "$cache/cargo-git:/root/.cargo/git" \
+            -e KACHE_CACHE_DIR=/kache \
+            "img-builder:$TARGET" make ci || status=$?
+          sudo chown -R "$(id -u):$(id -g)" "$cache" "$KACHE_CACHE_DIR"
+          sudo chown "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+          exit "$status"
       - uses: laputa-systems/buildlib/kache-save@v0.15.0
         with:
           key: ${{ steps.kache.outputs.key }}
