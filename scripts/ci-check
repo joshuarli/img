@@ -16,6 +16,9 @@ if [ "$(id -u)" -eq 0 ]; then
     git config --global --add safe.directory "$PWD"
     adduser -D verifier
     chmod o+rx /root
+    # tests.codec_boundary creates a probe directory in the working directory, so the verifier owns the checkout root
+    # directory itself (not its contents). The host step that starts this container takes the directory back.
+    chown verifier "$PWD"
     # The verifier shares the store, so the root daemon has to release it before ownership moves.
     kache daemon stop
     chown -R verifier /root/.cargo "${CARGO_TARGET_DIR:-target}" "$TMPDIR" "$KACHE_CACHE_DIR"

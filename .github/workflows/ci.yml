@@ -26,8 +26,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    env:
-      KACHE_BUILD_SCRIPT_CACHE: 0
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -81,28 +79,39 @@ jobs:
           tags: img-builder:${{ matrix.target }}
           cache-from: type=gha,scope=img-${{ matrix.target }}
           cache-to: type=gha,mode=min,scope=img-${{ matrix.target }}
-      - name: Restore compiler and registry caches
+      - name: Restore cargo registry caches
         uses: actions/cache@v6.1.0
         with:
           path: |
-            ${{ runner.temp }}/img-ci/kache
             ${{ runner.temp }}/img-ci/cargo-registry
             ${{ runner.temp }}/img-ci/cargo-git
-          key: img-ci-${{ matrix.target }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
-          restore-keys: |
-            img-ci-${{ matrix.target }}-
+          key: img-cargo-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
+      - id: kache
+        uses: laputa-systems/buildlib/kache-restore@v0.15.0
+        with:
+          target: ${{ matrix.target }}
       - name: Check and test as an unprivileged user
         env:
           PLATFORM: ${{ matrix.platform }}
           TARGET: ${{ matrix.target }}
         run: |
+          # The container runs as root and scripts/ci-check gives the checkout root, the store and the registries to
+          # its verifier user, so hand them back to the runner whatever make ci returns.
           cache="$RUNNER_TEMP/img-ci"
-          mkdir -p "$cache/kache" "$cache/cargo-registry" "$cache/cargo-git"
+          mkdir -p "$KACHE_CACHE_DIR" "$cache/cargo-registry" "$cache/cargo-git"
+          status=0
           docker run --rm --init --platform "$PLATFORM" \
             -v "$GITHUB_WORKSPACE:/img" -w /img \
-            -v "$cache/kache:/kache" \
+            -v "$KACHE_CACHE_DIR:/kache" \
             -v "$cache/cargo-registry:/root/.cargo/registry" \
             -v "$cache/cargo-git:/root/.cargo/git" \
             -e KACHE_CACHE_DIR=/kache \
-            "img-builder:$TARGET" make ci
-          sudo chown -R "$(id -u):$(id -g)" "$cache"
+            "img-builder:$TARGET" make ci || status=$?
+          sudo chown -R "$(id -u):$(id -g)" "$cache" "$KACHE_CACHE_DIR"
+          sudo chown "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+          exit "$status"
+      - uses: laputa-systems/buildlib/kache-save@v0.15.0
+        with:
+          key: ${{ steps.kache.outputs.key }}
+          cache-hit: ${{ steps.kache.outputs.cache-hit }}
+          container: 'true'
