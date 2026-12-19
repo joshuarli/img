@@ -341,7 +341,9 @@ impl SystemBudget {
 fn probe_available_memory() -> u64 {
     use sysinfo::{MemoryRefreshKind, System};
 
-    let mut system = System::new();
+    let Ok(mut system) = System::new() else {
+        return 0;
+    };
     system.refresh_memory_specifics(MemoryRefreshKind::nothing().with_ram());
 
     // `cgroup_limits()` is Linux-only and returns `None` elsewhere.
@@ -374,8 +376,7 @@ pub fn free_space_at(path: &Path) -> Option<u64> {
 
     let target = canonicalize_existing_ancestor(path)?;
 
-    Disks::new_with_refreshed_list()
-        .list()
+    Disks::new_with_refreshed_list().ok()?
         .iter()
         .filter(|disk| target.starts_with(disk.mount_point()))
         .max_by_key(|disk| disk.mount_point().as_os_str().len())
