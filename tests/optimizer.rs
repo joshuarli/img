@@ -108,7 +108,7 @@ fn webp_source_lossy_quality_matches_the_direct_yuv_reference_path() {
     let source=image.encode(Format::Webp,EncodingMode::Quality(Quality::new(75.0).unwrap()),Effort::Fast).unwrap();
     let result=optimizer::process(&source,Request { operation:Operation::Convert(Format::Webp),fidelity:Fidelity::Quality(Quality::new(75.0).unwrap()),effort:Effort::Fast,..Request::default() }).unwrap();
     assert_eq!(result.bytes.len(),13796);
-    assert_eq!(format!("{:x}",sha2::Sha256::digest(&result.bytes)),"0ef479d32a1032d484819b09fad072680539858b7418004e4cb53ebc2d5ca24c");
+    assert_eq!(sha2::Sha256::digest(&result.bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>(), "0ef479d32a1032d484819b09fad072680539858b7418004e4cb53ebc2d5ca24c");
 }
 
 
@@ -120,7 +120,7 @@ fn alpha_webp_source_lossy_quality_matches_the_direct_yuv_reference_path() {
     let source=image.encode(Format::Webp,EncodingMode::Quality(Quality::new(75.0).unwrap()),Effort::Fast).unwrap();
     let result=optimizer::process(&source,Request { operation:Operation::Convert(Format::Webp),fidelity:Fidelity::Quality(Quality::new(75.0).unwrap()),effort:Effort::Fast,..Request::default() }).unwrap();
     assert_eq!(result.bytes.len(),330);
-    assert_eq!(format!("{:x}",sha2::Sha256::digest(&result.bytes)),"2689ff3579810a16f08f5c495a4dbe495340084a609603f66db13436259a103a");
+    assert_eq!(sha2::Sha256::digest(&result.bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>(), "2689ff3579810a16f08f5c495a4dbe495340084a609603f66db13436259a103a");
 }
 
 #[test]
