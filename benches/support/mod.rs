@@ -3,12 +3,15 @@ use std::{fs,path::{Path,PathBuf},process::Command};
 use img::still::{Effort,EncodingMode,Format,SampleLayout,StillImage};
 use serde_json::{Value,json};
 use sha2::{Digest,Sha256};
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect()
+}
 pub fn root()->PathBuf {Path::new(env!("CARGO_MANIFEST_DIR")).join("benchmarks")}
 fn load_corpus(dir:&Path)->Vec<(String,Vec<u8>)> {
     let manifest:Value=serde_json::from_slice(&fs::read(dir.join("manifest.json")).unwrap()).unwrap();
     manifest["sources"].as_array().unwrap().iter().map(|entry| {
         let name=entry["file"].as_str().unwrap();let bytes=fs::read(dir.join(name)).unwrap();
-        assert_eq!(format!("{:x}",Sha256::digest(&bytes)),entry["sha256"].as_str().unwrap());
+        assert_eq!(sha256_hex(&bytes),entry["sha256"].as_str().unwrap());
         assert!(!entry["license"].as_str().unwrap().is_empty());assert!(!entry["evidence"].as_str().unwrap().is_empty());
         let decoded=StillImage::decode(&bytes).unwrap_or_else(|e|panic!("{name}: {e}"));assert_eq!(decoded.dimensions(),(entry["width"].as_u64().unwrap() as u32,entry["height"].as_u64().unwrap() as u32));
         (name.to_owned(),bytes)
@@ -130,7 +133,7 @@ fn verify_record(record:&Value,historical:bool,missing:bool)->Result<Replay,Stri
     let source_bytes=fs::read(&input).map_err(|e|format!("source {}: {e}",input.display()))?;
     if source_bytes.len() as u64!=record["inputBytes"].as_u64().unwrap() {return Err("source size differs".into());}
     if let Some(expected) = record["sourceSha256"].as_str() {
-        if format!("{:x}", Sha256::digest(&source_bytes)) != expected {
+        if sha256_hex(&source_bytes) != expected {
             return Err("source SHA-256 differs".into());
         }
     }
