@@ -78,8 +78,8 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     let original=std::env::var_os("IMG_ORIGINAL_BIN").map(PathBuf::from).unwrap_or_else(||repository.join(".work/tmp/original-target/release/img"));
     let revision=String::from_utf8(Command::new("git").current_dir(repository).args(["rev-parse","HEAD"]).output()?.stdout)?.trim().to_owned();
     let source_diff=Command::new("git").current_dir(repository).args(["diff","HEAD","--","src","codecs/webpkit/src","Cargo.toml","Cargo.lock","examples/benchmark.rs","benches/support/mod.rs"]).output()?.stdout;
-    let source_diff_sha256={use sha2::{Digest,Sha256};format!("{:x}",Sha256::digest(&source_diff))};
-    let binary_sha256={use sha2::{Digest,Sha256};format!("{:x}",Sha256::digest(fs::read(&current)?))};
+    let source_diff_sha256={use sha2::{Digest,Sha256};Sha256::digest(&source_diff).iter().map(|byte| format!("{byte:02x}")).collect::<String>()};
+    let binary_sha256={use sha2::{Digest,Sha256};Sha256::digest(fs::read(&current)?).iter().map(|byte| format!("{byte:02x}")).collect::<String>()};
     let withdrawn=std::env::var_os("IMG_WITHDRAWN_BIN").map(PathBuf::from).unwrap_or_else(||repository.join(".work/wt/withdrawn/target/release/rimage"));
     let tool_filter: Option<Vec<String>> = std::env::var("IMG_BENCH_TOOLS").ok().map(|v| v.split(',').map(str::to_string).collect());
     let selected = |label: &str| tool_filter.as_ref().is_some_and(|filter| filter.iter().any(|tool| tool == label));
@@ -109,7 +109,7 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
     {
         use sha2::{Digest,Sha256};
         for (tool,executable,_) in &tools {
-            let digest=fs::read(executable).ok().map(|bytes|format!("{:x}",Sha256::digest(&bytes))).unwrap_or_else(||"unavailable".into());
+            let digest=fs::read(executable).ok().map(|bytes|Sha256::digest(&bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>()).unwrap_or_else(||"unavailable".into());
             tool_digests.insert((*tool).to_owned(),json!(digest));
         }
     }
@@ -136,7 +136,7 @@ fn run()->Result<(),Box<dyn std::error::Error>> {
             let image=StillImage::decode(source)?;let (width,height)=image.dimensions();
             let optimize_source_sha256 = optimize.then(|| {
                 use sha2::{Digest, Sha256};
-                format!("{:x}", Sha256::digest(source))
+                Sha256::digest(source).iter().map(|byte| format!("{byte:02x}")).collect::<String>()
             });
             for &target in floors {
                 let mut order=(0..tools.len()).collect::<Vec<_>>();if run%2==1 {order.reverse();}
