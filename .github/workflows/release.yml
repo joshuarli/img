@@ -510,15 +510,10 @@ jobs:
               raise SystemExit(main())
           PY
 
-      - name: Update apt package indexes
-        run: sudo apt-get update
-      - name: Install musl for the packaging runtime
-        run: sudo apt-get install -y --no-install-recommends musl
-
       - name: Validate and package release artifacts
         run: |
-          python3 tests/test_package_release.py
-          python3 scripts/package-release.py dist
+          sh bootstrap/xsht test
+          sh bootstrap/buildlib-tasks scripts/release.xsh package dist
           cd dist/packages
           sha256sum -c SHA256SUMS
       - name: Create release tag at triggering SHA

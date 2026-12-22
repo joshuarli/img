@@ -39,7 +39,7 @@ scratch=$(mktemp -d "$TMPDIR/setup-dev.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-sh bootstrap/buildlib-run -m buildlib tools install llvm mold ffmpeg-play-sdk cmake git --lock .github/tools.lock.json > "$dev/tools"
+sh bootstrap/buildlib-tasks scripts/install-tools.xsh llvm mold ffmpeg-play-sdk cmake git --lock .github/tools.lock.json > "$dev/tools"
 llvm=$(sed -n 1p "$dev/tools")
 mold=$(sed -n 2p "$dev/tools")
 play_sdk=$(sed -n 3p "$dev/tools")
