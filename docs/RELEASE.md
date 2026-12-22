@@ -35,8 +35,7 @@ cd img
 cargo build --offline --locked --profile dist --features build-binary
 ```
 
-Use Python 3.11+ for release helpers. Toolchain/linker installation is separate
-from vendored crate availability. Linux release builds require the repository's
+Toolchain/linker installation is separate from vendored crate availability. Linux release builds require the repository's
 musl/mold environment. See [license provenance](PROVENANCE.md) before distributing
 or modifying the permissively licensed work.
 

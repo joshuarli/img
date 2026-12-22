@@ -20,7 +20,7 @@ musl clang, mold, cmake and git, rustup with a musl host
 `rust-toolchain.toml` with `rust-src` and `clippy`. It then fetches the locked
 crates. It installs no distribution compiler: clang, mold, cmake, git and the AVIF
 test oracle's dav1d come from the owned releases pinned in
-`.github/tools.lock.json`, installed through `bootstrap/buildlib-run`.
+`.github/tools.lock.json`, installed through `bootstrap/buildlib-tasks`.
 `.work/musl/env` puts the toolchain on `PATH` and sets the build environment
 the `Dockerfile` uses (`CC=clang`, mold, `-C target-feature=-crt-static`).
 Source it in every new shell, and run the script again whenever the pinned
@@ -37,7 +37,7 @@ toolchain or tools change.
 | `perl` | `perl` | `perl` | libaom's build |
 | `pkg-config`, reference dav1d | `pkg-config`, owned `ffmpeg-play-sdk` | `pkgconf`, `dav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |
 | `ps`, `pgrep` | `procps` | BusyBox | `tests/test_bench.py`, `scripts/bench` |
-| `git`, `python3` (3.11+), GNU `tar` | `git`, `python3` | `git`, `python3`, `tar` | `tests/test_bench.py`, `tests/test_package_release.py` |
+| `git`, `python3` (3.11+) | `git`, `python3` | `git`, `python3` | `tests/test_bench.py` |
 
 All production codecs are vendored and compiled from source. The reference
 dav1d serves only as a test oracle. Debian's `libdav1d-dev` is a glibc build,
@@ -63,33 +63,29 @@ takes about 40 minutes. `CARGO_BUILD_JOBS=4` bounds memory. `make test` sets
 - Format and input limits: `tests/jpeg_codec.rs`, `tests/png_codec.rs`, `tests/webp_codec.rs`, `tests/avif_codec.rs`, `tests/codec_boundary.rs`, `tests/color_fidelity.rs`.
 - Library API (`still`, `optimizer`, `publication`, `limits`, `error`, retained `operations`): `tests/optimizer.rs`, `tests/perceptual_score.rs`, unit tests in `src/`. The binary, tests, examples and benches are the only in-repo callers.
 
-`make test` runs the all-features suite, the GNU-tar package test and
-`tests/test_bench.py`. The package test needs GNU tar: Linux CI hosts and
-`release.yml` run it, while macOS and the Alpine image skip it. There is no
-corrupt-input fuzz harness.
+`make test` runs the all-features suite, the release packaging tests in
+`tests/release/` and `tests/test_bench.py`. There is no corrupt-input fuzz
+harness.
 
 ## Release packaging
 
-`scripts/package-release.py` builds the published `.tar.xz` archives and
-`SHA256SUMS`. It requires the `laputa-buildlib` wheel that `bootstrap/python.lock`
-pins and refuses any other version. If `buildlib` is not importable, the script
-re-executes itself once through the vendored `bootstrap/buildlib-run`. The
-bootstrap fetches the pinned wheel and CPython by SHA-256 and runs the script on
-that interpreter, so a bare `python3` is enough:
+`scripts/release.xsh package` checks the downloaded artifacts and builds the
+published `.tar.xz` archives and `SHA256SUMS`. `scripts/release.xsh verify` checks a
+built binary's linkage and a lossless conversion; `make release` runs it.
 
 ```sh
-TMPDIR=.work/tmp python3 scripts/package-release.py dist
-BUILDLIB_CACHE=.work/tmp/buildlib-cache sh bootstrap/buildlib-run -- \
-  -m unittest tests.test_package_release
+sh bootstrap/buildlib-tasks scripts/release.xsh package dist
+sh bootstrap/xsht test
 ```
 
-The bootstrap needs `curl`, CA certificates, `tar`, `xz` and `sha256sum` or
-`shasum`. Linux hosts also need musl 1.2.5 or newer (Debian 13, Ubuntu 26.04+
-or Alpine) at `/lib/ld-musl-<arch>.so.1`, because the pinned CPython is a
-musl build. Apple Silicon needs macOS 27 or newer. Packaging still constructs the archives with GNU `tar`: recorded
-archive bytes must not change, so buildlib supplies the `SHA256SUMS` writer and
-the supported-target set only. See [buildlib adoption](buildlib-adoption.md)
-for the pins, the archive difference and the proof.
+`bootstrap/buildlib-tasks` downloads the XSH runtime and the Buildlib modules that
+`bootstrap/buildlib-tasks.lock` pins, verifies their SHA-256 digests, and caches them in
+`${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh`. It needs `curl`, CA certificates and
+`sha256sum`. `bootstrap/xsht` runs the matching checker and test runner.
+
+To update the pin, copy `bootstrap/buildlib-tasks` from Buildlib verbatim, then replace the
+rows in `bootstrap/buildlib-tasks.lock` and `bootstrap/xsht-runtime.lock` with those of
+one release. Do not vendor or edit the modules.
 
 ## Optional tools
 

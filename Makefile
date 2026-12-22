@@ -5,11 +5,13 @@ CARGO_TARGET_DIR ?= target
 
 export RUSTC_WRAPPER ?= $(shell command -v kache 2>/dev/null)
 export TMPDIR := $(CURDIR)/.work/tmp
+XSH ?= sh bootstrap/buildlib-tasks
+XSHT ?= sh bootstrap/xsht
 
 test:
 	@mkdir -p .work/tmp
 	cargo test --locked --all-features
-	@if tar --version 2>/dev/null | grep -q 'GNU tar'; then python3 tests/test_package_release.py; else echo 'skipping tests/test_package_release.py: it needs GNU tar (release.yml runs it)'; fi
+	$(XSHT) test
 	python3 -m unittest -q tests.test_bench
 
 lint:
@@ -17,6 +19,7 @@ lint:
 	cargo check --locked --no-default-features
 	cargo check --locked --no-default-features --features build-binary
 	cargo clippy --locked --all-features --all-targets
+	$(XSHT) check scripts tests
 
 ci:
 	./scripts/ci-check
@@ -27,7 +30,7 @@ release:
 	$(MAKE) verify-release TARGET=$(TARGET)
 
 verify-release:
-	python3 scripts/verify-release.py "$(CARGO_TARGET_DIR)/$(TARGET)/dist/img" $(TARGET)
+	$(XSH) scripts/release.xsh verify "$(CARGO_TARGET_DIR)/$(TARGET)/dist/img" $(TARGET)
 
 baseline-check:
 	cargo test --locked --all-features --test baseline

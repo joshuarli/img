@@ -14,7 +14,7 @@ The product scope is a still-image CLI for JPEG, PNG, WebP and AVIF on macOS ARM
 | Filesystem transactions and cancellation | `src/publication.rs`, `src/cancellation.rs` | [CLI file and shutdown behavior](CLI.md) |
 | Retained library operations and helpers | `src/operations/`, `src/limits.rs`, `src/error.rs`, `src/exit.rs` | Public Rust API documentation |
 | Regression fixtures and measurement | `tests/`, `benches/`, `examples/benchmark.rs` | [Behavior matrix](../tests/parity.md), [benchmarks](../BENCHMARKS.md) |
-| Packaging and distribution | `scripts/package-source`, `scripts/package-release.py` | [Release](RELEASE.md), [provenance](PROVENANCE.md) |
+| Packaging and distribution | `scripts/package-source`, `scripts/release.xsh` | [Release](RELEASE.md), [provenance](PROVENANCE.md) |
 
 The CLI uses `SystemBudget` for admission. The retained `LimitSet`, `ImgError` and `RunState` APIs serve library callers; they do not define the current CLI's fixed still-image limits or reporting path.
 
