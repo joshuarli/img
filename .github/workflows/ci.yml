@@ -20,8 +20,30 @@ defaults:
     shell: bash -euo pipefail {0}
 
 jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-26.04-arm
+    permissions: {}
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 .github/scripts/path_filter.py
+      - name: test workflow scripts
+        run: python3 .github/scripts/workflow_scripts_test.py
   macos:
     name: Check and test (macOS ARM64)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ github.repository == 'joshuarli/img' && github.ref == 'refs/heads/master' && github.event_name == 'push' && 'smol-macos-arm64-xcode27' || 'xcode-27' }}
     timeout-minutes: 30
     permissions:
@@ -51,6 +73,8 @@ jobs:
 
   linux-musl:
     name: Check and test (Linux ${{ matrix.target }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     permissions:
@@ -115,3 +139,23 @@ jobs:
           key: ${{ steps.kache.outputs.key }}
           cache-hit: ${{ steps.kache.outputs.cache-hit }}
           container: 'true'
+
+  all:
+    name: all
+    if: always()
+    needs:
+      - changes
+      - macos
+      - linux-musl
+    runs-on: ubuntu-26.04-arm
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: check results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/check_needs.py
