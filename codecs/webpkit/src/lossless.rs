@@ -69,9 +69,8 @@ pub(crate) mod work;
 /// Dev-only thin shims exposing internal numeric kernels to `webpkit-bench`.
 ///
 /// The `kernels` microbench times each kernel against its pre-optimization
-/// `*_reference` twin in one back-to-back criterion run (see
-/// `docs/benchmarking.md`). The kernels stay `pub(crate)` — a `pub(crate)` item
-/// cannot be re-exported outside the crate, so these forwarders build the tile from
+/// `*_reference` twin in one back-to-back criterion run. The kernels stay
+/// `pub(crate)` — a `pub(crate)` item cannot be re-exported outside the crate, so these forwarders build the tile from
 /// plain channel arrays (the `TilePixel` struct is not public) and call the private
 /// kernel. **Not** part of the stable public API: gated behind the dev-only `bench`
 /// feature, which no production build enables.
