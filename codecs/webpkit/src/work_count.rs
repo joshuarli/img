@@ -4,8 +4,7 @@
 //! Counts are a pure function of encoder input (they tally control-flow events,
 //! never wall-clock time), so a [`snapshot`] is a byte-reproducible integer
 //! ledger across platforms, toolchains, AND optimization levels — unlike timing
-//! or peak memory. This module is the third, "work-cost" measurement plane
-//! documented in `docs/benchmarking.md`.
+//! or peak memory.
 //!
 //! It is compiled only behind the crate's optional `work-count` feature and is
 //! absent from every default/production build. Because the counters are
