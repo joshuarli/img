@@ -204,7 +204,10 @@ fn in_place_conflicts_with_an_existing_directory_writer() {
     let report:Value=serde_json::from_slice(&output.stdout).unwrap();assert_eq!(report["failures"][0]["kind"],"input.conflict");assert_eq!(fs::read(&input).unwrap(),original);
     let output=run(&["optimize".as_ref(),other.as_os_str(),"--in-place".as_ref(),"--lossless".as_ref(),"--json".as_ref()]);assert_eq!(output.status.code(),Some(3));
     let report:Value=serde_json::from_slice(&output.stdout).unwrap();assert_eq!(report["failures"][0]["kind"],"input.conflict");assert_eq!(fs::read(&other).unwrap(),other_original);
-    drop(owner);success(run(&command));assert_eq!(img::still::StillImage::decode(&fs::read(&input).unwrap()).unwrap().dimensions(),(8,8));
+    // A program that another test is starting may still hold a copy of the descriptor, and a close would leave it the lock.
+    // SAFETY: owner is still open.
+    assert_eq!(unsafe {libc::flock(owner.as_raw_fd(),libc::LOCK_UN)},0);
+    success(run(&command));assert_eq!(img::still::StillImage::decode(&fs::read(&input).unwrap()).unwrap().dimensions(),(8,8));
 }
 
 #[test]

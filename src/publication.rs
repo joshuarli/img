@@ -93,9 +93,18 @@ impl ReplacementSource {
     /// Returns `WouldBlock` when another owner holds the directory lock.
     pub fn open(path:&Path)->io::Result<Self> {
         let (dir,name)=split(path)?;
-        // SAFETY: dir is a live directory descriptor; the lock lasts until its final close.
+        // SAFETY: dir is a live directory descriptor. Dropping the source releases the lock.
         if unsafe {libc::flock(dir.as_raw_fd(),libc::LOCK_EX|libc::LOCK_NB)}<0 {return Err(io::Error::last_os_error());}
         Ok(Self {source:Source::open_in(dir,name)?})
+    }
+}
+
+impl Drop for ReplacementSource {
+    /// A close alone keeps the lock while any copy of the descriptor is open, such as one in a program that another
+    /// thread is just starting. Publication borrows the source, so its own copy is closed before this runs.
+    fn drop(&mut self) {
+        // SAFETY: the directory descriptor remains live until the fields are dropped.
+        unsafe { libc::flock(self.source.dir.as_raw_fd(), libc::LOCK_UN); }
     }
 }
 
@@ -354,4 +363,25 @@ fn collision_name(_directory:&File,name:&OsStr)->io::Result<std::ffi::OsString> 
 /// Resolve a regular directory's device and inode without following any symlinks.
 pub fn directory_file_id(path:&Path)->io::Result<(u64,u64)> {
     let metadata=directory(path)?.metadata()?;Ok((metadata.dev(),metadata.ino()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dropping_a_replacement_source_releases_its_lock_while_a_copy_of_the_descriptor_is_open() {
+        let scratch = std::env::temp_dir().canonicalize().unwrap().join(format!("img-publication-{}", std::process::id()));
+        std::fs::create_dir(&scratch).unwrap();
+        let path = scratch.join("source");
+        std::fs::write(&path, "bytes").unwrap();
+        let source = ReplacementSource::open(&path).unwrap();
+        let copy = source.source.dir.try_clone().unwrap();
+        publish(b"other", Destination::Replace(&source), None).unwrap();
+        assert_eq!(ReplacementSource::open(&path).err().unwrap().kind(), io::ErrorKind::WouldBlock);
+        drop(source);
+        assert!(ReplacementSource::open(&path).is_ok());
+        drop(copy);
+        std::fs::remove_dir_all(&scratch).unwrap();
+    }
 }
