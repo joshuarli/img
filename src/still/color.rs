@@ -59,6 +59,24 @@ fn linear_srgb() -> ColorProfile {
     profile
 }
 
+/// The gammas of a profile whose curves are nothing else, one for each channel, and leaves the profile linear for
+/// samples that they were applied to. moxcms evaluates such a curve by way of a logarithm, which does not work for
+/// black: with a gamma of 1.8 it returns -165 million.
+fn take_pure_gammas(profile: &mut ColorProfile) -> Option<[f32; 3]> {
+    use moxcms::ToneReprCurve::Lut;
+    if profile.cicp.is_some() { return None; }
+    let gray = profile.color_space == DataColorSpace::Gray;
+    let mut curves = if gray { vec![&mut profile.gray_trc] } else { vec![&mut profile.red_trc, &mut profile.green_trc, &mut profile.blue_trc] };
+    let mut gammas = [0.0; 3];
+    for (at, gamma) in gammas.iter_mut().enumerate() {
+        let Some(Lut(entries)) = &*curves[at % curves.len()] else { return None };
+        let &[fixed] = entries.as_slice() else { return None };
+        *gamma = f32::from(fixed) / 256.0;
+    }
+    for curve in &mut curves { **curve = Some(Lut(Vec::new())); }
+    Some(gammas)
+}
+
 pub(crate) fn srgb_to_linear(value: f32) -> f32 {
     if value <= 0.04045 { value / 12.92 } else { libm::powf((value + 0.055) / 1.055,2.4) }
 }
@@ -117,14 +135,26 @@ impl StillImage {
         if self.bit_depth() != 8 || self.info.source_color.bit_depth.is_some_and(|d| d > 8) {
             return Err(Error::new(ErrorKind::Unsupported, "scoring and resizing require eight-bit SDR samples"));
         }
-        let color = self.color_interpretation()?;
+        let mut color = self.color_interpretation()?;
         let channels = self.pixels.descriptor().channels();
         let samples = self.samples();
-        let srgb_transfer: Option<[f32;256]> = matches!(&color,ColorInterpretation::Srgb)
-            .then(|| std::array::from_fn(|value| srgb_to_linear(value as f32 / 255.0)));
+        let gammas = match &mut color {
+            ColorInterpretation::Profile(profile) => take_pure_gammas(profile),
+            ColorInterpretation::Gamma(gamma) => Some([*gamma; 3]),
+            ColorInterpretation::Srgb => None,
+        };
+        let transfer: [[f32; 256]; 3] = std::array::from_fn(|channel| std::array::from_fn(|value| {
+            let value = value as f32 / 255.0;
+            match gammas {
+                Some(gammas) => libm::powf(value, gammas[channel]),
+                None if matches!(color, ColorInterpretation::Srgb) => srgb_to_linear(value),
+                None => value,
+            }
+        }));
+        let gray = self.is_grayscale();
         let mut rgb: Vec<f32> = samples.chunks_exact(channels).flat_map(|p| {
-            let rgb = if self.is_grayscale() { [p[0], p[0], p[0]] } else { [p[0], p[1], p[2]] };
-            rgb.map(|v| match &srgb_transfer {Some(transfer)=>transfer[v as usize],None=>v as f32 / 255.0})
+            let rgb = if gray { [p[0], p[0], p[0]] } else { [p[0], p[1], p[2]] };
+            std::array::from_fn::<_, 3, _>(|channel| transfer[channel][rgb[channel] as usize])
         }).collect();
         match color {
             ColorInterpretation::Profile(profile) => {
@@ -138,8 +168,7 @@ impl StillImage {
                     .map_err(|e| Error::caused(ErrorKind::Unsupported, e))?;
                 transform.transform(&input, &mut rgb).map_err(|e| Error::caused(ErrorKind::Unsupported, e))?;
             },
-            ColorInterpretation::Gamma(gamma) => for value in &mut rgb { *value = libm::powf(*value,gamma); },
-            ColorInterpretation::Srgb => {},
+            ColorInterpretation::Gamma(_) | ColorInterpretation::Srgb => {},
         }
         if rgb.iter().any(|v| !v.is_finite()) { return Err(Error::new(ErrorKind::Unsupported, "nonfinite prepared color sample")); }
         let alpha: Vec<_> = samples.chunks_exact(channels).map(|p| if self.has_alpha() { p[channels - 1] } else { 255 }).collect();
