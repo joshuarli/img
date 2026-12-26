@@ -320,6 +320,13 @@ impl StillImage {
     }
 }
 
+/// EXIF as every container but JPEG defines it: from its byte order mark on. Some writers copy the prefix of JPEG's
+/// segment along, which readers of the other formats do not expect.
+fn without_jpeg_prefix(mut exif: Vec<u8>) -> Vec<u8> {
+    if exif.len() > 6 && exif.starts_with(b"Exif\0\0") { exif.drain(..6); }
+    exif
+}
+
 /// Header details available without decoding pixel planes.
 #[derive(Clone, Debug)]
 pub struct Description {

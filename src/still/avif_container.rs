@@ -1083,7 +1083,7 @@ impl AvifContainer<'_> {
         let offset = u32::from_be_bytes(payload[..4].try_into().unwrap()) as usize;
         let start = 4usize.checked_add(offset).ok_or_else(|| Error::new(ErrorKind::Invalid, "EXIF offset exceeds item size"))?;
         if start > payload.len() { return Err(Error::new(ErrorKind::Invalid, "EXIF offset exceeds item size")); }
-        Ok(payload[start..].to_vec())
+        Ok(super::without_jpeg_prefix(payload[start..].to_vec()))
     }
 
     pub(super) fn xmp(&self) -> Option<Result<Cow<'_, [u8]>, Error>> {

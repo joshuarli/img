@@ -92,7 +92,7 @@ pub(super) fn metadata_chunks(decoder: &mut Decoder<'_>) -> Result<[Option<Vec<u
         image_webp::DecodingError::MemoryLimitExceeded => Error::new(ErrorKind::Invalid, "WebP metadata chunk exceeds the file"),
         e => Error::caused(ErrorKind::Invalid, e),
     };
-    Ok([decoder.icc_profile().map_err(invalid)?, decoder.exif_metadata().map_err(invalid)?, decoder.xmp_metadata().map_err(invalid)?])
+    Ok([decoder.icc_profile().map_err(invalid)?, decoder.exif_metadata().map_err(invalid)?.map(super::without_jpeg_prefix), decoder.xmp_metadata().map_err(invalid)?])
 }
 
 fn read_metadata(decoder: &mut Decoder<'_>) -> Result<zencodec::Metadata, Error> {

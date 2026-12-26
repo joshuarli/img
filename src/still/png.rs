@@ -115,7 +115,7 @@ fn xmp_from_chunks(chunks: &[Vec<u8>]) -> Result<Option<Vec<u8>>, Error> {
 
 fn exif_from_chunks(chunks: &[Vec<u8>]) -> Result<Option<Vec<u8>>, Error> {
     for chunk in chunks {
-        if &chunk[4..8] == b"eXIf" { return Ok(Some(chunk_data(chunk)?.to_vec())); }
+        if &chunk[4..8] == b"eXIf" { return Ok(Some(super::without_jpeg_prefix(chunk_data(chunk)?.to_vec()))); }
     }
     Ok(None)
 }
