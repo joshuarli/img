@@ -232,6 +232,10 @@ fn encode_libwebp_settings(image: &StillImage, samples: img_libwebp_sys::Samples
 }
 
 pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+    // WebP samples are always RGB. Readers ignore a gray profile on them, which shows the picture in other tones.
+    if image.is_grayscale() && image.metadata.icc_profile.as_deref().and_then(|icc| icc.get(16..20)) == Some(b"GRAY") {
+        return Err(Error::new(ErrorKind::Unsupported, "WebP cannot carry a gray ICC profile"));
+    }
     let (width, height) = image.dimensions();
     let bytes = if width > 16_383 || height > 16_383 {
         if mode != EncodingMode::Lossless { return Err(Error::new(ErrorKind::Limit, "lossy WebP supports at most 16383 pixels per side")); }

@@ -283,6 +283,27 @@ fn lossless_webp_round_trips_icc_exif_orientation_and_xmp() {
     assert_eq!(description.orientation, 6);
 }
 
+/// WebP stores gray as RGB, where readers ignore a gray profile.
+#[test]
+fn a_gray_profile_is_refused_instead_of_being_attached_to_rgb_samples() {
+    let gray = |profile: moxcms::ColorProfile| {
+        let mut info = png::Info::with_size(16, 16);
+        info.color_type = png::ColorType::Grayscale;
+        info.bit_depth = png::BitDepth::Eight;
+        info.icc_profile = Some(std::borrow::Cow::Owned(profile.encode().unwrap()));
+        let mut bytes = Vec::new();
+        png::Encoder::with_info(&mut bytes, info).unwrap().write_header().unwrap().write_image_data(&(0..=255).collect::<Vec<u8>>()).unwrap();
+        bytes
+    };
+    let (dark, color) = (gray(moxcms::ColorProfile::new_gray_with_gamma(1.0)), gray(moxcms::ColorProfile::new_srgb()));
+    for fidelity in [Fidelity::Lossless, webp_quality_request().fidelity] {
+        let request = Request { fidelity, ..webp_quality_request() };
+        let error = optimizer::process(&dark, request).err().expect("the picture would lose its tones");
+        assert!(error.to_string().contains("gray ICC profile"), "{error}");
+        optimizer::process(&color, request).unwrap();
+    }
+}
+
 #[test]
 fn decoded_untagged_png_samples_can_be_encoded_without_color_conversion() {
     let samples=transparent();
