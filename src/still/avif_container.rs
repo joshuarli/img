@@ -134,8 +134,16 @@ struct Reference {
     to_item: u32,
 }
 
+#[derive(Clone, Copy)]
+struct Association {
+    index: u32,
+    essential: bool,
+}
+
 enum Property {
     Other,
+    /// Of a type not known here.
+    Unknown,
     Av1C {
         high_bitdepth: bool,
         twelve_bit: bool,
@@ -194,7 +202,7 @@ pub(super) struct AvifContainer<'a> {
     primary_item_id: u32,
     items: Vec<Item>,
     properties: Vec<Property>,
-    item_properties: Vec<(u32, Vec<u32>)>,
+    item_properties: Vec<(u32, Vec<Association>)>,
     references: Vec<Reference>,
 }
 
@@ -298,7 +306,7 @@ struct ParseState {
     primary_item_id: Option<u32>,
     items: Vec<Item>,
     properties: Vec<Property>,
-    item_properties: Vec<(u32, Vec<u32>)>,
+    item_properties: Vec<(u32, Vec<Association>)>,
     references: Vec<Reference>,
     idat_payload_start: Option<usize>,
     extent_total: u64,
@@ -437,18 +445,12 @@ fn parse_iloc(bytes: &[u8], span: &BoxSpan, state: &mut ParseState) -> Result<()
             4 => reader.u32()? as u64,
             _ => reader.u64()?,
         };
-        let _extent_index = if version >= 1 {
-            match index_size {
-                0 => 0u64,
-                4 => reader.u32()? as u64,
-                _ => reader.u64()?,
-            }
-        } else { 0 };
         let extent_count = reader.u16()? as u64;
         if extent_count == 0 { return Err(invalid("item without extents")); }
         state.add_extents(extent_count)?;
         let mut extents = Vec::with_capacity(extent_count as usize);
         for _ in 0..extent_count {
+            if version >= 1 { let _item_reference_index = reader.take(index_size)?; }
             let extent_offset = if offset_size == 4 { reader.u32()? as u64 } else { reader.u64()? };
             let extent_length = if length_size == 4 { reader.u32()? as u64 } else { reader.u64()? };
             let absolute = base_offset.checked_add(extent_offset).ok_or_else(|| invalid("extent offset overflows"))?;
@@ -571,22 +573,22 @@ fn parse_iprp(bytes: &[u8], span: &BoxSpan, stop: &Cancellation, state: &mut Par
 }
 
 
-fn parse_ipma_entries(bytes: &[u8], span: &BoxSpan, wide_counts: bool) -> Result<Vec<(u32, Vec<u32>)>, Error> {
+fn parse_ipma_entries(bytes: &[u8], span: &BoxSpan, wide_counts: bool) -> Result<Vec<(u32, Vec<Association>)>, Error> {
     let version = full_box_version(bytes, span)?;
-    let wide_indices = version >= 1 && (bytes[span.payload_start + 3] & 1) == 1;
+    let wide_indices = (bytes[span.payload_start + 3] & 1) == 1;
     let mut reader = Reader::new(bytes, span.payload_start + 4, span.payload_end);
     let entry_count = if wide_counts { reader.u32()? as u64 } else { reader.u16()? as u64 };
     if entry_count > MAX_ITEMS as u64 { return Err(invalid("too many property association entries")); }
     let mut entries = Vec::with_capacity(entry_count as usize);
     for _ in 0..entry_count {
-        let item_id = if version >= 2 { reader.u32()? } else { reader.u16()? as u32 };
+        let item_id = if version >= 1 { reader.u32()? } else { reader.u16()? as u32 };
         let association_count = reader.u8()? as u64;
         let mut associations = Vec::with_capacity(association_count as usize);
         for _ in 0..association_count {
-            let raw = if wide_indices { reader.u16()? as u32 } else { reader.u8()? as u32 };
-            let index = raw & (if wide_indices { 0x7fff } else { 0x7f });
-            if index == 0 { return Err(invalid("property association index out of range")); }
-            associations.push(index - 1);
+            let (raw, essential) = if wide_indices { (reader.u16()? as u32, 0x8000) } else { (reader.u8()? as u32, 0x80) };
+            // Index zero associates nothing.
+            let Some(index) = (raw & (essential - 1)).checked_sub(1) else { continue };
+            associations.push(Association { index, essential: raw & essential != 0 });
         }
         entries.push((item_id, associations));
     }
@@ -651,7 +653,7 @@ fn parse_property(bytes: &[u8], span: &BoxSpan) -> Result<Property, Error> {
             if span.payload_end - span.payload_start < 24 { return Err(invalid("malformed mdcv property")); }
             Ok(Property::Mdcv)
         }
-        _ => Ok(Property::Other),
+        _ => Ok(Property::Unknown),
     }
 }
 
@@ -909,20 +911,20 @@ fn parse_sequence_header(payload: &[u8]) -> Result<Av1SequenceInfo, Error> {
 }
 
 impl AvifContainer<'_> {
-    fn property_associations(&self, item_id: u32) -> Option<&[u32]> {
+    fn property_associations(&self, item_id: u32) -> Option<&[Association]> {
         self.item_properties.iter().find(|(id, _)| *id == item_id).map(|(_, associations)| associations.as_slice())
     }
 
     fn on_primary_item(&self, predicate: impl Fn(&Property) -> bool) -> bool {
         match self.property_associations(self.primary_item_id) {
-            Some(associations) => associations.iter().any(|&index| self.properties.get(index as usize).is_some_and(&predicate)),
+            Some(associations) => associations.iter().any(|association| self.properties.get(association.index as usize).is_some_and(&predicate)),
             None => self.properties.iter().any(&predicate),
         }
     }
 
     fn primary_property<R>(&self, select: impl Fn(&Property) -> Option<R>) -> Option<R> {
         match self.property_associations(self.primary_item_id) {
-            Some(associations) => associations.iter().find_map(|&index| self.properties.get(index as usize).and_then(&select)),
+            Some(associations) => associations.iter().find_map(|association| self.properties.get(association.index as usize).and_then(&select)),
             None => self.properties.iter().find_map(&select),
         }
     }
@@ -1060,6 +1062,12 @@ impl AvifContainer<'_> {
         self.on_primary_item(|property| matches!(property, Property::Clap)).then_some(CleanAperture)
     }
 
+    /// Whether the primary item needs a property that is not known here. ISO/IEC 23008-12 has readers not process it then.
+    pub(super) fn needs_unknown_property(&self) -> bool {
+        self.property_associations(self.primary_item_id).is_some_and(|associations| associations.iter()
+            .any(|association| association.essential && matches!(self.properties.get(association.index as usize), Some(Property::Unknown))))
+    }
+
     pub(super) fn premultiplied_alpha(&self) -> bool {
         self.references.iter().any(|reference| reference.reference_type == Fourcc::PREM)
     }
@@ -1133,8 +1141,8 @@ pub(super) fn read<'a>(bytes: &'a [u8], stop: &Cancellation) -> Result<AvifConta
         }
     }
     for (item_id, associations) in &state.item_properties {
-        for &index in associations {
-            if index as usize >= state.properties.len() { return Err(invalid("property association index out of range")); }
+        for association in associations {
+            if association.index as usize >= state.properties.len() { return Err(invalid("property association index out of range")); }
         }
         if state.items.iter().all(|item| item.id != *item_id) { return Err(invalid("property association references a missing item")); }
     }

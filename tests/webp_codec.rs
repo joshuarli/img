@@ -55,6 +55,7 @@ fn lossy_webp_uses_declared_alpha_after_the_vp8_chunk() {
 
     let decoded = StillImage::decode(&bytes).unwrap();
     assert_eq!(decoded.samples().chunks_exact(4).map(|p| p[3]).collect::<Vec<_>>(), samples.chunks_exact(4).map(|p| p[3]).collect::<Vec<_>>());
+    for end in bytes.len() - 6..bytes.len() - 1 { assert!(StillImage::decode(&bytes[..end]).is_err(), "cut to {end} of {}", bytes.len()); }
 
     bytes.truncate(bytes.len() - (alpha_end - 30));
     let size = (bytes.len() - 8) as u32;
@@ -184,8 +185,10 @@ fn animated_webp_is_rejected_before_frame_extraction() {
     frame.extend_from_slice(&still[12..]);
     bytes.extend_from_slice(b"ANMF"); bytes.extend_from_slice(&(frame.len() as u32).to_le_bytes()); bytes.extend_from_slice(&frame);
     let len = (bytes.len() - 8) as u32; bytes[4..8].copy_from_slice(&len.to_le_bytes());
-    let error = StillImage::decode(&bytes).err().unwrap();
-    assert!(error.to_string().contains("animation"), "{error}");
+    // Converting WebP to lossy WebP hands libwebp the source without decoding it here first.
+    for error in [StillImage::decode(&bytes).err().unwrap(), optimizer::process(&bytes, webp_quality_request()).err().unwrap()] {
+        assert!(error.to_string().contains("animation"), "{error}");
+    }
 }
 
 #[test]
@@ -301,4 +304,21 @@ fn alpha_that_the_header_does_not_declare_is_not_dropped() {
         assert_eq!(error.kind(), img::still::ErrorKind::Unsupported);
         assert!(error.to_string().contains("alpha"), "{error}");
     }
+}
+
+#[test]
+fn metadata_may_fill_its_limit_and_no_more() {
+    const LIMIT: usize = 8 << 20;
+    let still = StillImage::from_rgb8(8, 8, common::pixels(8, 8)).unwrap().encode(Format::Webp, EncodingMode::Lossless, Effort::Fast).unwrap();
+    let with_metadata = |icc: usize, xmp: usize| {
+        let chunk = |kind: &[u8; 4], length: usize| [&kind[..], &(length as u32).to_le_bytes(), &vec![7; length + length % 2]].concat();
+        let header = b"RIFF\0\0\0\0WEBPVP8X\x0a\0\0\0\x24\0\0\0\x07\0\0\x07\0\0";
+        let mut bytes = [&header[..], &chunk(b"ICCP", icc), &still[12..], &chunk(b"XMP ", xmp)].concat();
+        let size = (bytes.len() - 8) as u32;
+        bytes[4..8].copy_from_slice(&size.to_le_bytes());
+        bytes
+    };
+    assert!(StillImage::decode(&with_metadata(LIMIT / 2, LIMIT / 2)).is_ok());
+    let error = StillImage::decode(&with_metadata(LIMIT / 2, LIMIT / 2 + 1)).err().unwrap();
+    assert_eq!((error.kind(), error.to_string().as_str()), (img::still::ErrorKind::Limit, "decoded metadata exceeds 8 MiB"));
 }

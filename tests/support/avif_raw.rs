@@ -133,8 +133,24 @@ pub fn still_picture(bytes: &[u8]) -> bool {
     panic!("sequence header OBU missing");
 }
 
+/// The stream with other color primaries and transfer in its sequence header, which has to signal sRGB with a BT.601 matrix.
+#[allow(dead_code)]
+pub fn with_stream_color(data: &[u8], primaries: u8, transfer: u8) -> Vec<u8> {
+    let at = (0..data.len() * 8 - 24).find(|&at| read_bits_msb(data, at, 24) == 0x01_0d_06).expect("sRGB color description");
+    let mut out = data.to_vec();
+    for (index, value) in [primaries, transfer].into_iter().enumerate() {
+        for bit in 0..8 {
+            let position = at + index * 8 + bit;
+            let mask = 0x80 >> (position % 8);
+            if value << bit & 0x80 != 0 { out[position / 8] |= mask; } else { out[position / 8] &= !mask; }
+        }
+    }
+    out
+}
+
 /// The OBUs of an AV1 stream that all carry a size: the header byte and the payload.
-fn obus(mut data: &[u8]) -> Vec<(u8, &[u8])> {
+#[allow(dead_code)]
+pub fn obus(mut data: &[u8]) -> Vec<(u8, &[u8])> {
     let mut out = Vec::new();
     while let [header, rest @ ..] = data {
         assert_eq!(header & 6, 2, "test reader supports only sized OBUs without an extension");
