@@ -285,6 +285,61 @@ mod tests {
         assert_eq!(dec.read_signed(11), -1000);
     }
 
+    #[test]
+    fn carry_chain_round_trips_during_flush_and_renormalization() {
+        // This reproducible legal stream reaches an arithmetic interval that
+        // crosses a byte boundary. The six final decisions leave two emitted
+        // 0xff bytes behind 0xa4, with a carry pending. Finishing now exercises
+        // flush; one more equal-probability true forces renormalization first.
+        let mut state = 6344u64;
+        let mut symbols = Vec::new();
+        for _ in 0..126 {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let seed_bytes = state.to_le_bytes();
+            symbols.push((seed_bytes[4], seed_bytes[3] & 1 != 0));
+        }
+        symbols.extend([
+            (111, true),
+            (4, false),
+            (169, true),
+            (4, false),
+            (169, true),
+            (255, true),
+        ]);
+
+        for renormalize in [false, true] {
+            let mut enc = BoolEncoder::new();
+            for &(prob, bit) in &symbols {
+                enc.put_bool(prob, bit);
+            }
+            assert!(enc.out.ends_with(&[0xa4, 0xff, 0xff]));
+            let emitted_len = enc.out.len();
+            if renormalize {
+                enc.put_flag(true);
+                assert!(enc.out.ends_with(&[0xa5, 0, 0, 0]));
+            }
+            let bytes = enc.finish();
+            // Independent carry arithmetic: increment 0xa4 and zero both
+            // trailing 0xff bytes. Flush always writes exactly four bytes.
+            assert_eq!(&bytes[emitted_len - 3..emitted_len], &[0xa5, 0, 0]);
+            assert_eq!(bytes.len(), emitted_len + if renormalize { 5 } else { 4 });
+            let mut dec = BoolDecoder::new(&bytes);
+            for (i, &(prob, bit)) in symbols.iter().enumerate() {
+                assert_eq!(dec.read_bool(prob), bit, "symbol {i}, renorm={renormalize}");
+            }
+            if renormalize {
+                assert!(dec.read_flag());
+            }
+        }
+    }
+
+    #[test]
+    fn empty_partition_flushes_exactly_four_zero_bytes() {
+        assert_eq!(BoolEncoder::new().finish(), vec![0, 0, 0, 0]);
+    }
+
     /// Zero and 255 are legal table probabilities — `COEFFS_PROBA_0` ends in 0 —
     /// and leave a one-unit split, so the coder's renormalization carries the
     /// whole weight of the decision. Both branches must round-trip from a
