@@ -217,10 +217,13 @@ struct Pending {
     dir: File,
     name: CString,
     file: File,
+    /// The name is gone, by a rename or a removal, and may belong to another process by now.
+    settled: bool,
 }
 
 impl Drop for Pending {
     fn drop(&mut self) {
+        if self.settled { return; }
         // SAFETY: both the directory fd and NUL-terminated temporary name remain live.
         unsafe { libc::unlinkat(self.dir.as_raw_fd(), self.name.as_ptr(), 0); }
     }
@@ -231,12 +234,20 @@ impl Pending {
         for _ in 0..100 {
             let name = CString::new(format!(".img-tmp-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed))).unwrap();
             match open_at(&dir, OsStr::from_bytes(name.as_bytes()), libc::O_RDWR | libc::O_CREAT | libc::O_EXCL) {
-                Ok(file) => return Ok(Self { dir, name, file }),
+                Ok(file) => return Ok(Self { dir, name, file, settled: false }),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {},
                 Err(error) => return Err(error),
             }
         }
         Err(io::Error::new(io::ErrorKind::AlreadyExists, "temporary-name budget exhausted"))
+    }
+
+    /// Takes the place of `target`. The caller has the authority to replace it.
+    fn replace(&mut self, target: &CString) -> io::Result<()> {
+        // SAFETY: both names are NUL-terminated and relative to the same live directory.
+        if unsafe { libc::renameat(self.dir.as_raw_fd(), self.name.as_ptr(), self.dir.as_raw_fd(), target.as_ptr()) } < 0 { return Err(io::Error::last_os_error()); }
+        self.settled = true;
+        Ok(())
     }
 }
 
@@ -293,11 +304,10 @@ pub fn publish_cancellable(bytes: &[u8], destination: Destination<'_>, modified:
         pending.file.flush()?;
         pending.file.sync_all()?;
         if cancellation.is_cancelled() {return Err(io::Error::new(io::ErrorKind::Interrupted,"publication cancelled"));}
-        let mut moved=false;
         let result = match &destination {
             Destination::New(_) => {
                 if rename_new_exclusive_when_supported(&pending.dir,&pending.name,&target)? {
-                    moved=true;
+                    pending.settled=true;
                     0
                 } else {
                     // SAFETY: directory descriptors and both NUL-terminated names remain live. linkat fails atomically if target exists.
@@ -306,18 +316,17 @@ pub fn publish_cancellable(bytes: &[u8], destination: Destination<'_>, modified:
             },
             Destination::Replace(source) => {
                 source.verify()?;
-                // SAFETY: source authority was revalidated and both names are relative to the same live directory.
-                let result=unsafe { libc::renameat(pending.dir.as_raw_fd(), pending.name.as_ptr(), pending.dir.as_raw_fd(), target.as_ptr()) };
-                if result==0 {moved=true;}
-                result
+                pending.replace(&target)?;
+                0
             },
         };
         if result < 0 { return Err(io::Error::last_os_error()); }
         committed = true;
-        if !moved {
+        if !pending.settled {
             // SAFETY: this name is owned by pending.
             let removed = unsafe { libc::unlinkat(pending.dir.as_raw_fd(), pending.name.as_ptr(), 0) };
             if removed < 0 { return Err(io::Error::last_os_error()); }
+            pending.settled = true;
         }
         pending.dir.sync_all()?;
         Ok(())
@@ -443,6 +452,19 @@ mod tests {
         let source = ReplacementSource::open(path).unwrap();
         publish(b"other", Destination::Replace(&source), None).unwrap();
         assert_eq!(std::fs::read(path).unwrap(), b"other");
+    }
+
+    #[test]
+    fn a_published_file_leaves_its_temporary_name_to_others() {
+        let scratch = scratch("name");
+        let mut pending = Pending::create(directory(&scratch).unwrap()).unwrap();
+        let name = scratch.join(OsStr::from_bytes(pending.name.as_bytes()));
+        pending.replace(&cstring("photo".as_ref()).unwrap()).unwrap();
+        // A process with the same number, in another container, stages its own file.
+        std::fs::write(&name, "another photo").unwrap();
+        drop(pending);
+        assert_eq!(std::fs::read(&name).unwrap(), b"another photo");
+        std::fs::remove_dir_all(&scratch).unwrap();
     }
 
     #[test]
