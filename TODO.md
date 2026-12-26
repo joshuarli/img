@@ -1,5 +1,5 @@
 Prefix: RIMG
-Next: 31
+Next: 33
 
 Priorities are assumed from impact and likelihood.
 
@@ -12,14 +12,15 @@ Priorities are assumed from impact and likelihood.
 - **Fix with:** none
 - **Effort:** S
 
-### RIMG-12 · P3 · Mutation-test the codec decode bodies with a decode fuzz harness
+### RIMG-31 · P3 · Test the libwebp that ships, against a reference that is independent of it
 
-- **Area:** Tests
-- **Where:** src/still.rs; src/still/ codec modules; tests/decode_fuzz.rs; tests/crafted_input.rs; tests/jpeg_codec.rs
-- **Problem:** The bounded mutation trials left codec decode bodies unqualified, including the remaining JPEG marker-walker mutants. Crafted regressions cover PNG, WebP, AVIF and JPEG error paths, and tests/decode_fuzz.rs fuzzes the public decode and describe entry points in every test run.
-- **Recommendation:** Run sharded cargo-mutants trials over the codec decode bodies, starting with the JPEG marker walker, and record the disposition of survivors.
+- **Area:** WebP tests
+- **Where:** Cargo.toml dev-dependency `webp`; tests/webp_codec.rs; codecs/libwebp-sys
+- **Problem:** The `webp` dev-dependency brings in libwebp-sys and its own libwebp 1.3.1. In a test binary that uses it, the linker resolves the codec under test to that copy too: `WebPGetDecoderVersion` answers 1.3.1 in tests/webp_codec.rs and 1.6.0, the vendored release that ships, in a binary without the crate. Those tests therefore do not exercise the shipped decoder and encoder, and their reference decodes are not independent of the code they check. tests/decode_fuzz.rs avoids the crate for this reason.
+- **Recommendation:** Take the reference decodes from somewhere else, such as image-webp or frozen dwebp outputs as in webpkit's conformance test, and drop the dev-dependency. See RIMG-20 for webpkit's own oracle.
+- **Acceptance:** tests/webp_codec.rs links only the vendored libwebp, and a test asserts its version.
 - **Fix with:** test-audit
-- **Effort:** L
+- **Effort:** M
 
 ### RIMG-16 · P4 · Measure branch coverage of critical contracts
 
@@ -63,6 +64,16 @@ Priorities are assumed from impact and likelihood.
 - **Where:** src/optimizer.rs:333 and :366; docs/OPTIMIZATION.md:22
 - **Problem:** Same-format lossless JPEG optimization copies the original bytes, including MPF auxiliary images and HDR gain maps since `c41ba35`. In the archive trials, the default score-95 search returned every file unchanged (260/260 and 70/70 in separate samples). A 290-file `jpegtran -copy all -optimize -progressive` trial saved 3.48% (60.4 MB to 58.3 MB) with identical coefficients. That command drops trailing MPF gain-map images.
 - **Recommendation:** Add a coefficient-preserving JPEG path (Huffman table optimization and progressive rescan) for --lossless that keeps metadata and MPF auxiliary images byte-identical, verified by decoded-sample equality and by comparing the auxiliary payloads before and after.
+- **Fix with:** none
+- **Effort:** M
+
+### RIMG-32 · P4 · Decide what happens to extended XMP when a JPEG is re-encoded
+
+- **Area:** JPEG metadata
+- **Where:** src/still/jpeg.rs structure() and decode(); docs/OPTIMIZATION.md:25
+- **Problem:** XMP over 64 KB is split into a main packet and extension segments. Decoding keeps only the main packet, so a re-encoded JPEG, or a conversion, loses the extension without a word, although metadata is kept by default. The check after encoding compares against the decoded packet and cannot see the loss. A file that holds only extension segments is described as having XMP, and its decoded image has none.
+- **Recommendation:** Open product choice for the owner: join the extension and write it back, refuse to re-encode such a file while metadata is kept, or accept the loss and document it.
+- **Acceptance:** The choice is made, and a test pins it for a JPEG with an extension segment.
 - **Fix with:** none
 - **Effort:** M
 
