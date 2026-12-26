@@ -304,3 +304,25 @@ fn nonreducible_png_with_a_short_final_deflate_chunk_is_exact_at_every_effort() 
         }
     }
 }
+
+#[test]
+fn transparency_chunks_are_described_as_the_alpha_they_decode_to() {
+    for (color, plte, trns, alpha) in [
+        (png::ColorType::Indexed, true, &[0u8][..], true),
+        (png::ColorType::Grayscale, false, &[0, 9], true),
+        (png::ColorType::Rgb, false, &[0, 1, 0, 2, 0, 3], true),
+        // Too short for the color type, so the decoder skips it.
+        (png::ColorType::Rgb, false, &[0, 1], false),
+        (png::ColorType::Rgb, false, &[], false),
+    ] {
+        let mut bytes = Vec::new();
+        let mut encoder = png::Encoder::new(&mut bytes, 2, 1);
+        encoder.set_color(color); encoder.set_depth(png::BitDepth::Eight);
+        if plte { encoder.set_palette(vec![10, 20, 30, 40, 50, 60]); }
+        encoder.write_header().unwrap().write_image_data(&vec![0; 2 * color.samples()]).unwrap();
+        let at = if plte { 33 + 12 + 6 } else { 33 };
+        if !trns.is_empty() { bytes.splice(at..at, chunk(b"tRNS", trns)); }
+        assert_eq!(StillImage::decode(&bytes).unwrap().has_alpha(), alpha, "{color:?} {trns:?}");
+        assert_eq!(img::still::describe(&bytes).unwrap().alpha, alpha, "{color:?} {trns:?}");
+    }
+}

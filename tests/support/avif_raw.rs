@@ -132,3 +132,74 @@ pub fn still_picture(bytes: &[u8]) -> bool {
     }
     panic!("sequence header OBU missing");
 }
+
+/// The OBUs of an AV1 stream that all carry a size: the header byte and the payload.
+fn obus(mut data: &[u8]) -> Vec<(u8, &[u8])> {
+    let mut out = Vec::new();
+    while let [header, rest @ ..] = data {
+        assert_eq!(header & 6, 2, "test reader supports only sized OBUs without an extension");
+        let bytes = rest.iter().position(|byte| byte & 128 == 0).unwrap() + 1;
+        let size = rest[..bytes].iter().rev().fold(0, |size, byte| size << 7 | usize::from(byte & 127));
+        out.push((*header, &rest[bytes..bytes + size]));
+        data = &rest[bytes + size..];
+    }
+    out
+}
+
+/// Rewrites a still AV1 stream with short headers as the same picture with full headers, whose sequence declares
+/// `sequence` as its maximum size and whose frame states its own, `frame`. Sizes are written in `size_bits` bits, one
+/// more than a multiple of four, so that the pixel data behind the frame header stays where bytes start.
+#[allow(dead_code)]
+pub fn with_own_frame_size(data: &[u8], size_bits: usize, sequence: (u32, u32), frame: (u32, u32)) -> Vec<u8> {
+    fn put(out: &mut Vec<bool>, value: u32, count: usize) { out.extend((0..count).rev().map(|bit| value >> bit & 1 == 1)); }
+    assert_eq!(size_bits % 4, 1);
+    let mut stream = Vec::new();
+    for (header, payload) in obus(data) {
+        let bits: Vec<bool> = payload.iter().flat_map(|byte| (0..8).rev().map(move |bit| byte >> bit & 1 == 1)).collect();
+        let number = |at: usize, count: usize| bits[at..at + count].iter().fold(0, |value, &bit| value << 1 | usize::from(bit));
+        let mut out = Vec::new();
+        match header >> 3 & 15 {
+            1 => {
+                assert!(bits[3] && bits[4], "needs a still picture with a reduced header");
+                let level = number(5, 5);
+                out.extend_from_slice(&bits[..4]);
+                // Not reduced, no timing or display information, one operating point.
+                put(&mut out, 0, 1 + 1 + 1 + 5 + 12);
+                put(&mut out, level as u32, 5);
+                if level > 7 { put(&mut out, 0, 1); }
+                put(&mut out, size_bits as u32 - 1, 4);
+                put(&mut out, size_bits as u32 - 1, 4);
+                put(&mut out, sequence.0 - 1, size_bits);
+                put(&mut out, sequence.1 - 1, size_bits);
+                put(&mut out, 0, 1);
+                let tools = 18 + number(10, 4) + 1 + number(14, 4) + 1;
+                out.extend_from_slice(&bits[tools..tools + 3]);
+                // No inter tools or order hint; each frame chooses screen content tools and integer motion.
+                put(&mut out, 0b0000_0_1_1, 7);
+                out.extend_from_slice(&bits[tools + 3..]);
+            },
+            6 => {
+                let screen_content = usize::from(bits[1]);
+                // A shown key frame.
+                put(&mut out, 0b0001, 4);
+                out.extend_from_slice(&bits[..2 + screen_content]);
+                put(&mut out, 1, 1);
+                put(&mut out, frame.0 - 1, size_bits);
+                put(&mut out, frame.1 - 1, size_bits);
+                // render_and_frame_size_different and, for screen content, allow_intrabc.
+                let kept = 2 + screen_content + 1 + screen_content;
+                out.extend_from_slice(&bits[2 + screen_content..kept]);
+                put(&mut out, 1, 1);
+                out.extend_from_slice(&bits[kept..]);
+            },
+            _ => out = bits,
+        }
+        let payload: Vec<u8> = out.chunks(8).map(|bits| bits.iter().enumerate().fold(0, |byte, (at, &bit)| byte | u8::from(bit) << (7 - at))).collect();
+        stream.push(header);
+        let mut size = payload.len();
+        while size > 127 { stream.push(size as u8 | 128); size >>= 7; }
+        stream.push(size as u8);
+        stream.extend(payload);
+    }
+    stream
+}

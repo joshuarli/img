@@ -40,6 +40,25 @@ pub(super) fn metadata_chunks(bytes: &[u8], reject_animation:bool) -> Result<Vec
     Ok(chunks)
 }
 
+/// Whether decoding gives the image an alpha channel from a tRNS chunk. Like the decoder, skips one that is too
+/// short for the color type, or ahead of its palette. Expects bytes that `metadata_chunks` accepted.
+pub(super) fn has_transparency(bytes: &[u8], color_type: u8) -> bool {
+    let shortest = match color_type { 0 => 2, 2 => 6, 3 => 1, _ => return false };
+    let mut palette = color_type != 3;
+    let mut at = 8;
+    while let Some(header) = bytes.get(at..at + 8) {
+        let len = u32::from_be_bytes(header[..4].try_into().unwrap()) as usize;
+        match &header[4..] {
+            b"IDAT" => break,
+            b"PLTE" => palette = true,
+            b"tRNS" if palette && (shortest..=256).contains(&len) => return true,
+            _ => {},
+        }
+        at += len + 12;
+    }
+    false
+}
+
 fn compressed_metadata<'a>(kind:&[u8],data:&'a [u8])->Result<Option<&'a [u8]>,Error> {
     if !matches!(kind,b"iCCP"|b"zTXt"|b"iTXt") {return Ok(None);}
     let end=data.iter().position(|&b|b==0).ok_or_else(||Error::new(ErrorKind::Invalid,"invalid PNG metadata keyword"))?;

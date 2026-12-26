@@ -330,3 +330,40 @@ fn trellis_reduces_textured_gray_size() {
         assert!(error < samples.len() as u64 * 20, "error={error} size={}", bytes.len());
     }
 }
+
+#[test]
+fn described_metadata_is_what_the_decoded_image_carries() {
+    let base = StillImage::from_rgb8(8, 8, common::pixels(8, 8)).unwrap().encode(Format::Jpeg, mode(80.0), Effort::Fast).unwrap();
+    let exif = |orientation: u8| [b"Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0".as_slice(), &[orientation, 0, 0, 0, 0, 0, 0, 0]].concat();
+    let unreadable = b"Exif\0\0II\x2a\0\x08\0\0\0\0\0\0\0\0\0".to_vec();
+    for (segments, expected) in [
+        (vec![exif(6)], (true, false, 6)),
+        // A later EXIF segment replaces an earlier one, with whatever orientation it has.
+        (vec![exif(6), exif(3)], (true, false, 3)),
+        (vec![exif(6), unreadable], (true, false, 1)),
+        // Only the name, with no metadata behind it.
+        (vec![b"Exif\0\0".to_vec(), b"http://ns.adobe.com/xap/1.0/\0".to_vec()], (false, false, 1)),
+    ] {
+        let mut bytes = base[..2].to_vec();
+        for segment in &segments {
+            bytes.extend_from_slice(&[0xff, 0xe1]);
+            bytes.extend_from_slice(&((segment.len() + 2) as u16).to_be_bytes());
+            bytes.extend_from_slice(segment);
+        }
+        bytes.extend_from_slice(&base[2..]);
+        let png = StillImage::decode(&bytes).unwrap().encode(Format::Png, EncodingMode::Lossless, Effort::Fast).unwrap();
+        for (which, bytes) in [("source", &bytes), ("decoded", &png)] {
+            let header = img::still::describe(bytes).unwrap();
+            assert_eq!((header.exif, header.xmp, header.orientation), expected, "{which}");
+        }
+    }
+}
+
+#[test]
+fn a_jpeg_without_a_frame_is_invalid_and_not_an_empty_image() {
+    for bytes in [b"\xff\xd8\xff\xd9".to_vec(), header_only_jpeg(0, 8), header_only_jpeg(8, 0)] {
+        for error in [StillImage::decode(&bytes).err().unwrap(), img::still::describe(&bytes).err().unwrap()] {
+            assert_eq!(error.kind(), ErrorKind::Invalid, "{error}");
+        }
+    }
+}

@@ -60,12 +60,13 @@ impl Drop for PictureGuard {
     }
 }
 
-pub(super) fn decode_still(data: &[u8], stop: &crate::cancellation::Cancellation) -> Result<DecodedStill, Error> {
+/// Decodes the one frame, which must have the size its header was read to give: callers admit work by that size.
+pub(super) fn decode_still(data: &[u8], expected_width: u32, expected_height: u32, stop: &crate::cancellation::Cancellation) -> Result<DecodedStill, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     let mut view = std::mem::MaybeUninit::<View>::zeroed();
     let mut handle = std::ptr::null_mut();
     // SAFETY: Input is readable for its length; output pointers are valid and initialized by the shim on success.
-    let result = unsafe { img_av1_decode(data.as_ptr(), data.len(), super::MAX_PIXELS as u32, &mut handle, view.as_mut_ptr()) };
+    let result = unsafe { img_av1_decode(data.as_ptr(), data.len(), expected_width * expected_height, &mut handle, view.as_mut_ptr()) };
     match result {
         0 => (),
         -2 => return Err(Error::new(ErrorKind::Limit, "could not allocate an AV1 decoder buffer")),
@@ -92,7 +93,7 @@ pub(super) fn decode_still(data: &[u8], stop: &crate::cancellation::Cancellation
     }
     let width = u32::try_from(picture.width).map_err(|_| Error::new(ErrorKind::Limit, "AVIF width overflow"))?;
     let height = u32::try_from(picture.height).map_err(|_| Error::new(ErrorKind::Limit, "AVIF height overflow"))?;
-    super::check_dimensions(width, height)?;
+    if (width, height) != (expected_width, expected_height) { return Err(Error::new(ErrorKind::Invalid, "AV1 frame size differs from its headers")); }
     let (chroma, sub_x, sub_y) = match layout {
         DAV1D_PIXEL_LAYOUT_I420 => (Chroma::I420, 1usize, 1usize),
         DAV1D_PIXEL_LAYOUT_I422 => (Chroma::I422, 1usize, 0usize),

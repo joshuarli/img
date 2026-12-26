@@ -251,6 +251,50 @@ mod tests {
             &Metadata::none(),
         );
         assert!(!file.windows(4).any(|w| w == b"ALPH"));
+        // Check the encoded flag byte too: omitting ALPH is not enough if
+        // VP8X still declares alpha. Compare the entire synthetic container.
+        assert_eq!(
+            file,
+            [
+                b'R', b'I', b'F', b'F', 32, 0, 0, 0,
+                b'W', b'E', b'B', b'P',
+                b'V', b'P', b'8', b'X', 10, 0, 0, 0,
+                0, 0, 0, 0, 1, 0, 0, 1, 0, 0,
+                b'V', b'P', b'8', b' ', 2, 0, 0, 0, 0x10, 0x20,
+            ]
+        );
+    }
+
+    #[test]
+    fn wrap_vp8_extended_writes_exact_flags_chunks_order_and_padding() {
+        use super::wrap_vp8_extended;
+        use crate::image::{Dimensions, Metadata};
+        let metadata = Metadata {
+            icc_profile: Some(vec![0x31, 0x32, 0x33]),
+            exif: Some(vec![0x61, 0x62]),
+            xmp: Some(vec![0x71]),
+        };
+        let file = wrap_vp8_extended(
+            &[0x51, 0x52, 0x53],
+            Some(&[0x41]),
+            Dimensions::new(0x123, 0x456).unwrap(),
+            &metadata,
+        );
+        // Independently spelled RIFF bytes. All four feature flags,
+        // little-endian dimensions minus one, metadata/chunk order,
+        // original unpadded lengths and exact zero padding are observable.
+        let expected = [
+            b'R', b'I', b'F', b'F', 76, 0, 0, 0,
+            b'W', b'E', b'B', b'P',
+            b'V', b'P', b'8', b'X', 10, 0, 0, 0,
+            0x3c, 0, 0, 0, 0x22, 0x01, 0, 0x55, 0x04, 0,
+            b'I', b'C', b'C', b'P', 3, 0, 0, 0, 0x31, 0x32, 0x33, 0,
+            b'A', b'L', b'P', b'H', 1, 0, 0, 0, 0x41, 0,
+            b'V', b'P', b'8', b' ', 3, 0, 0, 0, 0x51, 0x52, 0x53, 0,
+            b'E', b'X', b'I', b'F', 2, 0, 0, 0, 0x61, 0x62,
+            b'X', b'M', b'P', b' ', 1, 0, 0, 0, 0x71, 0,
+        ];
+        assert_eq!(file, expected);
     }
 
     #[test]

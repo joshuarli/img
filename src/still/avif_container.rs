@@ -71,8 +71,8 @@ pub(super) struct Av1Config {
 }
 
 pub(super) struct PrimaryMetadata {
-    pub max_frame_width: NonZeroU32,
-    pub max_frame_height: NonZeroU32,
+    pub width: NonZeroU32,
+    pub height: NonZeroU32,
     pub still_picture: bool,
 }
 
@@ -171,6 +171,20 @@ struct Av1SequenceInfo {
     max_frame_height: u32,
     monochrome: bool,
     bit_depth: u8,
+    /// How to reach a frame's own size in its header; `None` when a frame always has the maximum size.
+    frame_header: Option<FrameHeaderLayout>,
+}
+
+/// The sequence header fields that decide where a shown key frame's header holds its size.
+#[derive(Clone, Copy)]
+struct FrameHeaderLayout {
+    width_bits: u32,
+    height_bits: u32,
+    frame_id_bits: u32,
+    order_hint_bits: u32,
+    selects_screen_content_tools: bool,
+    screen_content_tools: bool,
+    selects_integer_mv: bool,
 }
 
 pub(super) struct AvifContainer<'a> {
@@ -675,35 +689,60 @@ fn parse_av1c(bytes: &[u8], span: &BoxSpan) -> Result<Property, Error> {
     Ok(Property::Av1C { high_bitdepth: high_bitdepth != 0, twelve_bit: twelve_bit != 0, monochrome: monochrome != 0, sequence })
 }
 
+/// The type and payload of the OBU at `offset`, which moves past it. `None` when there is no whole one.
+fn next_obu<'a>(data: &'a [u8], offset: &mut usize) -> Result<Option<(u8, &'a [u8])>, Error> {
+    let Some(&header) = data.get(*offset) else { return Ok(None) };
+    if header & 0x81 != 0 { return Ok(None); }
+    let mut start = *offset + 1;
+    if header & 0x04 != 0 {
+        if start >= data.len() { return Ok(None); }
+        start += 1;
+    }
+    let size = if header & 0x02 != 0 {
+        let (value, next) = read_uleb128(data, start)?;
+        start = next;
+        usize::try_from(value).map_err(|_| invalid("OBU exceeds its data"))?
+    } else {
+        data.len() - start
+    };
+    let end = start.checked_add(size).ok_or_else(|| invalid("OBU exceeds its data"))?;
+    *offset = end;
+    Ok(data.get(start..end).map(|payload| ((header >> 3) & 0x0f, payload)))
+}
+
 fn parse_config_obus(data: &[u8]) -> Result<Option<Av1SequenceInfo>, Error> {
-    let mut offset = 0usize;
-    while offset < data.len() {
-        let header = data[offset];
-        if header & 0x81 != 0 { return Ok(None); }
-        offset += 1;
-        if header & 0x04 != 0 {
-            if offset >= data.len() { return Ok(None); }
-            offset += 1;
-        }
-        let size = if header & 0x02 != 0 {
-            let (value, next) = read_uleb128(data, offset)?;
-            offset = next;
-            usize::try_from(value).map_err(|_| invalid("sequence header OBU exceeds av1C"))?
-        } else {
-            data.len() - offset
-        };
-        let end = offset.checked_add(size).ok_or_else(|| invalid("sequence header OBU exceeds av1C"))?;
-        if end > data.len() { return Ok(None); }
-        if (header >> 3) & 0x0f == 1 {
-            return Ok(Some(parse_sequence_header(&data[offset..end])?));
-        }
-        offset = end;
+    let mut offset = 0;
+    while let Some((kind, payload)) = next_obu(data, &mut offset)? {
+        if kind == 1 { return Ok(Some(parse_sequence_header(payload)?)); }
     }
     Ok(None)
 }
 
 fn sequence_header_in(data: &[u8]) -> Option<Av1SequenceInfo> {
     parse_config_obus(data).ok().flatten()
+}
+
+/// The size the first frame gives itself, where it is not the sequence's maximum.
+fn own_frame_size(data: &[u8], layout: FrameHeaderLayout) -> Result<Option<(u32, u32)>, Error> {
+    let mut offset = 0;
+    while let Some((kind, payload)) = next_obu(data, &mut offset)? {
+        // OBU_FRAME_HEADER and OBU_FRAME.
+        if !matches!(kind, 3 | 6) { continue; }
+        let mut reader = BitReader::new(payload);
+        // show_existing_frame, frame_type and show_frame of a shown key frame, the only kind a still picture has.
+        if reader.bits(4)? != 1 { return Ok(None); }
+        let _disable_cdf_update = reader.bit()?;
+        let screen_content_tools = if layout.selects_screen_content_tools { reader.bit()? != 0 } else { layout.screen_content_tools };
+        if screen_content_tools && layout.selects_integer_mv { let _force_integer_mv = reader.bit()?; }
+        let _frame_id = reader.bits(layout.frame_id_bits)?;
+        let frame_size_override = reader.bit()? != 0;
+        if !frame_size_override { return Ok(None); }
+        let _order_hint = reader.bits(layout.order_hint_bits)?;
+        let width = reader.bits(layout.width_bits)? as u32 + 1;
+        let height = reader.bits(layout.height_bits)? as u32 + 1;
+        return Ok(Some((width, height)));
+    }
+    Ok(None)
 }
 
 fn read_uleb128(data: &[u8], offset: usize) -> Result<(u64, usize), Error> {
@@ -813,11 +852,14 @@ fn parse_sequence_header(payload: &[u8]) -> Result<Av1SequenceInfo, Error> {
     let height_bits = (reader.bits(4)? + 1) as u32;
     let max_frame_width = (reader.bits(width_bits)? + 1) as u32;
     let max_frame_height = (reader.bits(height_bits)? + 1) as u32;
+    let mut frame_header = FrameHeaderLayout { width_bits, height_bits, frame_id_bits: 0, order_hint_bits: 0,
+        selects_screen_content_tools: true, screen_content_tools: true, selects_integer_mv: true };
     if !reduced_still_picture_header {
         let frame_id_numbers_present = reader.bit()? != 0;
         if frame_id_numbers_present {
-            let _delta_frame_id_length_minus_2 = reader.bits(4)?;
-            let _additional_frame_id_length_minus_1 = reader.bits(3)?;
+            let delta_frame_id_length_minus_2 = reader.bits(4)? as u32;
+            let additional_frame_id_length_minus_1 = reader.bits(3)? as u32;
+            frame_header.frame_id_bits = delta_frame_id_length_minus_2 + additional_frame_id_length_minus_1 + 3;
         }
     }
     let _use_128x128_superblock = reader.bit()?;
@@ -839,12 +881,15 @@ fn parse_sequence_header(payload: &[u8]) -> Result<Av1SequenceInfo, Error> {
         if !choose_screen_content_tools {
             force_screen_content_tools = reader.bit()? as u8;
         }
+        frame_header.selects_screen_content_tools = choose_screen_content_tools;
+        frame_header.screen_content_tools = force_screen_content_tools != 0;
         if force_screen_content_tools != 0 {
             let choose_integer_mv = reader.bit()? != 0;
             if !choose_integer_mv { let _seq_force_integer_mv = reader.bit()?; }
+            frame_header.selects_integer_mv = choose_integer_mv;
         }
         if enable_order_hint {
-            let _order_hint_bits_minus_1 = reader.bits(3)?;
+            frame_header.order_hint_bits = reader.bits(3)? as u32 + 1;
         }
     }
     let _enable_superres = reader.bit()?;
@@ -857,7 +902,10 @@ fn parse_sequence_header(payload: &[u8]) -> Result<Av1SequenceInfo, Error> {
     let monochrome = if profile == 1 { false } else { reader.bit()? != 0 };
     let _color_description_present = reader.bit()?;
     let bit_depth = if high_bitdepth == 2 { 12 } else if high_bitdepth == 1 { 10 } else { 8 };
-    Ok(Av1SequenceInfo { still_picture, max_frame_width, max_frame_height, monochrome, bit_depth })
+    // A decoder model puts more fields before the size. No still image needs one, and the decoder's own size is
+    // compared with the size found here.
+    let frame_header = (!reduced_still_picture_header && !decoder_model_info_present).then_some(frame_header);
+    Ok(Av1SequenceInfo { still_picture, max_frame_width, max_frame_height, monochrome, bit_depth, frame_header })
 }
 
 impl AvifContainer<'_> {
@@ -912,9 +960,11 @@ impl AvifContainer<'_> {
     pub(super) fn primary_metadata(&self) -> Result<PrimaryMetadata, Error> {
         let data = self.primary_data()?;
         let sequence = sequence_header_in(&data).ok_or_else(|| invalid("AV1 sequence header missing"))?;
+        let own_size = sequence.frame_header.and_then(|layout| own_frame_size(&data, layout).ok().flatten());
+        let (width, height) = own_size.unwrap_or((sequence.max_frame_width, sequence.max_frame_height));
         Ok(PrimaryMetadata {
-            max_frame_width: NonZeroU32::new(sequence.max_frame_width).ok_or_else(|| invalid("AV1 frame width is zero"))?,
-            max_frame_height: NonZeroU32::new(sequence.max_frame_height).ok_or_else(|| invalid("AV1 frame height is zero"))?,
+            width: NonZeroU32::new(width).ok_or_else(|| invalid("AV1 frame width is zero"))?,
+            height: NonZeroU32::new(height).ok_or_else(|| invalid("AV1 frame height is zero"))?,
             still_picture: sequence.still_picture,
         })
     }
