@@ -12,16 +12,6 @@ Priorities are assumed from impact and likelihood.
 - **Fix with:** none
 - **Effort:** S
 
-### RIMG-33 · P3 · Two ownership tests fail now and then on a busy machine
-
-- **Area:** Tests
-- **Where:** tests/cli.rs, `in_place_conflicts_with_an_existing_directory_writer` and `replacement_owner_keeps_the_lock_across_commit_until_drop`
-- **Problem:** Both drop their lock and expect the next command to succeed. A child that another test starts at that moment holds a copy of the descriptor until it runs its program, and with it the lock, so the command reports a conflict. With four copies of the test binary at 16 threads each, 9 failures came in 70 runs. With an explicit unlock before the drop the first test did not fail in 80 runs, and the second, unchanged, failed 3 times. img itself starts no programs.
-- **Recommendation:** Unlock explicitly in the first test. In the second, or in `ReplacementSource` when it is dropped, do the same.
-- **Acceptance:** Neither fails in 100 runs under that load.
-- **Fix with:** none
-- **Effort:** S
-
 ### RIMG-16 · P4 · Measure branch coverage of critical contracts
 
 - **Area:** test tooling
