@@ -400,7 +400,7 @@ fn describe_png(bytes: &[u8]) -> Result<Description, Error> {
     check_dimensions(width, height)?;
     let bit_depth = header[8];
     let color_type = header[9];
-    let alpha = matches!(color_type, 4 | 6) || chunks.iter().any(|chunk| &chunk[4..8] == b"tRNS");
+    let alpha = matches!(color_type, 4 | 6) || png::has_transparency(bytes, color_type);
     let grayscale = matches!(color_type, 0 | 4);
     let icc = chunks.iter().any(|chunk| &chunk[4..8] == b"iCCP");
     let cicp = chunks.iter().find_map(|chunk| {
