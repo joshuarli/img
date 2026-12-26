@@ -92,7 +92,7 @@ pub(super) fn metadata_chunks(decoder: &mut Decoder<'_>) -> Result<[Option<Vec<u
         image_webp::DecodingError::MemoryLimitExceeded => Error::new(ErrorKind::Invalid, "WebP metadata chunk exceeds the file"),
         e => Error::caused(ErrorKind::Invalid, e),
     };
-    Ok([decoder.icc_profile().map_err(invalid)?, decoder.exif_metadata().map_err(invalid)?, decoder.xmp_metadata().map_err(invalid)?])
+    Ok([decoder.icc_profile().map_err(invalid)?, decoder.exif_metadata().map_err(invalid)?.map(super::without_jpeg_prefix), decoder.xmp_metadata().map_err(invalid)?])
 }
 
 fn read_metadata(decoder: &mut Decoder<'_>) -> Result<zencodec::Metadata, Error> {
@@ -232,6 +232,10 @@ fn encode_libwebp_settings(image: &StillImage, samples: img_libwebp_sys::Samples
 }
 
 pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
+    // WebP samples are always RGB. Readers ignore a gray profile on them, which shows the picture in other tones.
+    if image.is_grayscale() && image.metadata.icc_profile.as_deref().and_then(|icc| icc.get(16..20)) == Some(b"GRAY") {
+        return Err(Error::new(ErrorKind::Unsupported, "WebP cannot carry a gray ICC profile"));
+    }
     let (width, height) = image.dimensions();
     let bytes = if width > 16_383 || height > 16_383 {
         if mode != EncodingMode::Lossless { return Err(Error::new(ErrorKind::Limit, "lossy WebP supports at most 16383 pixels per side")); }

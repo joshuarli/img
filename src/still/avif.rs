@@ -25,12 +25,16 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     if !header.still_picture { return Err(Error::new(ErrorKind::Unsupported, "AVIF requires a still AV1 bitstream")); }
     let data = parser.primary_data()?;
     if bitstream_hdr(&data)? {return Err(Error::new(ErrorKind::Unsupported,"AVIF HDR metadata requires independently validated processing"));}
-    let frame = super::av1::decode_still(&data, header.width.get(), header.height.get(), stop)?;
+    let frame = super::av1::decode_still(&data, header.width.get(), header.height.get(), parser.color_info().is_some(), stop)?;
     let (width, height) = (frame.width, frame.height);
     let [y, u, v] = frame.planes();
     let (matrix, full_range) = match parser.color_info() {
         Some(avif_container::ColorInformation::Nclx { color_primaries: 1, transfer_characteristics: 13, matrix_coefficients, full_range }) => (matrix_coefficients as u8, full_range),
-        Some(avif_container::ColorInformation::IccProfile(_)) | None => (frame.matrix, frame.full_range),
+        Some(avif_container::ColorInformation::IccProfile(_)) => match parser.nclx() {
+            Some(avif_container::ColorInformation::Nclx { matrix_coefficients, full_range, .. }) => (matrix_coefficients as u8, full_range),
+            _ => (frame.matrix, frame.full_range),
+        },
+        None => (frame.matrix, frame.full_range),
         _ => return Err(Error::new(ErrorKind::Unsupported, "AVIF container requires validated SDR sRGB color signaling")),
     };
     let pixels = if matrix == 0 {
@@ -65,8 +69,11 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     let mut image = StillImage::from_samples(width, height, SampleLayout::Rgb8, pixels)?;
     image.format = Format::Avif;
     image.info.format = zencodec::ImageFormat::Avif;
-    image.metadata.cicp = Some(zencodec::Cicp::new(1, 13, 0, true));
-    if let Some(avif_container::ColorInformation::IccProfile(icc)) = parser.color_info() { image.metadata = image.metadata.with_icc(icc.clone()); }
+    match parser.color_info() {
+        // Coded values beside the profile would override it in PNG output.
+        Some(avif_container::ColorInformation::IccProfile(icc)) => image.metadata = image.metadata.with_icc(icc),
+        _ => image.metadata.cicp = Some(zencodec::Cicp::new(1, 13, 0, true)),
+    }
     if let Some(exif) = parser.exif() { image.metadata = image.metadata.with_exif(exif?.into_owned()); }
     if let Some(xmp) = parser.xmp() { image.metadata = image.metadata.with_xmp(xmp?.into_owned()); }
     let total = [&image.metadata.icc_profile, &image.metadata.exif, &image.metadata.xmp].into_iter().flatten()
@@ -105,6 +112,13 @@ const THREADED_PIXELS: u64 = 1 << 18;
 
 pub(super) fn native_quality(quality: super::Quality) -> u8 { libavif_sys::qindex(quality.value()) }
 
+/// Whether AVIF output must hold the samples in display order. AVIF readers turn a picture as its container says and
+/// ignore the orientation in EXIF, which is where every other format keeps it. An AVIF source already shows what its
+/// samples hold, whatever its EXIF says.
+pub(crate) fn needs_upright(image: &StillImage) -> bool {
+    image.format != Format::Avif && image.metadata.orientation != zencodec::Orientation::Identity
+}
+
 pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     let EncodingMode::Quality(quality) = mode else { return Err(Error::new(ErrorKind::Unsupported, "strict lossless AVIF encoding is unsupported")); };
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
@@ -115,6 +129,7 @@ pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, sto
         return Err(Error::new(ErrorKind::Unsupported, "AVIF encoding cannot embed non-sRGB ICC profiles with the selected encoder"));
     }
     if image.metadata.xmp.is_some() { return Err(Error::new(ErrorKind::Unsupported, "AVIF encoding cannot embed XMP with the selected encoder")); }
+    let image = if needs_upright(image) { image.upright()? } else { std::borrow::Cow::Borrowed(image) };
     let (width, height) = image.dimensions();
     let speed = match effort { Effort::Fast => 8, Effort::Balanced | Effort::Best => 6 };
     let threads = if u64::from(width) * u64::from(height) >= THREADED_PIXELS { 4 } else { 1 };

@@ -185,3 +185,40 @@ fn scored_optimization_accepts_wide_gamut_phone_colors() {
     let outcome = img::optimizer::process(&bytes, request).unwrap();
     assert!(outcome.score.is_some_and(|s| s.is_finite() && s >= 90.0), "{:?}", outcome.score);
 }
+
+/// The gamma of ProPhoto RGB and of Apple's old profiles is 1.8. Black used to come out as -165 million there, which
+/// refused every resize and left no lossy output with a usable score.
+#[test]
+fn profiles_with_a_pure_gamma_keep_black_and_the_whole_scale() {
+    use img::optimizer::{process, Fidelity, Operation, Request};
+    let samples: Vec<u8> = (0..=255).collect();
+    for gamma in [1.0f32, 1.5, 1.8, 2.0, 2.2, 2.6] {
+        let gray = moxcms::ColorProfile::new_gray_with_gamma(gamma);
+        let mut color = moxcms::ColorProfile::new_srgb();
+        color.cicp = None;
+        (color.red_trc, color.green_trc, color.blue_trc) = (gray.gray_trc.clone(), gray.gray_trc.clone(), gray.gray_trc.clone());
+        // Profiles store a gamma in steps of 1/256.
+        let stored = f64::from((gamma * 256.0).round()) / 256.0;
+        for (profile, kind) in [(gray, png::ColorType::Grayscale), (color, png::ColorType::Rgb)] {
+            let channels = if kind == png::ColorType::Rgb { 3 } else { 1 };
+            let pixels: Vec<u8> = samples.iter().flat_map(|&value| std::iter::repeat_n(value, channels)).collect();
+            let image = png_image(256, 1, &pixels, kind, Some(profile.encode().unwrap()), None);
+            for (value, pixel) in image.prepare().unwrap().linear_rgb().iter().enumerate() {
+                let expected = (value as f64 / 255.0).powf(stored);
+                assert!(pixel.iter().all(|&actual| (f64::from(actual) - expected).abs() < 0.0001), "gamma {gamma}, {value}: {pixel:?} instead of {expected}");
+            }
+            let black = png_image(4, 4, &vec![0; 16 * channels], kind, Some(profile.encode().unwrap()), None);
+            assert_eq!(black.resize_to_fit(NonZeroU32::new(2).unwrap()).unwrap().samples(), vec![0; 4 * channels], "gamma {gamma}");
+        }
+    }
+    // A photo with black in it can be scored, so it is not left to a lossless encoding.
+    let mut apple = moxcms::ColorProfile::new_srgb();
+    let gray = moxcms::ColorProfile::new_gray_with_gamma(1.8);
+    apple.cicp = None;
+    (apple.red_trc, apple.green_trc, apple.blue_trc) = (gray.gray_trc.clone(), gray.gray_trc.clone(), gray.gray_trc);
+    let mut pixels = common::pixels(64, 64);
+    pixels[..64 * 3 * 24].fill(0);
+    let source = png_image(64, 64, &pixels, png::ColorType::Rgb, Some(apple.encode().unwrap()), None).encode(Format::Png, EncodingMode::Lossless, Effort::Fast).unwrap();
+    let request = Request { operation: Operation::Convert(Format::Jpeg), fidelity: Fidelity::Score(img::perceptual::ScoreTarget::new(70.0).unwrap()), effort: Effort::Fast, ..Request::default() };
+    assert!(process(&source, request).unwrap().score.is_some_and(|score| score >= 70.0));
+}

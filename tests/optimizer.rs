@@ -265,3 +265,78 @@ fn a_reencoded_jpeg_names_the_information_it_loses() {
     assert!(outcome.unchanged && outcome.warnings.is_empty());
     assert!(optimizer::process(&jpeg,request).unwrap().warnings.is_empty());
 }
+
+fn png_chunk(kind: &[u8; 4], data: &[u8]) -> Vec<u8> {
+    let mut chunk = (data.len() as u32).to_be_bytes().to_vec();
+    chunk.extend_from_slice(kind); chunk.extend_from_slice(data);
+    let crc = crc32fast::hash(&chunk[4..]); chunk.extend_from_slice(&crc.to_be_bytes());
+    chunk
+}
+
+/// A WebP in the extended layout, with the frame chunk of `simple`.
+fn extended_webp(simple: &[u8], (width, height): (u32, u32), flags: u8, metadata: &[(&[u8; 4], &[u8])]) -> Vec<u8> {
+    let chunk = |kind: &[u8; 4], data: &[u8]| [kind.as_slice(), &(data.len() as u32).to_le_bytes(), data, &[0][..data.len() % 2]].concat();
+    let header = [&[flags, 0, 0, 0], &(width - 1).to_le_bytes()[..3], &(height - 1).to_le_bytes()[..3]].concat();
+    let body = [b"WEBP".to_vec(), chunk(b"VP8X", &header), simple[12..].to_vec(), metadata.iter().flat_map(|(kind, data)| chunk(kind, data)).collect()].concat();
+    [b"RIFF".as_slice(), &(body.len() as u32).to_le_bytes(), &body].concat()
+}
+
+/// Several programs copy the start of JPEG's EXIF segment into other formats, where nothing else looks for it.
+#[test]
+fn exif_with_the_prefix_of_a_jpeg_segment_reaches_every_format_without_it() {
+    let tiff = b"II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x01\0\0\0\0\0\0\0";
+    let prefixed = [b"Exif\0\0".as_slice(), tiff].concat();
+    let image = StillImage::from_rgb8(48, 32, common::pixels(48, 32)).unwrap();
+    let quality = Fidelity::Quality(Quality::new(80.0).unwrap());
+    let encode = |format, mode| image.encode(format, mode, Effort::Fast).unwrap();
+    let png = encode(Format::Png, EncodingMode::Lossless);
+    // libavif skips the prefix by its offset, which is six here. Other writers store zero.
+    let mut avif = libavif_sys::encode(48, 32, &common::pixels(48, 32), 8, 80, 1, Some(&prefixed)).unwrap();
+    let offset = avif.windows(10).position(|part| part == b"\0\0\0\x06Exif\0\0").unwrap();
+    avif[offset + 3] = 0;
+    for source in [
+        [&png[..33], &png_chunk(b"eXIf", &prefixed), &png[33..]].concat(),
+        extended_webp(&encode(Format::Webp, EncodingMode::Lossless), (48, 32), 8, &[(b"EXIF", &prefixed)]),
+        avif,
+    ] {
+        let from = Format::sniff(&source).unwrap();
+        for format in [Format::Jpeg, Format::Png, Format::Webp, Format::Avif] {
+            if from == format && format == Format::Png { continue; }
+            let fidelity = if format == Format::Png { Fidelity::Lossless } else { quality };
+            let output = optimizer::process(&source, Request { operation: Operation::Convert(format), fidelity, effort: Effort::Fast, ..Request::default() })
+                .unwrap_or_else(|error| panic!("{from:?} to {format:?}: {error}"));
+            assert!(output.bytes.windows(tiff.len()).any(|part| part == tiff), "{from:?} to {format:?}");
+            assert_eq!(output.bytes.windows(prefixed.len()).any(|part| part == prefixed), format == Format::Jpeg, "{from:?} to {format:?}");
+        }
+    }
+}
+
+/// Windows, Photoshop and ImageMagick write gAMA and cHRM into nearly every PNG. Next to sRGB, or when they only state
+/// sRGB's primaries, they say nothing that another format would lose.
+#[test]
+fn redundant_png_color_chunks_do_not_keep_an_image_from_other_formats() {
+    let image = StillImage::from_rgb8(48, 32, common::pixels(48, 32)).unwrap();
+    let png = image.encode(Format::Png, EncodingMode::Lossless, Effort::Fast).unwrap();
+    let primaries = |values: [u32; 8]| png_chunk(b"cHRM", &values.map(u32::to_be_bytes).concat());
+    let srgb = primaries([31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000]);
+    let wide = primaries([31270, 32900, 68000, 32000, 26500, 69000, 15000, 6000]);
+    let gamma = png_chunk(b"gAMA", &45455u32.to_be_bytes());
+    let (declared, cicp) = (png_chunk(b"sRGB", &[0]), png_chunk(b"cICP", &[1, 13, 0, 1]));
+    let request = Request { effort: Effort::Fast, ..Request::default() };
+    let with = |chunks: &[&Vec<u8>]| [&png[..33], &chunks.iter().flat_map(|chunk| chunk.iter().copied()).collect::<Vec<_>>(), &png[33..]].concat();
+    for chunks in [vec![&srgb], vec![&declared, &gamma], vec![&declared, &gamma, &srgb], vec![&gamma, &wide, &declared], vec![&cicp, &gamma, &srgb]] {
+        let source = with(&chunks);
+        for (format, fidelity) in [(Format::Webp, Fidelity::Lossless), (Format::Jpeg, request.fidelity), (Format::Webp, request.fidelity), (Format::Avif, request.fidelity)] {
+            let output = optimizer::process(&source, Request { operation: Operation::Convert(format), fidelity, ..request }).unwrap();
+            assert_eq!(output.format, format);
+            if matches!(fidelity, Fidelity::Lossless) { assert_eq!(StillImage::decode(&output.bytes).unwrap().samples(), image.samples()); }
+        }
+    }
+    // Without a stronger signal they are the only word on what the samples mean.
+    for chunks in [vec![&gamma], vec![&wide], vec![&gamma, &srgb]] {
+        for fidelity in [Fidelity::Lossless, Fidelity::Quality(Quality::new(80.0).unwrap())] {
+            let error = optimizer::process(&with(&chunks), Request { operation: Operation::Convert(Format::Webp), fidelity, ..request }).err().unwrap();
+            assert!(error.to_string().contains("color signaling"), "{error}");
+        }
+    }
+}

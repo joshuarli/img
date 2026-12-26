@@ -338,9 +338,9 @@ fn described_metadata_is_what_the_decoded_image_carries() {
     let unreadable = b"Exif\0\0II\x2a\0\x08\0\0\0\0\0\0\0\0\0".to_vec();
     for (segments, expected) in [
         (vec![exif(6)], (true, false, 6)),
-        // A later EXIF segment replaces an earlier one, with whatever orientation it has.
-        (vec![exif(6), exif(3)], (true, false, 3)),
-        (vec![exif(6), unreadable], (true, false, 1)),
+        // The first EXIF segment counts, whatever is in it.
+        (vec![exif(6), exif(3)], (true, false, 6)),
+        (vec![unreadable, exif(6)], (true, false, 1)),
         // Only the name, with no metadata behind it.
         (vec![b"Exif\0\0".to_vec(), b"http://ns.adobe.com/xap/1.0/\0".to_vec()], (false, false, 1)),
         // The least that counts as metadata.
@@ -418,6 +418,21 @@ fn only_frame_headers_set_the_described_frame() {
         let header = img::still::describe(&bytes).unwrap();
         assert_eq!((header.width, header.height), expected, "marker {marker:#x}");
     }
+}
+
+/// Other readers turn the picture as the first segment says.
+#[test]
+fn the_first_of_two_exif_segments_counts_and_the_other_is_named_as_lost() {
+    use img::optimizer::{process, Fidelity, Operation, Request};
+    let jpeg = StillImage::from_rgb8(16, 8, common::pixels(16, 8)).unwrap().encode(Format::Jpeg, mode(80.0), Effort::Fast).unwrap();
+    let exif = |orientation: u8| segment(0xe1, &[b"Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0".as_slice(), &[orientation, 0, 0, 0, 0, 0, 0, 0]].concat());
+    let bytes = [&jpeg[..2], &exif(6), &exif(3), &jpeg[2..]].concat();
+    assert_eq!(img::still::describe(&bytes).unwrap().orientation, 6);
+    assert_eq!(StillImage::decode(&bytes).unwrap().prepare().unwrap().dimensions(), (8, 16));
+    let request = Request { operation: Operation::Convert(Format::Webp), fidelity: Fidelity::Quality(Quality::new(80.0).unwrap()), effort: Effort::Fast, ..Request::default() };
+    let output = process(&bytes, request).unwrap();
+    assert_eq!(img::still::describe(&output.bytes).unwrap().orientation, 6);
+    assert_eq!(output.warnings, ["metadata loss: JPEG second EXIF segment"]);
 }
 
 #[test]

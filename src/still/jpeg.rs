@@ -5,7 +5,8 @@ pub(super) struct Structure {
     pub hdr: bool,
     pub late_metadata: bool,
     pub icc: bool,
-    pub exif: bool,
+    /// Where the first EXIF segment has its TIFF data. A second one is not read, as in other readers.
+    pub exif: Option<std::ops::Range<usize>>,
     pub xmp: bool,
     pub orientation: Option<u8>,
     pub end: usize,
@@ -29,7 +30,7 @@ fn invalid() -> Error { Error::new(ErrorKind::Invalid,"invalid or truncated JPEG
 
 pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
     if !bytes.starts_with(&[255,216]) { return Err(invalid()); }
-    let mut result=Structure {auxiliary:false,hdr:false,late_metadata:false,icc:false,exif:false,xmp:false,orientation:None,end:0,precision:0,components:0,width:0,height:0,dropped:Default::default()};
+    let mut result=Structure {auxiliary:false,hdr:false,late_metadata:false,icc:false,exif:None,xmp:false,orientation:None,end:0,precision:0,components:0,width:0,height:0,dropped:Default::default()};
     let mut position=Position::Headers;
     let mut at=2;
     let mut scans=0usize;
@@ -75,8 +76,10 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
             result.icc|=marker==0xE2 && payload.starts_with(b"ICC_PROFILE\0");
             result.hdr|=marker==0xE2 && payload.starts_with(b"urn:iso:std:iso:ts:21496:-1\0");
             if marker==0xE1 && payload.len()>6 && payload.starts_with(b"Exif\0\0") {
-                result.exif=true;
-                result.orientation=zencodec::helpers::parse_exif_orientation(&payload[6..]).map(|value|value as u8);
+                if result.exif.is_none() {
+                    result.exif=Some(at+8..end);
+                    result.orientation=zencodec::helpers::parse_exif_orientation(&payload[6..]).map(|value|value as u8);
+                } else {result.dropped.insert("second EXIF segment".into());}
             }
             if marker==0xE1 && (payload.starts_with(b"http://ns.adobe.com/xap/1.0/\0") && payload.len()>29 || payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0")) {
                 result.xmp=true;
@@ -141,7 +144,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     if structure.icc && icc.is_none() {
         return Err(super::Error::new(super::ErrorKind::Unsupported, "JPEG ICC profile could not be preserved"));
     }
-    let exif = decoder.info().and_then(|info| info.exif_data.clone());
+    let exif = structure.exif.clone().map(|range| bytes[range].to_vec());
     let xmp = decoder.info().and_then(|info| info.xmp_data.clone());
     let metadata_bytes = [&icc, &exif, &xmp].into_iter().flatten()
         .try_fold(0usize, |n, b| n.checked_add(b.len()));

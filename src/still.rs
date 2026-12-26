@@ -5,7 +5,7 @@ use zenpixels::{PixelBuffer, PixelDescriptor};
 
 pub(crate) mod png;
 pub(crate) mod jpeg;
-mod avif;
+pub(crate) mod avif;
 mod avif_container;
 mod av1;
 pub(crate) mod webp;
@@ -320,6 +320,13 @@ impl StillImage {
     }
 }
 
+/// EXIF as every container but JPEG defines it: from its byte order mark on. Some writers copy the prefix of JPEG's
+/// segment along, which readers of the other formats do not expect.
+fn without_jpeg_prefix(mut exif: Vec<u8>) -> Vec<u8> {
+    if exif.len() > 6 && exif.starts_with(b"Exif\0\0") { exif.drain(..6); }
+    exif
+}
+
 /// Header details available without decoding pixel planes.
 #[derive(Clone, Debug)]
 pub struct Description {
@@ -366,7 +373,7 @@ pub fn describe(bytes: &[u8]) -> Result<Description, Error> {
         Format::Png => describe_png(bytes),
         Format::Jpeg => {
             let structure=jpeg::structure(bytes)?;
-            Ok(Description {format,width:structure.width,height:structure.height,bit_depth:(structure.precision>0).then_some(structure.precision),alpha:false,grayscale:Some(structure.components==1),icc:structure.icc,cicp:None,orientation:structure.orientation.unwrap_or(1),animation:structure.auxiliary,grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:structure.hdr,exif:structure.exif,xmp:structure.xmp})
+            Ok(Description {format,width:structure.width,height:structure.height,bit_depth:(structure.precision>0).then_some(structure.precision),alpha:false,grayscale:Some(structure.components==1),icc:structure.icc,cicp:None,orientation:structure.orientation.unwrap_or(1),animation:structure.auxiliary,grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:structure.hdr,exif:structure.exif.is_some(),xmp:structure.xmp})
         },
         Format::Webp => {
             let mut decoder=webp::open(bytes)?;

@@ -111,10 +111,12 @@ fn opaque(image: &StillImage) -> bool {
     samples.chunks_exact(image.pixels.descriptor().channels() * width).all(|p| p[p.len()-width..].iter().all(|&b| b == 0xFF))
 }
 fn required_png_color(image:&StillImage)->Vec<&[u8]> {
+    let overridden=image.metadata.icc_profile.is_some()||crate::still::png::overrides_gamma(&image.png_metadata);
     let mut facts:Vec<_>=image.png_metadata.iter().filter(|chunk|match &chunk[4..8] {
         b"cLLI"|b"mDCV"=>true,
         b"cICP"=>chunk.get(8..12)!=Some(&[1,13,0,1])||image.metadata.icc_profile.is_some(),
-        b"gAMA"|b"cHRM"=>image.metadata.icc_profile.is_none(),
+        b"gAMA"=>!overridden,
+        b"cHRM"=>!overridden&&!crate::still::png::is_srgb_primaries(chunk),
         _=>false,
     }).map(Vec::as_slice).collect();
     facts.sort_by(|a,b|a[4..8].cmp(&b[4..8]));facts
@@ -288,11 +290,12 @@ fn validate_webp_metadata(source: &StillImage, bytes: &[u8]) -> Result<(), Error
 }
 
 fn validate_metadata(source: &StillImage, candidate: &StillImage, format: Format) -> Result<(), Error> {
+    let expected = if format == Format::Avif && crate::still::avif::needs_upright(source) { source.upright_metadata() } else { source.metadata.clone() };
     let icc_equal = source.metadata.icc_profile == candidate.metadata.icc_profile
         || (format == Format::Avif && candidate.metadata.icc_profile.is_none()
             && source.metadata.icc_profile.as_deref().is_some_and(zenpixels::icc::is_common_srgb));
-    if !icc_equal || source.metadata.orientation != candidate.metadata.orientation
-        || source.metadata.exif != candidate.metadata.exif || source.metadata.xmp != candidate.metadata.xmp {
+    if !icc_equal || expected.orientation != candidate.metadata.orientation
+        || expected.exif != candidate.metadata.exif || source.metadata.xmp != candidate.metadata.xmp {
         return Err(Error::new(ErrorKind::Unsupported, "destination cannot preserve ICC, orientation, EXIF or XMP semantics"));
     }
     if format != Format::Png && !required_png_color(source).is_empty() {
