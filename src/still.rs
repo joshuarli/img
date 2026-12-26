@@ -211,11 +211,13 @@ pub struct StillImage {
     pub(crate) format: Format,
     pub(crate) info: zencodec::ImageInfo,
     pub(crate) png_metadata: Vec<Vec<u8>>,
+    /// What a JPEG held beside the metadata above, by name.
+    pub(crate) jpeg_dropped: Vec<String>,
 }
 
 impl Clone for StillImage {
     fn clone(&self) -> Self {
-        Self { pixels: self.pixels.crop_copy(0, 0, self.pixels.width(), self.pixels.height()), metadata: self.metadata.clone(), format: self.format, info: self.info.clone(), png_metadata: self.png_metadata.clone() }
+        Self { pixels: self.pixels.crop_copy(0, 0, self.pixels.width(), self.pixels.height()), metadata: self.metadata.clone(), format: self.format, info: self.info.clone(), png_metadata: self.png_metadata.clone(), jpeg_dropped: self.jpeg_dropped.clone() }
     }
 }
 
@@ -236,7 +238,7 @@ impl StillImage {
         let mut info = zencodec::ImageInfo::new(width, height, zencodec::ImageFormat::Png);
         info.has_alpha = descriptor.has_alpha();
         info.source_color.bit_depth = Some(if descriptor.bytes_per_pixel() == descriptor.channels() { 8 } else { 16 });
-        Ok(Self { pixels, metadata: zencodec::Metadata::none(), format: Format::Png, info, png_metadata: vec![] })
+        Ok(Self { pixels, metadata: zencodec::Metadata::none(), format: Format::Png, info, png_metadata: vec![], jpeg_dropped: vec![] })
     }
 
     /// Decode actual encoded bytes. Animation and unsupported precision fail.
