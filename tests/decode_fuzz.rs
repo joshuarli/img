@@ -1,4 +1,4 @@
-//! Bounded, repeatable fuzzing of `StillImage::decode` and `still::describe`.
+//! Bounded, repeatable fuzzing of `StillImage::decode`, `still::describe` and the color code behind them.
 //!
 //! Every case is a pure function of a format, a seed and a case number, so a failure is reproduced from those
 //! three on the same target; encoders may round differently on another. The images that cases start from are the
@@ -347,6 +347,11 @@ fn check(bytes: &[u8]) -> Result<(), String> {
     dirty_heap(0xaa, samples.len());
     let third = StillImage::decode(bytes).map_err(|error| format!("decoded twice, then refused: {error}"))?;
     if samples != again.samples() || samples != third.samples() { return Err("two decodes of the same bytes differ".into()); }
+    // Color profiles are only read here, after decoding. Most damaged ones are refused, and that is fine.
+    if samples.len() <= 1 << 16 {
+        if image.prepare().is_ok_and(|prepared| prepared.linear_rgb().iter().flatten().any(|value| !value.is_finite())) { return Err("prepared colors are not finite".into()); }
+        let _ = image.resize_to_fit(std::num::NonZeroU32::new(7).unwrap());
+    }
     // Metadata the image carries is visible from outside only in what it encodes to.
     if samples.len() <= 1 << 16 && let Ok(png) = image.encode(Format::Png, EncodingMode::Lossless, Effort::Fast) {
         let written = describe(&png).map_err(|error| format!("lossless PNG output is refused: {error}"))?;
