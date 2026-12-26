@@ -1,5 +1,5 @@
 Prefix: RIMG
-Next: 36
+Next: 39
 
 Priorities are assumed from impact and likelihood.
 
@@ -83,5 +83,35 @@ Priorities are assumed from impact and likelihood.
 - **Where:** src/publication.rs; src/still/jpeg.rs
 - **Problem:** Extended attributes such as desktop tags and comments, the creation time, and other hard links to the file are lost without a word. A JPEG's comments, IPTC captions and vendor segments are lost with a warning, and its JFIF resolution without one. The modification time is new unless `--preserve-timestamps` is given, and a read-only file is replaced like any other.
 - **Recommendation:** Open product choices for the owner. Copying comments and the IPTC segment as they are, and user attributes on both systems, would keep what people typed in themselves.
+- **Fix with:** none
+- **Effort:** M
+
+### RIMG-36 · P3 · Read AVIF pictures the way their container turns them
+
+- **Area:** AVIF decoding; orientation
+- **Where:** src/still/avif.rs, `decode`; src/still.rs, `describe`
+- **Problem:** An AVIF that its container rotates or mirrors is refused. Common encoders write every portrait photo that way, so such files can be inspected but not converted. The reverse is also open: when only EXIF states an orientation, img applies it, while browsers and libavif ignore it. A file whose samples were turned already and that kept the old tag is then turned twice in other formats. AVIF files that img itself wrote before it stored them upright are the opposite case: there the tag is right, and only img shows them upright.
+- **Recommendation:** Turn the samples by `irot` and `imir` when decoding, as the format defines, and set the EXIF tag to one. Then choose for files with nothing but the tag: ignore it, as other readers do, or keep applying it for the sake of img's earlier output.
+- **Acceptance:** Files in all eight orientations decode to the picture that libavif shows, and a test pins the choice for a tag without a container transform.
+- **Fix with:** none
+- **Effort:** M
+
+### RIMG-37 · P4 · Bound lossless WebP encoding at a side of 16,384 pixels
+
+- **Area:** WebP encoding
+- **Where:** src/still/webp.rs, `encode_lossless_edge`
+- **Problem:** libwebp stops at 16,383 pixels, so an image that is exactly 16,384 wide or high is encoded by webpkit. That took 19 s for a 16,384x256 gradient at fast effort and more than 85 s at balanced, where libwebp needs 1.8 s and 3.6 s for four times the pixels. The encoder does not look at the cancellation flag, so an interrupt waits for it.
+- **Recommendation:** Refuse that side for WebP, or lower the effort there and pass a cancellation check into webpkit.
+- **Acceptance:** An interrupt ends a 16,384x1024 encode within a second, and the time per pixel is within ten times that of 16,383.
+- **Fix with:** none
+- **Effort:** S
+
+### RIMG-38 · P4 · Decide on valid or tolerated files that are still refused
+
+- **Area:** decoding; cross-format conversion
+- **Where:** src/still/avif_container.rs, `parse_top_level_box`; src/still/webp.rs; src/optimizer.rs, `required_png_color`
+- **Problem:** Each of these is refused on purpose, and other readers show it: an AVIF with a box that img does not know next to `meta`, such as the `uuid` box of content credentials, which the format tells readers to skip; a WebP whose header flags a chunk that is not there; a PNG with gAMA 1/2.2 and no sRGB chunk, on its way to another format; a gray image with a gray ICC profile, on its way to WebP.
+- **Recommendation:** Open product choices for the owner. Skipping unknown AVIF boxes with a warning, and converting gray profiles to sRGB for lossy WebP, would help most.
+- **Acceptance:** Each case is read or stays refused by choice, with a test.
 - **Fix with:** none
 - **Effort:** M
