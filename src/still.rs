@@ -367,14 +367,12 @@ pub fn describe(bytes: &[u8]) -> Result<Description, Error> {
             Ok(Description {format,width:structure.width,height:structure.height,bit_depth:(structure.precision>0).then_some(structure.precision),alpha:false,grayscale:Some(structure.components==1),icc:structure.icc,cicp:None,orientation:structure.orientation.unwrap_or(1),animation:structure.auxiliary,grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:structure.hdr,exif:structure.exif,xmp:structure.xmp})
         },
         Format::Webp => {
-            let mut decoder=image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
+            let mut decoder=webp::open(bytes)?;
             let (width,height,_)=webp::dimensions(&decoder,bytes)?;
             check_dimensions(width,height)?;
-            let icc=decoder.icc_profile().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
-            let exif=decoder.exif_metadata().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
-            let xmp=decoder.xmp_metadata().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
+            let [icc,exif,xmp]=webp::metadata_chunks(&mut decoder)?;
             let orientation=exif.as_deref().and_then(zencodec::helpers::parse_exif_orientation).map(|o|o as u8).unwrap_or(1);
-            Ok(Description {format,width,height,bit_depth:Some(8),alpha:decoder.has_alpha(),grayscale:None,icc:icc.is_some(),cicp:None,orientation,animation:decoder.is_animated(),grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:false,exif:exif.is_some(),xmp:xmp.is_some()})
+            Ok(Description {format,width,height,bit_depth:Some(8),alpha:decoder.has_alpha()||webp::undeclared_alpha(&decoder,bytes),grayscale:None,icc:icc.is_some(),cicp:None,orientation,animation:decoder.is_animated(),grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:false,exif:exif.is_some(),xmp:xmp.is_some()})
         },
         Format::Avif => {
             let parser=avif_container::read(bytes,&crate::cancellation::Cancellation::default())?;
