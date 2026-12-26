@@ -1,5 +1,5 @@
 Prefix: RIMG
-Next: 33
+Next: 34
 
 Priorities are assumed from impact and likelihood.
 
@@ -12,15 +12,15 @@ Priorities are assumed from impact and likelihood.
 - **Fix with:** none
 - **Effort:** S
 
-### RIMG-31 · P3 · Test the libwebp that ships, against a reference that is independent of it
+### RIMG-33 · P3 · Two ownership tests fail now and then on a busy machine
 
-- **Area:** WebP tests
-- **Where:** Cargo.toml dev-dependency `webp`; tests/webp_codec.rs; codecs/libwebp-sys
-- **Problem:** The `webp` dev-dependency brings in libwebp-sys and its own libwebp 1.3.1. In a test binary that uses it, the linker resolves the codec under test to that copy too: `WebPGetDecoderVersion` answers 1.3.1 in tests/webp_codec.rs and 1.6.0, the vendored release that ships, in a binary without the crate. Those tests therefore do not exercise the shipped decoder and encoder, and their reference decodes are not independent of the code they check. tests/decode_fuzz.rs avoids the crate for this reason.
-- **Recommendation:** Take the reference decodes from somewhere else, such as image-webp or frozen dwebp outputs as in webpkit's conformance test, and drop the dev-dependency. See RIMG-20 for webpkit's own oracle.
-- **Acceptance:** tests/webp_codec.rs links only the vendored libwebp, and a test asserts its version.
-- **Fix with:** test-audit
-- **Effort:** M
+- **Area:** Tests
+- **Where:** tests/cli.rs, `in_place_conflicts_with_an_existing_directory_writer` and `replacement_owner_keeps_the_lock_across_commit_until_drop`
+- **Problem:** Both drop their lock and expect the next command to succeed. A child that another test starts at that moment holds a copy of the descriptor until it runs its program, and with it the lock, so the command reports a conflict. With four copies of the test binary at 16 threads each, 9 failures came in 70 runs. With an explicit unlock before the drop the first test did not fail in 80 runs, and the second, unchanged, failed 3 times. img itself starts no programs.
+- **Recommendation:** Unlock explicitly in the first test. In the second, or in `ReplacementSource` when it is dropped, do the same.
+- **Acceptance:** Neither fails in 100 runs under that load.
+- **Fix with:** none
+- **Effort:** S
 
 ### RIMG-16 · P4 · Measure branch coverage of critical contracts
 
@@ -35,7 +35,7 @@ Priorities are assumed from impact and likelihood.
 
 - **Area:** webpkit tests
 - **Where:** codecs/webpkit/Cargo.toml:23; codecs/webpkit/tests/conformance.rs; codecs/webpkit/src/lossy.rs:339; tests/webp_codec.rs
-- **Problem:** Webpkit's conformance test checks frozen `dwebp` pixel outputs, and img has live libwebp checks. Webpkit's optional `oracle` feature enables test hooks and the `libwebp-sys` dependency. The imported crate has no live differential test that calls that dependency.
+- **Problem:** Webpkit's conformance test checks frozen `dwebp` pixel outputs, and img uses webpkit's decoder as the reference for its own WebP output. Webpkit's optional `oracle` feature enables test hooks and the `libwebp-sys` dependency. The imported crate has no live differential test that calls that dependency.
 - **Recommendation:** Decide whether to add live differential tests within the existing unsafe-code boundary or retire the unused dependency and any hooks with no remaining consumers. Preserve the frozen conformance checks.
 - **Fix with:** test-audit
 - **Effort:** M

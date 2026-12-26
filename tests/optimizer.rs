@@ -232,3 +232,17 @@ fn fast_progressive_repack_reports_the_score_of_its_own_bytes() {
     assert_eq!(outcome.score.unwrap().to_bits(), measured.to_bits());
     assert_eq!(repack.score.unwrap().to_bits(), measured.to_bits());
 }
+
+#[test]
+fn a_fast_search_asks_a_cheap_encode_before_it_tries_lossless_webp() {
+    let request=Request { operation:Operation::Convert(Format::Webp),fidelity:Fidelity::Score(ScoreTarget::new(0.0).unwrap()),effort:Effort::Fast,..Request::default() };
+    // Grain on a gradient: lossy keeps the score, and lossless is too large to be worth a full try.
+    let grain=|channels: u32| (0..64*64*channels).map(|i| (i/channels%64*2+(i.wrapping_mul(i).wrapping_mul(2_654_435_761)>>28)) as u8).collect();
+    for (layout,channels) in [(SampleLayout::Rgb8,3),(SampleLayout::Rgba8,4)] {
+        let samples=grain(channels);
+        let source=StillImage::from_samples(64,64,layout,samples).unwrap().encode(Format::Png,EncodingMode::Lossless,Effort::Fast).unwrap();
+        let outcome=optimizer::process(&source,request).unwrap();
+        let lossless=outcome.evaluations.iter().find(|e| e.quality.is_none()).unwrap();
+        assert!(lossless.probe_ms.is_some() && lossless.bytes.is_some(),"{layout:?} {lossless:?}");
+    }
+}

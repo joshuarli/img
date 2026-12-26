@@ -2,8 +2,8 @@
 //!
 //! Every case is a pure function of a format, a seed and a case number, so a failure is reproduced from those
 //! three on the same target; encoders may round differently on another. The images that cases start from are the
-//! checked-in fixtures and some encoded here with the crate itself. Do not use the `webp` crate in this file: it
-//! brings its own libwebp, which the linker then also gives to the code under test. See `docs/DEVELOPMENT.md` for the
+//! checked-in fixtures and some encoded here with the crate itself. Use no crate in this file
+//! that brings its own libwebp: the linker would also give that copy to the code under test. See `docs/DEVELOPMENT.md` for the
 //! variables that make a run longer, move it to another seed or replay one case.
 //!
 //! Cases run in a child process, because a native codec that crashes, hangs or runs out of memory takes its
