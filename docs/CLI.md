@@ -18,7 +18,7 @@ Auto requires optimize, conflicts with explicit output and in-place, and uses
 Multiple inputs and directories require out-dir, in-place or alongside for transformations.
 Alongside writes each output beside its source, so a tree can be processed in
 place without an out-dir. It never replaces a source: an existing destination
-is reported `skipped`, and inputs whose stem already ends in `.optimized` or
+is reported `skipped`, unless two inputs share it, and inputs whose stem already ends in `.optimized` or
 `.converted` are ignored so a rerun cannot compound its own outputs. It
 conflicts with out-dir, output and in-place, and refuses stdin.
 Directory children are sorted by native filenames, recursively when requested.

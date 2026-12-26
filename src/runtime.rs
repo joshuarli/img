@@ -155,7 +155,10 @@ fn plan(args:&Arguments)->Result<Vec<Job>,String> {
                 match fs::symlink_metadata(&path) {
                     Ok(meta)=>{
                         let authorized=args.in_place && meta.is_file() && !meta.file_type().is_symlink() && Some((meta.dev(),meta.ino()))==job.id;
-                        if args.alongside {job.skipped=Some(path.clone());}
+                        if args.alongside {
+                            // Two sources of this destination conflict whether or not one of them was processed before.
+                            outputs.entry(key).or_default().push(index);job.skipped=Some(path.clone());
+                        }
                         else if !authorized {return Err(Failure::new(&job.input,Some(&path),"output.exists","destination exists or aliases an input",4));}
                     },
                     Err(e) if e.kind()==io::ErrorKind::NotFound=>{outputs.entry(key).or_default().push(index);},
