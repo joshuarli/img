@@ -137,6 +137,115 @@ fn compressed_text_counts_toward_the_cumulative_metadata_limit() {
 }
 
 #[test]
+fn stored_and_compressed_metadata_share_one_limit() {
+    const LIMIT:usize=8<<20;
+    let mut base=Vec::new();
+    png::Encoder::new(&mut base,1,1).write_header().unwrap().write_image_data(&[128]).unwrap();
+    let with=|chunks:&[Vec<u8>]| [&base[..33],&chunks.concat(),&base[33..]].concat();
+    let stored=|size:usize| chunk(b"prVt",&vec![7;size-12]);
+    let mut text=Vec::new();let mut info=png::Info::with_size(1,1);
+    info.compressed_latin1_text.push(png::text_metadata::ZTXtChunk::new("Comment","A".repeat(2<<20)));
+    png::Encoder::with_info(&mut text,info).unwrap().write_header().unwrap().write_image_data(&[128]).unwrap();
+    let at=text.windows(4).position(|kind|kind==b"zTXt").unwrap()-4;
+    let compressed=text[at..at+12+u32::from_be_bytes(text[at..at+4].try_into().unwrap()) as usize].to_vec();
+    for allowed in [with(&[stored(LIMIT)]),with(&[stored(5<<20),compressed.clone()])] {
+        img::still::describe(&allowed).unwrap();StillImage::decode(&allowed).unwrap();
+    }
+    for refused in [with(&[stored(LIMIT+1)]),with(&[stored(LIMIT/2),stored(LIMIT/2+1)]),with(&[stored(7<<20),compressed])] {
+        for error in [img::still::describe(&refused).unwrap_err(),StillImage::decode(&refused).err().unwrap()] {
+            assert_eq!(error.kind(),img::still::ErrorKind::Limit,"{error}");
+        }
+    }
+}
+
+#[test]
+fn bytes_after_the_end_and_a_missing_end_are_refused() {
+    let mut whole=Vec::new();
+    png::Encoder::new(&mut whole,1,1).write_header().unwrap().write_image_data(&[128]).unwrap();
+    StillImage::decode(&whole).unwrap();
+    for bytes in [whole[..whole.len()-12].to_vec(),[&whole[..],&[0]].concat(),[&whole[..],&chunk(b"IEND",&[])].concat()] {
+        for error in [img::still::describe(&bytes).unwrap_err(),StillImage::decode(&bytes).err().unwrap()] {
+            assert_eq!(error.kind(),img::still::ErrorKind::Invalid,"{error}");
+        }
+    }
+}
+
+#[test]
+fn malformed_text_and_profile_chunks_are_invalid() {
+    let mut base=Vec::new();
+    png::Encoder::new(&mut base,1,1).write_header().unwrap().write_image_data(&[128]).unwrap();
+    let with=|kind,data:&[u8]| [&base[..33],&chunk(kind,data),&base[33..]].concat();
+    StillImage::decode(&with(b"iTXt",b"k\0\0\0\0\0")).expect("an empty text is allowed");
+    for (kind,data) in [
+        (b"iTXt",&b"no keyword end"[..]),
+        (b"iTXt",b"k\0"),
+        (b"iTXt",b"k\0\0"),
+        (b"iTXt",b"k\0\x02\0\0\0text"),
+        (b"iTXt",b"k\0\0\x01\0\0text"),
+        (b"iTXt",b"k\0\0\0language"),
+        (b"iTXt",b"k\0\0\0\0translated"),
+        (b"iTXt",b"k\0\x01\0\0\0not deflate"),
+        (b"zTXt",b"no keyword end"),
+        (b"zTXt",b"k\0"),
+        (b"zTXt",b"k\0\x01"),
+        (b"zTXt",b"k\0\0not deflate"),
+        (b"iCCP",b"k\0\x01"),
+        (b"iCCP",b"k\0\0not deflate"),
+    ] {
+        let bytes=with(kind,data);
+        for error in [img::still::describe(&bytes).err(),StillImage::decode(&bytes).err()] {
+            assert_eq!(error.map(|error|error.kind()),Some(img::still::ErrorKind::Invalid),"{}",data.escape_ascii());
+        }
+    }
+}
+
+#[test]
+fn png_xmp_and_exif_reach_other_formats() {
+    const XMP:&[u8]=b"<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"/>";
+    let deflated={
+        let mut text=Vec::new();let mut info=png::Info::with_size(1,1);
+        let mut value=png::text_metadata::ITXtChunk::new("XML:com.adobe.xmp",std::str::from_utf8(XMP).unwrap());value.compressed=true;
+        info.utf8_text.push(value);
+        png::Encoder::with_info(&mut text,info).unwrap().write_header().unwrap().write_image_data(&[128]).unwrap();
+        let at=text.windows(4).position(|kind|kind==b"iTXt").unwrap()-4;
+        text[at..at+12+u32::from_be_bytes(text[at..at+4].try_into().unwrap()) as usize].to_vec()
+    };
+    let mut base=Vec::new();
+    png::Encoder::new(&mut base,1,1).write_header().unwrap().write_image_data(&[128]).unwrap();
+    let exif=b"II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0";
+    for xmp in [chunk(b"iTXt",&[b"XML:com.adobe.xmp\0\0\0\0\0",XMP].concat()),deflated] {
+        // Another text chunk first, which is not the XMP.
+        let bytes=[&base[..33],&chunk(b"iTXt",b"Comment\0\0\0\0\0other"),&xmp,&chunk(b"eXIf",exif),&base[33..]].concat();
+        let webp=StillImage::decode(&bytes).unwrap().encode(Format::Webp,EncodingMode::Lossless,Effort::Fast).unwrap();
+        assert!(webp.windows(XMP.len()).any(|part|part==XMP));
+        assert!(webp.windows(exif.len()).any(|part|part==exif));
+        let header=img::still::describe(&webp).unwrap();
+        assert_eq!((header.xmp,header.exif,header.orientation),(true,true,6));
+    }
+}
+
+#[test]
+fn a_color_profile_is_kept_once_or_refused() {
+    let icc=moxcms::ColorProfile::new_display_p3().encode().unwrap();
+    let mut info=png::Info::with_size(2,1);info.color_type=png::ColorType::Rgb;info.icc_profile=Some(icc.into());
+    let mut tagged=Vec::new();png::Encoder::with_info(&mut tagged,info).unwrap().write_header().unwrap().write_image_data(&[200,40,90,10,20,30]).unwrap();
+    let count=|bytes:&[u8]| bytes.windows(4).filter(|kind|*kind==b"iCCP").count();
+    let image=StillImage::decode(&tagged).unwrap();
+    for effort in [Effort::Fast,Effort::Best] {assert_eq!(count(&image.encode(Format::Png,EncodingMode::Lossless,effort).unwrap()),1);}
+    // cICP takes precedence over the profile, here with the same samples declared as sRGB.
+    let mut srgb=tagged.clone();srgb.splice(33..33,chunk(b"cICP",&[1,13,0,1]));
+    let mut untagged=Vec::new();let mut encoder=png::Encoder::new(&mut untagged,2,1);encoder.set_color(png::ColorType::Rgb);
+    encoder.write_header().unwrap().write_image_data(&[200,40,90,10,20,30]).unwrap();
+    let prepared=|bytes:&[u8]| StillImage::decode(bytes).unwrap().prepare().unwrap().linear_rgb().to_vec();
+    assert_eq!(prepared(&srgb),prepared(&untagged));assert_ne!(prepared(&tagged),prepared(&untagged));
+    // A profile after the pixels, where the decoder no longer reads one.
+    let at=tagged.windows(4).position(|kind|kind==b"iCCP").unwrap()-4;
+    let end=at+12+u32::from_be_bytes(tagged[at..at+4].try_into().unwrap()) as usize;
+    let mut late=untagged;late.splice(late.len()-12..late.len()-12,tagged[at..end].iter().copied());
+    assert_eq!(StillImage::decode(&late).err().unwrap().to_string(),"PNG ICC profile could not be preserved");
+}
+
+#[test]
 fn unrepresentable_jpeg_xmp_is_refused_by_png_encoding() {
     let image = StillImage::from_rgb8(8, 8, vec![128; 8 * 8 * 3]).unwrap();
     let base = image.encode(Format::Jpeg, EncodingMode::Quality(Quality::new(90.0).unwrap()), Effort::Fast).unwrap();

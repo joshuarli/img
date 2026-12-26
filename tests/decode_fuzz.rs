@@ -148,6 +148,9 @@ fn seeds(format: Format) -> Vec<Vec<u8>> {
                 include_bytes!("files/generated/film-grain.avif").to_vec(),
                 include_bytes!("files/generated/ten-bit.avif").to_vec(),
                 include_bytes!("files/generated/animation.avif").to_vec(),
+                include_bytes!("files/generated/yuv420-full-bt601.avif").to_vec(),
+                include_bytes!("files/generated/yuv422-limited-bt709.avif").to_vec(),
+                include_bytes!("files/generated/rgb444-identity.avif").to_vec(),
                 plain,
                 zenavif_serialize::Aviffy::new().set_chroma_subsampling((config.chroma_subsampling_x, config.chroma_subsampling_y)).set_seq_profile(config.profile)
                     .to_vec(&own_size, None, 24, 18, 8),

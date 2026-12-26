@@ -319,6 +319,124 @@ fn a_frame_that_states_its_own_size_is_described_and_decoded_at_that_size() {
     assert_eq!(StillImage::decode(&beyond).err().unwrap().kind(), img::still::ErrorKind::Limit);
 }
 
+/// Four flat areas, checked away from their borders, where encoding and chroma upsampling may blend them.
+fn assert_quadrants(bytes: &[u8], split: usize, expected: [[f32; 3]; 4]) {
+    let image = StillImage::decode(bytes).unwrap();
+    let width = image.dimensions().0 as usize;
+    let samples = image.samples();
+    let mut checked = 0;
+    for (at, pixel) in samples.chunks_exact(3).enumerate() {
+        let (x, y) = (at % width, at / width);
+        if x.abs_diff(split) < 4 || y.abs_diff(8) < 4 { continue; }
+        let expected = expected[usize::from(x >= split) + 2 * usize::from(y >= 8)];
+        assert!(pixel.iter().zip(expected).all(|(&value, expected)| (f32::from(value) - expected).abs() <= 3.0), "{x},{y}: {pixel:?} {expected:?}");
+        checked += 1;
+    }
+    assert!(checked > 300);
+}
+
+// Made with ffmpeg and libaom from planes that hold the values below, at 35x21 so that the chroma planes round up:
+// ffmpeg -f rawvideo -pix_fmt yuv420p -s 35x21 -i planes -c:v libaom-av1 -still-picture 1 -crf 4 with -color_range,
+// -colorspace, -color_primaries bt709 and -color_trc iec61966-2-1.
+#[test]
+fn subsampled_chroma_decodes_with_the_signaled_matrix_and_range() {
+    let planes = [[90.0f32, 100.0, 170.0], [170.0, 150.0, 110.0], [60.0, 140.0, 128.0], [200.0, 120.0, 120.0]];
+    let rgb = |[y, u, v]: [f32; 3], red: f32, blue: f32, full: bool| {
+        let (y, u, v) = if full { (y, u - 128.0, v - 128.0) } else { ((y - 16.0) * 255.0 / 219.0, (u - 128.0) * 255.0 / 224.0, (v - 128.0) * 255.0 / 224.0) };
+        let (r, b) = (y + 2.0 * (1.0 - red) * v, y + 2.0 * (1.0 - blue) * u);
+        [r, (y - red * r - blue * b) / (1.0 - red - blue), b]
+    };
+    assert_quadrants(include_bytes!("files/generated/yuv420-full-bt601.avif"), 16, planes.map(|p| rgb(p, 0.299, 0.114, true)));
+    assert_quadrants(include_bytes!("files/generated/yuv422-limited-bt709.avif"), 16, planes.map(|p| rgb(p, 0.2126, 0.0722, false)));
+}
+
+#[test]
+fn an_identity_matrix_needs_full_range_and_full_chroma() {
+    // As above with -pix_fmt gbrp -s 128x21 -colorspace rgb: a row of 128 fills the decoder's stride.
+    let identity = include_bytes!("files/generated/rgb444-identity.avif");
+    assert_quadrants(identity, 64, [[30.0, 90.0, 160.0], [120.0, 200.0, 60.0], [180.0, 40.0, 220.0], [240.0, 130.0, 90.0]]);
+    let color = |bytes: &[u8]| bytes.windows(8).position(|window| window == b"colrnclx").unwrap() + 8;
+    let mut limited = identity.to_vec();
+    let at = color(&limited) + 6;
+    assert_eq!(limited[at], 0x80);
+    limited[at] = 0;
+    let mut subsampled = include_bytes!("files/generated/yuv420-full-bt601.avif").to_vec();
+    let at = color(&subsampled) + 5;
+    assert_eq!(subsampled[at], 6);
+    subsampled[at] = 0;
+    for bytes in [limited, subsampled] {
+        assert_eq!(StillImage::decode(&bytes).err().unwrap().to_string(), "AVIF identity matrix requires full-range 4:4:4");
+    }
+}
+
+/// The stream of a small encoded image, and a function that puts a stream into a container set up by the caller.
+fn stream_and_container() -> (Vec<u8>, impl Fn(&[u8], &dyn Fn(&mut zenavif_serialize::Aviffy)) -> Vec<u8>) {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let config = avif_raw::av1c_fields(&encoded);
+    (avif_raw::primary_data(&encoded), move |stream, change| {
+        let mut container = zenavif_serialize::Aviffy::new();
+        container.set_chroma_subsampling((config.chroma_subsampling_x, config.chroma_subsampling_y)).set_seq_profile(config.profile);
+        change(&mut container);
+        container.to_vec(stream, None, 16, 16, 8)
+    })
+}
+
+#[test]
+fn a_stream_with_other_colors_than_its_container_declares_is_refused() {
+    let (stream, container) = stream_and_container();
+    assert_eq!(avif_raw::with_stream_color(&stream, 1, 13), stream);
+    StillImage::decode(&container(&stream, &|_| {})).unwrap();
+    for (primaries, transfer) in [(9, 13), (1, 16), (9, 16)] {
+        let bytes = container(&avif_raw::with_stream_color(&stream, primaries, transfer), &|_| {});
+        let error = StillImage::decode(&bytes).err().unwrap();
+        assert_eq!(error.to_string(), "AVIF bitstream requires validated SDR sRGB color signaling");
+    }
+}
+
+#[test]
+fn an_alpha_image_is_described_and_refused() {
+    let (stream, _) = stream_and_container();
+    let mut container = zenavif_serialize::Aviffy::new();
+    container.set_chroma_subsampling((false, false)).set_seq_profile(1);
+    let bytes = container.to_vec(&stream, Some(&stream), 16, 16, 8);
+    assert!(img::still::describe(&bytes).unwrap().alpha);
+    let error = StillImage::decode(&bytes).err().expect("alpha must not be dropped");
+    assert_eq!(error.kind(), img::still::ErrorKind::Unsupported);
+    assert!(error.to_string().contains("alpha"), "{error}");
+}
+
+#[test]
+fn square_pixels_are_accepted_and_all_others_refused() {
+    let (stream, container) = stream_and_container();
+    for (horizontal, vertical, square) in [(1, 1, true), (72, 72, true), (0, 0, false), (0, 1, false), (1, 0, false), (2, 1, false), (1, 2, false)] {
+        let bytes = container(&stream, &|container| { container.set_pixel_aspect_ratio(horizontal, vertical); });
+        assert_eq!(StillImage::decode(&bytes).is_ok(), square, "{horizontal}:{vertical}");
+    }
+}
+
+#[test]
+fn hdr_metadata_is_found_in_units_with_an_extension_or_without_a_size() {
+    let (stream, container) = stream_and_container();
+    let light = [1, 3, 0xe8, 1, 0x90, 0x80];
+    let extended = [&[0x2e, 0, 6][..], &light].concat();
+    let unsized_unit = [&[0x28][..], &light].concat();
+    for bytes in [[&stream[..], &extended].concat(), [&stream[..], &unsized_unit].concat()] {
+        let bytes = container(&bytes, &|_| {});
+        assert!(img::still::describe(&bytes).unwrap().hdr_metadata);
+        assert!(StillImage::decode(&bytes).err().unwrap().to_string().contains("HDR"));
+    }
+}
+
+#[test]
+fn a_color_profile_may_fill_the_metadata_limit_and_no_more() {
+    const LIMIT: usize = 8 << 20;
+    let (stream, container) = stream_and_container();
+    let with_profile = |length: usize| container(&stream, &|container| { container.set_icc_profile(vec![7; length]); });
+    assert!(StillImage::decode(&with_profile(LIMIT)).is_ok());
+    let error = StillImage::decode(&with_profile(LIMIT + 1)).err().unwrap();
+    assert_eq!((error.kind(), error.to_string().as_str()), (img::still::ErrorKind::Limit, "decoded metadata exceeds 8 MiB"));
+}
+
 /// The choices ISO 14496-12 leaves to whoever writes the boxes that lead to the same items, how many of the last
 /// properties belong to none of them, and whether the others are marked as essential.
 #[derive(Clone, Copy, Debug)]
@@ -402,8 +520,6 @@ fn container_of(items: &[([u8; 4], &[u8], &[u8], &[u8])], properties: &[&[u8]], 
     build(build(0).1).0
 }
 
-fn box_start(bytes: &[u8], kind: &[u8; 4]) -> usize { bytes.windows(4).position(|window| window == kind).unwrap() - 4 }
-
 fn find_box<'a>(bytes: &'a [u8], kind: &[u8; 4]) -> &'a [u8] {
     let at = box_start(bytes, kind);
     &bytes[at..at + u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap()) as usize]
@@ -448,6 +564,156 @@ fn every_legal_way_to_write_the_boxes_leads_to_the_same_image() {
 }
 
 #[test]
+fn only_properties_of_the_primary_item_describe_it() {
+    let (stream, _) = stream_and_container();
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let (rotation, spacing) = (iso_box(b"irot", &[1]), iso_box(b"pasp", &[0, 0, 0, 2, 0, 0, 0, 1]));
+    let (mirror, aperture) = (iso_box(b"imir", &[1]), iso_box(b"clap", &[1; 32]));
+    let items = [(*b"av01", &b""[..], &b""[..], &stream[..])];
+    for property in [&rotation, &spacing, &mirror, &aperture] {
+        let properties = [find_box(&encoded, b"av1C"), find_box(&encoded, b"colr"), property];
+        let linked = container_of(&items, &properties, PLAIN_BOXES);
+        let unlinked = container_of(&items, &properties, Boxes { unlinked: 1, ..PLAIN_BOXES });
+        assert_eq!(StillImage::decode(&linked).err().unwrap().kind(), img::still::ErrorKind::Unsupported);
+        StillImage::decode(&unlinked).unwrap();
+        let header = img::still::describe(&unlinked).unwrap();
+        assert_eq!((header.rotation_ccw_degrees, header.mirror_axis, header.pixel_aspect_ratio), (None, None, None));
+    }
+}
+
+#[test]
+fn malformed_properties_are_invalid_and_unknown_color_types_ignored() {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let stream = avif_raw::primary_data(&encoded);
+    let items = [(*b"av01", &b""[..], &b""[..], &stream[..])];
+    let (config, color) = (find_box(&encoded, b"av1C"), find_box(&encoded, b"colr"));
+    let changed_config = |at: usize, value: u8| { let mut config = config.to_vec(); config[8 + at] = value; config };
+    for malformed in [
+        iso_box(b"pasp", &[0; 7]), iso_box(b"pasp", &[0; 9]), iso_box(b"irot", &[0; 2]), iso_box(b"imir", &[0; 2]), iso_box(b"clap", &[0; 31]),
+        iso_box(b"clli", &[0; 3]), iso_box(b"mdcv", &[0; 23]), iso_box(b"colr", b"nclx\0\x01\0\x0d\0\x06"), iso_box(b"av1C", &[0x81, 0, 0]),
+        // Without the marker bit, with another version, and with a profile that does not exist.
+        changed_config(0, 1), changed_config(0, 0x82), changed_config(1, 3 << 5),
+    ] {
+        let bytes = container_of(&items, &[config, color, &malformed], Boxes { unlinked: 1, ..PLAIN_BOXES });
+        for error in [StillImage::decode(&bytes).err(), img::still::describe(&bytes).err()] {
+            assert_eq!(error.map(|error| error.kind()), Some(img::still::ErrorKind::Invalid), "{}", malformed.escape_ascii());
+        }
+    }
+    let with_color = |color: &[u8]| {
+        let bytes = container_of(&items, &[config, color], PLAIN_BOXES);
+        let header = img::still::describe(&bytes).unwrap();
+        (StillImage::decode(&bytes).unwrap().samples(), header.icc, header.cicp)
+    };
+    // The stream's own signaling stands in for color information that the container lacks.
+    let expected = StillImage::decode(&encoded).unwrap().samples();
+    assert_eq!(with_color(&iso_box(b"colr", b"what\0\0\0\0\0\0\0")), (expected.clone(), false, None));
+    assert_eq!(with_color(&iso_box(b"colr", b"")), (expected.clone(), false, None));
+    for kind in [b"prof", b"rICC"] { assert_eq!(with_color(&iso_box(b"colr", &[&kind[..], b"profile"].concat())), (expected.clone(), true, None)); }
+}
+
+/// What an AV1 sequence header may hold ahead of the fields that `describe` needs.
+#[derive(Clone, Copy, Debug)]
+struct Sequence { profile: u32, deep: Option<bool>, monochrome: bool, ticks: Option<Option<u32>>, decoder_model: bool, display_delay: bool,
+    points: u32, level: u32, frame_ids: bool, order_hint: bool, screen_content: Option<bool>, integer_mv: Option<bool>, own_size: bool }
+
+/// A stream that is a sequence header with a maximum of 300x200 and the start of a frame header, both with every field that
+/// the AV1 specification puts there, and other values in the fields that are not looked at.
+fn headers_of(s: Sequence) -> Vec<u8> {
+    fn bits(out: &mut Vec<bool>, value: u32, count: usize) { out.extend((0..count).rev().map(|bit| value >> bit & 1 == 1)); }
+    let (mut sequence, mut frame) = (Vec::new(), Vec::new());
+    let q = &mut sequence;
+    bits(q, s.profile, 3);
+    bits(q, 0b10, 2); // still_picture, not reduced
+    bits(q, u32::from(s.ticks.is_some()), 1);
+    if let Some(ticks) = s.ticks {
+        bits(q, 1001, 32);
+        bits(q, 30_000, 32);
+        bits(q, u32::from(ticks.is_some()), 1);
+        if let Some(value) = ticks { let size = (value + 1).ilog2() as usize; bits(q, 0, size); bits(q, value + 1, size + 1); }
+        bits(q, u32::from(s.decoder_model), 1);
+        if s.decoder_model { bits(q, 9, 5); bits(q, u32::MAX, 32); bits(q, 7, 5); bits(q, 6, 5); }
+    }
+    bits(q, u32::from(s.display_delay), 1);
+    bits(q, s.points - 1, 5);
+    for point in 0..s.points {
+        bits(q, 0x101, 12);
+        bits(q, s.level, 5);
+        if s.level > 7 { bits(q, 1, 1); }
+        if s.decoder_model { bits(q, point & 1 ^ 1, 1); if point & 1 == 0 { bits(q, 0x2aa, 10); bits(q, 0x155, 10); bits(q, 1, 1); } }
+        if s.display_delay { bits(q, point & 1 ^ 1, 1); if point & 1 == 0 { bits(q, 5, 4); } }
+    }
+    bits(q, 9, 4); // ten bits of width, nine of height
+    bits(q, 8, 4);
+    bits(q, 299, 10);
+    bits(q, 199, 9);
+    bits(q, u32::from(s.frame_ids), 1);
+    if s.frame_ids { bits(q, 3, 4); bits(q, 2, 3); }
+    bits(q, 0b010, 3);
+    bits(q, 0b1010, 4);
+    bits(q, u32::from(s.order_hint), 1);
+    if s.order_hint { bits(q, 0b01, 2); }
+    bits(q, u32::from(s.screen_content.is_none()), 1);
+    if let Some(forced) = s.screen_content { bits(q, u32::from(forced), 1); }
+    if s.screen_content != Some(false) {
+        bits(q, u32::from(s.integer_mv.is_none()), 1);
+        if let Some(forced) = s.integer_mv { bits(q, u32::from(forced), 1); }
+    }
+    if s.order_hint { bits(q, 6, 3); }
+    bits(q, 0b010, 3);
+    bits(q, u32::from(s.deep.is_some()), 1);
+    if s.profile == 2 && let Some(twelve) = s.deep { bits(q, u32::from(twelve), 1); }
+    if s.profile != 1 { bits(q, u32::from(s.monochrome), 1); }
+    bits(q, 0b1, 1);
+
+    let f = &mut frame;
+    bits(f, 0b0001, 4); // a shown key frame
+    bits(f, 0, 1);
+    if s.screen_content.is_none() { bits(f, 1, 1); }
+    if s.screen_content != Some(false) && s.integer_mv.is_none() { bits(f, 1, 1); }
+    if s.frame_ids { bits(f, 0xaa, 8); }
+    bits(f, u32::from(s.own_size), 1);
+    if s.order_hint { bits(f, 0x2a, 7); }
+    if s.own_size { bits(f, 249, 10); bits(f, 99, 9); }
+    bits(f, 0, 8);
+    [(0x0a, sequence), (0x1a, frame)].into_iter().flat_map(|(header, bits)| {
+        let bytes: Vec<u8> = bits.chunks(8).map(|bits| bits.iter().enumerate().fold(0, |byte, (at, &bit)| byte | u8::from(bit) << (7 - at))).collect();
+        [vec![header, bytes.len() as u8], bytes].concat()
+    }).collect()
+}
+
+#[test]
+fn sizes_and_depths_are_found_behind_every_optional_header_field() {
+    let plain = Sequence { profile: 0, deep: None, monochrome: false, ticks: None, decoder_model: false, display_delay: false, points: 1, level: 5,
+        frame_ids: false, order_hint: false, screen_content: None, integer_mv: None, own_size: true };
+    let full = Sequence { ticks: Some(Some(6)), display_delay: true, points: 3, level: 9, frame_ids: true, order_hint: true, ..plain };
+    for (s, depth) in [
+        (plain, 8), (Sequence { own_size: false, ..plain }, 8), (Sequence { profile: 1, ..plain }, 8), (Sequence { monochrome: true, ..plain }, 8),
+        (Sequence { deep: Some(false), ..plain }, 10), (Sequence { profile: 2, ..plain }, 8), (Sequence { profile: 2, deep: Some(false), ..plain }, 10),
+        (Sequence { profile: 2, deep: Some(true), monochrome: true, ..plain }, 12),
+        (Sequence { ticks: Some(None), ..plain }, 8), (Sequence { ticks: Some(Some(0)), ..plain }, 8), (Sequence { ticks: Some(Some(6)), ..plain }, 8),
+        (Sequence { display_delay: true, points: 2, ..plain }, 8), (Sequence { points: 32, level: 8, ..plain }, 8), (Sequence { level: 7, ..plain }, 8),
+        (Sequence { frame_ids: true, ..plain }, 8), (Sequence { order_hint: true, ..plain }, 8),
+        (Sequence { screen_content: Some(false), ..plain }, 8), (Sequence { screen_content: Some(true), ..plain }, 8),
+        (Sequence { integer_mv: Some(true), ..plain }, 8), (Sequence { screen_content: Some(true), integer_mv: Some(false), ..plain }, 8),
+        (full, 8), (Sequence { decoder_model: true, own_size: false, ..full }, 8),
+    ] {
+        let sized = headers_of(s);
+        // The same units with an extension byte, and the last one without a size.
+        let units = avif_raw::obus(&sized);
+        let extended = units.iter().flat_map(|(header, payload)| [&[header | 4, 0, payload.len() as u8], *payload].concat()).collect();
+        let open_ended = [&sized[..sized.len() - units[1].1.len() - 2], &[units[1].0 & !2], units[1].1].concat();
+        for stream in [&sized, &extended, &open_ended] {
+            // The container claims the opposite depth and color, which the stream overrules.
+            let config = iso_box(b"av1C", &[0x81, 0, if depth == 8 { 0x40 } else { 0 } | if s.monochrome { 0 } else { 0x10 }, 0]);
+            let bytes = container_of(&[(*b"av01", b"", b"", stream)], &[&config], PLAIN_BOXES);
+            let header = img::still::describe(&bytes).unwrap_or_else(|error| panic!("{s:?}: {error}"));
+            let size = if s.own_size { (250, 100) } else { (300, 200) };
+            assert_eq!((header.width, header.height, header.bit_depth, header.grayscale), (size.0, size.1, Some(depth), Some(s.monochrome)), "{s:?}");
+        }
+    }
+}
+
+#[test]
 fn an_unknown_property_is_ignored_unless_it_is_essential() {
     let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
     let stream = avif_raw::primary_data(&encoded);
@@ -459,5 +725,118 @@ fn an_unknown_property_is_ignored_unless_it_is_essential() {
         decode(true, 1).unwrap();
         let error = decode(true, 0).err().unwrap();
         assert_eq!((error.kind(), error.to_string().as_str()), (img::still::ErrorKind::Unsupported, "AVIF marks an unsupported property as essential"));
+    }
+}
+
+fn box_start(bytes: &[u8], kind: &[u8; 4]) -> usize { bytes.windows(4).position(|window| window == kind).unwrap() - 4 }
+
+/// Puts `extra` behind the first box of a kind and makes the boxes around it longer. Offsets into the file go stale.
+fn insert_after(bytes: &[u8], kind: &[u8; 4], parents: &[&[u8; 4]], extra: &[u8]) -> Vec<u8> {
+    let end = box_start(bytes, kind) + find_box(bytes, kind).len();
+    let mut out = bytes.to_vec();
+    for parent in parents {
+        let start = box_start(&out, parent);
+        let size = u32::from_be_bytes(out[start..start + 4].try_into().unwrap()) + extra.len() as u32;
+        out[start..start + 4].copy_from_slice(&size.to_be_bytes());
+    }
+    out.splice(end..end, extra.iter().copied());
+    out
+}
+
+#[test]
+fn a_movie_box_is_an_animation_and_no_box_may_come_twice() {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let stream = avif_raw::primary_data(&encoded);
+    let bytes = container_of(&[(*b"av01", b"", b"", &stream)], &[find_box(&encoded, b"av1C"), find_box(&encoded, b"colr")], PLAIN_BOXES);
+    StillImage::decode(&bytes).unwrap();
+    let movie = [&bytes[..], &iso_box(b"moov", b"")].concat();
+    assert!(img::still::describe(&movie).unwrap().animation);
+    assert!(StillImage::decode(&movie).err().unwrap().to_string().contains("animation"));
+    for (kind, parents) in [(b"ftyp", &[][..]), (b"meta", &[]), (b"pitm", &[b"meta"]), (b"iloc", &[b"meta"]), (b"iinf", &[b"meta"]), (b"iprp", &[b"meta"]),
+        (b"ipco", &[b"iprp", b"meta"]), (b"ipma", &[b"iprp", b"meta"])] {
+        let copy = find_box(&bytes, kind).to_vec();
+        let twice = insert_after(&bytes, kind, parents, &copy);
+        let error = img::still::describe(&twice).unwrap_err();
+        assert_eq!(error.to_string(), format!("duplicate {} box", std::str::from_utf8(kind).unwrap()));
+    }
+}
+
+#[test]
+fn only_an_xmp_content_type_is_described_as_xmp() {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let stream = avif_raw::primary_data(&encoded);
+    for (content_type, xmp) in [(&b"application/rdf+xml\0"[..], true), (b"Application/RDF+XML; charset=utf-8\0\0", true), (b"application/xmp+xml\0", true), (b"text/plain\0", false)] {
+        let items = [(*b"av01", &b""[..], &b""[..], &stream[..]), (*b"mime", b"name", content_type, b"<xmp/>")];
+        let bytes = container_of(&items, &[find_box(&encoded, b"av1C"), find_box(&encoded, b"colr")], PLAIN_BOXES);
+        assert_eq!(img::still::describe(&bytes).unwrap().xmp, xmp, "{}", content_type.escape_ascii());
+    }
+}
+
+#[test]
+fn a_grid_is_described_at_its_declared_size_in_either_width() {
+    let config = iso_box(b"av1C", &[0x81, 0, 0, 0]);
+    for grid in [&[0, 0, 1, 2, 0x12, 0x34, 0x0a, 0xbc][..], &[0, 1, 1, 2, 0, 0, 0x12, 0x34, 0, 0, 0x0a, 0xbc]] {
+        let bytes = container_of(&[(*b"grid", b"", b"", grid)], &[&config], PLAIN_BOXES);
+        let header = img::still::describe(&bytes).unwrap();
+        assert_eq!((header.grid, header.width, header.height), (true, 0x1234, 0x0abc));
+        assert!(StillImage::decode(&bytes).err().unwrap().to_string().contains("grid"));
+    }
+}
+
+#[test]
+fn a_box_that_runs_past_its_parent_is_invalid() {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let stream = avif_raw::primary_data(&encoded);
+    let items = [(*b"av01", &b""[..], &b""[..], &stream[..]), (*b"mime", b"", b"text/plain\0", b"text")];
+    let bytes = container_of(&items, &[find_box(&encoded, b"av1C"), find_box(&encoded, b"colr")], PLAIN_BOXES);
+    img::still::describe(&bytes).unwrap();
+    // The last box in iinf, iref, ipco, iprp and meta, and the last one of all.
+    for (kind, message) in [(b"infe", "item info box exceeds iinf"), (b"cdsc", "reference box exceeds iref"), (b"colr", "property exceeds ipco"),
+        (b"ipma", "property box exceeds iprp"), (b"iprp", "box inside meta exceeds its parent"), (b"mdat", "box exceeds file bounds")] {
+        let at = bytes.windows(4).rposition(|window| window == kind).unwrap() - 4;
+        let size = u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap());
+        let mut longer = bytes.clone();
+        longer[at..at + 4].copy_from_slice(&(size + 1).to_be_bytes());
+        let error = img::still::describe(&longer).unwrap_err();
+        assert_eq!((error.kind(), error.to_string().as_str()), (img::still::ErrorKind::Invalid, message));
+    }
+}
+
+#[test]
+fn counts_past_the_limits_and_unsupported_field_sizes_are_refused() {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let stream = avif_raw::primary_data(&encoded);
+    let items = [(*b"av01", &b""[..], &b""[..], &stream[..]), (*b"mime", b"", b"text/plain\0", b"text")];
+    let container = |boxes| container_of(&items, &[find_box(&encoded, b"av1C"), find_box(&encoded, b"colr")], boxes);
+    let (plain, versioned) = (container(PLAIN_BOXES), container(Boxes { iloc: 1, ..PLAIN_BOXES }));
+    let patch = |bytes: &[u8], kind: &[u8; 4], at: usize, value: &[u8]| {
+        let mut out = bytes.to_vec();
+        let at = box_start(bytes, kind) + at;
+        out[at..at + value.len()].copy_from_slice(value);
+        out
+    };
+    let free = |count: usize| iso_box(b"free", b"").repeat(count);
+    let references = iso_box(b"cdsc", &[&[0, 1, 0x40, 1][..], &[0; 2 * 0x4001]].concat());
+    // Offsets count from the start of a box, behind whose header come its version and flags.
+    for (bytes, message) in [
+        (patch(&plain, b"iloc", 14, &1025u16.to_be_bytes()), "too many items in iloc"),
+        (patch(&plain, b"iloc", 20, &16_385u16.to_be_bytes()), "too many extents"),
+        (patch(&plain, b"iloc", 20, &[0, 0]), "item without extents"),
+        (patch(&plain, b"iinf", 12, &1025u16.to_be_bytes()), "too many item info entries"),
+        (insert_after(&plain, b"hdlr", &[b"meta"], &free(256)), "too many boxes inside meta"),
+        (insert_after(&plain, b"ipco", &[b"iprp", b"meta"], &free(256)), "too many boxes inside iprp"),
+        (insert_after(&plain, b"colr", &[b"ipco", b"iprp", b"meta"], &free(4096)), "too many item properties"),
+        (insert_after(&plain, b"cdsc", &[b"iref", b"meta"], &references), "too many item references"),
+        (insert_after(&plain, b"mdat", &[], &free(64)), "too many top-level boxes"),
+        (patch(&plain, b"iloc", 12, &[0x24]), "unsupported iloc offset size"),
+        (patch(&plain, b"iloc", 12, &[0x42]), "unsupported iloc length size"),
+        (patch(&plain, b"iloc", 13, &[0x20]), "unsupported iloc base offset size"),
+        (patch(&versioned, b"iloc", 13, &[0x02]), "unsupported iloc index size"),
+        (patch(&versioned, b"iloc", 18, &[0, 2]), "unsupported iloc construction method"),
+        (patch(&plain, b"meta", 8, &[1]), "unsupported meta box version"),
+        (patch(&plain, b"iloc", 8, &[3]), "unsupported iloc version"),
+    ] {
+        let error = img::still::describe(&bytes).unwrap_err();
+        assert_eq!((error.kind(), error.to_string().as_str()), (img::still::ErrorKind::Invalid, message));
     }
 }

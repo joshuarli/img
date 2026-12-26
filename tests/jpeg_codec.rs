@@ -343,6 +343,8 @@ fn described_metadata_is_what_the_decoded_image_carries() {
         (vec![exif(6), unreadable], (true, false, 1)),
         // Only the name, with no metadata behind it.
         (vec![b"Exif\0\0".to_vec(), b"http://ns.adobe.com/xap/1.0/\0".to_vec()], (false, false, 1)),
+        // The least that counts as metadata.
+        (vec![b"Exif\0\0I".to_vec(), b"http://ns.adobe.com/xap/1.0/\0<".to_vec()], (true, true, 1)),
     ] {
         let mut bytes = base[..2].to_vec();
         for segment in &segments {
@@ -366,4 +368,99 @@ fn a_jpeg_without_a_frame_is_invalid_and_not_an_empty_image() {
             assert_eq!(error.kind(), ErrorKind::Invalid, "{error}");
         }
     }
+}
+
+fn segment(marker: u8, payload: &[u8]) -> Vec<u8> {
+    let mut out = vec![0xff, marker];
+    out.extend_from_slice(&((payload.len() + 2) as u16).to_be_bytes());
+    out.extend_from_slice(payload);
+    out
+}
+
+/// `header_only_jpeg(8, 8)` with bytes added after the start of image and in place of the empty scan.
+fn marker_stream(headers: &[u8], entropy: &[u8]) -> Vec<u8> {
+    let base = header_only_jpeg(8, 8);
+    [&base[..2], headers, &base[2..base.len() - 2], entropy, &base[base.len() - 2..]].concat()
+}
+
+#[test]
+fn markers_without_a_length_are_stepped_over_and_damaged_ones_refused() {
+    let described = |bytes: &[u8]| img::still::describe(bytes).map(|header| (header.width, header.height)).map_err(|error| error.kind());
+    for (headers, entropy, why) in [
+        (&[][..], &[1, 0xff, 0, 2, 0xff, 0xd0, 3, 0xff, 0xd7, 4][..], "stuffed zero, first and last restart marker"),
+        (&[], &[1, 0xff, 0], "a stuffed zero straight before the end of image"),
+        (&[0xff, 0x01, 0xff, 0xd0, 0xff, 0xd7], &[], "TEM and restart markers between segments"),
+        (&[0xff, 0xff, 0xff, 0xfe, 0, 2], &[], "fill bytes, then a segment with no payload"),
+    ] {
+        assert_eq!(described(&marker_stream(headers, entropy)), Ok((8, 8)), "{why}");
+    }
+    assert_eq!(described(&marker_stream(&[], &[1, 0xff, 0xd8, 2])), Err(ErrorKind::Invalid), "a start of image inside a scan");
+    for (headers, why) in [
+        (&[0x12, 0, 2][..], "bytes between segments"),
+        (&[0xff, 0, 0, 2], "a stuffed zero between segments"),
+        (&[0xff, 0xd8, 0, 2], "a second start of image"),
+        (&[0xff, 0xfe, 0, 0], "a length that does not cover itself"),
+        (&[0xff, 0xfe, 0, 1], "a length that covers half of itself"),
+    ] {
+        let headers = [&segment(0xfe, b""), headers].concat();
+        assert_eq!(described(&marker_stream(&headers, &[])), Err(ErrorKind::Invalid), "{why}");
+    }
+}
+
+#[test]
+fn only_frame_headers_set_the_described_frame() {
+    for marker in 0xc0..=0xcf {
+        let other = segment(marker, &[8, 0, 32, 0, 16, 1, 1, 0x11, 0]);
+        let mut bytes = header_only_jpeg(8, 8);
+        bytes.splice(bytes.len() - 2..bytes.len() - 2, other);
+        // DHT, the reserved JPG marker and DAC share the range with the frame headers.
+        let expected = if matches!(marker, 0xc4 | 0xc8 | 0xcc) { (8, 8) } else { (16, 32) };
+        let header = img::still::describe(&bytes).unwrap();
+        assert_eq!((header.width, header.height), expected, "marker {marker:#x}");
+    }
+}
+
+#[test]
+fn repeated_and_unrelated_application_segments_do_not_hide_what_is_refused() {
+    let jpeg = StillImage::from_rgb8(8, 8, common::pixels(8, 8)).unwrap().encode(Format::Jpeg, mode(80.0), Effort::Fast).unwrap();
+    let gain_map = b"http://ns.adobe.com/xap/1.0/\0<x:xmpmeta xmlns:hdrgm=\"http://ns.adobe.com/hdr-gain-map/1.0/\"/>";
+    let iso = b"urn:iso:std:iso:ts:21496:-1\0\0\0\0\0";
+    let after = |at: usize, segments: &[Vec<u8>]| [&jpeg[..at], &segments.concat(), &jpeg[at..]].concat();
+    for (segments, animation, hdr) in [
+        (vec![segment(0xe2, b"MPF\0a"), segment(0xe2, b"MPF\0b")], true, false),
+        (vec![segment(0xe2, iso), segment(0xe2, iso)], false, true),
+        // A gain map that only the XMP names, and one in the main and in the extended XMP.
+        (vec![segment(0xe1, gain_map)], false, true),
+        (vec![segment(0xe1, gain_map), segment(0xe1, gain_map)], false, true),
+    ] {
+        let bytes = after(2, &segments);
+        let header = img::still::describe(&bytes).unwrap();
+        assert_eq!((header.animation, header.hdr_metadata), (animation, hdr));
+        assert_eq!(StillImage::decode(&bytes).err().unwrap().kind(), ErrorKind::Unsupported);
+    }
+    // The first and last application marker, once and twice, between the scan and the end of image.
+    for segments in [vec![segment(0xe0, b"a")], vec![segment(0xef, b"a")], vec![segment(0xe5, b"a"), segment(0xe5, b"b")]] {
+        let error = StillImage::decode(&after(jpeg.len() - 2, &segments)).err().unwrap();
+        assert_eq!(error.to_string(), "JPEG application metadata after scan start is unsupported");
+    }
+    // An APP2 segment that is something else is not a color profile.
+    let bytes = after(2, &[segment(0xe2, b"FPXR\0a")]);
+    assert!(!img::still::describe(&bytes).unwrap().icc);
+    assert_eq!(StillImage::decode(&bytes).unwrap().samples(), StillImage::decode(&jpeg).unwrap().samples());
+}
+
+#[test]
+fn a_color_profile_may_fill_the_metadata_limit_and_no_more() {
+    const LIMIT: usize = 8 << 20;
+    let jpeg = StillImage::from_rgb8(8, 8, common::pixels(8, 8)).unwrap().encode(Format::Jpeg, mode(80.0), Effort::Fast).unwrap();
+    let with_profile = |length: usize| {
+        let profile = vec![7; length];
+        let parts: Vec<_> = profile.chunks(65_519).collect();
+        let segments: Vec<_> = parts.iter().enumerate()
+            .flat_map(|(at, part)| segment(0xe2, &[b"ICC_PROFILE\0", &[at as u8 + 1, parts.len() as u8][..], *part].concat())).collect();
+        [&jpeg[..2], &segments, &jpeg[2..]].concat()
+    };
+    assert!(StillImage::decode(&with_profile(LIMIT)).is_ok());
+    let error = StillImage::decode(&with_profile(LIMIT + 1)).err().unwrap();
+    assert_eq!((error.kind(), error.to_string().as_str()), (ErrorKind::Limit, "decoded metadata exceeds 8 MiB"));
 }
