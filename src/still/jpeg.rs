@@ -45,7 +45,11 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
         while bytes.get(at)==Some(&255) {at+=1;}
         let marker=*bytes.get(at).ok_or_else(invalid)?;at+=1;
         match marker {
-            0xD9=>{result.end=at;return Ok(result);},
+            0xD9=>{
+                if result.width==0 || result.height==0 {return Err(Error::new(ErrorKind::Invalid,"JPEG has no frame header or a zero dimension"));}
+                result.end=at;
+                return Ok(result);
+            },
             0|0xD8=>return Err(invalid()),
             1|0xD0..=0xD7=>continue,
             _=>{},
@@ -67,11 +71,11 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
             result.auxiliary|=marker==0xE2 && payload.starts_with(b"MPF\0");
             result.icc|=marker==0xE2 && payload.starts_with(b"ICC_PROFILE\0");
             result.hdr|=marker==0xE2 && payload.starts_with(b"urn:iso:std:iso:ts:21496:-1\0");
-            if marker==0xE1 && payload.starts_with(b"Exif\0\0") {
+            if marker==0xE1 && payload.len()>6 && payload.starts_with(b"Exif\0\0") {
                 result.exif=true;
-                result.orientation=zencodec::helpers::parse_exif_orientation(&payload[6..]).map(|value|value as u8).or(result.orientation);
+                result.orientation=zencodec::helpers::parse_exif_orientation(&payload[6..]).map(|value|value as u8);
             }
-            if marker==0xE1 && (payload.starts_with(b"http://ns.adobe.com/xap/1.0/\0") || payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0")) {
+            if marker==0xE1 && (payload.starts_with(b"http://ns.adobe.com/xap/1.0/\0") && payload.len()>29 || payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0")) {
                 result.xmp=true;
                 let namespace=b"http://ns.adobe.com/hdr-gain-map/1.0/";
                 result.hdr|=payload.windows(namespace.len()).any(|part|part==namespace);

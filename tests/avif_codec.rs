@@ -294,3 +294,27 @@ fn overlapping_item_extents_larger_than_the_file_are_refused_before_any_allocati
     let error = img::still::describe(&single).map(|_| ()).err().map(|e| e.to_string());
     assert!(!error.unwrap_or_default().contains("exceed the file size"));
 }
+
+#[test]
+fn a_frame_that_states_its_own_size_is_described_and_decoded_at_that_size() {
+    let image = StillImage::from_rgb8(24, 18, common::pixels(24, 18)).unwrap();
+    let plain = image.encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let (data, config) = (avif_raw::primary_data(&plain), avif_raw::av1c_fields(&plain));
+    let wrap = |stream: &[u8]| {
+        let mut serializer = zenavif_serialize::Aviffy::new();
+        serializer.set_chroma_subsampling((config.chroma_subsampling_x, config.chroma_subsampling_y)).set_seq_profile(config.profile);
+        serializer.to_vec(stream, None, 24, 18, 8)
+    };
+    // A frame may be smaller than the sequence's maximum. It may not be larger, but the decoder does not check, and
+    // work is admitted by the described size, so that has to be the size the frame really has either way.
+    for sequence in [(32, 32), (8, 8)] {
+        let bytes = wrap(&avif_raw::with_own_frame_size(&data, 5, sequence, (24, 18)));
+        let header = img::still::describe(&bytes).unwrap();
+        assert_eq!((header.width, header.height), (24, 18), "{sequence:?}");
+        let decoded = StillImage::decode(&bytes).unwrap();
+        assert_eq!(decoded.dimensions(), (24, 18), "{sequence:?}");
+        assert_eq!(decoded.samples(), StillImage::decode(&plain).unwrap().samples(), "{sequence:?}");
+    }
+    let beyond = wrap(&avif_raw::with_own_frame_size(&data, 13, (24, 18), (4096, 4097)));
+    assert_eq!(StillImage::decode(&beyond).err().unwrap().kind(), img::still::ErrorKind::Limit);
+}

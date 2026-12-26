@@ -64,8 +64,23 @@ takes about 40 minutes. `CARGO_BUILD_JOBS=4` bounds memory. `make test` sets
 - Library API (`still`, `optimizer`, `publication`, `limits`, `error`, retained `operations`): `tests/optimizer.rs`, `tests/perceptual_score.rs`, unit tests in `src/`. The binary, tests, examples and benches are the only in-repo callers.
 
 `make test` runs the all-features suite, the release packaging tests in
-`tests/release/` and `tests/test_bench.py`. There is no corrupt-input fuzz
-harness.
+`tests/release/` and `tests/test_bench.py`.
+
+`tests/decode_fuzz.rs` fuzzes `StillImage::decode` and `still::describe` with
+damaged versions of the fixtures. An ordinary run takes 10,000 cases per format
+from a fixed seed. Any bytes must be refused or decode to the image that
+`describe` reports, the same each time, without a panic, a crash, a case longer
+than 20 seconds or more memory than 256 bytes per described pixel plus a fixed
+margin (measured on Linux only). For a long run, or to replay a case that a run
+reported:
+
+```sh
+IMG_FUZZ_SEED=7 IMG_FUZZ_CASES=1000000 cargo test --locked --all-features --test decode_fuzz
+IMG_FUZZ_SEED=7 IMG_FUZZ_CASE=1234 cargo test --locked --all-features --test decode_fuzz png
+```
+
+A failing input is kept in `.work/fuzz/`. Reduce it, add it to the codec's own
+suite as a regression, and fix the cause.
 
 ## Release packaging
 

@@ -260,3 +260,45 @@ fn decoded_untagged_png_samples_can_be_encoded_without_color_conversion() {
     let webp=decoded.encode(Format::Webp,EncodingMode::Lossless,Effort::Fast).unwrap();
     assert_eq!(webp::Decoder::new(&webp).decode().unwrap().to_vec(),samples);
 }
+
+#[test]
+fn a_webp_cut_inside_its_last_chunk_is_refused_even_when_the_pixels_do_not_need_the_rest() {
+    let image = StillImage::from_samples(32, 24, SampleLayout::Rgba8, transparent()).unwrap();
+    let bytes = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap();
+    // The chunk may end in a padding byte, which holds nothing.
+    for end in bytes.len() - 6..bytes.len() - 1 { assert!(StillImage::decode(&bytes[..end]).is_err(), "cut to {end} of {}", bytes.len()); }
+}
+
+#[test]
+fn a_metadata_chunk_larger_than_the_file_is_refused_before_it_is_allocated() {
+    let mut bytes = b"RIFF\0\0\0\0WEBPVP8X\x0a\0\0\0\x20\0\0\0\x07\0\0\x07\0\0".to_vec();
+    let still = StillImage::from_rgb8(8, 8, common::pixels(8, 8)).unwrap().encode(Format::Webp, EncodingMode::Lossless, Effort::Fast).unwrap();
+    bytes.extend_from_slice(&still[12..]);
+    bytes.extend_from_slice(b"ICCP\xf0\xff\xff\xffmore");
+    let size = (bytes.len() - 8) as u32;
+    bytes[4..8].copy_from_slice(&size.to_le_bytes());
+    for error in [StillImage::decode(&bytes).err().unwrap(), img::still::describe(&bytes).err().unwrap()] {
+        assert!(error.to_string().contains("exceeds the file"), "{error}");
+    }
+}
+
+#[test]
+fn alpha_that_the_header_does_not_declare_is_not_dropped() {
+    let image = StillImage::from_samples(32, 24, SampleLayout::Rgba8, transparent()).unwrap();
+    let lossy = image.encode(Format::Webp, EncodingMode::Quality(Quality::new(75.0).unwrap()), Effort::Fast).unwrap();
+    assert_eq!(&lossy[12..16], b"VP8X");
+    let mut undeclared = lossy.clone();
+    undeclared[20] &= !0x10;
+    let still = image.encode(Format::Webp, EncodingMode::Lossless, Effort::Fast).unwrap();
+    assert_eq!(&still[12..16], b"VP8L");
+    let lossless = [&lossy[..30], &still[12..]].concat();
+    let mut undeclared_lossless = lossless.clone();
+    undeclared_lossless[20] &= !0x10;
+    for declared in [lossy, lossless] { assert!(StillImage::decode(&declared).unwrap().has_alpha()); }
+    for bytes in [undeclared, undeclared_lossless] {
+        assert!(img::still::describe(&bytes).unwrap().alpha);
+        let error = StillImage::decode(&bytes).err().unwrap();
+        assert_eq!(error.kind(), img::still::ErrorKind::Unsupported);
+        assert!(error.to_string().contains("alpha"), "{error}");
+    }
+}

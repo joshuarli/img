@@ -1,16 +1,41 @@
 use super::{Effort, EncodingMode, Error, ErrorKind, Format, Quality, SampleLayout, StillImage, MAX_METADATA_BYTES};
 use std::borrow::Cow;
 
+type Decoder<'a> = image_webp::WebPDecoder<std::io::Cursor<&'a [u8]>>;
+
+pub(super) fn open(bytes: &[u8]) -> Result<Decoder<'_>, Error> {
+    let mut decoder = Decoder::new(std::io::Cursor::new(bytes)).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    // image-webp allocates a metadata chunk's declared size, up to 4 GiB, before it reads the chunk.
+    decoder.set_memory_limit(bytes.len());
+    Ok(decoder)
+}
+
+/// Whether the file holds alpha that its VP8X header does not declare. image-webp would drop it unmentioned, where
+/// libwebp and browsers show it.
+pub(super) fn undeclared_alpha(decoder: &Decoder<'_>, bytes: &[u8]) -> bool {
+    if decoder.has_alpha() { return false; }
+    let Ok(chunks) = webpkit::chunks(bytes) else { return false };
+    chunks.map_while(Result::ok).find_map(|chunk| match &chunk.fourcc() {
+        b"ALPH" => Some(true),
+        b"VP8L" => Some(chunk.payload().get(4).is_some_and(|flags| flags & 0x10 != 0)),
+        b"VP8 " => Some(false),
+        _ => None,
+    }).unwrap_or(false)
+}
+
 pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> Result<StillImage, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
-    let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes))
-        .map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    let mut decoder = open(bytes)?;
     if decoder.is_animated() { return Err(Error::new(ErrorKind::Unsupported, "WebP animation is unsupported")); }
     let (width, height, vp8l_edge) = dimensions(&decoder, bytes)?;
     super::check_dimensions(width, height)?;
-    decoder.set_memory_limit(super::IMAGE_MEMORY_BYTES as usize);
     let metadata = read_metadata(&mut decoder)?;
     let has_alpha = decoder.has_alpha();
+    if undeclared_alpha(&decoder, bytes) { return Err(Error::new(ErrorKind::Unsupported, "WebP alpha is missing from the file's VP8X header")); }
+    // image-webp ignores a frame chunk's missing end when the pixels happen not to need it.
+    #[cfg_attr(not(target_arch = "x86_64"), allow(unused_variables))]
+    let frame = frame_payload(bytes, if decoder.is_lossy() { *b"VP8 " } else { *b"VP8L" })?;
+    if has_alpha && decoder.is_lossy() { frame_payload(bytes, *b"ALPH")?; }
     let layout = if has_alpha { SampleLayout::Rgba8 } else { SampleLayout::Rgb8 };
     let size = width as usize * height as usize * if has_alpha { 4 } else { 3 };
     let mut buffer = vec![0; size];
@@ -23,7 +48,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
             .map_err(|status| Error::new(ErrorKind::Invalid, format!("libwebp VP8L decode failed (status {status})")))?;
     } else if native {
         #[cfg(target_arch = "x86_64")]
-        img_libwebp_sys::decode_vp8(frame_payload(bytes, *b"VP8 ")?, width, height, &mut buffer)
+        img_libwebp_sys::decode_vp8(frame, width, height, &mut buffer)
             .map_err(|status| Error::new(ErrorKind::Invalid, format!("libwebp VP8 decode failed (status {status})")))?;
     } else {
         decoder.read_image(&mut buffer).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
@@ -49,7 +74,7 @@ fn frame_payload(bytes: &[u8], fourcc: [u8; 4]) -> Result<&[u8], Error> {
     Err(Error::new(ErrorKind::Invalid, "missing WebP frame chunk"))
 }
 
-pub(super) fn dimensions<'a>(decoder: &image_webp::WebPDecoder<std::io::Cursor<&[u8]>>, bytes: &'a [u8]) -> Result<(u32, u32, Option<&'a [u8]>), Error> {
+pub(super) fn dimensions<'a>(decoder: &Decoder<'_>, bytes: &'a [u8]) -> Result<(u32, u32, Option<&'a [u8]>), Error> {
     let (width, height) = decoder.dimensions();
     // image-webp 0.2.4 masks simple VP8L dimensions after adding one, wrapping the maximum to zero.
     if (width == 0 || height == 0) && bytes.get(12..16) == Some(b"VP8L") {
@@ -61,10 +86,17 @@ pub(super) fn dimensions<'a>(decoder: &image_webp::WebPDecoder<std::io::Cursor<&
     Ok((width, height, None))
 }
 
-fn read_metadata(decoder: &mut image_webp::WebPDecoder<std::io::Cursor<&[u8]>>) -> Result<zencodec::Metadata, Error> {
-    let icc = decoder.icc_profile().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
-    let exif = decoder.exif_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
-    let xmp = decoder.xmp_metadata().map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+/// The ICC, EXIF and XMP chunks.
+pub(super) fn metadata_chunks(decoder: &mut Decoder<'_>) -> Result<[Option<Vec<u8>>; 3], Error> {
+    let invalid = |e| match e {
+        image_webp::DecodingError::MemoryLimitExceeded => Error::new(ErrorKind::Invalid, "WebP metadata chunk exceeds the file"),
+        e => Error::caused(ErrorKind::Invalid, e),
+    };
+    Ok([decoder.icc_profile().map_err(invalid)?, decoder.exif_metadata().map_err(invalid)?, decoder.xmp_metadata().map_err(invalid)?])
+}
+
+fn read_metadata(decoder: &mut Decoder<'_>) -> Result<zencodec::Metadata, Error> {
+    let [icc, exif, xmp] = metadata_chunks(decoder)?;
     let metadata_bytes = [&icc, &exif, &xmp].into_iter().flatten()
         .try_fold(0usize, |n, b| n.checked_add(b.len()));
     if metadata_bytes.is_none_or(|n| n > MAX_METADATA_BYTES) {
@@ -81,8 +113,7 @@ fn read_metadata(decoder: &mut image_webp::WebPDecoder<std::io::Cursor<&[u8]>>) 
 }
 
 pub(crate) fn inspect_source(bytes: &[u8]) -> Result<(u32, u32, zencodec::Metadata), Error> {
-    let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes))
-        .map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+    let mut decoder = open(bytes)?;
     if decoder.is_animated() { return Err(Error::new(ErrorKind::Unsupported, "WebP animation is unsupported")); }
     let (width, height, _) = dimensions(&decoder, bytes)?;
     super::check_dimensions(width, height)?;
