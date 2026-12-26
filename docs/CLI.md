@@ -18,7 +18,7 @@ Auto requires optimize, conflicts with explicit output and in-place, and uses
 Multiple inputs and directories require out-dir, in-place or alongside for transformations.
 Alongside writes each output beside its source, so a tree can be processed in
 place without an out-dir. It never replaces a source: an existing destination
-is reported `skipped`, and inputs whose stem already ends in `.optimized` or
+is reported `skipped`, unless two inputs share it, and inputs whose stem already ends in `.optimized` or
 `.converted` are ignored so a rerun cannot compound its own outputs. It
 conflicts with out-dir, output and in-place, and refuses stdin.
 Directory children are sorted by native filenames, recursively when requested.
@@ -61,12 +61,15 @@ precision and animation/multiple-image signals, including JPEG MPF and gain-map 
 A single `-` input reads bounded stdin. Binary `-o -` requires one input and a
 concrete explicit format. Batch stdout, auto stdout, JSON plus binary stdout,
 and in-place stdin are refused. Winners are verified and buffered before stdout.
-Broken pipes are output errors. Diagnostics and progress go to stderr.
+Broken pipes are output errors. Diagnostics and progress go to stderr, and a failure to write them there changes nothing else.
 `--quiet` suppresses success diagnostics; inspect and compare still print their data. `--verbose` prints admission, publication
 and evaluated candidate settings. Quiet and verbose conflict.
 
 `--preserve-timestamps` copies source modification time on file outputs.
-New files use mode 0600. In-place replacements copy the source's permissions.
+New files use mode 0600. In-place replacements copy the source's mode bits, its owner and
+group as far as the process may set them, and on Linux its access control list. Where
+the group can't be kept, its rights shrink to everyone's. Other extended attributes are
+not copied, and neither are access control lists on macOS.
 New destinations use exclusive destination-directory staging, atomic no-clobber
 publication, file sync and parent sync. In-place work requires exclusive writer
 ownership of the source until the job finishes. Cooperating img writers lock
@@ -76,6 +79,7 @@ when that directory is locked, including when it selects a different file in
 the directory. Jobs in one batch wait for each other without holding a second
 directory lock. Process exit releases the lock and leaves no lock file.
 
+A source that is written to while img reads it fails with `input.changed`.
 The identity check before renaming detects many external edits but is not atomic
 with the rename. External editors, older img versions, and other writers that
 ignore the lock must not modify or replace the source while the job runs; their

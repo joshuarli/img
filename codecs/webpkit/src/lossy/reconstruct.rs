@@ -11,11 +11,6 @@
 //! byte-identical to libwebp's rolling per-row scheme. Full padded planes carry
 //! a 1-pixel top border (127), a 1-pixel left border (129) and a 4-pixel right
 //! margin for the intra-4×4 top-right lane.
-#![allow(
-    clippy::cast_possible_truncation,
-    reason = "border/dimension values are provably in range; casts reproduce the \
-              reference decoder's byte handling"
-)]
 
 use crate::{Codec, Dimensions, Error, Image, Metadata, PixelLayout, Result};
 
@@ -437,10 +432,6 @@ pub(crate) fn to_image(planes: &Planes, width: usize, height: usize) -> Result<I
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::doc_markdown,
-        reason = "these KATs cite informal RFC 6386 / libwebp identifiers in comments"
-    )]
 
     use super::{Planes, compute_fstrengths, fill_top_right_lane, filter_frame, resolve_finfo};
     use crate::lossy::decode::{FilterHeader, MbData, SegmentHeader};

@@ -4,8 +4,7 @@
 //! Counts are a pure function of encoder input (they tally control-flow events,
 //! never wall-clock time), so a [`snapshot`] is a byte-reproducible integer
 //! ledger across platforms, toolchains, AND optimization levels — unlike timing
-//! or peak memory. This module is the third, "work-cost" measurement plane
-//! documented in `docs/benchmarking.md`.
+//! or peak memory.
 //!
 //! It is compiled only behind the crate's optional `work-count` feature and is
 //! absent from every default/production build. Because the counters are
@@ -103,10 +102,6 @@ pub const N: usize = Counter::UpsampleRow as usize + 1;
 // A const-initializable seed for the fixed atomic array. `AtomicU64` has
 // interior mutability, so the const-item lint fires; it is used only to
 // build the `static` array, never read through, so the warning is spurious.
-#[expect(
-    clippy::declare_interior_mutable_const,
-    reason = "array-initializer seed for the static SLOTS array; never read through this const"
-)]
 const ZERO: AtomicU64 = AtomicU64::new(0);
 
 /// The process-global counter slots, indexed by [`Counter`] discriminant.

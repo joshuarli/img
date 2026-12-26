@@ -28,12 +28,6 @@
 //!
 //! Only the U and V planes are touched; the luma plane is the encoder's own and is left
 //! unchanged, so decode self-consistency is automatic.
-#![allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "every value written to a plane is clamped to 0..=255 before the u8 cast and \
-              every LUT index is masked into range, reproducing the reference byte handling"
-)]
 
 use crate::lossy::prelude::*;
 use crate::lossy::rgb_to_yuv::{SourceYuv, U_COEFF, V_COEFF, YUV_FIX, rgb_to_u, rgb_to_v};
@@ -491,11 +485,6 @@ mod tests {
     use crate::lossy::rgb_to_yuv::from_rgba;
 
     /// A `w`×`h` RGBA buffer painted by `f(x, y) -> [r, g, b]` (opaque).
-    #[expect(
-        clippy::many_single_char_names,
-        reason = "r/g/b are the color channels and x/y the pixel coordinates — the \
-                  conventional names, matching rgb_to_yuv's own fixtures"
-    )]
     fn image(w: usize, h: usize, f: impl Fn(usize, usize) -> [u8; 3]) -> Vec<u8> {
         let mut buf = Vec::with_capacity(w * h * 4);
         for y in 0..h {

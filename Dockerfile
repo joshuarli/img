@@ -48,7 +48,7 @@ RUN case "$TARGETARCH" in \
     && rm "$init" \
     && channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" \
     && test -n "$channel" \
-    && rustup toolchain install "$channel" --component rust-src --component clippy
+    && rustup toolchain install "$channel" --component rust-src
 
 RUN case "$TARGETARCH" in \
         amd64) arch=x86_64; kache_sum=d47c5344b34366370347a831307a07fd0cc395cdf8facc390b97ab071e0640ae; engine_sum=c51daed8c621087ec737e399ece70784dc0cdda4ca9271b76ca83328fdfe4730 ;; \

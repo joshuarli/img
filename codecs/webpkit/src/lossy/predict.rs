@@ -19,17 +19,6 @@
 //! `plane[off - stride - 1]` and `plane[off - stride + 4 + x]`. The caller
 //! guarantees a top border row and left/right border columns, so these indices
 //! never underflow. Predictors *write* the predicted samples into the block.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "reproduces the C uint8_t/int16_t wrapping and clip semantics of the \
-              reference decoder; every AVG/DC value is provably in 0..=255 before the cast"
-)]
-#![expect(
-    clippy::many_single_char_names,
-    reason = "A..L and X are the canonical RFC 6386 / libwebp neighbor-sample labels; \
-              preserving them keeps this transcription auditable against dsp/dec.c"
-)]
 
 use crate::lossy::constants::{
     B_DC_PRED, B_HD_PRED, B_HE_PRED, B_HU_PRED, B_LD_PRED, B_RD_PRED, B_TM_PRED, B_VE_PRED,
@@ -564,13 +553,6 @@ pub(crate) fn predict_luma4(plane: &mut [u8], off: usize, stride: usize, mode: u
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::needless_range_loop,
-        clippy::doc_markdown,
-        reason = "these KATs compare a predictor's output against an expected \
-                  [y][x] grid, where indexing by (x, y) reads clearest, and cite \
-                  informal RFC 6386 / libwebp neighbor labels in comments"
-    )]
 
     use super::{predict_chroma8, predict_luma4, predict_luma16};
     use crate::lossy::constants::{

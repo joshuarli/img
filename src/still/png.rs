@@ -4,6 +4,17 @@ pub(crate) fn is_color_chunk(kind:&[u8])->bool {
     matches!(kind,b"iCCP"|b"cICP"|b"sRGB"|b"gAMA"|b"cHRM"|b"cLLI"|b"mDCV")
 }
 
+/// Whether a stronger color signal makes readers ignore gAMA and cHRM, which many programs write next to sRGB.
+pub(crate) fn overrides_gamma(chunks: &[Vec<u8>]) -> bool {
+    chunks.iter().any(|chunk| matches!(&chunk[4..8], b"sRGB" | b"cICP"))
+}
+
+/// Whether a cHRM chunk states the primaries that an image without one has anyway.
+pub(crate) fn is_srgb_primaries(chunk: &[u8]) -> bool {
+    const SRGB: [u32; 8] = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
+    chunk.get(8..40).is_some_and(|data| data.as_chunks::<4>().0.iter().map(|&value| u32::from_be_bytes(value)).eq(SRGB))
+}
+
 pub(super) fn metadata_chunks(bytes: &[u8], reject_animation:bool) -> Result<Vec<Vec<u8>>, Error> {
     let mut chunks = Vec::new();
     let mut at = 8usize;
@@ -38,6 +49,25 @@ pub(super) fn metadata_chunks(bytes: &[u8], reject_animation:bool) -> Result<Vec
     }
     if !ended || at != bytes.len() { return Err(Error::new(ErrorKind::Invalid, "missing PNG end or trailing data")); }
     Ok(chunks)
+}
+
+/// Whether decoding gives the image an alpha channel from a tRNS chunk. Like the decoder, skips one that is too
+/// short for the color type, or ahead of its palette. Expects bytes that `metadata_chunks` accepted.
+pub(super) fn has_transparency(bytes: &[u8], color_type: u8) -> bool {
+    let shortest = match color_type { 0 => 2, 2 => 6, 3 => 1, _ => return false };
+    let mut palette = color_type != 3;
+    let mut at = 8;
+    while let Some(header) = bytes.get(at..at + 8) {
+        let len = u32::from_be_bytes(header[..4].try_into().unwrap()) as usize;
+        match &header[4..] {
+            b"IDAT" => break,
+            b"PLTE" => palette = true,
+            b"tRNS" if palette && (shortest..=256).contains(&len) => return true,
+            _ => {},
+        }
+        at += len + 12;
+    }
+    false
 }
 
 fn compressed_metadata<'a>(kind:&[u8],data:&'a [u8])->Result<Option<&'a [u8]>,Error> {
@@ -96,7 +126,7 @@ fn xmp_from_chunks(chunks: &[Vec<u8>]) -> Result<Option<Vec<u8>>, Error> {
 
 fn exif_from_chunks(chunks: &[Vec<u8>]) -> Result<Option<Vec<u8>>, Error> {
     for chunk in chunks {
-        if &chunk[4..8] == b"eXIf" { return Ok(Some(chunk_data(chunk)?.to_vec())); }
+        if &chunk[4..8] == b"eXIf" { return Ok(Some(super::without_jpeg_prefix(chunk_data(chunk)?.to_vec()))); }
     }
     Ok(None)
 }

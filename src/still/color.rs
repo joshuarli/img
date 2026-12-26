@@ -1,6 +1,7 @@
 use super::{Error, ErrorKind, StillImage, MAX_METADATA_BYTES};
 #[cfg(feature="resize")]
 use super::SampleLayout;
+use std::borrow::Cow;
 use moxcms::{ColorProfile, DataColorSpace, Layout, TransformOptions};
 
 /// Whether a metadata change must keep sample order exactly.
@@ -58,6 +59,24 @@ fn linear_srgb() -> ColorProfile {
     profile
 }
 
+/// The gammas of a profile whose curves are nothing else, one for each channel, and leaves the profile linear for
+/// samples that they were applied to. moxcms evaluates such a curve by way of a logarithm, which does not work for
+/// black: with a gamma of 1.8 it returns -165 million.
+fn take_pure_gammas(profile: &mut ColorProfile) -> Option<[f32; 3]> {
+    use moxcms::ToneReprCurve::Lut;
+    if profile.cicp.is_some() { return None; }
+    let gray = profile.color_space == DataColorSpace::Gray;
+    let mut curves = if gray { vec![&mut profile.gray_trc] } else { vec![&mut profile.red_trc, &mut profile.green_trc, &mut profile.blue_trc] };
+    let mut gammas = [0.0; 3];
+    for (at, gamma) in gammas.iter_mut().enumerate() {
+        let Some(Lut(entries)) = &*curves[at % curves.len()] else { return None };
+        let &[fixed] = entries.as_slice() else { return None };
+        *gamma = f32::from(fixed) / 256.0;
+    }
+    for curve in &mut curves { **curve = Some(Lut(Vec::new())); }
+    Some(gammas)
+}
+
 pub(crate) fn srgb_to_linear(value: f32) -> f32 {
     if value <= 0.04045 { value / 12.92 } else { libm::powf((value + 0.055) / 1.055,2.4) }
 }
@@ -86,12 +105,8 @@ impl StillImage {
             match &chunk[4..8] {
                 b"cICP" if chunk.get(8..12) != Some(&[1, 13, 0, 1]) => return Err(Error::new(ErrorKind::Unsupported, "PNG CICP signaling is unsupported")),
                 b"cLLI" | b"mDCV" => return Err(Error::new(ErrorKind::Unsupported, "PNG HDR signaling is unsupported")),
-                b"cHRM" => {
-                    let expected: Vec<_> = [31270u32, 32900, 64000, 33000, 30000, 60000, 15000, 6000].into_iter().flat_map(u32::to_be_bytes).collect();
-                    if chunk.get(8..40) != Some(expected.as_slice()) && self.metadata.icc_profile.is_none() {
-                        return Err(Error::new(ErrorKind::Unsupported, "PNG chromaticities require an independently validated profile"));
-                    }
-                },
+                b"cHRM" if !super::png::is_srgb_primaries(chunk) && !super::png::overrides_gamma(&self.png_metadata) && self.metadata.icc_profile.is_none() =>
+                    return Err(Error::new(ErrorKind::Unsupported, "PNG chromaticities require an independently validated profile")),
                 _ => {},
             }
         }
@@ -105,7 +120,7 @@ impl StillImage {
             }
             return Ok(ColorInterpretation::Profile(profile));
         }
-        if !self.png_metadata.iter().any(|chunk| matches!(&chunk[4..8], b"sRGB" | b"cICP"))
+        if !super::png::overrides_gamma(&self.png_metadata)
             && let Some(gamma) = self.png_metadata.iter().find(|chunk| &chunk[4..8] == b"gAMA") {
             let bytes = gamma.get(8..12).ok_or_else(|| Error::new(ErrorKind::Invalid, "invalid PNG gamma"))?;
             let value = u32::from_be_bytes(bytes.try_into().unwrap());
@@ -120,14 +135,26 @@ impl StillImage {
         if self.bit_depth() != 8 || self.info.source_color.bit_depth.is_some_and(|d| d > 8) {
             return Err(Error::new(ErrorKind::Unsupported, "scoring and resizing require eight-bit SDR samples"));
         }
-        let color = self.color_interpretation()?;
+        let mut color = self.color_interpretation()?;
         let channels = self.pixels.descriptor().channels();
         let samples = self.samples();
-        let srgb_transfer: Option<[f32;256]> = matches!(&color,ColorInterpretation::Srgb)
-            .then(|| std::array::from_fn(|value| srgb_to_linear(value as f32 / 255.0)));
+        let gammas = match &mut color {
+            ColorInterpretation::Profile(profile) => take_pure_gammas(profile),
+            ColorInterpretation::Gamma(gamma) => Some([*gamma; 3]),
+            ColorInterpretation::Srgb => None,
+        };
+        let transfer: [[f32; 256]; 3] = std::array::from_fn(|channel| std::array::from_fn(|value| {
+            let value = value as f32 / 255.0;
+            match gammas {
+                Some(gammas) => libm::powf(value, gammas[channel]),
+                None if matches!(color, ColorInterpretation::Srgb) => srgb_to_linear(value),
+                None => value,
+            }
+        }));
+        let gray = self.is_grayscale();
         let mut rgb: Vec<f32> = samples.chunks_exact(channels).flat_map(|p| {
-            let rgb = if self.is_grayscale() { [p[0], p[0], p[0]] } else { [p[0], p[1], p[2]] };
-            rgb.map(|v| match &srgb_transfer {Some(transfer)=>transfer[v as usize],None=>v as f32 / 255.0})
+            let rgb = if gray { [p[0], p[0], p[0]] } else { [p[0], p[1], p[2]] };
+            std::array::from_fn::<_, 3, _>(|channel| transfer[channel][rgb[channel] as usize])
         }).collect();
         match color {
             ColorInterpretation::Profile(profile) => {
@@ -141,8 +168,7 @@ impl StillImage {
                     .map_err(|e| Error::caused(ErrorKind::Unsupported, e))?;
                 transform.transform(&input, &mut rgb).map_err(|e| Error::caused(ErrorKind::Unsupported, e))?;
             },
-            ColorInterpretation::Gamma(gamma) => for value in &mut rgb { *value = libm::powf(*value,gamma); },
-            ColorInterpretation::Srgb => {},
+            ColorInterpretation::Gamma(_) | ColorInterpretation::Srgb => {},
         }
         if rgb.iter().any(|v| !v.is_finite()) { return Err(Error::new(ErrorKind::Unsupported, "nonfinite prepared color sample")); }
         let alpha: Vec<_> = samples.chunks_exact(channels).map(|p| if self.has_alpha() { p[channels - 1] } else { 255 }).collect();
@@ -194,24 +220,39 @@ impl StillImage {
         Ok(PreparedPlanes { width: out_width, height: out_height, planes, alpha })
     }
 
+    /// The metadata of [`Self::upright`]. EXIF keeps every byte but the orientation it states.
+    pub(crate) fn upright_metadata(&self) -> zencodec::Metadata {
+        let mut metadata = self.metadata.clone();
+        metadata.orientation = zencodec::Orientation::Identity;
+        if let Some(exif) = metadata.exif.as_deref().and_then(|exif| zencodec::helpers::set_exif_orientation(exif, zencodec::Orientation::Identity)) {
+            metadata.exif = Some(exif.into());
+        }
+        metadata
+    }
+
+    /// The same picture with its samples in display order, so that no reader has to turn it.
+    pub(crate) fn upright(&self) -> Result<Cow<'_, Self>, Error> {
+        let orientation = self.metadata.orientation as u8;
+        if orientation == 1 { return Ok(Cow::Borrowed(self)); }
+        let (samples, width, height) = orient(self.samples(), self.dimensions().0, self.dimensions().1, self.pixels.descriptor().bytes_per_pixel(), orientation);
+        let mut image = Self {
+            pixels: zenpixels::PixelBuffer::from_vec(samples, width, height, self.pixels.descriptor()).map_err(|e| Error::caused(ErrorKind::Invalid, e))?,
+            metadata: self.upright_metadata(), info: self.info.clone(), format: self.format,
+            png_metadata: self.png_metadata.clone(), jpeg_dropped: self.jpeg_dropped.clone(),
+        };
+        image.info.width = width; image.info.height = height;
+        image.info.orientation = zencodec::Orientation::Identity;
+        Ok(Cow::Owned(image))
+    }
+
     /// Strip private metadata while retaining required color interpretation.
     pub fn strip_metadata(&self, preservation: SamplePreservation) -> Result<Self, Error> {
         let orientation = self.metadata.orientation as u8;
         if orientation != 1 && preservation == SamplePreservation::Exact {
             return Err(Error::new(ErrorKind::Unsupported, "lossless stripping cannot normalize orientation without reordering samples"));
         }
-        let mut image = self.clone();
-        if orientation != 1 {
-            let bpp = self.pixels.descriptor().bytes_per_pixel();
-            let samples = self.samples();
-            let (samples, width, height) = orient(samples, self.dimensions().0, self.dimensions().1, bpp, orientation);
-            image.pixels = zenpixels::PixelBuffer::from_vec(samples, width, height, self.pixels.descriptor())
-                .map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
-            image.info.width = width; image.info.height = height;
-        }
+        let mut image = self.upright()?.into_owned();
         image.metadata.exif = None; image.metadata.xmp = None;
-        image.metadata.orientation = zencodec::Orientation::Identity;
-        image.info.orientation = zencodec::Orientation::Identity;
         image.png_metadata.retain(|chunk| super::png::is_color_chunk(&chunk[4..8]));
         Ok(image)
     }
@@ -268,7 +309,7 @@ impl StillImage {
             let (pixels, width, height) = orient(pixels, width, height, bpp, inverse);
             let layout = match (gray, has_alpha) { (true, true) => SampleLayout::GrayAlpha8, (true, false) => SampleLayout::Gray8, (false, true) => SampleLayout::Rgba8, (false, false) => SampleLayout::Rgb8 };
             let mut image = Self::from_samples(width, height, layout, pixels)?;
-            image.metadata = self.metadata.clone(); image.png_metadata = self.png_metadata.clone(); image.format = self.format;
+            image.metadata = self.metadata.clone(); image.png_metadata = self.png_metadata.clone(); image.jpeg_dropped = self.jpeg_dropped.clone(); image.format = self.format;
             image.info = self.info.clone(); image.info.width = width; image.info.height = height;
             Ok(image)
         }

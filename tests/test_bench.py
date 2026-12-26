@@ -136,6 +136,38 @@ class Guards(unittest.TestCase):
 
 
 
+    def test_score_exact_dry_run_uses_the_declared_split(self):
+        # Inspect only the manifest metadata and planned arguments. Dry runs
+        # must not access held-out image contents or write benchmark evidence.
+        sources = __import__('json').loads(bench.MANIFEST.read_text())['sources']
+        by_name = {entry['file']: entry for entry in sources}
+        dev = bench.corpus_set('smoke', split='dev')
+        holdout = [entry['file'] for entry in sources
+                   if entry['split'] == 'holdout' and entry['file'] not in bench.UNSUPPORTED]
+        self.assertTrue(holdout)
+        self.assertFalse(set(dev) & set(holdout))
+        runs = bench.WORK / 'runs'
+        before = set(runs.iterdir()) if runs.exists() else set()
+        for split, expected in ((None, dev), ('dev', dev), ('holdout', holdout)):
+            with self.subTest(split=split):
+                args = ['run', '--only', 'score-exact', '--base', 'HEAD', '--dry-run']
+                if split:
+                    args += ['--split', split]
+                result = self.run_bench(*args)
+                self.assertEqual(result.returncode, 0, 'score-exact planning failed')
+                command, = [shlex.split(line) for line in result.stdout.splitlines()
+                            if 'benchmarks/codecs/score/score-exact.py ' in line]
+                script = next(i for i, part in enumerate(command) if part.endswith('/score-exact.py'))
+                destination = pathlib.Path(command[script + 1])
+                self.assertEqual(destination.parent.name.endswith('-holdout'), split == 'holdout')
+                planned = command[script + 6:]
+                wanted = [f'{name}:{"webp" if by_name[name]["alpha"] else "jpeg"}' for name in expected]
+                self.assertEqual(len(planned), len(wanted))
+                self.assertTrue(planned == wanted, 'score-exact planned another split or format')
+        after = set(runs.iterdir()) if runs.exists() else set()
+        self.assertEqual(before, after)
+
+
 sys.path.insert(0, str(ROOT / 'benchmarks/codecs'))
 import verdict
 

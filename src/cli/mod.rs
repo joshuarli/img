@@ -41,7 +41,7 @@ pub fn run(args:impl IntoIterator<Item=OsString>)->ExitCode {
             if terminal {write!(stdout,"img {}\n{FOOTER}",env!("CARGO_PKG_VERSION")).map(|_|0).unwrap_or(4)}
             else {writeln!(stdout,"img {}",env!("CARGO_PKG_VERSION")).map(|_|0).unwrap_or(4)}
         },
-        Err(error)=>{eprintln!("error: {error}\nUse img --help for usage.");2},
+        Err(error)=>{diagnose!("error: {error}\nUse img --help for usage.");2},
     };
     ExitCode::from(result)
 }

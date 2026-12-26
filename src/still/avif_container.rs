@@ -71,8 +71,8 @@ pub(super) struct Av1Config {
 }
 
 pub(super) struct PrimaryMetadata {
-    pub max_frame_width: NonZeroU32,
-    pub max_frame_height: NonZeroU32,
+    pub width: NonZeroU32,
+    pub height: NonZeroU32,
     pub still_picture: bool,
 }
 
@@ -134,8 +134,16 @@ struct Reference {
     to_item: u32,
 }
 
+#[derive(Clone, Copy)]
+struct Association {
+    index: u32,
+    essential: bool,
+}
+
 enum Property {
     Other,
+    /// Of a type not known here.
+    Unknown,
     Av1C {
         high_bitdepth: bool,
         twelve_bit: bool,
@@ -171,6 +179,20 @@ struct Av1SequenceInfo {
     max_frame_height: u32,
     monochrome: bool,
     bit_depth: u8,
+    /// How to reach a frame's own size in its header; `None` when a frame always has the maximum size.
+    frame_header: Option<FrameHeaderLayout>,
+}
+
+/// The sequence header fields that decide where a shown key frame's header holds its size.
+#[derive(Clone, Copy)]
+struct FrameHeaderLayout {
+    width_bits: u32,
+    height_bits: u32,
+    frame_id_bits: u32,
+    order_hint_bits: u32,
+    selects_screen_content_tools: bool,
+    screen_content_tools: bool,
+    selects_integer_mv: bool,
 }
 
 pub(super) struct AvifContainer<'a> {
@@ -180,7 +202,7 @@ pub(super) struct AvifContainer<'a> {
     primary_item_id: u32,
     items: Vec<Item>,
     properties: Vec<Property>,
-    item_properties: Vec<(u32, Vec<u32>)>,
+    item_properties: Vec<(u32, Vec<Association>)>,
     references: Vec<Reference>,
 }
 
@@ -284,7 +306,7 @@ struct ParseState {
     primary_item_id: Option<u32>,
     items: Vec<Item>,
     properties: Vec<Property>,
-    item_properties: Vec<(u32, Vec<u32>)>,
+    item_properties: Vec<(u32, Vec<Association>)>,
     references: Vec<Reference>,
     idat_payload_start: Option<usize>,
     extent_total: u64,
@@ -423,18 +445,12 @@ fn parse_iloc(bytes: &[u8], span: &BoxSpan, state: &mut ParseState) -> Result<()
             4 => reader.u32()? as u64,
             _ => reader.u64()?,
         };
-        let _extent_index = if version >= 1 {
-            match index_size {
-                0 => 0u64,
-                4 => reader.u32()? as u64,
-                _ => reader.u64()?,
-            }
-        } else { 0 };
         let extent_count = reader.u16()? as u64;
         if extent_count == 0 { return Err(invalid("item without extents")); }
         state.add_extents(extent_count)?;
         let mut extents = Vec::with_capacity(extent_count as usize);
         for _ in 0..extent_count {
+            if version >= 1 { let _item_reference_index = reader.take(index_size)?; }
             let extent_offset = if offset_size == 4 { reader.u32()? as u64 } else { reader.u64()? };
             let extent_length = if length_size == 4 { reader.u32()? as u64 } else { reader.u64()? };
             let absolute = base_offset.checked_add(extent_offset).ok_or_else(|| invalid("extent offset overflows"))?;
@@ -557,22 +573,22 @@ fn parse_iprp(bytes: &[u8], span: &BoxSpan, stop: &Cancellation, state: &mut Par
 }
 
 
-fn parse_ipma_entries(bytes: &[u8], span: &BoxSpan, wide_counts: bool) -> Result<Vec<(u32, Vec<u32>)>, Error> {
+fn parse_ipma_entries(bytes: &[u8], span: &BoxSpan, wide_counts: bool) -> Result<Vec<(u32, Vec<Association>)>, Error> {
     let version = full_box_version(bytes, span)?;
-    let wide_indices = version >= 1 && (bytes[span.payload_start + 3] & 1) == 1;
+    let wide_indices = (bytes[span.payload_start + 3] & 1) == 1;
     let mut reader = Reader::new(bytes, span.payload_start + 4, span.payload_end);
     let entry_count = if wide_counts { reader.u32()? as u64 } else { reader.u16()? as u64 };
     if entry_count > MAX_ITEMS as u64 { return Err(invalid("too many property association entries")); }
     let mut entries = Vec::with_capacity(entry_count as usize);
     for _ in 0..entry_count {
-        let item_id = if version >= 2 { reader.u32()? } else { reader.u16()? as u32 };
+        let item_id = if version >= 1 { reader.u32()? } else { reader.u16()? as u32 };
         let association_count = reader.u8()? as u64;
         let mut associations = Vec::with_capacity(association_count as usize);
         for _ in 0..association_count {
-            let raw = if wide_indices { reader.u16()? as u32 } else { reader.u8()? as u32 };
-            let index = raw & (if wide_indices { 0x7fff } else { 0x7f });
-            if index == 0 { return Err(invalid("property association index out of range")); }
-            associations.push(index - 1);
+            let (raw, essential) = if wide_indices { (reader.u16()? as u32, 0x8000) } else { (reader.u8()? as u32, 0x80) };
+            // Index zero associates nothing.
+            let Some(index) = (raw & (essential - 1)).checked_sub(1) else { continue };
+            associations.push(Association { index, essential: raw & essential != 0 });
         }
         entries.push((item_id, associations));
     }
@@ -637,7 +653,7 @@ fn parse_property(bytes: &[u8], span: &BoxSpan) -> Result<Property, Error> {
             if span.payload_end - span.payload_start < 24 { return Err(invalid("malformed mdcv property")); }
             Ok(Property::Mdcv)
         }
-        _ => Ok(Property::Other),
+        _ => Ok(Property::Unknown),
     }
 }
 
@@ -675,35 +691,60 @@ fn parse_av1c(bytes: &[u8], span: &BoxSpan) -> Result<Property, Error> {
     Ok(Property::Av1C { high_bitdepth: high_bitdepth != 0, twelve_bit: twelve_bit != 0, monochrome: monochrome != 0, sequence })
 }
 
+/// The type and payload of the OBU at `offset`, which moves past it. `None` when there is no whole one.
+fn next_obu<'a>(data: &'a [u8], offset: &mut usize) -> Result<Option<(u8, &'a [u8])>, Error> {
+    let Some(&header) = data.get(*offset) else { return Ok(None) };
+    if header & 0x81 != 0 { return Ok(None); }
+    let mut start = *offset + 1;
+    if header & 0x04 != 0 {
+        if start >= data.len() { return Ok(None); }
+        start += 1;
+    }
+    let size = if header & 0x02 != 0 {
+        let (value, next) = read_uleb128(data, start)?;
+        start = next;
+        usize::try_from(value).map_err(|_| invalid("OBU exceeds its data"))?
+    } else {
+        data.len() - start
+    };
+    let end = start.checked_add(size).ok_or_else(|| invalid("OBU exceeds its data"))?;
+    *offset = end;
+    Ok(data.get(start..end).map(|payload| ((header >> 3) & 0x0f, payload)))
+}
+
 fn parse_config_obus(data: &[u8]) -> Result<Option<Av1SequenceInfo>, Error> {
-    let mut offset = 0usize;
-    while offset < data.len() {
-        let header = data[offset];
-        if header & 0x81 != 0 { return Ok(None); }
-        offset += 1;
-        if header & 0x04 != 0 {
-            if offset >= data.len() { return Ok(None); }
-            offset += 1;
-        }
-        let size = if header & 0x02 != 0 {
-            let (value, next) = read_uleb128(data, offset)?;
-            offset = next;
-            usize::try_from(value).map_err(|_| invalid("sequence header OBU exceeds av1C"))?
-        } else {
-            data.len() - offset
-        };
-        let end = offset.checked_add(size).ok_or_else(|| invalid("sequence header OBU exceeds av1C"))?;
-        if end > data.len() { return Ok(None); }
-        if (header >> 3) & 0x0f == 1 {
-            return Ok(Some(parse_sequence_header(&data[offset..end])?));
-        }
-        offset = end;
+    let mut offset = 0;
+    while let Some((kind, payload)) = next_obu(data, &mut offset)? {
+        if kind == 1 { return Ok(Some(parse_sequence_header(payload)?)); }
     }
     Ok(None)
 }
 
 fn sequence_header_in(data: &[u8]) -> Option<Av1SequenceInfo> {
     parse_config_obus(data).ok().flatten()
+}
+
+/// The size the first frame gives itself, where it is not the sequence's maximum.
+fn own_frame_size(data: &[u8], layout: FrameHeaderLayout) -> Result<Option<(u32, u32)>, Error> {
+    let mut offset = 0;
+    while let Some((kind, payload)) = next_obu(data, &mut offset)? {
+        // OBU_FRAME_HEADER and OBU_FRAME.
+        if !matches!(kind, 3 | 6) { continue; }
+        let mut reader = BitReader::new(payload);
+        // show_existing_frame, frame_type and show_frame of a shown key frame, the only kind a still picture has.
+        if reader.bits(4)? != 1 { return Ok(None); }
+        let _disable_cdf_update = reader.bit()?;
+        let screen_content_tools = if layout.selects_screen_content_tools { reader.bit()? != 0 } else { layout.screen_content_tools };
+        if screen_content_tools && layout.selects_integer_mv { let _force_integer_mv = reader.bit()?; }
+        let _frame_id = reader.bits(layout.frame_id_bits)?;
+        let frame_size_override = reader.bit()? != 0;
+        if !frame_size_override { return Ok(None); }
+        let _order_hint = reader.bits(layout.order_hint_bits)?;
+        let width = reader.bits(layout.width_bits)? as u32 + 1;
+        let height = reader.bits(layout.height_bits)? as u32 + 1;
+        return Ok(Some((width, height)));
+    }
+    Ok(None)
 }
 
 fn read_uleb128(data: &[u8], offset: usize) -> Result<(u64, usize), Error> {
@@ -813,11 +854,14 @@ fn parse_sequence_header(payload: &[u8]) -> Result<Av1SequenceInfo, Error> {
     let height_bits = (reader.bits(4)? + 1) as u32;
     let max_frame_width = (reader.bits(width_bits)? + 1) as u32;
     let max_frame_height = (reader.bits(height_bits)? + 1) as u32;
+    let mut frame_header = FrameHeaderLayout { width_bits, height_bits, frame_id_bits: 0, order_hint_bits: 0,
+        selects_screen_content_tools: true, screen_content_tools: true, selects_integer_mv: true };
     if !reduced_still_picture_header {
         let frame_id_numbers_present = reader.bit()? != 0;
         if frame_id_numbers_present {
-            let _delta_frame_id_length_minus_2 = reader.bits(4)?;
-            let _additional_frame_id_length_minus_1 = reader.bits(3)?;
+            let delta_frame_id_length_minus_2 = reader.bits(4)? as u32;
+            let additional_frame_id_length_minus_1 = reader.bits(3)? as u32;
+            frame_header.frame_id_bits = delta_frame_id_length_minus_2 + additional_frame_id_length_minus_1 + 3;
         }
     }
     let _use_128x128_superblock = reader.bit()?;
@@ -839,12 +883,15 @@ fn parse_sequence_header(payload: &[u8]) -> Result<Av1SequenceInfo, Error> {
         if !choose_screen_content_tools {
             force_screen_content_tools = reader.bit()? as u8;
         }
+        frame_header.selects_screen_content_tools = choose_screen_content_tools;
+        frame_header.screen_content_tools = force_screen_content_tools != 0;
         if force_screen_content_tools != 0 {
             let choose_integer_mv = reader.bit()? != 0;
             if !choose_integer_mv { let _seq_force_integer_mv = reader.bit()?; }
+            frame_header.selects_integer_mv = choose_integer_mv;
         }
         if enable_order_hint {
-            let _order_hint_bits_minus_1 = reader.bits(3)?;
+            frame_header.order_hint_bits = reader.bits(3)? as u32 + 1;
         }
     }
     let _enable_superres = reader.bit()?;
@@ -857,24 +904,27 @@ fn parse_sequence_header(payload: &[u8]) -> Result<Av1SequenceInfo, Error> {
     let monochrome = if profile == 1 { false } else { reader.bit()? != 0 };
     let _color_description_present = reader.bit()?;
     let bit_depth = if high_bitdepth == 2 { 12 } else if high_bitdepth == 1 { 10 } else { 8 };
-    Ok(Av1SequenceInfo { still_picture, max_frame_width, max_frame_height, monochrome, bit_depth })
+    // A decoder model puts more fields before the size. No still image needs one, and the decoder's own size is
+    // compared with the size found here.
+    let frame_header = (!reduced_still_picture_header && !decoder_model_info_present).then_some(frame_header);
+    Ok(Av1SequenceInfo { still_picture, max_frame_width, max_frame_height, monochrome, bit_depth, frame_header })
 }
 
 impl AvifContainer<'_> {
-    fn property_associations(&self, item_id: u32) -> Option<&[u32]> {
+    fn property_associations(&self, item_id: u32) -> Option<&[Association]> {
         self.item_properties.iter().find(|(id, _)| *id == item_id).map(|(_, associations)| associations.as_slice())
     }
 
     fn on_primary_item(&self, predicate: impl Fn(&Property) -> bool) -> bool {
         match self.property_associations(self.primary_item_id) {
-            Some(associations) => associations.iter().any(|&index| self.properties.get(index as usize).is_some_and(&predicate)),
+            Some(associations) => associations.iter().any(|association| self.properties.get(association.index as usize).is_some_and(&predicate)),
             None => self.properties.iter().any(&predicate),
         }
     }
 
     fn primary_property<R>(&self, select: impl Fn(&Property) -> Option<R>) -> Option<R> {
         match self.property_associations(self.primary_item_id) {
-            Some(associations) => associations.iter().find_map(|&index| self.properties.get(index as usize).and_then(&select)),
+            Some(associations) => associations.iter().find_map(|association| self.properties.get(association.index as usize).and_then(&select)),
             None => self.properties.iter().find_map(&select),
         }
     }
@@ -912,9 +962,11 @@ impl AvifContainer<'_> {
     pub(super) fn primary_metadata(&self) -> Result<PrimaryMetadata, Error> {
         let data = self.primary_data()?;
         let sequence = sequence_header_in(&data).ok_or_else(|| invalid("AV1 sequence header missing"))?;
+        let own_size = sequence.frame_header.and_then(|layout| own_frame_size(&data, layout).ok().flatten());
+        let (width, height) = own_size.unwrap_or((sequence.max_frame_width, sequence.max_frame_height));
         Ok(PrimaryMetadata {
-            max_frame_width: NonZeroU32::new(sequence.max_frame_width).ok_or_else(|| invalid("AV1 frame width is zero"))?,
-            max_frame_height: NonZeroU32::new(sequence.max_frame_height).ok_or_else(|| invalid("AV1 frame height is zero"))?,
+            width: NonZeroU32::new(width).ok_or_else(|| invalid("AV1 frame width is zero"))?,
+            height: NonZeroU32::new(height).ok_or_else(|| invalid("AV1 frame height is zero"))?,
             still_picture: sequence.still_picture,
         })
     }
@@ -953,10 +1005,18 @@ impl AvifContainer<'_> {
         Some(GridConfig { output_width, output_height })
     }
 
+    /// What gives the samples their color. A file may hold a profile and coded values, and the profile then wins.
     pub(super) fn color_info(&self) -> Option<ColorInformation> {
         self.primary_property(|property| match property {
-            Property::ColrNclx { color_primaries, transfer_characteristics, matrix_coefficients, full_range } => Some(ColorInformation::Nclx { color_primaries: *color_primaries, transfer_characteristics: *transfer_characteristics, matrix_coefficients: *matrix_coefficients, full_range: *full_range }),
             Property::ColrIcc(bytes) => Some(ColorInformation::IccProfile(bytes.clone())),
+            _ => None,
+        }).or_else(|| self.nclx())
+    }
+
+    /// The coded values, which also say how YUV becomes RGB when a profile gives the color.
+    pub(super) fn nclx(&self) -> Option<ColorInformation> {
+        self.primary_property(|property| match property {
+            Property::ColrNclx { color_primaries, transfer_characteristics, matrix_coefficients, full_range } => Some(ColorInformation::Nclx { color_primaries: *color_primaries, transfer_characteristics: *transfer_characteristics, matrix_coefficients: *matrix_coefficients, full_range: *full_range }),
             _ => None,
         })
     }
@@ -1010,6 +1070,12 @@ impl AvifContainer<'_> {
         self.on_primary_item(|property| matches!(property, Property::Clap)).then_some(CleanAperture)
     }
 
+    /// Whether the primary item needs a property that is not known here. ISO/IEC 23008-12 has readers not process it then.
+    pub(super) fn needs_unknown_property(&self) -> bool {
+        self.property_associations(self.primary_item_id).is_some_and(|associations| associations.iter()
+            .any(|association| association.essential && matches!(self.properties.get(association.index as usize), Some(Property::Unknown))))
+    }
+
     pub(super) fn premultiplied_alpha(&self) -> bool {
         self.references.iter().any(|reference| reference.reference_type == Fourcc::PREM)
     }
@@ -1025,7 +1091,7 @@ impl AvifContainer<'_> {
         let offset = u32::from_be_bytes(payload[..4].try_into().unwrap()) as usize;
         let start = 4usize.checked_add(offset).ok_or_else(|| Error::new(ErrorKind::Invalid, "EXIF offset exceeds item size"))?;
         if start > payload.len() { return Err(Error::new(ErrorKind::Invalid, "EXIF offset exceeds item size")); }
-        Ok(payload[start..].to_vec())
+        Ok(super::without_jpeg_prefix(payload[start..].to_vec()))
     }
 
     pub(super) fn xmp(&self) -> Option<Result<Cow<'_, [u8]>, Error>> {
@@ -1083,8 +1149,8 @@ pub(super) fn read<'a>(bytes: &'a [u8], stop: &Cancellation) -> Result<AvifConta
         }
     }
     for (item_id, associations) in &state.item_properties {
-        for &index in associations {
-            if index as usize >= state.properties.len() { return Err(invalid("property association index out of range")); }
+        for association in associations {
+            if association.index as usize >= state.properties.len() { return Err(invalid("property association index out of range")); }
         }
         if state.items.iter().all(|item| item.id != *item_id) { return Err(invalid("property association references a missing item")); }
     }

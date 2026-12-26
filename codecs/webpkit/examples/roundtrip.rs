@@ -7,10 +7,6 @@
 //! ```text
 //! cargo run -p webpkit --example roundtrip
 //! ```
-#![expect(
-    clippy::print_stdout,
-    reason = "a runnable example reports its round-trip results to stdout"
-)]
 
 use webpkit::{Dimensions, Effort, Encoder, ImageRef, PixelLayout, Result, decode};
 

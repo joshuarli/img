@@ -118,12 +118,6 @@ pub fn parse_header(chunk: &[u8]) -> Result<(AlphaHeader, &[u8])> {
 
 /// libwebp `GradientPredictor_C`: `clamp(a + b - c, 0, 255)`, with `a`/`b`/`c`
 /// the left, top, and top-left reconstructed neighbors.
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the sum is clamped into 0..=255 before the byte cast, exactly as \
-              libwebp GradientPredictor_C stores its clamped int into a uint8_t"
-)]
 fn gradient_predictor(a: u8, b: u8, c: u8) -> u8 {
     (i32::from(a) + i32::from(b) - i32::from(c)).clamp(0, 255) as u8
 }

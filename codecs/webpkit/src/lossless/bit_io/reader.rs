@@ -89,10 +89,6 @@ impl<'a> BitReader<'a> {
     }
 
     /// Return the next `n` bits (`n <= 24`) LSB-first **without** consuming them.
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the accumulator is masked to n <= 24 bits; the high bits are unconsumed future bits"
-    )]
     pub(crate) fn peek_bits(&self, n: u32) -> u32 {
         debug_assert!(n <= 24, "peek_bits supports up to 24 bits per call");
         let mask = (1u32 << n).wrapping_sub(1);

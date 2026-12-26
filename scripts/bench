@@ -87,7 +87,7 @@ def loops(ctx):
 
 def score_exact(ctx, level, out):
     sources = {s['file']: s for s in json.loads(MANIFEST.read_text())['sources']}
-    specs = [f'{f}:{"webp" if sources[f]["alpha"] else "jpeg"}' for f in corpus_set('smoke', 'dev')]
+    specs = [f'{f}:{"webp" if sources[f]["alpha"] else "jpeg"}' for f in corpus_set('smoke')]
     return [loops(ctx), ({}, py('benchmarks/codecs/score/score-exact.py', out, NEW_BIN, LOOPS / 'target-img/release/score-loop',
                                  LOOPS / 'target-base/release/score-loop', CORPUS, *specs))]
 

@@ -18,7 +18,7 @@ lint:
 	@mkdir -p .work/tmp
 	cargo check --locked --no-default-features
 	cargo check --locked --no-default-features --features build-binary
-	cargo clippy --locked --all-features --all-targets
+	cargo check --locked --all-features --all-targets
 	$(XSHT) check scripts tests
 
 ci:

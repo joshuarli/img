@@ -111,10 +111,6 @@ pub(crate) fn inverse_row(row: &mut [u32], y: usize, bits: u32, tile_data: &[u32
     // A row is one image row, so its length is a validated 14-bit VP8L width that
     // always fits `u32`; the cast is lossless. `width == 0` then means a genuinely
     // empty row (nothing to transform) rather than a silently truncated length.
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "row length is a validated 14-bit image width, so it fits u32"
-    )]
     let width = row.len() as u32;
     if width == 0 {
         return;
@@ -143,10 +139,6 @@ pub(crate) fn inverse_row(row: &mut [u32], y: usize, bits: u32, tile_data: &[u32
 /// that proptest (`test`) and the `kernels` microbench (`bench` feature).
 #[cfg(any(test, feature = "bench"))]
 pub(crate) fn inverse_row_reference(row: &mut [u32], y: usize, bits: u32, tile_data: &[u32]) {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "row length is a validated 14-bit image width, so it fits u32"
-    )]
     let width = row.len() as u32;
     if width == 0 {
         return;

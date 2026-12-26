@@ -144,12 +144,6 @@ pub enum AlphaFilterMode {
 /// Build from [`LossyTuning::default`] (the near-best auto baseline) and override with
 /// the `with_*` setters, each of which validates its input into the encoder's range.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "a flat surface of independent cwebp-mirror boolean knobs (sharp_yuv, \
-              smooth_segments, exact, jpeg_like); a state machine would obscure the \
-              one-knob-per-field map callers rely on"
-)]
 pub struct LossyTuning {
     sns_strength: u8,
     segments: u8,

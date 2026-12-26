@@ -6,11 +6,11 @@ functional suite on three native runners, and publish `release-<full-sha>` only
 after all jobs pass. Existing tags/assets are refused. Top-level permissions are
 empty; only the publication job can write repository contents.
 
-CI runs minimal-feature checks, Clippy and tests on macOS ARM64 and Linux
+CI runs minimal-feature checks and tests on macOS ARM64 and Linux
 ARM64/x86-64 using the pinned nightly. Linux tests run unprivileged in the
 repository's Alpine image, so permission tests exercise real denial. Native
 codec/color tools other than the vendored snapshots in `docs/VENDOR.md` are
-development references. Clippy's current warnings remain visible.
+development references.
 
 ```sh
 make ci

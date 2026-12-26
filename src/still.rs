@@ -5,7 +5,7 @@ use zenpixels::{PixelBuffer, PixelDescriptor};
 
 pub(crate) mod png;
 pub(crate) mod jpeg;
-mod avif;
+pub(crate) mod avif;
 mod avif_container;
 mod av1;
 pub(crate) mod webp;
@@ -211,11 +211,13 @@ pub struct StillImage {
     pub(crate) format: Format,
     pub(crate) info: zencodec::ImageInfo,
     pub(crate) png_metadata: Vec<Vec<u8>>,
+    /// What a JPEG held beside the metadata above, by name.
+    pub(crate) jpeg_dropped: Vec<String>,
 }
 
 impl Clone for StillImage {
     fn clone(&self) -> Self {
-        Self { pixels: self.pixels.crop_copy(0, 0, self.pixels.width(), self.pixels.height()), metadata: self.metadata.clone(), format: self.format, info: self.info.clone(), png_metadata: self.png_metadata.clone() }
+        Self { pixels: self.pixels.crop_copy(0, 0, self.pixels.width(), self.pixels.height()), metadata: self.metadata.clone(), format: self.format, info: self.info.clone(), png_metadata: self.png_metadata.clone(), jpeg_dropped: self.jpeg_dropped.clone() }
     }
 }
 
@@ -236,7 +238,7 @@ impl StillImage {
         let mut info = zencodec::ImageInfo::new(width, height, zencodec::ImageFormat::Png);
         info.has_alpha = descriptor.has_alpha();
         info.source_color.bit_depth = Some(if descriptor.bytes_per_pixel() == descriptor.channels() { 8 } else { 16 });
-        Ok(Self { pixels, metadata: zencodec::Metadata::none(), format: Format::Png, info, png_metadata: vec![] })
+        Ok(Self { pixels, metadata: zencodec::Metadata::none(), format: Format::Png, info, png_metadata: vec![], jpeg_dropped: vec![] })
     }
 
     /// Decode actual encoded bytes. Animation and unsupported precision fail.
@@ -318,6 +320,13 @@ impl StillImage {
     }
 }
 
+/// EXIF as every container but JPEG defines it: from its byte order mark on. Some writers copy the prefix of JPEG's
+/// segment along, which readers of the other formats do not expect.
+fn without_jpeg_prefix(mut exif: Vec<u8>) -> Vec<u8> {
+    if exif.len() > 6 && exif.starts_with(b"Exif\0\0") { exif.drain(..6); }
+    exif
+}
+
 /// Header details available without decoding pixel planes.
 #[derive(Clone, Debug)]
 pub struct Description {
@@ -364,24 +373,22 @@ pub fn describe(bytes: &[u8]) -> Result<Description, Error> {
         Format::Png => describe_png(bytes),
         Format::Jpeg => {
             let structure=jpeg::structure(bytes)?;
-            Ok(Description {format,width:structure.width,height:structure.height,bit_depth:(structure.precision>0).then_some(structure.precision),alpha:false,grayscale:Some(structure.components==1),icc:structure.icc,cicp:None,orientation:structure.orientation.unwrap_or(1),animation:structure.auxiliary,grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:structure.hdr,exif:structure.exif,xmp:structure.xmp})
+            Ok(Description {format,width:structure.width,height:structure.height,bit_depth:(structure.precision>0).then_some(structure.precision),alpha:false,grayscale:Some(structure.components==1),icc:structure.icc,cicp:None,orientation:structure.orientation.unwrap_or(1),animation:structure.auxiliary,grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:structure.hdr,exif:structure.exif.is_some(),xmp:structure.xmp})
         },
         Format::Webp => {
-            let mut decoder=image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
+            let mut decoder=webp::open(bytes)?;
             let (width,height,_)=webp::dimensions(&decoder,bytes)?;
             check_dimensions(width,height)?;
-            let icc=decoder.icc_profile().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
-            let exif=decoder.exif_metadata().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
-            let xmp=decoder.xmp_metadata().map_err(|e|Error::caused(ErrorKind::Invalid,e))?;
+            let [icc,exif,xmp]=webp::metadata_chunks(&mut decoder)?;
             let orientation=exif.as_deref().and_then(zencodec::helpers::parse_exif_orientation).map(|o|o as u8).unwrap_or(1);
-            Ok(Description {format,width,height,bit_depth:Some(8),alpha:decoder.has_alpha(),grayscale:None,icc:icc.is_some(),cicp:None,orientation,animation:decoder.is_animated(),grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:false,exif:exif.is_some(),xmp:xmp.is_some()})
+            Ok(Description {format,width,height,bit_depth:Some(8),alpha:decoder.has_alpha()||webp::undeclared_alpha(&decoder,bytes),grayscale:None,icc:icc.is_some(),cicp:None,orientation,animation:decoder.is_animated(),grid:false,rotation_ccw_degrees:None,mirror_axis:None,pixel_aspect_ratio:None,hdr_metadata:false,exif:exif.is_some(),xmp:xmp.is_some()})
         },
         Format::Avif => {
             let parser=avif_container::read(bytes,&crate::cancellation::Cancellation::default())?;
             let (width,height)=if let Some(grid)=parser.grid_config() {
                 if grid.output_width==0||grid.output_height==0 {return Err(Error::new(ErrorKind::Unsupported,"grid inspection requires declared canvas dimensions"));}
                 (grid.output_width,grid.output_height)
-            } else {let header=parser.primary_metadata()?;(header.max_frame_width.get(),header.max_frame_height.get())};
+            } else {let header=parser.primary_metadata()?;(header.width.get(),header.height.get())};
             let exif=parser.exif().transpose()?;
             let cicp=match parser.color_info() { Some(avif_container::ColorInformation::Nclx {color_primaries,transfer_characteristics,matrix_coefficients,full_range})=>Some([color_primaries,transfer_characteristics,matrix_coefficients,full_range as u16]), _=>None };
             let bitstream_hdr=if parser.grid_config().is_none() {avif::bitstream_hdr(&parser.primary_data()?)?} else {false};
@@ -400,7 +407,7 @@ fn describe_png(bytes: &[u8]) -> Result<Description, Error> {
     check_dimensions(width, height)?;
     let bit_depth = header[8];
     let color_type = header[9];
-    let alpha = matches!(color_type, 4 | 6) || chunks.iter().any(|chunk| &chunk[4..8] == b"tRNS");
+    let alpha = matches!(color_type, 4 | 6) || png::has_transparency(bytes, color_type);
     let grayscale = matches!(color_type, 0 | 4);
     let icc = chunks.iter().any(|chunk| &chunk[4..8] == b"iCCP");
     let cicp = chunks.iter().find_map(|chunk| {

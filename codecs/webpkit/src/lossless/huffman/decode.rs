@@ -75,16 +75,6 @@ impl HuffmanTable {
     /// Build a decode table from per-symbol `code_lengths` (0 = unused symbol).
     ///
     /// Returns `None` for an over- or under-subscribed code, or an all-zero code.
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_possible_wrap,
-        clippy::needless_range_loop,
-        clippy::too_many_lines,
-        reason = "values are bounded by the format (symbols < 2^16, lengths <= 15); the `len` \
-                  loop index drives bit-shift arithmetic, so an iterator does not fit; and this \
-                  is a faithful single-function port of libwebp BuildHuffmanTable"
-    )]
     pub(crate) fn build(code_lengths: &[u32], root_bits: u32) -> Option<Self> {
         let root_bits_usize = root_bits as usize;
         let mut count = [0i32; MAX_ALLOWED_CODE_LENGTH + 1];

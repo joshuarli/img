@@ -292,3 +292,16 @@ fn signature_sniffing_refuses_partial_container_magic() {
     assert_eq!(Format::sniff(&hoisted).unwrap_err().kind(), ErrorKind::Unsupported, "{hoisted:?}");
     assert_eq!(StillImage::decode(&hoisted).err().unwrap().kind(), ErrorKind::Unsupported, "{hoisted:?}");
 }
+
+#[test]
+fn a_cancelled_decode_returns_no_pixels_in_any_format() {
+    let quality = img::still::EncodingMode::Quality(img::still::Quality::new(80.0).unwrap());
+    let image = StillImage::from_rgb8(16, 16, vec![128; 16 * 16 * 3]).unwrap();
+    let stop = img::cancellation::Cancellation::default();
+    stop.cancel();
+    for (format, mode) in [(Format::Png, img::still::EncodingMode::Lossless), (Format::Jpeg, quality), (Format::Webp, quality), (Format::Avif, quality)] {
+        let bytes = image.encode(format, mode, img::still::Effort::Fast).unwrap();
+        StillImage::decode(&bytes).unwrap();
+        assert_eq!(StillImage::decode_cancellable(&bytes, &stop).err().expect("a cancelled decode").to_string(), "operation cancelled", "{format:?}");
+    }
+}

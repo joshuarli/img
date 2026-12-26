@@ -882,11 +882,6 @@ impl<R: Read> Decoder<R> {
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::cast_possible_truncation,
-        reason = "test fixtures build container byte lengths with casts that fit their targets \
-                  by construction"
-    )]
 
     use super::{DecodeOptions, IncrementalDecoder, Progress, decode_image};
     use crate::container::fourcc::FourCc;

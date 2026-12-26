@@ -13,12 +13,6 @@
 //! forward transform yields a self-consistent bitstream. Matching libwebp's
 //! forward constants only maximizes quality (rate/distortion), which the
 //! round-trip unit tests below pin.
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "VP8 forward transforms store results into i16 with the C int16_t \
-              wrapping semantics of the reference encoder; the casts reproduce \
-              that exactly (the dynamic range is bounded well within i16)"
-)]
 
 use crate::lossy::work::work;
 

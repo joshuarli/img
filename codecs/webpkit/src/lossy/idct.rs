@@ -3,13 +3,6 @@
 //! Fixed-point integer only. The 4×4 inverse DCT (`transform_one` and friends)
 //! serves reconstruction; the inverse Walsh–Hadamard transform is used while
 //! parsing a macroblock's second-order (Y2) DC block.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "VP8 transforms store results into i16 with the C int16_t wrapping \
-              semantics of the reference decoder, and clip8 narrows an already-\
-              clamped [0,255] value to u8; the casts reproduce that exactly"
-)]
 
 use crate::lossy::work::work;
 

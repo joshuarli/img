@@ -336,11 +336,6 @@ impl IncrementalDecoder {
     /// Always `None` for a still image (the animation-only frame view). Kept for
     /// API parity with the umbrella and lossless decoders.
     #[must_use]
-    #[expect(
-        clippy::unused_self,
-        reason = "API parity: a still decoder has no per-frame canvas, but the \
-                  umbrella and lossless decoders expose one through this method"
-    )]
     pub const fn frame_image(&self) -> Option<&Image> {
         None
     }
@@ -521,11 +516,6 @@ fn peek_vp8_info(
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::cast_possible_truncation,
-        reason = "test fixtures build container byte lengths with casts that fit their targets \
-                  by construction"
-    )]
 
     use super::{IncrementalDecoder, locate_vp8, peek_info, peek_vp8_info};
     use crate::Error;

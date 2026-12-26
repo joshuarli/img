@@ -26,14 +26,6 @@ pub(crate) fn read_prefix_value(symbol: u32, br: &mut BitReader<'_>) -> u32 {
 /// Plane codes `> 120` are literal distances (`plane_code - 120`); codes `1..=120`
 /// index [`CODE_TO_PLANE`], whose packed byte gives a near-neighbor
 /// `(yoffset, xoffset)` combined as `yoffset * xsize + xoffset`, clamped to `>= 1`.
-#[allow(
-    clippy::cast_possible_wrap,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_lossless,
-    reason = "xsize <= 16384 (14-bit) and the computed distance is a small non-negative value; \
-              `as` (not From) is required to stay a const fn"
-)]
 pub(crate) const fn plane_code_to_distance(xsize: u32, plane_code: u32) -> u32 {
     if plane_code as usize > CODE_TO_PLANE_CODES {
         return plane_code - CODE_TO_PLANE_CODES as u32;
@@ -84,11 +76,6 @@ pub(crate) const fn prefix_encode(value: u32) -> (u32, u32, u32) {
 /// [`PlaneCodeMap`], which the encoder builds once per width and looks up in
 /// O(log n); `plane_code_map_matches_reference` pins the two equal.
 #[cfg(test)]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "CODE_TO_PLANE_CODES is 120 and every emitted distance is bounded by \
-              WINDOW_SIZE, so both narrowing casts are value-preserving"
-)]
 pub(crate) fn distance_to_plane_code(xsize: u32, dist: u32) -> u32 {
     for plane_code in 1..=CODE_TO_PLANE_CODES as u32 {
         if plane_code_to_distance(xsize, plane_code) == dist {
@@ -119,10 +106,6 @@ pub(crate) struct PlaneCodeMap {
 
 impl PlaneCodeMap {
     /// Build the reverse lookup for width `xsize`.
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "CODE_TO_PLANE_CODES is 120, so each plane code fits u32"
-    )]
     pub(crate) fn new(xsize: u32) -> Self {
         let mut entries = [(0u32, 0u32); CODE_TO_PLANE_CODES];
         for (index, entry) in entries.iter_mut().enumerate() {
@@ -138,11 +121,6 @@ impl PlaneCodeMap {
 
     /// The distance `plane_code` for `dist` — identical to
     /// [`distance_to_plane_code`] for the same `xsize`.
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "CODE_TO_PLANE_CODES is 120 and every emitted distance is bounded \
-                  by WINDOW_SIZE, so the miss-fallback cast is value-preserving"
-    )]
     pub(crate) fn plane_code(&self, dist: u32) -> u32 {
         // First index whose distance is `>= dist`; the array is sorted so that is
         // the smallest-plane-code entry for `dist` when one exists.

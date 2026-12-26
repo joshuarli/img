@@ -5,7 +5,8 @@ pub(super) struct Structure {
     pub hdr: bool,
     pub late_metadata: bool,
     pub icc: bool,
-    pub exif: bool,
+    /// Where the first EXIF segment has its TIFF data. A second one is not read, as in other readers.
+    pub exif: Option<std::ops::Range<usize>>,
     pub xmp: bool,
     pub orientation: Option<u8>,
     pub end: usize,
@@ -13,6 +14,8 @@ pub(super) struct Structure {
     pub components: u8,
     pub width: u32,
     pub height: u32,
+    /// Segments with information that decoding does not carry along.
+    pub dropped: std::collections::BTreeSet<String>,
 }
 
 enum Position { Headers, Entropy, BetweenScans }
@@ -27,7 +30,7 @@ fn invalid() -> Error { Error::new(ErrorKind::Invalid,"invalid or truncated JPEG
 
 pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
     if !bytes.starts_with(&[255,216]) { return Err(invalid()); }
-    let mut result=Structure {auxiliary:false,hdr:false,late_metadata:false,icc:false,exif:false,xmp:false,orientation:None,end:0,precision:0,components:0,width:0,height:0};
+    let mut result=Structure {auxiliary:false,hdr:false,late_metadata:false,icc:false,exif:None,xmp:false,orientation:None,end:0,precision:0,components:0,width:0,height:0,dropped:Default::default()};
     let mut position=Position::Headers;
     let mut at=2;
     let mut scans=0usize;
@@ -45,7 +48,11 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
         while bytes.get(at)==Some(&255) {at+=1;}
         let marker=*bytes.get(at).ok_or_else(invalid)?;at+=1;
         match marker {
-            0xD9=>{result.end=at;return Ok(result);},
+            0xD9=>{
+                if result.width==0 || result.height==0 {return Err(Error::new(ErrorKind::Invalid,"JPEG has no frame header or a zero dimension"));}
+                result.end=at;
+                return Ok(result);
+            },
             0|0xD8=>return Err(invalid()),
             1|0xD0..=0xD7=>continue,
             _=>{},
@@ -62,16 +69,19 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
             result.width=u16::from_be_bytes([sof[3],sof[4]]) as u32;
             result.components=sof[5];
         }
+        if let Some(name)=dropped_segment(marker,payload) {result.dropped.insert(name);}
         if (0xE0..=0xEF).contains(&marker) {
             result.late_metadata|=matches!(position,Position::BetweenScans);
             result.auxiliary|=marker==0xE2 && payload.starts_with(b"MPF\0");
             result.icc|=marker==0xE2 && payload.starts_with(b"ICC_PROFILE\0");
             result.hdr|=marker==0xE2 && payload.starts_with(b"urn:iso:std:iso:ts:21496:-1\0");
-            if marker==0xE1 && payload.starts_with(b"Exif\0\0") {
-                result.exif=true;
-                result.orientation=zencodec::helpers::parse_exif_orientation(&payload[6..]).map(|value|value as u8).or(result.orientation);
+            if marker==0xE1 && payload.len()>6 && payload.starts_with(b"Exif\0\0") {
+                if result.exif.is_none() {
+                    result.exif=Some(at+8..end);
+                    result.orientation=zencodec::helpers::parse_exif_orientation(&payload[6..]).map(|value|value as u8);
+                } else {result.dropped.insert("second EXIF segment".into());}
             }
-            if marker==0xE1 && (payload.starts_with(b"http://ns.adobe.com/xap/1.0/\0") || payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0")) {
+            if marker==0xE1 && (payload.starts_with(b"http://ns.adobe.com/xap/1.0/\0") && payload.len()>29 || payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0")) {
                 result.xmp=true;
                 let namespace=b"http://ns.adobe.com/hdr-gain-map/1.0/";
                 result.hdr|=payload.windows(namespace.len()).any(|part|part==namespace);
@@ -84,6 +94,25 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
             position=Position::Entropy;
         }
     }
+}
+
+/// Names a segment that holds more than how to decode the picture and is neither ICC, EXIF nor plain XMP.
+fn dropped_segment(marker: u8, payload: &[u8]) -> Option<String> {
+    let known: &[&[u8]] = match marker {
+        0xFE => return Some("comment".into()),
+        0xE0 => &[b"JFIF\0", b"JFXX\0"],
+        0xE1 => &[b"Exif\0\0", b"http://ns.adobe.com/xap/1.0/\0"],
+        0xE2 => &[b"ICC_PROFILE\0"],
+        0xEE => &[b"Adobe"],
+        0xE3..=0xEF => &[],
+        _ => return None,
+    };
+    if known.iter().any(|start| payload.starts_with(start)) { return None; }
+    Some(match marker {
+        0xE1 if payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0") => "extended XMP".into(),
+        0xED if payload.starts_with(b"Photoshop 3.0\0") => "IPTC and Photoshop data".into(),
+        _ => format!("APP{} segment", marker - 0xE0),
+    })
 }
 
 pub(crate) fn lossless_passthrough_warning(bytes: &[u8]) -> Option<&'static str> {
@@ -115,7 +144,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     if structure.icc && icc.is_none() {
         return Err(super::Error::new(super::ErrorKind::Unsupported, "JPEG ICC profile could not be preserved"));
     }
-    let exif = decoder.info().and_then(|info| info.exif_data.clone());
+    let exif = structure.exif.clone().map(|range| bytes[range].to_vec());
     let xmp = decoder.info().and_then(|info| info.xmp_data.clone());
     let metadata_bytes = [&icc, &exif, &xmp].into_iter().flatten()
         .try_fold(0usize, |n, b| n.checked_add(b.len()));
@@ -140,6 +169,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     if let Some(exif) = exif { metadata = metadata.with_exif(exif); }
     if let Some(xmp) = xmp { metadata = metadata.with_xmp(xmp); }
     image.metadata = metadata;
+    image.jpeg_dropped = structure.dropped.iter().cloned().collect();
     image.info.orientation = image.metadata.orientation;
     Ok(image)
 }

@@ -120,6 +120,6 @@ fi
 rustup set default-host "$host"
 channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
 [ -n "$channel" ] || fail 'rust-toolchain.toml names no channel'
-rustup toolchain install "$channel" --component rust-src --component clippy
+rustup toolchain install "$channel" --component rust-src
 cargo fetch --locked
 echo "setup-dev: done; run '. .work/musl/env', then make lint test"

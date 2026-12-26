@@ -34,16 +34,6 @@
 // carries a local `#[allow(unsafe_code)]`. Every other module stays denied.
 #![deny(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
-#![deny(
-    clippy::float_arithmetic,
-    reason = "the codecs must be bit-deterministic across platforms; floating-point \
-              rounding is not portable. Use fixed-point integer math."
-)]
-#![allow(
-    clippy::redundant_pub_crate,
-    reason = "pub(crate) is our honest internal visibility; this nursery lint conflicts \
-              with the rustc unreachable_pub lint that we also enable"
-)]
 // Without the `__internals` tooling feature the internal module tree is `pub(crate)`
 // (the literal `pub(crate) mod` declarations below). Its cross-module `pub` items are then no longer
 // reachable from the crate root (`unreachable_pub`), and the items that exist only

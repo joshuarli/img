@@ -11,15 +11,6 @@
 //!
 //! Bit-deterministic integer math only: a per-step reciprocal `iq` replaces
 //! per-coefficient division, and the level is `(|coeff| * iq + bias) >> QFIX`.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_possible_wrap,
-    reason = "quantized levels and reconstructed coefficients are stored into i16 \
-              with the C int16_t wrapping semantics of the reference encoder, and \
-              the small 0..=16 zig-zag indices cast to i32; every value is bounded \
-              well within range and the casts reproduce the reference exactly"
-)]
 
 use crate::lossy::constants::{
     AC_TABLE, DC_TABLE, FREQ_SHARPEN, QUALITY_TO_BASE_Q, SHARPEN_BITS, ZIGZAG,

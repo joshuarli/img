@@ -21,13 +21,6 @@
 //! `plane[pos - k * step]` with `step` = `1` for a vertical edge (columns) or
 //! `stride` for a horizontal edge (rows). Callers guarantee the top border rows
 //! and left/right border columns exist, so these indices never underflow.
-#![allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "reproduces the C uint8_t clip semantics of the reference decoder: \
-              clip8 stores an already-clamped [0,255] value into a u8 exactly as \
-              VP8kclip1 does"
-)]
 
 use crate::lossy::work::work;
 
@@ -134,12 +127,6 @@ const fn needs_filter(p1: i32, p0: i32, q0: i32, q1: i32, t: i32) -> bool {
 }
 
 /// `NeedsFilter2_C`: the normal-filter activation test (outer `t` + interior `it`).
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the eight straddling samples are loaded once by the caller and \
-              passed through as locals; taking a slice would reintroduce the \
-              bounds-checked re-reads this refactor removes"
-)]
 const fn needs_filter2(
     p3: i32,
     p2: i32,
@@ -366,12 +353,6 @@ pub(crate) fn filter_mb_simple(
 /// top macroblock edges when `do_top_edge`, then interior horizontal edges.
 /// Macroblock edges pass `thresh = f_limit + 4`; interior edges pass `thresh =
 /// f_limit`; both pass `ithresh = f_ilevel` and `hev_thresh`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "mirrors the reference VP8 DoFilter interface: three planes with \
-              independent offsets/strides plus the two edge flags and the \
-              filter-info the orchestration supplies per macroblock"
-)]
 pub(crate) fn filter_mb_normal(
     y: &mut [u8],
     y_off: usize,
@@ -416,11 +397,6 @@ pub(crate) fn filter_mb_normal(
 }
 
 #[cfg(test)]
-#[expect(
-    clippy::match_same_arms,
-    reason = "the fixture builders match each plane row/col explicitly to document the \
-              filter's row layout; collapsing equal-valued rows would obscure that"
-)]
 mod tests {
     use super::{
         FInfo, filter_mb_normal, filter_mb_simple, filter2, filter4, filter6, hev, needs_filter,

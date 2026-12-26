@@ -31,15 +31,6 @@
 //! context is non-zero, mirroring `put_coeffs`. Trailing zeros after the last
 //! non-zero are covered by the terminal EOB (node-0 `false`), so their distortion is
 //! added via [`suffix_dist`](self) without any rate.
-#![allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_sign_loss,
-    reason = "quantized levels (0..=2047) and reconstructed coefficients are stored \
-              into i16 with the reference decoder's int16_t wrapping semantics, and \
-              the 0..=15 zig-zag positions cast to i32; every value is in range and \
-              the casts reproduce the decoder's arithmetic exactly"
-)]
 
 use alloc::vec::Vec;
 

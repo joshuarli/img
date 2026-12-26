@@ -92,10 +92,6 @@ pub(crate) struct HeaderParams<'a> {
 /// value non-negative and bounded, so the cast is lossless — this states that
 /// invariant directly instead of routing it through a `try_from(..).unwrap_or(..)`
 /// whose error arm can never be taken.
-#[expect(
-    clippy::cast_sign_loss,
-    reason = "clamp(0, max) guarantees a non-negative value, so `as u32` cannot lose sign"
-)]
 fn clamped_u32(value: i32, max: i32) -> u32 {
     value.clamp(0, max) as u32
 }

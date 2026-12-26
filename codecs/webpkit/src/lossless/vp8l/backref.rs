@@ -7,13 +7,6 @@
 //! computing the prefix symbols for each emitted unit — the single place the
 //! per-pixel cache-insertion order lives, so the histogram pass and the emit
 //! pass (both in [`crate::lossless::vp8l::encode`]) can never disagree with the decoder.
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "cache keys are < 1<<cache_bits (<= 2047, fit u16), copy lengths are \
-              <= MAX_COPY_LENGTH and distances <= WINDOW_SIZE, and pixel positions are \
-              bounded by width*height (each dimension <= 2^14, so the count is <= 2^28 \
-              < u32::MAX); every narrowing cast here is therefore value-preserving"
-)]
 
 use crate::lossless::color_cache::ColorCache;
 use crate::lossless::constants::{
@@ -490,13 +483,6 @@ fn length_at(
 /// Length of the exact match of the pixels at `dst` against those at `src`
 /// (`src < dst`), capped at `max_len`. Overlapping matches (`dst - src < len`)
 /// extend naturally against the known source, reproducing run-length fills.
-#[cfg_attr(
-    all(not(feature = "work-count"), not(target_arch = "aarch64")),
-    expect(
-        clippy::missing_const_for_fn,
-        reason = "work-count instrumentation calls an atomic counter and cannot run in const context"
-    )
-)]
 fn match_length(pixels: &[u32], src: usize, dst: usize, max_len: usize) -> usize {
     // aarch64 takes the owner-granted NEON kernel (byte-identical first-mismatch
     // index, four pixels per step); every other target keeps the scalar walk.

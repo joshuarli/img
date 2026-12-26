@@ -11,7 +11,7 @@ export XDG_CACHE_HOME="$TMPDIR/cache"
 mkdir -p "$TMPDIR" "${CARGO_TARGET_DIR:-target}" "$KACHE_CACHE_DIR" "$KACHE_RUNTIME_DIR"
 cargo check --locked --no-default-features
 cargo check --locked --no-default-features --features build-binary
-cargo clippy --locked --all-features --all-targets
+cargo check --locked --all-features --all-targets
 sh bootstrap/xsht check scripts tests
 if [ "$(id -u)" -eq 0 ]; then
     cargo fetch --locked

@@ -17,12 +17,6 @@
 //! borrows never propagate from blue into red; and [`resolve`] is the one place
 //! the color cache is applied, so the histogram and emit passes insert pixels in
 //! the identical order the decoder does.
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "channel indices are masked to 8 bits, prefix symbols index alphabets \
-              bounded by the format, and pixel counts fit the validated 14-bit VP8L \
-              dimensions, so every narrowing cast here is value-preserving"
-)]
 
 use crate::lossless::bit_io::writer::BitWriter;
 use crate::lossless::color_cache::ColorCache;
@@ -285,12 +279,6 @@ fn rle_candidate(pixels: &[u32], width: u32) -> Option<Vec<Token>> {
 /// `plain` folds only the non-meta-Huffman candidates — exactly what the same
 /// call with `meta_huffman: false` returns — while `meta` additionally folds
 /// the meta-Huffman shots, both out of one shared parse/DP/search pass.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "threads the emit context (dimensions, plans, working width) and the \
-              breadth gates through unchanged; bundling it would only hide the \
-              data flow the named wrappers rely on"
-)]
 fn search_lz77_variant(
     header_width: u32,
     header_height: u32,
@@ -508,11 +496,6 @@ fn search_lz77_variant(
 
 /// Fold a meta-Huffman candidate for `model` into `best` when [`meta::plan`] finds
 /// a beneficial grouping — self-floored, so it only wins by real emitted bytes.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "threads the emit context (dimensions, plans, cache) and the model \
-              through unchanged; bundling it would only hide the data flow"
-)]
 fn meta_shot(
     best: &mut Vec<u8>,
     header_width: u32,
@@ -2327,10 +2310,6 @@ fn emit_stream_meta(
     ).unwrap()
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the grouped candidate uses the plane geometry, transforms and cache from its token model"
-)]
 fn emit_meta_candidate(
     header_width: u32,
     header_height: u32,

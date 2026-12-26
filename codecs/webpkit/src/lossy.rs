@@ -81,7 +81,7 @@ pub(crate) mod yuv;
 /// The `kernels` microbench times each kernel against its pre-optimization
 /// `*_reference` twin in the same criterion run — the optimized kernel and its
 /// reference measured back-to-back, which is how the low-noise A/B avoids
-/// criterion's cold-baseline bias (see `docs/benchmarking.md`). The kernels stay
+/// criterion's cold-baseline bias. The kernels stay
 /// `pub(crate)` (a `pub(crate)` item cannot be re-exported outside the crate, and
 /// marking them `pub` would trip `unreachable_pub` in every real build); these
 /// `#[inline]` forwarders let the bench reach them while the compiler still inlines

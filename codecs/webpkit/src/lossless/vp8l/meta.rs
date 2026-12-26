@@ -131,16 +131,6 @@ fn choose_bits(width: u32, ysize: u32) -> Option<u32> {
 /// One histogram per entropy block, each unit bucketed by its START-position block
 /// (byte-identical to the decoder's `select_group`); a copy lands wholly in its
 /// start block, empty blocks keep a zero histogram.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the block grid geometry (bits, entropy_xsize, green_alphabet, num_blocks) \
-              is pre-derived once by `plan`; threading it in avoids recomputing it here"
-)]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "`pos < width * ysize <= 2^28`, so `pos as u32` is value-preserving (the \
-              same narrowing the decoder's `decode_one` does at decode.rs:504)"
-)]
 fn build_block_histograms(
     tokens: &[Token],
     pixels: &[u32],
@@ -177,17 +167,6 @@ fn build_block_histograms(
 
 /// Greedily merge non-empty block histograms into groups that minimize total
 /// estimated bits, then relabel to dense ids. `None` if <= 1 group results.
-#[expect(
-    clippy::needless_range_loop,
-    reason = "the pairwise-delta recompute walks index `j` to address the flattened \
-              upper-triangular `delta[lo * n + hi]` matrix alongside `active`/`hist`; a \
-              plain iterator does not express the triangular addressing"
-)]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "cluster count `n <= num_blocks <= MAX_ENTROPY_BLOCKS` (256), so both the \
-              dense group ids and the `i`/`j` heap indices fit `u16` value-preservingly"
-)]
 fn greedy_cluster(
     block_histograms: Vec<Histogram>,
     bits: u32,
@@ -366,22 +345,12 @@ fn finish_plan(
 /// Merge cost of two clusters: bits of the merged histogram minus the separate
 /// bits (negative means merging saves, chiefly by dropping one group's channel
 /// headers). Estimate bits are bounded far below `i64::MAX`.
-#[expect(
-    clippy::cast_possible_wrap,
-    reason = "estimate bits are Shannon costs bounded far below `i64::MAX`, so the \
-              `u64 as i64` casts never wrap (the same cast lz77.rs uses for its \
-              distance arithmetic)"
-)]
 fn merge_delta(a: &ClusterHistogram, b: &ClusterHistogram, est_a: u64, est_b: u64) -> i64 {
     work!(ClusterEstimate);
     a.merged_estimate_bits(b) as i64 - est_a as i64 - est_b as i64
 }
 
 #[cfg(test)]
-#[expect(
-    clippy::needless_range_loop,
-    reason = "mirrors greedy_cluster: the triangular delta addressing is index-based"
-)]
 fn greedy_cluster_reference(
     block_histograms: Vec<Histogram>,
     bits: u32,
@@ -453,11 +422,6 @@ fn greedy_cluster_reference(
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::cast_possible_wrap,
-        reason = "the estimate-bits assertions compare small entropy costs via i64; the u64 \
-                  bit counts are far below i64::MAX so the cast cannot wrap"
-    )]
 
     use super::{
         ALPHABET_SIZE, Histogram, MAX_GROUPS, build_block_histograms, choose_bits, greedy_cluster,

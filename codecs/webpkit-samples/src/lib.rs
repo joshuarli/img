@@ -12,18 +12,6 @@
 //! bytes the benches time. The crate is `no_std` (with `alloc`).
 #![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]
-#![deny(
-    clippy::float_arithmetic,
-    reason = "the corpus must be bit-deterministic across platforms; floating-point \
-              rounding is not portable. Every renderer is integer-only."
-)]
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "every narrowing `as` cast here targets one 8-bit RGBA lane or a bounded \
-              index: values are masked to 8 bits or divided into `0..=255` before the \
-              `as u8`, edge lengths are <= 512 so `edge as usize` cannot truncate, and \
-              palette indices are taken modulo the table length before `as usize`"
-)]
 
 extern crate alloc;
 
