@@ -116,6 +116,60 @@ mod tests {
         assert_eq!(w.into_bytes(), vec![0b0000_0101]);
     }
 
+    #[test]
+    fn masks_high_bits_at_every_pending_offset_and_width() {
+        // Independent, per-bit oracle: unlike the writer, it never packs a
+        // word into an accumulator. Include zero-width writes on nonempty
+        // writers and a zero tail that exposes any leaked high bits.
+        for offset in 0..8 {
+            for width in 0..=24 {
+                for value in [0u32, 0xffff_ffff, 0xa55a_5aa5, 0x8000_0000] {
+                    let writes = [(0x5a, offset), (value, width), (0, 24), (0, 8)];
+                    let mut expected_bits = Vec::new();
+                    let mut w = BitWriter::new();
+                    for (payload, n) in writes {
+                        w.write_bits(payload, n);
+                        expected_bits.extend((0..n).map(|i| (payload >> i) & 1 != 0));
+                    }
+                    let expected: Vec<u8> = expected_bits
+                        .chunks(8)
+                        .map(|bits| {
+                            bits.iter().enumerate().fold(0, |byte, (i, &bit)| {
+                                byte | (u8::from(bit) << i)
+                            })
+                        })
+                        .collect();
+                    assert_eq!(
+                        w.into_bytes(),
+                        expected,
+                        "offset={offset}, width={width}, value={value:#x}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn explicit_alignment_resets_pending_bits_and_reports_the_padded_length() {
+        let mut w = BitWriter::new();
+        assert_eq!(w.bit_len(), 0);
+        w.align();
+        assert_eq!(w.bit_len(), 0);
+
+        w.write_bits(0b101, 3);
+        assert_eq!(w.bit_len(), 3);
+        w.align();
+        assert_eq!(w.bit_len(), 8);
+        w.align();
+        assert_eq!(w.bit_len(), 8);
+
+        w.write_bits(0x96, 8);
+        assert_eq!(w.bit_len(), 16);
+        w.write_bits(0b11010, 5);
+        assert_eq!(w.bit_len(), 21);
+        assert_eq!(w.into_bytes(), vec![0x05, 0x96, 0x1a]);
+    }
+
     /// Deterministic `(value, width)` pairs from a linear-congruential generator,
     /// so the sequence is reproducible without a dependency. Each `value` is
     /// already masked to its `width` (1..=24) bits.
