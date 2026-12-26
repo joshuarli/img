@@ -21,15 +21,6 @@ Priorities are assumed from impact and likelihood.
 - **Fix with:** test-audit
 - **Effort:** L
 
-### RIMG-19 · P3 · Mutation-test webpkit bitstream writers
-
-- **Area:** webpkit tests
-- **Where:** codecs/webpkit/src/container; codecs/webpkit/src/lossy; codecs/webpkit/src/lossless
-- **Problem:** The webpkit review did not run mutation testing of the bitstream writers, leaving mutation survivors undiscovered.
-- **Recommendation:** Run a bounded writer mutation trial and investigate surviving behavior changes.
-- **Fix with:** test-audit
-- **Effort:** L
-
 ### RIMG-16 · P4 · Measure branch coverage of critical contracts
 
 - **Area:** test tooling
