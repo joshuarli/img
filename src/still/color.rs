@@ -87,12 +87,8 @@ impl StillImage {
             match &chunk[4..8] {
                 b"cICP" if chunk.get(8..12) != Some(&[1, 13, 0, 1]) => return Err(Error::new(ErrorKind::Unsupported, "PNG CICP signaling is unsupported")),
                 b"cLLI" | b"mDCV" => return Err(Error::new(ErrorKind::Unsupported, "PNG HDR signaling is unsupported")),
-                b"cHRM" => {
-                    let expected: Vec<_> = [31270u32, 32900, 64000, 33000, 30000, 60000, 15000, 6000].into_iter().flat_map(u32::to_be_bytes).collect();
-                    if chunk.get(8..40) != Some(expected.as_slice()) && self.metadata.icc_profile.is_none() {
-                        return Err(Error::new(ErrorKind::Unsupported, "PNG chromaticities require an independently validated profile"));
-                    }
-                },
+                b"cHRM" if !super::png::is_srgb_primaries(chunk) && !super::png::overrides_gamma(&self.png_metadata) && self.metadata.icc_profile.is_none() =>
+                    return Err(Error::new(ErrorKind::Unsupported, "PNG chromaticities require an independently validated profile")),
                 _ => {},
             }
         }
@@ -106,7 +102,7 @@ impl StillImage {
             }
             return Ok(ColorInterpretation::Profile(profile));
         }
-        if !self.png_metadata.iter().any(|chunk| matches!(&chunk[4..8], b"sRGB" | b"cICP"))
+        if !super::png::overrides_gamma(&self.png_metadata)
             && let Some(gamma) = self.png_metadata.iter().find(|chunk| &chunk[4..8] == b"gAMA") {
             let bytes = gamma.get(8..12).ok_or_else(|| Error::new(ErrorKind::Invalid, "invalid PNG gamma"))?;
             let value = u32::from_be_bytes(bytes.try_into().unwrap());

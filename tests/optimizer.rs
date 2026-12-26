@@ -310,3 +310,33 @@ fn exif_with_the_prefix_of_a_jpeg_segment_reaches_every_format_without_it() {
         }
     }
 }
+
+/// Windows, Photoshop and ImageMagick write gAMA and cHRM into nearly every PNG. Next to sRGB, or when they only state
+/// sRGB's primaries, they say nothing that another format would lose.
+#[test]
+fn redundant_png_color_chunks_do_not_keep_an_image_from_other_formats() {
+    let image = StillImage::from_rgb8(48, 32, common::pixels(48, 32)).unwrap();
+    let png = image.encode(Format::Png, EncodingMode::Lossless, Effort::Fast).unwrap();
+    let primaries = |values: [u32; 8]| png_chunk(b"cHRM", &values.map(u32::to_be_bytes).concat());
+    let srgb = primaries([31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000]);
+    let wide = primaries([31270, 32900, 68000, 32000, 26500, 69000, 15000, 6000]);
+    let gamma = png_chunk(b"gAMA", &45455u32.to_be_bytes());
+    let (declared, cicp) = (png_chunk(b"sRGB", &[0]), png_chunk(b"cICP", &[1, 13, 0, 1]));
+    let request = Request { effort: Effort::Fast, ..Request::default() };
+    let with = |chunks: &[&Vec<u8>]| [&png[..33], &chunks.iter().flat_map(|chunk| chunk.iter().copied()).collect::<Vec<_>>(), &png[33..]].concat();
+    for chunks in [vec![&srgb], vec![&declared, &gamma], vec![&declared, &gamma, &srgb], vec![&gamma, &wide, &declared], vec![&cicp, &gamma, &srgb]] {
+        let source = with(&chunks);
+        for (format, fidelity) in [(Format::Webp, Fidelity::Lossless), (Format::Jpeg, request.fidelity), (Format::Webp, request.fidelity), (Format::Avif, request.fidelity)] {
+            let output = optimizer::process(&source, Request { operation: Operation::Convert(format), fidelity, ..request }).unwrap();
+            assert_eq!(output.format, format);
+            if matches!(fidelity, Fidelity::Lossless) { assert_eq!(StillImage::decode(&output.bytes).unwrap().samples(), image.samples()); }
+        }
+    }
+    // Without a stronger signal they are the only word on what the samples mean.
+    for chunks in [vec![&gamma], vec![&wide], vec![&gamma, &srgb]] {
+        for fidelity in [Fidelity::Lossless, Fidelity::Quality(Quality::new(80.0).unwrap())] {
+            let error = optimizer::process(&with(&chunks), Request { operation: Operation::Convert(Format::Webp), fidelity, ..request }).err().unwrap();
+            assert!(error.to_string().contains("color signaling"), "{error}");
+        }
+    }
+}

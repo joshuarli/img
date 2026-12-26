@@ -4,6 +4,17 @@ pub(crate) fn is_color_chunk(kind:&[u8])->bool {
     matches!(kind,b"iCCP"|b"cICP"|b"sRGB"|b"gAMA"|b"cHRM"|b"cLLI"|b"mDCV")
 }
 
+/// Whether a stronger color signal makes readers ignore gAMA and cHRM, which many programs write next to sRGB.
+pub(crate) fn overrides_gamma(chunks: &[Vec<u8>]) -> bool {
+    chunks.iter().any(|chunk| matches!(&chunk[4..8], b"sRGB" | b"cICP"))
+}
+
+/// Whether a cHRM chunk states the primaries that an image without one has anyway.
+pub(crate) fn is_srgb_primaries(chunk: &[u8]) -> bool {
+    const SRGB: [u32; 8] = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
+    chunk.get(8..40).is_some_and(|data| data.as_chunks::<4>().0.iter().map(|&value| u32::from_be_bytes(value)).eq(SRGB))
+}
+
 pub(super) fn metadata_chunks(bytes: &[u8], reject_animation:bool) -> Result<Vec<Vec<u8>>, Error> {
     let mut chunks = Vec::new();
     let mut at = 8usize;
