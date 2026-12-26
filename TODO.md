@@ -15,9 +15,9 @@ Priorities are assumed from impact and likelihood.
 ### RIMG-12 · P3 · Mutation-test the codec decode bodies with a decode fuzz harness
 
 - **Area:** Tests
-- **Where:** src/still.rs; src/still/ codec modules; tests/crafted_input.rs; tests/jpeg_codec.rs
-- **Problem:** The bounded mutation trials left codec decode bodies unqualified, including the remaining JPEG marker-walker mutants. Crafted regressions cover PNG, WebP, AVIF and JPEG error paths. The bounded public-entry fuzz harness tracked in the roadmap is still missing.
-- **Recommendation:** Add a bounded fuzz harness for `StillImage::decode` and `img::still::describe`, seeded from tests/fixtures. Run sharded cargo-mutants trials over the codec decode bodies and record the disposition of survivors.
+- **Where:** src/still.rs; src/still/ codec modules; tests/decode_fuzz.rs; tests/crafted_input.rs; tests/jpeg_codec.rs
+- **Problem:** The bounded mutation trials left codec decode bodies unqualified, including the remaining JPEG marker-walker mutants. Crafted regressions cover PNG, WebP, AVIF and JPEG error paths, and tests/decode_fuzz.rs fuzzes the public decode and describe entry points in every test run.
+- **Recommendation:** Run sharded cargo-mutants trials over the codec decode bodies, starting with the JPEG marker walker, and record the disposition of survivors.
 - **Fix with:** test-audit
 - **Effort:** L
 
