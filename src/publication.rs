@@ -75,6 +75,12 @@ impl Source {
     /// Metadata from the opened source.
     pub fn metadata(&self) -> io::Result<Metadata> { self.file.metadata() }
 
+    /// Whether the opened file was written to since. What was read of it then may be neither the old nor the new content.
+    pub fn changed(&self) -> io::Result<bool> {
+        let now = Identity::from(self.file.metadata()?)?;
+        Ok((now.size, now.modified) != (self.identity.size, self.identity.modified))
+    }
+
     fn verify(&self) -> io::Result<()> {
         let current = open_at(&self.dir, OsStr::from_bytes(self.name.as_bytes()), libc::O_RDONLY | libc::O_NONBLOCK)?;
         if Identity::from(current.metadata()?)? != self.identity || Identity::from(self.file.metadata()?)? != self.identity {

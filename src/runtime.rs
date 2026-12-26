@@ -242,7 +242,11 @@ fn open(job:&Job,in_place:bool)->Result<Option<InputSource>,Failure> {
 fn read_bytes(job:&Job,source:Option<&mut InputSource>)->Result<Vec<u8>,Failure> {
     match source {
         None=>stdin_bytes().map_err(|e|Failure::new(&job.input,None,"input.io",e,3)),
-        Some(source)=>still::read_bounded(source).map_err(|e|Failure::new(&job.input,None,"input.limit",e,3)),
+        Some(source)=>{
+            let bytes=still::read_bounded(&mut *source).map_err(|e|Failure::new(&job.input,None,"input.limit",e,3))?;
+            if source.source().changed().map_err(|e|Failure::new(&job.input,None,"input.io",e,3))? {return Err(Failure::new(&job.input,None,"input.changed","source was written to while it was read",3));}
+            Ok(bytes)
+        },
     }
 }
 fn read(job:&Job,in_place:bool)->Result<(Vec<u8>,Option<InputSource>),Failure> {
@@ -484,6 +488,18 @@ mod tests {
         ready.recv().unwrap();cancelled.store(true,Ordering::Relaxed);
         assert_eq!(result.recv_timeout(Duration::from_secs(3)).unwrap(),Some(io::ErrorKind::Interrupted));
         drop(owner);worker.join().unwrap();
+    }
+
+    #[test]
+    fn a_source_written_to_while_it_is_read_is_refused() {
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).join(".work/tmp").join(format!("changed-source-{}",std::process::id()));
+        fs::create_dir_all(&root).unwrap();let path=root.join("photo.webp");fs::write(&path,b"old old old").unwrap();
+        let job=Job {input:path.clone(),relative:path.clone(),format:None,id:None,failure:None,skipped:None,destinations:vec![]};
+        let mut source=open(&job,false).unwrap();
+        fs::write(&path,b"new").unwrap();
+        assert_eq!(read_bytes(&job,source.as_mut()).unwrap_err().kind,"input.changed");
+        assert_eq!(read(&job,false).unwrap_or_else(|_|panic!("an unchanged source is read")).0,b"new");
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

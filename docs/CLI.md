@@ -79,6 +79,7 @@ when that directory is locked, including when it selects a different file in
 the directory. Jobs in one batch wait for each other without holding a second
 directory lock. Process exit releases the lock and leaves no lock file.
 
+A source that is written to while img reads it fails with `input.changed`.
 The identity check before renaming detects many external edits but is not atomic
 with the rename. External editors, older img versions, and other writers that
 ignore the lock must not modify or replace the source while the job runs; their
