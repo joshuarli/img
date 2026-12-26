@@ -318,3 +318,146 @@ fn a_frame_that_states_its_own_size_is_described_and_decoded_at_that_size() {
     let beyond = wrap(&avif_raw::with_own_frame_size(&data, 13, (24, 18), (4096, 4097)));
     assert_eq!(StillImage::decode(&beyond).err().unwrap().kind(), img::still::ErrorKind::Limit);
 }
+
+/// The choices ISO 14496-12 leaves to whoever writes the boxes that lead to the same items, how many of the last
+/// properties belong to none of them, and whether the others are marked as essential.
+#[derive(Clone, Copy, Debug)]
+struct Boxes { iloc: u8, offset: u8, length: u8, base: u8, index: u8, idat: bool, wide_ids: bool, wide_properties: bool, large_sizes: bool, unlinked: usize, essential: bool }
+
+const PLAIN_BOXES: Boxes = Boxes { iloc: 0, offset: 4, length: 4, base: 0, index: 0, idat: false, wide_ids: false, wide_properties: false, large_sizes: false, unlinked: 0, essential: false };
+
+fn put(out: &mut Vec<u8>, size: u8, value: usize) { out.extend_from_slice(&(value as u64).to_be_bytes()[8 - size as usize..]); }
+
+fn full_box(kind: &[u8; 4], version: u8, flags: u8, payload: &[u8]) -> Vec<u8> { iso_box(kind, &[&[version, 0, 0, flags], payload].concat()) }
+
+fn iso_box(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> { [&(payload.len() as u32 + 8).to_be_bytes()[..], kind, payload].concat() }
+
+/// Items of a type, a name, what `infe` holds after the name, and data, the first being the primary one.
+fn container_of(items: &[([u8; 4], &[u8], &[u8], &[u8])], properties: &[&[u8]], boxes: Boxes) -> Vec<u8> {
+    let id_size = if boxes.wide_ids { 4 } else { 2 };
+    let build = |start: usize| {
+        let mut iloc = Vec::new();
+        iloc.extend([boxes.offset << 4 | boxes.length, boxes.base << 4 | boxes.index]);
+        put(&mut iloc, if boxes.iloc == 2 { 4 } else { 2 }, items.len());
+        let mut infe = Vec::new();
+        put(&mut infe, if boxes.wide_ids { 4 } else { 2 }, items.len());
+        let mut at = start;
+        for (index, (kind, name, tail, data)) in items.iter().enumerate() {
+            let id = index + 1;
+            put(&mut iloc, if boxes.iloc == 2 { 4 } else { 2 }, id);
+            if boxes.iloc > 0 { put(&mut iloc, 2, usize::from(boxes.idat)); }
+            put(&mut iloc, 2, 0);
+            let base = if boxes.base > 0 { at } else { 0 };
+            put(&mut iloc, boxes.base, base);
+            // Two extents, stored one after the other.
+            let extents = [data.len() / 3, data.len() - data.len() / 3];
+            put(&mut iloc, 2, extents.len());
+            for (extent, length) in extents.into_iter().enumerate() {
+                if boxes.iloc > 0 { put(&mut iloc, boxes.index, extent + 1); }
+                put(&mut iloc, boxes.offset, at - base);
+                put(&mut iloc, boxes.length, length);
+                at += length;
+            }
+            let mut info = Vec::new();
+            put(&mut info, id_size, id);
+            info.extend_from_slice(&[0, 0]);
+            info.extend_from_slice(kind);
+            info.extend_from_slice(name);
+            info.push(0);
+            info.extend_from_slice(tail);
+            infe.extend(full_box(b"infe", if boxes.wide_ids { 3 } else { 2 }, 0, &info));
+        }
+        let mut pitm = Vec::new();
+        put(&mut pitm, id_size, 1);
+        let mut iref = Vec::new();
+        for id in 2..=items.len() {
+            let mut reference = Vec::new();
+            for value in [(id_size, id), (2, 1), (id_size, 1)] { put(&mut reference, value.0, value.1); }
+            iref.extend(iso_box(b"cdsc", &reference));
+        }
+        let mut ipma = vec![0, 0, 0, 1];
+        put(&mut ipma, id_size, 1);
+        let linked = properties.len() - boxes.unlinked;
+        // One association more, with index zero, which stands for no property.
+        ipma.push(linked as u8 + 1);
+        let essential = match (boxes.essential, boxes.wide_properties) { (false, _) => 0, (true, false) => 0x80, (true, true) => 0x8000 };
+        for index in 0..=linked { put(&mut ipma, if boxes.wide_properties { 2 } else { 1 }, if index > 0 { index | essential } else { 0 }); }
+        let data: Vec<u8> = items.iter().flat_map(|item| item.3).copied().collect();
+        let iprp = [iso_box(b"ipco", &properties.concat()), full_box(b"ipma", id_size / 2 - 1, u8::from(boxes.wide_properties), &ipma)].concat();
+        let wide = u8::from(boxes.wide_ids);
+        let mut meta = [full_box(b"hdlr", 0, 0, b"\0\0\0\0pict\0\0\0\0\0\0\0\0\0\0\0\0\0"), full_box(b"pitm", wide, 0, &pitm), full_box(b"iloc", boxes.iloc, 0, &iloc),
+            full_box(b"iinf", wide, 0, &infe), full_box(b"iref", wide, 0, &iref), iso_box(b"iprp", &iprp)].concat();
+        if boxes.idat { meta.extend(iso_box(b"idat", &data)); }
+        let head = |kind: &[u8; 4], length: usize| {
+            if boxes.large_sizes { [&1u32.to_be_bytes()[..], kind, &(length as u64 + 16).to_be_bytes()].concat() } else { [&(length as u32 + 8).to_be_bytes()[..], kind].concat() }
+        };
+        let mut out = [iso_box(b"ftyp", b"avif\0\0\0\0avifmif1"), head(b"meta", meta.len() + 4), vec![0; 4], meta].concat();
+        if boxes.idat { return (out, 0); }
+        out.extend(head(b"mdat", data.len()));
+        let start = out.len();
+        out.extend(data);
+        (out, start)
+    };
+    // The size of the boxes does not depend on the offsets in them.
+    build(build(0).1).0
+}
+
+fn box_start(bytes: &[u8], kind: &[u8; 4]) -> usize { bytes.windows(4).position(|window| window == kind).unwrap() - 4 }
+
+fn find_box<'a>(bytes: &'a [u8], kind: &[u8; 4]) -> &'a [u8] {
+    let at = box_start(bytes, kind);
+    &bytes[at..at + u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap()) as usize]
+}
+
+#[test]
+fn every_legal_way_to_write_the_boxes_leads_to_the_same_image() {
+    const EXIF: &[u8] = b"\0\0\0\x06Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0";
+    const XMP: &[u8] = b"<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"/>";
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let expected = StillImage::decode(&encoded).unwrap().samples();
+    let stream = avif_raw::primary_data(&encoded);
+    let items = [(*b"av01", &b"Color"[..], &b""[..], &stream[..]), (*b"Exif", b"", b"", EXIF), (*b"mime", b"XMP", b"application/rdf+xml\0", XMP)];
+    // The size and the depth of the samples may be marked as essential, and are taken from the stream.
+    let (extents, depths) = (full_box(b"ispe", 0, 0, &[0, 0, 0, 16, 0, 0, 0, 16]), full_box(b"pixi", 0, 0, &[3, 8, 8, 8]));
+    let properties = [find_box(&encoded, b"av1C"), find_box(&encoded, b"colr"), &extents, &depths];
+    let p = PLAIN_BOXES;
+    let mut layouts = vec![p, Boxes { offset: 8, ..p }, Boxes { length: 8, ..p }, Boxes { base: 4, ..p }, Boxes { base: 8, offset: 8, length: 8, ..p },
+        Boxes { wide_ids: true, iloc: 2, ..p }, Boxes { wide_properties: true, ..p }, Boxes { large_sizes: true, ..p }, Boxes { essential: true, ..p }];
+    for iloc in [1, 2] {
+        for idat in [false, true] {
+            for (base, index) in [(0, 0), (0, 4), (4, 8), (8, 4)] { layouts.push(Boxes { iloc, idat, base, index, ..p }); }
+        }
+    }
+    let mut files: Vec<_> = layouts.into_iter().map(|boxes| (format!("{boxes:?}"), container_of(&items, &properties, boxes))).collect();
+    let plain = files[0].1.clone();
+    let mut open_ended = plain.clone();
+    let at = open_ended.windows(4).position(|window| window == b"mdat").unwrap() - 4;
+    open_ended[at..at + 4].fill(0);
+    let mut other_brand = plain;
+    other_brand[8..12].copy_from_slice(b"mif1");
+    files.extend([("last box without a size".into(), open_ended), ("avif as a compatible brand".into(), other_brand)]);
+    for (boxes, bytes) in files {
+        let header = img::still::describe(&bytes).unwrap_or_else(|error| panic!("{boxes}: {error}"));
+        assert_eq!((header.width, header.height, header.exif, header.xmp, header.orientation), (16, 16, true, true, 6), "{boxes}");
+        assert!(!header.alpha && !header.animation && !header.grid && !header.hdr_metadata, "{boxes}");
+        let image = StillImage::decode(&bytes).unwrap_or_else(|error| panic!("{boxes}: {error}"));
+        assert!(image.samples() == expected, "{boxes}");
+        let webp = image.encode(Format::Webp, EncodingMode::Lossless, Effort::Fast).unwrap();
+        for metadata in [&EXIF[10..], XMP] { assert!(webp.windows(metadata.len()).any(|part| part == metadata), "{boxes}"); }
+    }
+}
+
+#[test]
+fn an_unknown_property_is_ignored_unless_it_is_essential() {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let stream = avif_raw::primary_data(&encoded);
+    let unknown = iso_box(b"what", &[1]);
+    let properties = [find_box(&encoded, b"av1C"), find_box(&encoded, b"colr"), &unknown];
+    for wide_properties in [false, true] {
+        let decode = |essential, unlinked| StillImage::decode(&container_of(&[(*b"av01", b"", b"", &stream)], &properties, Boxes { wide_properties, essential, unlinked, ..PLAIN_BOXES }));
+        decode(false, 0).unwrap();
+        decode(true, 1).unwrap();
+        let error = decode(true, 0).err().unwrap();
+        assert_eq!((error.kind(), error.to_string().as_str()), (img::still::ErrorKind::Unsupported, "AVIF marks an unsupported property as essential"));
+    }
+}

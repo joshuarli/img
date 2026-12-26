@@ -19,6 +19,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     if parser.rotation().is_some() || parser.mirror().is_some() || parser.clean_aperture().is_some() || parser.premultiplied_alpha() {
         return Err(Error::new(ErrorKind::Unsupported, "AVIF container transforms or premultiplied alpha are unsupported"));
     }
+    if parser.needs_unknown_property() { return Err(Error::new(ErrorKind::Unsupported, "AVIF marks an unsupported property as essential")); }
     let header = parser.primary_metadata()?;
     super::check_dimensions(header.width.get(), header.height.get())?;
     if !header.still_picture { return Err(Error::new(ErrorKind::Unsupported, "AVIF requires a still AV1 bitstream")); }
