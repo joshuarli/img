@@ -6,7 +6,7 @@ ICC processing uses moxcms 0.8.1 (BSD-3-Clause OR Apache-2.0). Verified paths ar
 
 Preparation applies EXIF orientation once and keeps exact eight-bit alpha separately. Metric compositing belongs to the scoring operation. Hidden RGB remains in the encoded image. Prepared pixels are never published as flattened composites.
 
-Resizing uses fast_image_resize with bilinear filtering in linear light. Alpha is premultiplied before filtering and unpremultiplied afterward. The result is converted back through the source color interpretation and retains the source profile. Dimensions preserve aspect ratio and never enlarge. Stored orientation and its tags remain consistent until stripping is requested.
+Resizing uses fast_image_resize with bilinear filtering in linear light. Alpha is premultiplied before filtering and unpremultiplied afterward. The result is converted back through the source color interpretation and retains the source profile. Dimensions preserve aspect ratio and never enlarge. Stored orientation and its tags remain consistent until stripping is requested, or until AVIF output applies them ([AVIF](AVIF.md)).
 
 Stripping removes EXIF, XMP and private PNG chunks and retains required color chunks, including `cLLI` content-light metadata. Stripping physically normalizes orientation before removing tags. Exact sample preservation refuses nonidentity orientation. Tests cover all eight EXIF orientations and repeat preparation after encoding to catch double rotation.
 

@@ -5,7 +5,7 @@ use zenpixels::{PixelBuffer, PixelDescriptor};
 
 pub(crate) mod png;
 pub(crate) mod jpeg;
-mod avif;
+pub(crate) mod avif;
 mod avif_container;
 mod av1;
 pub(crate) mod webp;

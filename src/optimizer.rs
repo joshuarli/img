@@ -288,11 +288,12 @@ fn validate_webp_metadata(source: &StillImage, bytes: &[u8]) -> Result<(), Error
 }
 
 fn validate_metadata(source: &StillImage, candidate: &StillImage, format: Format) -> Result<(), Error> {
+    let expected = if format == Format::Avif && crate::still::avif::needs_upright(source) { source.upright_metadata() } else { source.metadata.clone() };
     let icc_equal = source.metadata.icc_profile == candidate.metadata.icc_profile
         || (format == Format::Avif && candidate.metadata.icc_profile.is_none()
             && source.metadata.icc_profile.as_deref().is_some_and(zenpixels::icc::is_common_srgb));
-    if !icc_equal || source.metadata.orientation != candidate.metadata.orientation
-        || source.metadata.exif != candidate.metadata.exif || source.metadata.xmp != candidate.metadata.xmp {
+    if !icc_equal || expected.orientation != candidate.metadata.orientation
+        || expected.exif != candidate.metadata.exif || source.metadata.xmp != candidate.metadata.xmp {
         return Err(Error::new(ErrorKind::Unsupported, "destination cannot preserve ICC, orientation, EXIF or XMP semantics"));
     }
     if format != Format::Png && !required_png_color(source).is_empty() {

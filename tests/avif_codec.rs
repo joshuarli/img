@@ -212,11 +212,50 @@ fn avif_exif_round_trips_and_unrepresentable_metadata_is_refused() {
         if marker == 0xe1 && payload.starts_with(b"Exif") {
             let output = output.unwrap();
             assert!(img::still::describe(&output).unwrap().exif);
-            assert!(output.windows(exif.len()).any(|window| window == exif));
+            // The samples are turned instead, so the tag says that nothing is left to turn.
+            let mut upright = exif.to_vec();
+            upright[18] = 1;
+            assert!(output.windows(exif.len()).any(|window| window == upright));
             let jpeg = StillImage::decode(&output).unwrap().encode(Format::Jpeg, mode(), Effort::Fast).unwrap();
-            assert!(jpeg.windows(exif.len()).any(|window| window == exif));
+            assert!(jpeg.windows(exif.len()).any(|window| window == upright));
         } else {
             assert!(output.is_err());
+        }
+    }
+}
+
+/// AVIF readers ignore the orientation in EXIF, so the samples themselves have to be the picture as it is shown.
+#[test]
+fn a_turned_photo_is_upright_in_avif_for_readers_that_ignore_exif() {
+    use img::optimizer::{process, Fidelity, MetadataPolicy, Operation, Request};
+    // Red, green, blue and white quarters, so that every orientation shows a different picture.
+    let corner = |x: u32, y: u32| match (x < 24, y < 16) { (true, true) => [230u8, 20, 20], (false, true) => [20, 200, 20], (true, false) => [20, 20, 230], (false, false) => [240; 3] };
+    let pixels: Vec<u8> = (0..32).flat_map(|y| (0..48).flat_map(move |x| corner(x, y))).collect();
+    let jpeg = StillImage::from_rgb8(48, 32, pixels).unwrap().encode(Format::Jpeg, mode(), Effort::Fast).unwrap();
+    // The stored corner (top left, top right, bottom left, bottom right as 0 to 3) that is shown in each corner.
+    let shown = [[0, 1, 2, 3], [1, 0, 3, 2], [3, 2, 1, 0], [2, 3, 0, 1], [0, 2, 1, 3], [2, 0, 3, 1], [3, 1, 2, 0], [1, 3, 0, 2]];
+    let colors = [corner(0, 0), corner(47, 0), corner(0, 31), corner(47, 31)];
+    for orientation in 1..=8u8 {
+        let mut exif = b"Exif\0\0MM\0\x2a\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\0\0\0\0\0\0\0".to_vec();
+        exif[25] = orientation;
+        let source = [&jpeg[..2], &[0xff, 0xe1, 0, exif.len() as u8 + 2], &exif, &jpeg[2..]].concat();
+        let request = Request { effort: Effort::Fast, ..Request::default() };
+        for request in [
+            Request { operation: Operation::Convert(Format::Avif), fidelity: Fidelity::Quality(Quality::new(90.0).unwrap()), ..request },
+            Request { operation: Operation::Convert(Format::Avif), ..request },
+            Request { operation: Operation::Convert(Format::Avif), metadata: MetadataPolicy::Strip, ..request },
+        ] {
+            let output = process(&source, request).unwrap();
+            let header = img::still::describe(&output.bytes).unwrap();
+            assert_eq!((output.format, header.orientation, header.exif), (Format::Avif, 1, request.metadata == MetadataPolicy::Keep), "{orientation}");
+            let decoded = StillImage::decode(&output.bytes).unwrap();
+            let (width, height) = decoded.dimensions();
+            assert_eq!((width, height), if orientation >= 5 { (32, 48) } else { (48, 32) }, "{orientation}");
+            let samples = decoded.samples();
+            for (at, stored) in [(2, 2), (width - 3, 2), (2, height - 3), (width - 3, height - 3)].into_iter().zip(shown[orientation as usize - 1]) {
+                let pixel = &samples[((at.1 * width + at.0) * 3) as usize..][..3];
+                assert!(pixel.iter().zip(colors[stored]).all(|(&a, b)| a.abs_diff(b) < 40), "{orientation} at {at:?}: {pixel:?}");
+            }
         }
     }
 }

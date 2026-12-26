@@ -1,6 +1,7 @@
 use super::{Error, ErrorKind, StillImage, MAX_METADATA_BYTES};
 #[cfg(feature="resize")]
 use super::SampleLayout;
+use std::borrow::Cow;
 use moxcms::{ColorProfile, DataColorSpace, Layout, TransformOptions};
 
 /// Whether a metadata change must keep sample order exactly.
@@ -194,24 +195,39 @@ impl StillImage {
         Ok(PreparedPlanes { width: out_width, height: out_height, planes, alpha })
     }
 
+    /// The metadata of [`Self::upright`]. EXIF keeps every byte but the orientation it states.
+    pub(crate) fn upright_metadata(&self) -> zencodec::Metadata {
+        let mut metadata = self.metadata.clone();
+        metadata.orientation = zencodec::Orientation::Identity;
+        if let Some(exif) = metadata.exif.as_deref().and_then(|exif| zencodec::helpers::set_exif_orientation(exif, zencodec::Orientation::Identity)) {
+            metadata.exif = Some(exif.into());
+        }
+        metadata
+    }
+
+    /// The same picture with its samples in display order, so that no reader has to turn it.
+    pub(crate) fn upright(&self) -> Result<Cow<'_, Self>, Error> {
+        let orientation = self.metadata.orientation as u8;
+        if orientation == 1 { return Ok(Cow::Borrowed(self)); }
+        let (samples, width, height) = orient(self.samples(), self.dimensions().0, self.dimensions().1, self.pixels.descriptor().bytes_per_pixel(), orientation);
+        let mut image = Self {
+            pixels: zenpixels::PixelBuffer::from_vec(samples, width, height, self.pixels.descriptor()).map_err(|e| Error::caused(ErrorKind::Invalid, e))?,
+            metadata: self.upright_metadata(), info: self.info.clone(), format: self.format,
+            png_metadata: self.png_metadata.clone(), jpeg_dropped: self.jpeg_dropped.clone(),
+        };
+        image.info.width = width; image.info.height = height;
+        image.info.orientation = zencodec::Orientation::Identity;
+        Ok(Cow::Owned(image))
+    }
+
     /// Strip private metadata while retaining required color interpretation.
     pub fn strip_metadata(&self, preservation: SamplePreservation) -> Result<Self, Error> {
         let orientation = self.metadata.orientation as u8;
         if orientation != 1 && preservation == SamplePreservation::Exact {
             return Err(Error::new(ErrorKind::Unsupported, "lossless stripping cannot normalize orientation without reordering samples"));
         }
-        let mut image = self.clone();
-        if orientation != 1 {
-            let bpp = self.pixels.descriptor().bytes_per_pixel();
-            let samples = self.samples();
-            let (samples, width, height) = orient(samples, self.dimensions().0, self.dimensions().1, bpp, orientation);
-            image.pixels = zenpixels::PixelBuffer::from_vec(samples, width, height, self.pixels.descriptor())
-                .map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
-            image.info.width = width; image.info.height = height;
-        }
+        let mut image = self.upright()?.into_owned();
         image.metadata.exif = None; image.metadata.xmp = None;
-        image.metadata.orientation = zencodec::Orientation::Identity;
-        image.info.orientation = zencodec::Orientation::Identity;
         image.png_metadata.retain(|chunk| super::png::is_color_chunk(&chunk[4..8]));
         Ok(image)
     }
