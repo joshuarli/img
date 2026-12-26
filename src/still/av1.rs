@@ -18,6 +18,8 @@ const DAV1D_PIXEL_LAYOUT_I422: i32 = 2;
 const DAV1D_PIXEL_LAYOUT_I444: i32 = 3;
 const DAV1D_COLOR_PRI_BT709: i32 = 1;
 const DAV1D_TRC_SRGB: i32 = 13;
+/// Primaries and transfer characteristics that the stream leaves to its container.
+const DAV1D_UNSPECIFIED: i32 = 2;
 
 use super::{Error, ErrorKind};
 
@@ -61,7 +63,8 @@ impl Drop for PictureGuard {
 }
 
 /// Decodes the one frame, which must have the size its header was read to give: callers admit work by that size.
-pub(super) fn decode_still(data: &[u8], expected_width: u32, expected_height: u32, stop: &crate::cancellation::Cancellation) -> Result<DecodedStill, Error> {
+/// `declared` says that the container states the colors, so the stream may leave them open.
+pub(super) fn decode_still(data: &[u8], expected_width: u32, expected_height: u32, declared: bool, stop: &crate::cancellation::Cancellation) -> Result<DecodedStill, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     let mut view = std::mem::MaybeUninit::<View>::zeroed();
     let mut handle = std::ptr::null_mut();
@@ -88,7 +91,8 @@ pub(super) fn decode_still(data: &[u8], expected_width: u32, expected_height: u3
     }
     if picture.has_sequence == 0 { return Err(Error::new(ErrorKind::Invalid, "AV1 sequence header missing")); }
     if picture.still == 0 { return Err(Error::new(ErrorKind::Unsupported, "AVIF requires a still AV1 bitstream")); }
-    if picture.primaries != DAV1D_COLOR_PRI_BT709 || picture.transfer != DAV1D_TRC_SRGB {
+    let states = |value: i32, srgb: i32| value == srgb || (declared && value == DAV1D_UNSPECIFIED);
+    if !states(picture.primaries, DAV1D_COLOR_PRI_BT709) || !states(picture.transfer, DAV1D_TRC_SRGB) {
         return Err(Error::new(ErrorKind::Unsupported, "AVIF bitstream requires validated SDR sRGB color signaling"));
     }
     let width = u32::try_from(picture.width).map_err(|_| Error::new(ErrorKind::Limit, "AVIF width overflow"))?;

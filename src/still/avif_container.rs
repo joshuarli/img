@@ -1005,10 +1005,18 @@ impl AvifContainer<'_> {
         Some(GridConfig { output_width, output_height })
     }
 
+    /// What gives the samples their color. A file may hold a profile and coded values, and the profile then wins.
     pub(super) fn color_info(&self) -> Option<ColorInformation> {
         self.primary_property(|property| match property {
-            Property::ColrNclx { color_primaries, transfer_characteristics, matrix_coefficients, full_range } => Some(ColorInformation::Nclx { color_primaries: *color_primaries, transfer_characteristics: *transfer_characteristics, matrix_coefficients: *matrix_coefficients, full_range: *full_range }),
             Property::ColrIcc(bytes) => Some(ColorInformation::IccProfile(bytes.clone())),
+            _ => None,
+        }).or_else(|| self.nclx())
+    }
+
+    /// The coded values, which also say how YUV becomes RGB when a profile gives the color.
+    pub(super) fn nclx(&self) -> Option<ColorInformation> {
+        self.primary_property(|property| match property {
+            Property::ColrNclx { color_primaries, transfer_characteristics, matrix_coefficients, full_range } => Some(ColorInformation::Nclx { color_primaries: *color_primaries, transfer_characteristics: *transfer_characteristics, matrix_coefficients: *matrix_coefficients, full_range: *full_range }),
             _ => None,
         })
     }

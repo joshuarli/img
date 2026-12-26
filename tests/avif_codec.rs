@@ -602,6 +602,41 @@ fn every_legal_way_to_write_the_boxes_leads_to_the_same_image() {
     }
 }
 
+/// libavif leaves the colors of the stream and of the coded values open when a profile gives them, as in every AVIF made
+/// from a photo with a profile.
+#[test]
+fn a_profile_gives_the_color_of_an_avif_and_nothing_overrides_it() {
+    let encoded = StillImage::from_rgb8(16, 16, common::pixels(16, 16)).unwrap().encode(Format::Avif, mode(), Effort::Fast).unwrap();
+    let expected = StillImage::decode(&encoded).unwrap();
+    let stream = avif_raw::primary_data(&encoded);
+    let profile = moxcms::ColorProfile::new_display_p3().encode().unwrap();
+    let icc = iso_box(b"colr", &[b"prof", &profile[..]].concat());
+    let nclx = |primaries: u8, transfer: u8| iso_box(b"colr", &[b"nclx".as_slice(), &[0, primaries, 0, transfer, 0, 6, 0x80]].concat());
+    let (open, srgb) = (nclx(2, 2), nclx(1, 13));
+    let file = |color: (u8, u8), boxes: &[&[u8]]| {
+        let stream = avif_raw::with_stream_color(&stream, color.0, color.1);
+        container_of(&[(*b"av01", b"Color", b"", &stream)], &[&[find_box(&encoded, b"av1C")], boxes].concat(), PLAIN_BOXES)
+    };
+    for color in [(2, 2), (1, 13)] {
+        for boxes in [vec![&icc[..], &open], vec![&open, &icc], vec![&icc], vec![&srgb, &icc]] {
+            let bytes = file(color, &boxes);
+            let header = img::still::describe(&bytes).unwrap();
+            assert_eq!((header.icc, header.cicp), (true, None));
+            let image = StillImage::decode(&bytes).unwrap_or_else(|error| panic!("{color:?}, {} boxes: {error}", boxes.len()));
+            assert!(image.samples() == expected.samples());
+            let png = image.encode(Format::Png, EncodingMode::Lossless, Effort::Fast).unwrap();
+            let png = img::still::describe(&png).unwrap();
+            assert_eq!((png.icc, png.cicp), (true, None), "readers would use the coded values and not the profile");
+            // The same samples are other colors under the profile.
+            assert_ne!(image.prepare().unwrap().linear_rgb(), expected.prepare().unwrap().linear_rgb());
+        }
+        assert!(StillImage::decode(&file(color, &[&srgb])).unwrap().samples() == expected.samples());
+    }
+    for (color, boxes) in [((2, 2), vec![]), ((2, 2), vec![&open[..]]), ((9, 16), vec![&icc[..], &open]), ((2, 16), vec![&srgb[..]])] {
+        assert!(StillImage::decode(&file(color, &boxes)).err().unwrap().to_string().contains("color signaling"), "{color:?}");
+    }
+}
+
 #[test]
 fn only_properties_of_the_primary_item_describe_it() {
     let (stream, _) = stream_and_container();
