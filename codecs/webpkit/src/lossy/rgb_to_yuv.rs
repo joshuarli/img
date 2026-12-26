@@ -13,12 +13,6 @@
 //! filter) is a quality refinement left for later; only the *decode* of our own
 //! output must reproduce the source within PSNR, which any reasonable forward
 //! conversion satisfies.
-#![allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "every converted sample is clamped to 0..=255 before the u8 cast; \
-              this reproduces the reference encoder's byte handling exactly"
-)]
 
 use crate::lossy::prelude::*;
 
@@ -90,11 +84,6 @@ pub(crate) fn rgb_to_v(sr: i32, sg: i32, sb: i32) -> u8 {
 /// Convert an RGBA source (`rgba`, 4 bytes/pixel, row-major `width` × `height`,
 /// alpha ignored) into padded YUV 4:2:0 [`SourceYuv`] planes.
 #[must_use]
-#[expect(
-    clippy::many_single_char_names,
-    reason = "r/g/b are the conventional color-channel names and x/y the pixel \
-              coordinates; longer names would obscure the conversion"
-)]
 pub(crate) fn from_rgba(rgba: &[u8], width: usize, height: usize) -> SourceYuv {
     let mb_w = width.div_ceil(16);
     let mb_h = height.div_ceil(16);

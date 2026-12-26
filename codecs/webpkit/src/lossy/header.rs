@@ -131,12 +131,6 @@ impl Frame {
 
     /// RFC §9.6: the base quantizer plus the five DC/AC deltas, expanded into a
     /// per-segment [`crate::lossy::decode::QuantMatrix`]. Port of `VP8ParseQuant`.
-    #[expect(
-        clippy::similar_names,
-        reason = "the delta bindings mirror the libwebp field names \
-                  (dqy1_dc, dqy2_dc, dqy2_ac, dquv_dc, dquv_ac) verbatim so the \
-                  quantizer math stays traceable to the reference"
-    )]
     pub(crate) fn parse_quant(&mut self, br: &mut BoolDecoder<'_>) {
         let base_q0 = i32::try_from(br.read_literal(7)).unwrap_or(0);
         let dqy1_dc = read_delta(br);
@@ -211,11 +205,6 @@ fn clip_uv(v: i32) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::cast_possible_truncation,
-        reason = "test fixtures build header field values with casts that fit their targets \
-                  by construction"
-    )]
 
     use crate::lossy::bool_dec::BoolDecoder;
     use crate::lossy::bool_enc::BoolEncoder;

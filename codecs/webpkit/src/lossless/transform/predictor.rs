@@ -430,12 +430,6 @@ fn select(a: u32, b: u32, c: u32) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    #![allow(
-        clippy::cast_sign_loss,
-        clippy::cast_possible_truncation,
-        reason = "test fixtures build ARGB pixels from small in-range signed offsets; the \
-                  casts fit their targets by construction"
-    )]
 
     use super::{
         EntropyScratch, add_sub_full, add_sub_half, average2, average3, average4, best_mode,
@@ -567,10 +561,6 @@ mod tests {
     }
 
     #[test]
-    #[expect(
-        clippy::cast_sign_loss,
-        reason = "test reproduces libwebp's raw i32->u32 !a>>24 bit trick to prove equivalence"
-    )]
     fn clip255_matches_libwebp_bit_trick_over_full_domain() {
         for v in -255..=510 {
             let got = u32::from(clip255(v));

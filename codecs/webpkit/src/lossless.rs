@@ -238,11 +238,6 @@ pub fn decode_reader<R: std::io::Read>(reader: R) -> Result<Image> {
 ///
 /// This is infallible for a valid [`ImageRef`] today, but returns [`Result`] so
 /// future encoder options can report failures without a breaking change.
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "the Result is a deliberate, stable part of the public API so future \
-              encoder options can fail without a breaking signature change"
-)]
 pub fn encode(image: ImageRef<'_>, config: &EncoderConfig) -> Result<Vec<u8>> {
     let argb = image::unpack_pixels(image.layout(), image.as_bytes());
     Ok(encode_argb(image.dimensions(), argb, config))

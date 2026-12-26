@@ -22,11 +22,6 @@ pub(crate) struct BoolEncoder {
     bit_count: i32,
 }
 
-#[allow(
-    clippy::new_without_default,
-    reason = "a Default impl could not reproduce the RFC init state \
-              (range = 255, bit_count = 24) as a meaningful empty value"
-)]
 impl BoolEncoder {
     /// A fresh encoder over an empty partition (RFC `init_bool_encoder`).
     #[must_use]

@@ -28,12 +28,6 @@ const ROUNDER: u64 = ONE >> 1;
 /// `WEBP_RESCALER_FRAC(numer, denom)`: `numer / denom` in `RFIX` fixed-point,
 /// truncated to `u32` (so an exact `1.0` wraps to `0`, matching the reference — the
 /// callers that can hit it special-case the result).
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "denom is a positive dimension/increment; the u32 truncation is \
-              WEBP_RESCALER_FRAC's own cast (an exact 1.0 wraps to 0 by design)"
-)]
 fn frac(numer: u32, denom: i32) -> u32 {
     (((u64::from(numer)) << RFIX) / denom as u64) as u32
 }
@@ -59,11 +53,6 @@ const M_HALF: u32 = 1 << (MFIX - 1);
 const KINV_255: u32 = (1 << MFIX) / 255;
 
 /// `Mult(x, scale)`: `(x * scale + HALF) >> MFIX`, the per-channel alpha weight.
-#[allow(
-    clippy::cast_possible_truncation,
-    reason = "in-domain the result is <= 255 (24-bit precision guarantees it), so \
-              the u32 cast never truncates a live bit — mirrors Mult()'s return"
-)]
 fn mult_alpha(x: u8, scale: u32) -> u32 {
     (((u64::from(x) * u64::from(scale)) + u64::from(M_HALF)) >> MFIX) as u32
 }
@@ -81,11 +70,6 @@ const fn alpha_scale(a: u32, inverse: bool) -> u32 {
 /// `WebPMultARGBRow_C` for one native `0xAARRGGBB` pixel: black-matte
 /// (`inverse == false`) or restore (`inverse == true`) the color channels by alpha.
 /// Opaque and fully-transparent pixels are handled exactly as the reference.
-#[allow(
-    clippy::cast_possible_truncation,
-    reason = "each `as u8` takes the low byte of a color lane, exactly as \
-              WebPMultARGBRow_C's `Mult(argb >> k, scale)` does"
-)]
 fn mult_argb(argb: u32, inverse: bool) -> u32 {
     if argb < 0xff00_0000 {
         if argb <= 0x00ff_ffff {
@@ -110,14 +94,6 @@ fn mult_argb(argb: u32, inverse: bool) -> u32 {
 /// A single-plane fixed-point rescaler over `num_channels` interleaved `u8` lanes,
 /// a direct port of libwebp's `WebPRescaler`. Owns its output plane and the two
 /// `u32` work rows; driven by [`rescale_plane`].
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_possible_wrap,
-    reason = "a line-for-line port of libwebp's rescaler: the int/uint32/uint64 casts \
-              and their wrap/truncation are load-bearing to the reference's fixed-point \
-              math, and every product is widened to u64 before it can overflow"
-)]
 struct Rescaler {
     x_expand: bool,
     y_expand: bool,
@@ -140,17 +116,6 @@ struct Rescaler {
     dst_stride: usize,
 }
 
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_possible_wrap,
-    clippy::similar_names,
-    clippy::many_single_char_names,
-    reason = "a line-for-line port of libwebp's rescaler: the int/uint32/uint64 casts \
-              and their wrap/truncation are load-bearing to the reference's fixed-point \
-              math, every product is widened to u64 before it can overflow, and the \
-              fx/fy/fxy factor and A/B/I/J blend names are the reference's own"
-)]
 impl Rescaler {
     /// `WebPRescalerInit`: derive the increments and fixed-point factors for a
     /// `src_width x src_height` -> `dst_width x dst_height` rescale of `num_channels`
@@ -406,11 +371,6 @@ impl Rescaler {
 /// Rescale one `num_channels`-interleaved `u8` plane from `src` (packed,
 /// `src_width * num_channels` bytes per row) to a fresh `dst_width x dst_height`
 /// plane, driving the [`Rescaler`] exactly as libwebp's `RescalePlane`.
-#[allow(
-    clippy::cast_sign_loss,
-    reason = "the driver's dimensions are positive (validated by the caller), so the \
-              i32 -> usize row-offset casts never lose a sign"
-)]
 fn rescale_plane(
     src: &[u8],
     src_width: i32,
@@ -530,11 +490,6 @@ pub(crate) fn crop(image: &Image, rect: Rect) -> Result<Image> {
 /// all four channels, then remove the premultiplication. Layout and metadata carry
 /// through; `has_alpha` is recomputed. Opaque images are unaffected by the matting, so
 /// their color channels rescale directly.
-#[allow(
-    clippy::cast_possible_wrap,
-    reason = "validated Dimensions are in 1..=16384, well within i32, so the u32 -> i32 \
-              casts handed to the rescaler never wrap"
-)]
 #[must_use]
 pub(crate) fn resize(image: &Image, target: Dimensions) -> Image {
     let layout = image.layout();
@@ -583,11 +538,6 @@ pub(crate) fn resize(image: &Image, target: Dimensions) -> Image {
 }
 
 #[cfg(test)]
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::unwrap_used,
-    reason = "tests: fixed small dimensions and hand-verified reference values"
-)]
 mod tests {
     use super::{Rect, crop, mult_argb, rescale_plane, resize};
     use crate::image::{Dimensions, Image, PixelLayout};

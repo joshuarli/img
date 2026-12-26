@@ -157,14 +157,6 @@ fn levels_for_quality(alpha_q: u8) -> u16 {
 /// Leaves the plane untouched when it already holds no more than `num_levels`
 /// distinct values (so `num_levels == 256`, hence `alpha_q == 100`, is always the
 /// identity).
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_sign_loss,
-    reason = "centroids are Q16 values bounded to 0..=255<<16 and slot indices to \
-              0..=255; every cast is of a value proven within the destination range, \
-              mirroring the reference's int/uint8_t narrowing"
-)]
 fn quantize_levels(plane: &mut [u8], num_levels: u16) {
     let levels = usize::from(num_levels);
     if plane.is_empty() || levels < 2 {

@@ -36,12 +36,6 @@
 //! returned planes with the exact per-macroblock strengths the decoder re-derives,
 //! `crate::lossy::decode` of the output is byte-identical to the (filtered)
 //! reconstruction built here — the self-consistency invariant the tests pin.
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "residual samples (src - pred) lie in -255..=255 and the broadcast DC \
-              in i16 range, so the casts reproduce the reference encoder's int16_t \
-              wrapping; the test pattern casts truncate intentionally"
-)]
 
 use crate::lossy::bool_enc::BoolEncoder;
 use crate::lossy::constants::{
@@ -856,19 +850,6 @@ struct FramePlan {
 /// pre-quant SSE search; otherwise every block is fixed to `DC_PRED` (the fastest
 /// path), with the `DC` prediction committed into the planes exactly as the search
 /// commits its winner, so [`encode_mb`] reads the same samples either way.
-#[allow(
-    clippy::too_many_lines,
-    reason = "a cohesive two-pass macroblock planner: the RGB->YUV + segmentation \
-              setup and the single MB raster loop (mode search, i4x4 RD, skip/residual \
-              flags, reconstruction) share tightly-threaded `&mut planes` state, so \
-              splitting it would need a 7+ argument helper and fragment one unit"
-)]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the frame plan is the source, its geometry, the base quantizer, the \
-              search gates, the segmentation gate, the psychovisual tuning and the \
-              trellis cost model — independent inputs, not a bundle"
-)]
 fn plan_frame(
     rgba: &[u8],
     width: usize,
@@ -951,12 +932,6 @@ pub(super) fn is_skippable(is_i4x4: bool, tokens: &crate::lossy::tokens::MbToken
 /// macroblock placed at local `(0, 0)` (the wavefront scheduler), provided the
 /// caller supplies the true `has_top`/`has_left`/`is_rightmost` grid geometry (the
 /// intra-4×4 top-right lane depends on it).
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the per-macroblock plan is a pure function of its position, the three \
-              independent edge flags, its segment/quantizer and the search gates; \
-              bundling them would only move the argument list into a struct literal"
-)]
 fn plan_one_mb(
     planes: &mut Planes,
     src: &SourceYuv,
@@ -1080,12 +1055,6 @@ fn plan_one_mb(
 /// Plan every macroblock in raster order against the shared frame `planes`. The
 /// serial reference: also the wavefront scheduler's small-frame fallback and the
 /// byte-for-byte oracle its parallel result is tested against.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the planner takes the target planes, the source, the segment map and \
-              its quantizers, the grid size, the search gates and the trellis cost \
-              model — independent inputs threaded straight to `plan_one_mb`"
-)]
 fn plan_frame_serial(
     planes: &mut Planes,
     src: &SourceYuv,
@@ -1129,11 +1098,6 @@ fn plan_frame_serial(
 /// build overrides this with a wavefront-parallel scheduler (see the cfg'd
 /// definition below).
 #[cfg(not(feature = "rayon"))]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "forwards the planner's inputs (planes, source, segment map/quantizers, \
-              grid size, gates, trellis cost model) straight to `plan_frame_serial`"
-)]
 fn run_mb_planning(
     planes: &mut Planes,
     src: &SourceYuv,
@@ -1179,12 +1143,6 @@ struct ReconBlocks {
 /// per-MB search is already parallelized to the Amdahl ceiling set by the serial
 /// entropy-coding emit, so larger units only added overhead.
 #[cfg(feature = "rayon")]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the wavefront planner takes the target planes, the source, the segment \
-              map/quantizers, the grid size, the search gates and the trellis cost \
-              model — independent inputs seeded into each per-macroblock task"
-)]
 fn run_mb_planning(
     planes: &mut Planes,
     src: &SourceYuv,
@@ -1485,11 +1443,6 @@ fn emit_best_partitions(
 ///
 /// `(default, optimized)` where each is the `(part0, token)` byte pair.
 #[cfg(not(feature = "rayon"))]
-#[expect(
-    clippy::type_complexity,
-    reason = "returns the two candidates' (part0, token) byte pairs; naming a \
-              struct for this one internal call-site would not aid clarity"
-)]
 fn emit_partition_candidates(
     mb_plans: &[MbPlan],
     mb_w: usize,
@@ -1517,11 +1470,6 @@ fn emit_partition_candidates(
 /// via `join`. Byte-identical to the serial version — `join` returns both results
 /// and the caller's comparison is order-independent (ties resolve to default).
 #[cfg(feature = "rayon")]
-#[expect(
-    clippy::type_complexity,
-    reason = "returns the two candidates' (part0, token) byte pairs; naming a \
-              struct for this one internal call-site would not aid clarity"
-)]
 fn emit_partition_candidates(
     mb_plans: &[MbPlan],
     mb_w: usize,
@@ -2359,12 +2307,6 @@ fn store_i4_block(block: &mut I4x4Luma, index: usize, mode: u8, quantized: &Quan
 /// Each sub-block picks the least-SSE `B_PRED` mode (fixed `B_DC..B_HU` order, so
 /// ties resolve to `B_DC`), quantizes the residual with `first = 0` (DC coded per
 /// sub-block — no Y2), and reconstructs in place.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the i4x4 search needs the plane, its offset, the source, the grid \
-              position (for source indexing) and the two top-right-lane edge flags; \
-              these are independent inputs, not a bundle with a natural struct"
-)]
 fn search_luma_i4x4(
     planes: &mut Planes,
     y_off: usize,
@@ -2549,12 +2491,6 @@ fn search_luma_i4x4(
 /// sides. `lambda` rises with the luma-AC dequant step (see [`i4x4_lambda`]); using
 /// proper post-quant distortion — not raw prediction SSE — is what stops i4x4 from
 /// being over-selected on smooth content.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the i4x4-vs-16×16 decision needs the plane, the 16×16 coeffs/tokens to \
-              score against, the source, the grid position and the two top-right-lane \
-              edge flags — independent inputs, not a bundle with a natural struct"
-)]
 fn try_i4x4_luma(
     planes: &mut Planes,
     coeffs: &[i16; 384],
@@ -2901,13 +2837,6 @@ fn select_chroma8_mode_rd(
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_possible_wrap,
-        reason = "test fixtures build pixel/coefficient inputs with the same bounded, \
-                  in-range casts the codec uses; the values fit their targets by construction"
-    )]
 
     use super::{
         Effort, FramePlan, FrameTuning, SearchGates, emit_best_partitions, encode_frame,

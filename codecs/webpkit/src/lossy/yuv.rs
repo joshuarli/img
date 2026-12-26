@@ -24,20 +24,6 @@
 //!
 //! U and V are processed together stashed into a `u32` (`u` in the low 16 bits,
 //! `v` in the high 16 bits) exactly as the C `LOAD_UV` macro does.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "reproduces the C uint8_t/int16_t wrapping and clip semantics of \
-              the reference decoder: VP8Clip8 stores an already-clamped value \
-              into a byte, and the packed-UV halves are truncated to u8 exactly \
-              as libwebp's VP8YuvToRgba does"
-)]
-#![allow(
-    clippy::similar_names,
-    reason = "near_u/near_v/far_u/far_v mirror the reference sample roles \
-              (top/cur, tl/l) and keep the interpolation traceable to \
-              UpsampleRgbaLinePair_C"
-)]
 
 use crate::lossy::prelude::*;
 use crate::lossy::work::work;

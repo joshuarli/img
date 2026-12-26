@@ -659,13 +659,6 @@ fn changed_bbox(source: &[u32], canvas_argb: &[u32], canvas: Dimensions) -> Opti
 }
 
 #[cfg(test)]
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::verbose_bit_mask,
-    reason = "tests: small fixed dimensions and a deterministic xorshift RNG whose \
-              byte/index truncations are intentional"
-)]
 mod tests {
     use proptest::prelude::*;
 
