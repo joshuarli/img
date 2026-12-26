@@ -1,5 +1,5 @@
 Prefix: RIMG
-Next: 34
+Next: 36
 
 Priorities are assumed from impact and likelihood.
 
@@ -61,9 +61,27 @@ Priorities are assumed from impact and likelihood.
 
 - **Area:** JPEG metadata
 - **Where:** src/still/jpeg.rs structure() and decode(); docs/OPTIMIZATION.md:25
-- **Problem:** XMP over 64 KB is split into a main packet and extension segments. Decoding keeps only the main packet, so a re-encoded JPEG, or a conversion, loses the extension without a word, although metadata is kept by default. The check after encoding compares against the decoded packet and cannot see the loss. A file that holds only extension segments is described as having XMP, and its decoded image has none.
+- **Problem:** XMP over 64 KB is split into a main packet and extension segments. Decoding keeps only the main packet, so a re-encoded JPEG, or a conversion, loses the extension with only a warning, although metadata is kept by default. The check after encoding compares against the decoded packet and cannot see the loss. A file that holds only extension segments is described as having XMP, and its decoded image has none.
 - **Recommendation:** Open product choice for the owner: join the extension and write it back, refuse to re-encode such a file while metadata is kept, or accept the loss and document it.
 - **Acceptance:** The choice is made, and a test pins it for a JPEG with an extension segment.
 - **Fix with:** none
 - **Effort:** M
 
+### RIMG-34 · P3 · Keep a photo's access control list when it is replaced in place on macOS
+
+- **Area:** publication
+- **Where:** src/publication.rs, `copy_access_list`
+- **Problem:** On Linux an in-place replacement copies the source's list, or removes the one the folder gave the new file. On macOS neither happens: rules that kept someone out are lost, and inherited ones are added. Mode bits, owner and group are kept. Found by reading; not run on macOS.
+- **Recommendation:** Copy the list with fcopyfile or the acl functions, clear an inherited one if the source has none, and test both on a Mac.
+- **Acceptance:** The Linux test of the list has a macOS counterpart.
+- **Fix with:** none
+- **Effort:** S
+
+### RIMG-35 · P4 · Decide what else a photo keeps when it is replaced in place
+
+- **Area:** publication; JPEG metadata
+- **Where:** src/publication.rs; src/still/jpeg.rs
+- **Problem:** Extended attributes such as desktop tags and comments, the creation time, and other hard links to the file are lost without a word. A JPEG's comments, IPTC captions and vendor segments are lost with a warning, and its JFIF resolution without one. The modification time is new unless `--preserve-timestamps` is given, and a read-only file is replaced like any other.
+- **Recommendation:** Open product choices for the owner. Copying comments and the IPTC segment as they are, and user attributes on both systems, would keep what people typed in themselves.
+- **Fix with:** none
+- **Effort:** M

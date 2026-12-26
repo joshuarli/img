@@ -267,10 +267,12 @@ fn lossless_unlikely_to_win(image: &StillImage, cancelled: &crate::cancellation:
     crate::still::webp::probe(image, cancelled).is_ok_and(|p| p.len().saturating_mul(3) > incumbent.saturating_mul(5))
 }
 fn warnings(image: &StillImage, format: Format, policy: MetadataPolicy) -> Vec<String> {
-    if policy == MetadataPolicy::Keep && format != image.format() {
-        image.png_metadata.iter().filter(|p| !matches!(&p[4..8], b"iCCP"|b"eXIf") && !( &p[4..8] == b"iTXt" && image.metadata.xmp.is_some()))
-            .map(|p| format!("cross-format metadata loss: PNG {}", String::from_utf8_lossy(&p[4..8]))).collect()
-    } else { vec![] }
+    if policy != MetadataPolicy::Keep { return vec![]; }
+    let dropped = image.jpeg_dropped.iter().map(|name| format!("metadata loss: JPEG {name}"));
+    if format != image.format() {
+        dropped.chain(image.png_metadata.iter().filter(|p| !matches!(&p[4..8], b"iCCP"|b"eXIf") && !( &p[4..8] == b"iTXt" && image.metadata.xmp.is_some()))
+            .map(|p| format!("cross-format metadata loss: PNG {}", String::from_utf8_lossy(&p[4..8])))).collect()
+    } else { dropped.collect() }
 }
 fn validate_webp_metadata(source: &StillImage, bytes: &[u8]) -> Result<(), Error> {
     let metadata = webpkit::read_metadata(bytes).map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))?;

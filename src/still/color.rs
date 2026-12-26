@@ -268,7 +268,7 @@ impl StillImage {
             let (pixels, width, height) = orient(pixels, width, height, bpp, inverse);
             let layout = match (gray, has_alpha) { (true, true) => SampleLayout::GrayAlpha8, (true, false) => SampleLayout::Gray8, (false, true) => SampleLayout::Rgba8, (false, false) => SampleLayout::Rgb8 };
             let mut image = Self::from_samples(width, height, layout, pixels)?;
-            image.metadata = self.metadata.clone(); image.png_metadata = self.png_metadata.clone(); image.format = self.format;
+            image.metadata = self.metadata.clone(); image.png_metadata = self.png_metadata.clone(); image.jpeg_dropped = self.jpeg_dropped.clone(); image.format = self.format;
             image.info = self.info.clone(); image.info.width = width; image.info.height = height;
             Ok(image)
         }

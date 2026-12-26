@@ -256,6 +256,25 @@ fn alongside_batch_writes_beside_sources_and_skips_reruns() {
     assert!(!root.join("a.converted.converted.jpg").exists() && !root.join("nested/b.converted.converted.jpg").exists());
 }
 #[test]
+fn alongside_reports_a_second_source_of_an_existing_destination_instead_of_skipping_it() {
+    let scratch=common::Scratch::new("alongside-same-name");
+    let command=["convert".as_ref(),scratch.0.as_os_str(),"--alongside".as_ref(),"--format".as_ref(),"webp".as_ref(),"--quality".as_ref(),"50".as_ref(),"--json".as_ref()];
+    let photo=|name:&str,sample:u8| {
+        let image=img::still::StillImage::from_rgb8(16,16,vec![sample;16*16*3]).unwrap();
+        let format=if name.ends_with("png") {img::still::Format::Png} else {img::still::Format::Jpeg};
+        fs::write(scratch.0.join(name),image.encode(format,img::still::EncodingMode::Quality(img::still::Quality::new(90.0).unwrap()),img::still::Effort::Fast).unwrap()).unwrap();
+    };
+    photo("a.jpg",10);
+    assert_eq!(json(run(&command))["results"][0]["status"],"written");
+    photo("b.jpg",10);photo("a.jpeg",200);
+    let output=run(&command);assert_eq!(output.status.code(),Some(5));
+    let report:Value=serde_json::from_slice(&output.stdout).unwrap();
+    let failures:Vec<_>=report["failures"].as_array().unwrap().iter().map(|f|(f["input"].as_str().unwrap().rsplit('/').next().unwrap(),f["kind"].as_str().unwrap())).collect();
+    assert_eq!(failures,[("a.jpeg","output.duplicate"),("a.jpg","output.duplicate")]);
+    assert_eq!(report["results"][0]["status"],"written");
+}
+
+#[test]
 fn streams_verify_before_binary_stdout_and_broken_pipe_is_output_failure() {
     let scratch=common::Scratch::new("cli-streams");let input=scratch.0.join("source.png");common::write_png(&input,24,16);let bytes=fs::read(&input).unwrap();
     let mut child=Command::new(env!("CARGO_BIN_EXE_img")).args(["convert","-","--format","webp","--lossless","-o","-","--quiet"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
@@ -304,6 +323,20 @@ fn equivalent_case_and_unicode_destinations_fail_before_any_publication() {
         let out=scratch.0.join(format!("out-{index}"));let output=run(&["convert".as_ref(),first.as_os_str(),second.as_os_str(),"--out-dir".as_ref(),out.as_os_str(),"--format".as_ref(),"png".as_ref(),"--lossless".as_ref(),"--json".as_ref()]);
         assert_eq!(output.status.code(),Some(4),"{}",String::from_utf8_lossy(&output.stdout));assert!(!out.exists(),"colliding outputs must all fail during preflight");
     }
+}
+
+#[test]
+fn diagnostics_that_nobody_reads_change_neither_the_work_nor_the_report() {
+    let scratch=common::Scratch::new("unread-diagnostics");
+    for name in ["a.png","b.png"] {common::write_png(&scratch.0.join(name),32,32);}
+    fs::write(scratch.0.join("broken.png"),b"no image").unwrap();
+    let mut child=Command::new(env!("CARGO_BIN_EXE_img")).arg("optimize").arg(&scratch.0)
+        .args(["--in-place","--max-dimension","8","--score","0","--effort","fast","--verbose","--json"]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    drop(child.stderr.take());
+    let output=child.wait_with_output().unwrap();assert_eq!(output.status.code(),Some(5));
+    let report:Value=serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!((report["results"].as_array().unwrap().len(),report["failures"].as_array().unwrap().len()),(2,1),"{report}");
+    for name in ["a.png","b.png"] {assert_eq!(img::still::StillImage::decode(&fs::read(scratch.0.join(name)).unwrap()).unwrap().dimensions(),(8,8));}
 }
 
 #[test]

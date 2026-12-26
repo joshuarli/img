@@ -13,6 +13,8 @@ pub(super) struct Structure {
     pub components: u8,
     pub width: u32,
     pub height: u32,
+    /// Segments with information that decoding does not carry along.
+    pub dropped: std::collections::BTreeSet<String>,
 }
 
 enum Position { Headers, Entropy, BetweenScans }
@@ -27,7 +29,7 @@ fn invalid() -> Error { Error::new(ErrorKind::Invalid,"invalid or truncated JPEG
 
 pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
     if !bytes.starts_with(&[255,216]) { return Err(invalid()); }
-    let mut result=Structure {auxiliary:false,hdr:false,late_metadata:false,icc:false,exif:false,xmp:false,orientation:None,end:0,precision:0,components:0,width:0,height:0};
+    let mut result=Structure {auxiliary:false,hdr:false,late_metadata:false,icc:false,exif:false,xmp:false,orientation:None,end:0,precision:0,components:0,width:0,height:0,dropped:Default::default()};
     let mut position=Position::Headers;
     let mut at=2;
     let mut scans=0usize;
@@ -66,6 +68,7 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
             result.width=u16::from_be_bytes([sof[3],sof[4]]) as u32;
             result.components=sof[5];
         }
+        if let Some(name)=dropped_segment(marker,payload) {result.dropped.insert(name);}
         if (0xE0..=0xEF).contains(&marker) {
             result.late_metadata|=matches!(position,Position::BetweenScans);
             result.auxiliary|=marker==0xE2 && payload.starts_with(b"MPF\0");
@@ -88,6 +91,25 @@ pub(super) fn structure(bytes: &[u8]) -> Result<Structure, Error> {
             position=Position::Entropy;
         }
     }
+}
+
+/// Names a segment that holds more than how to decode the picture and is neither ICC, EXIF nor plain XMP.
+fn dropped_segment(marker: u8, payload: &[u8]) -> Option<String> {
+    let known: &[&[u8]] = match marker {
+        0xFE => return Some("comment".into()),
+        0xE0 => &[b"JFIF\0", b"JFXX\0"],
+        0xE1 => &[b"Exif\0\0", b"http://ns.adobe.com/xap/1.0/\0"],
+        0xE2 => &[b"ICC_PROFILE\0"],
+        0xEE => &[b"Adobe"],
+        0xE3..=0xEF => &[],
+        _ => return None,
+    };
+    if known.iter().any(|start| payload.starts_with(start)) { return None; }
+    Some(match marker {
+        0xE1 if payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0") => "extended XMP".into(),
+        0xED if payload.starts_with(b"Photoshop 3.0\0") => "IPTC and Photoshop data".into(),
+        _ => format!("APP{} segment", marker - 0xE0),
+    })
 }
 
 pub(crate) fn lossless_passthrough_warning(bytes: &[u8]) -> Option<&'static str> {
@@ -144,6 +166,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     if let Some(exif) = exif { metadata = metadata.with_exif(exif); }
     if let Some(xmp) = xmp { metadata = metadata.with_xmp(xmp); }
     image.metadata = metadata;
+    image.jpeg_dropped = structure.dropped.iter().cloned().collect();
     image.info.orientation = image.metadata.orientation;
     Ok(image)
 }

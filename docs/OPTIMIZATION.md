@@ -22,7 +22,9 @@ Lossless compares expanded samples, depth, hidden RGB, alpha, ICC, orientation a
 Strict lossless JPEG output is available only as a same-format byte copy.
 AVIF encoding has no strict lossless mode.
 
-Keep mode verifies ICC, EXIF, XMP and orientation after encoding. Cross-format
+Keep mode verifies ICC, EXIF, XMP and orientation after encoding. A JPEG's
+other information, such as comments, IPTC captions and extended XMP, is not
+carried along, and each kind lost is a warning. Cross-format
 PNG ancillary losses are listed individually. Required PNG color signaling
 that cannot be represented by the destination prevents cross-format conversion, including CICP overriding an otherwise preservable ICC. Unknown
 unsafe-to-copy and layout-sensitive PNG metadata require explicit strip before

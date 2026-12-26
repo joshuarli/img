@@ -1,3 +1,9 @@
+/// Writes a line of diagnostics. `eprintln!` panics when nobody reads them any more, and the photos and the report must
+/// not depend on that.
+macro_rules! diagnose {
+    ($($line:tt)*) => {{ let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("{}\n", format_args!($($line)*))); }};
+}
+
 mod admission;
 mod cli;
 mod runtime;

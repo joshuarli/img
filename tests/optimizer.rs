@@ -246,3 +246,22 @@ fn a_fast_search_asks_a_cheap_encode_before_it_tries_lossless_webp() {
         assert!(lossless.probe_ms.is_some() && lossless.bytes.is_some(),"{layout:?} {lossless:?}");
     }
 }
+
+#[test]
+fn a_reencoded_jpeg_names_the_information_it_loses() {
+    let jpeg=StillImage::from_rgb8(64,64,common::pixels(64,64)).unwrap().encode(Format::Jpeg,EncodingMode::Quality(Quality::new(98.0).unwrap()),Effort::Fast).unwrap();
+    let segment=|marker: u8,payload: &[u8]| [&[0xff,marker][..],&(payload.len() as u16+2).to_be_bytes(),payload].concat();
+    let source=[&jpeg[..2],&segment(0xfe,b"grandma, 1962"),&segment(0xed,b"Photoshop 3.0\x008BIM\x04\x04"),
+        &segment(0xe1,b"http://ns.adobe.com/xap/1.0/\0<x:xmpmeta/>"),&segment(0xe1,&[&b"http://ns.adobe.com/xmp/extension/\0"[..],&[b'0'; 32],&4u32.to_be_bytes(),&0u32.to_be_bytes(),b"more"].concat()),
+        &segment(0xe4,b"vendor"),&segment(0xe4,b"vendor"),&segment(0xee,b"Adobe\0d\0\0\0\0\x01"),&jpeg[2..]].concat();
+    let lost=["APP4 segment","IPTC and Photoshop data","comment","extended XMP"].map(|name| format!("metadata loss: JPEG {name}"));
+    let request=Request { fidelity:Fidelity::Score(ScoreTarget::new(30.0).unwrap()),effort:Effort::Fast,..Request::default() };
+    let outcome=optimizer::process(&source,request).unwrap();
+    assert!(!outcome.unchanged);assert_eq!(outcome.warnings,lost);
+    let outcome=optimizer::process(&source,Request { max_dimension:std::num::NonZeroU32::new(32),operation:Operation::Convert(Format::Webp),..request }).unwrap();
+    assert_eq!(outcome.warnings,lost);
+    assert!(optimizer::process(&source,Request { metadata:MetadataPolicy::Strip,..request }).unwrap().warnings.is_empty());
+    let outcome=optimizer::process(&source,Request { fidelity:Fidelity::Lossless,..request }).unwrap();
+    assert!(outcome.unchanged && outcome.warnings.is_empty());
+    assert!(optimizer::process(&jpeg,request).unwrap().warnings.is_empty());
+}
