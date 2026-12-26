@@ -12,6 +12,26 @@ Priorities are assumed from impact and likelihood.
 - **Fix with:** none
 - **Effort:** S
 
+### RIMG-34 · P3 · Keep a photo's access control list when it is replaced in place on macOS
+
+- **Area:** publication
+- **Where:** src/publication.rs, `copy_access_list`
+- **Problem:** On Linux an in-place replacement copies the source's list, or removes the one the folder gave the new file. On macOS neither happens: rules that kept someone out are lost, and inherited ones are added. Mode bits, owner and group are kept. Found by reading; not run on macOS.
+- **Recommendation:** Copy the list with fcopyfile or the acl functions, clear an inherited one if the source has none, and test both on a Mac.
+- **Acceptance:** The Linux test of the list has a macOS counterpart.
+- **Fix with:** none
+- **Effort:** S
+
+### RIMG-36 · P3 · Read AVIF pictures the way their container turns them
+
+- **Area:** AVIF decoding; orientation
+- **Where:** src/still/avif.rs, `decode`; src/still.rs, `describe`
+- **Problem:** An AVIF that its container rotates or mirrors is refused. Common encoders write every portrait photo that way, so such files can be inspected but not converted. The reverse is also open: when only EXIF states an orientation, img applies it, while browsers and libavif ignore it. A file whose samples were turned already and that kept the old tag is then turned twice in other formats. AVIF files that img itself wrote before it stored them upright are the opposite case: there the tag is right, and only img shows them upright.
+- **Recommendation:** Turn the samples by `irot` and `imir` when decoding, as the format defines, and set the EXIF tag to one. Then choose for files with nothing but the tag: ignore it, as other readers do, or keep applying it for the sake of img's earlier output.
+- **Acceptance:** Files in all eight orientations decode to the picture that libavif shows, and a test pins the choice for a tag without a container transform.
+- **Fix with:** none
+- **Effort:** M
+
 ### RIMG-16 · P4 · Measure branch coverage of critical contracts
 
 - **Area:** test tooling
@@ -67,32 +87,12 @@ Priorities are assumed from impact and likelihood.
 - **Fix with:** none
 - **Effort:** M
 
-### RIMG-34 · P3 · Keep a photo's access control list when it is replaced in place on macOS
-
-- **Area:** publication
-- **Where:** src/publication.rs, `copy_access_list`
-- **Problem:** On Linux an in-place replacement copies the source's list, or removes the one the folder gave the new file. On macOS neither happens: rules that kept someone out are lost, and inherited ones are added. Mode bits, owner and group are kept. Found by reading; not run on macOS.
-- **Recommendation:** Copy the list with fcopyfile or the acl functions, clear an inherited one if the source has none, and test both on a Mac.
-- **Acceptance:** The Linux test of the list has a macOS counterpart.
-- **Fix with:** none
-- **Effort:** S
-
 ### RIMG-35 · P4 · Decide what else a photo keeps when it is replaced in place
 
 - **Area:** publication; JPEG metadata
 - **Where:** src/publication.rs; src/still/jpeg.rs
 - **Problem:** Extended attributes such as desktop tags and comments, the creation time, and other hard links to the file are lost without a word. A JPEG's comments, IPTC captions and vendor segments are lost with a warning, and its JFIF resolution without one. The modification time is new unless `--preserve-timestamps` is given, and a read-only file is replaced like any other.
 - **Recommendation:** Open product choices for the owner. Copying comments and the IPTC segment as they are, and user attributes on both systems, would keep what people typed in themselves.
-- **Fix with:** none
-- **Effort:** M
-
-### RIMG-36 · P3 · Read AVIF pictures the way their container turns them
-
-- **Area:** AVIF decoding; orientation
-- **Where:** src/still/avif.rs, `decode`; src/still.rs, `describe`
-- **Problem:** An AVIF that its container rotates or mirrors is refused. Common encoders write every portrait photo that way, so such files can be inspected but not converted. The reverse is also open: when only EXIF states an orientation, img applies it, while browsers and libavif ignore it. A file whose samples were turned already and that kept the old tag is then turned twice in other formats. AVIF files that img itself wrote before it stored them upright are the opposite case: there the tag is right, and only img shows them upright.
-- **Recommendation:** Turn the samples by `irot` and `imir` when decoding, as the format defines, and set the EXIF tag to one. Then choose for files with nothing but the tag: ignore it, as other readers do, or keep applying it for the sake of img's earlier output.
-- **Acceptance:** Files in all eight orientations decode to the picture that libavif shows, and a test pins the choice for a tag without a container transform.
 - **Fix with:** none
 - **Effort:** M
 
