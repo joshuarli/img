@@ -258,7 +258,10 @@ fn streams_verify_before_binary_stdout_and_broken_pipe_is_output_failure() {
     let mut child=Command::new(env!("CARGO_BIN_EXE_img")).args(["convert","-","--format","webp","--lossless","-o","-","--quiet"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(&bytes).unwrap();let output=success(child.wait_with_output().unwrap());assert_eq!(img::still::Format::sniff(&output.stdout).unwrap(),img::still::Format::Webp);
     assert!(img::optimizer::samples_equal(&img::still::StillImage::decode(&bytes).unwrap(),&img::still::StillImage::decode(&output.stdout).unwrap()));
-    let mut child=Command::new(env!("CARGO_BIN_EXE_img")).arg("convert").arg(&input).args(["--format","webp","--lossless","-o","-","--quiet"]).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();drop(child.stdout.take());assert_eq!(child.wait().unwrap().code(),Some(4));
+    // Close the read end before spawning: a small output may otherwise be
+    // written successfully before the parent gets to drop ChildStdout.
+    let (reader,writer)=std::io::pipe().unwrap();drop(reader);
+    let mut child=Command::new(env!("CARGO_BIN_EXE_img")).arg("convert").arg(&input).args(["--format","webp","--lossless","-o","-","--quiet"]).stdout(Stdio::from(writer)).stderr(Stdio::null()).spawn().unwrap();assert_eq!(child.wait().unwrap().code(),Some(4));
 }
 #[test]
 fn failures_are_complete_ordered_and_exit_categories_include_mixed_zero_success() {
