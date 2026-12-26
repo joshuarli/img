@@ -66,7 +66,10 @@ Broken pipes are output errors. Diagnostics and progress go to stderr, and a fai
 and evaluated candidate settings. Quiet and verbose conflict.
 
 `--preserve-timestamps` copies source modification time on file outputs.
-New files use mode 0600. In-place replacements copy the source's permissions.
+New files use mode 0600. In-place replacements copy the source's mode bits, its owner and
+group as far as the process may set them, and on Linux its access control list. Where
+the group can't be kept, its rights shrink to everyone's. Other extended attributes are
+not copied, and neither are access control lists on macOS.
 New destinations use exclusive destination-directory staging, atomic no-clobber
 publication, file sync and parent sync. In-place work requires exclusive writer
 ownership of the source until the job finishes. Cooperating img writers lock

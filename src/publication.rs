@@ -1,6 +1,6 @@
 //! Atomic no-clobber creation and explicitly authorized source replacement.
 
-use std::{ffi::{CString, OsStr}, fs::{File, Metadata}, io::{self, Read, Write}, os::{fd::{AsRawFd, FromRawFd}, unix::{ffi::OsStrExt, fs::MetadataExt}}, path::{Component, Path, PathBuf}, sync::atomic::{AtomicU64, Ordering}};
+use std::{ffi::{CString, OsStr}, fs::{File, Metadata}, io::{self, Read, Write}, os::{fd::{AsRawFd, FromRawFd}, unix::{ffi::OsStrExt, fs::{MetadataExt, PermissionsExt}}}, path::{Component, Path, PathBuf}, sync::atomic::{AtomicU64, Ordering}};
 
 #[cfg(target_os="macos")]
 mod macos;
@@ -149,6 +149,70 @@ impl std::error::Error for PublishError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> { Some(&self.cause) }
 }
 
+/// Lets the same people read and write `new` as `old`: owner and group as far as this process may set them, mode bits and,
+/// on Linux, the access control list. Where the group cannot be kept, its rights shrink to everyone's.
+fn keep_access(old: &File, new: &File) -> io::Result<()> {
+    let wanted = old.metadata()?;
+    let created = new.metadata()?;
+    if (created.uid(), created.gid()) != (wanted.uid(), wanted.gid()) {
+        // SAFETY: fchown takes a live descriptor and no pointers; u32::MAX leaves the owner as it is.
+        unsafe {
+            if libc::fchown(new.as_raw_fd(), wanted.uid(), wanted.gid()) < 0 { libc::fchown(new.as_raw_fd(), u32::MAX, wanted.gid()); }
+        }
+    }
+    let kept = new.metadata()?;
+    let same_group = kept.gid() == wanted.gid();
+    let listed = copy_access_list(old, new, same_group)?;
+    new.set_permissions(std::fs::Permissions::from_mode(access_mode(wanted.mode(), kept.uid() == wanted.uid(), same_group, listed)))
+}
+
+fn access_mode(mode: u32, same_owner: bool, same_group: bool, listed: bool) -> u32 {
+    let mut kept = mode & 0o7777;
+    if !same_owner { kept &= !0o4000; }
+    if !same_group { kept &= !0o2000; }
+    // With an access control list the group's place in the mode holds the limit for everyone the list names.
+    if !same_group && !listed { kept &= !0o070 | mode << 3; }
+    kept
+}
+
+/// Gives `new` the access control list of `old`, or none if `old` has none, because the folder may have given it one.
+/// Returns whether there is a list.
+#[cfg(target_os="linux")]
+fn copy_access_list(old: &File, new: &File, same_group: bool) -> io::Result<bool> {
+    const NAME: &std::ffi::CStr = c"system.posix_acl_access";
+    let absent = |error: &io::Error| matches!(error.raw_os_error(), Some(libc::ENODATA | libc::ENOTSUP | libc::ENOSYS));
+    let mut list = vec![0u8; 65536];
+    // SAFETY: the descriptor and NUL-terminated name are live and the buffer is writable for its length.
+    let length = unsafe { libc::fgetxattr(old.as_raw_fd(), NAME.as_ptr(), list.as_mut_ptr().cast(), list.len()) };
+    if length < 0 {
+        let error = io::Error::last_os_error();
+        if !absent(&error) { return Err(error); }
+        // SAFETY: the descriptor and NUL-terminated name are live.
+        if unsafe { libc::fremovexattr(new.as_raw_fd(), NAME.as_ptr()) } < 0 {
+            let error = io::Error::last_os_error();
+            if !absent(&error) { return Err(error); }
+        }
+        return Ok(false);
+    }
+    list.truncate(length as usize);
+    if !same_group { shrink_owning_group(&mut list); }
+    // SAFETY: the descriptor, NUL-terminated name and value are live for the call.
+    if unsafe { libc::fsetxattr(new.as_raw_fd(), NAME.as_ptr(), list.as_ptr().cast(), list.len(), 0) } < 0 { return Err(io::Error::last_os_error()); }
+    Ok(true)
+}
+/// Takes from the owning group in an access control list what everyone does not have.
+#[cfg(target_os="linux")]
+fn shrink_owning_group(list: &mut [u8]) {
+    // After a four-byte version each entry is a two-byte tag, two bytes of rights and a four-byte number.
+    const OWNING_GROUP: u8 = 0x04;
+    const EVERYONE: u8 = 0x20;
+    let Some(entries) = list.get_mut(4..) else { return };
+    let everyone = entries.chunks_exact(8).find(|entry| entry[0] == EVERYONE).map_or(0, |entry| entry[2]);
+    for entry in entries.chunks_exact_mut(8).filter(|entry| entry[0] == OWNING_GROUP) { entry[2] &= everyone; }
+}
+#[cfg(not(target_os="linux"))]
+fn copy_access_list(_old: &File, _new: &File, _same_group: bool) -> io::Result<bool> { Ok(false) }
+
 struct Pending {
     dir: File,
     name: CString,
@@ -225,7 +289,7 @@ pub fn publish_cancellable(bytes: &[u8], destination: Destination<'_>, modified:
         let mut pending = Pending::create(dir)?;
         pending.file.write_all(bytes)?;
         if let Some(modified) = modified { pending.file.set_modified(modified)?; }
-        if let Destination::Replace(source) = &destination { pending.file.set_permissions(source.metadata()?.permissions())?; }
+        if let Destination::Replace(source) = &destination { keep_access(&source.file, &pending.file)?; }
         pending.file.flush()?;
         pending.file.sync_all()?;
         if cancellation.is_cancelled() {return Err(io::Error::new(io::ErrorKind::Interrupted,"publication cancelled"));}
@@ -368,6 +432,91 @@ pub fn directory_file_id(path:&Path)->io::Result<(u64,u64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn scratch(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().canonicalize().unwrap().join(format!("img-publication-{name}-{}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        path
+    }
+
+    fn replace(path: &Path) {
+        let source = ReplacementSource::open(path).unwrap();
+        publish(b"other", Destination::Replace(&source), None).unwrap();
+        assert_eq!(std::fs::read(path).unwrap(), b"other");
+    }
+
+    #[test]
+    fn a_group_that_cannot_be_kept_leaves_no_rights_to_another() {
+        assert_eq!(access_mode(0o106_640, true, true, false), 0o6640);
+        assert_eq!(access_mode(0o106_640, false, false, false), 0o600);
+        assert_eq!(access_mode(0o100_664, true, false, false), 0o644);
+        assert_eq!(access_mode(0o100_660, true, false, true), 0o660, "the limit of a list");
+    }
+
+    #[test]
+    fn a_replacement_keeps_owner_group_and_mode() {
+        let scratch = scratch("owner");
+        let path = scratch.join("source");
+        std::fs::write(&path, "bytes").unwrap();
+        // SAFETY: geteuid has no arguments or failure.
+        if unsafe { libc::geteuid() } == 0 { std::os::unix::fs::chown(&path, Some(1234), Some(2345)).unwrap(); }
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
+        let access = |metadata: Metadata| (metadata.uid(), metadata.gid(), metadata.mode());
+        let before = access(path.metadata().unwrap());
+        replace(&path);
+        assert_eq!(access(path.metadata().unwrap()), before);
+        std::fs::remove_dir_all(&scratch).unwrap();
+    }
+
+    #[test]
+    #[cfg(target_os="linux")]
+    fn a_replacement_keeps_the_access_control_list_and_takes_none_from_the_folder() {
+        const NOBODY: u32 = u32::MAX;
+        fn list(entries: &[(u16, u16, u32)]) -> Vec<u8> {
+            let mut bytes = 2u32.to_le_bytes().to_vec();
+            for (tag, rights, number) in entries {
+                bytes.extend([tag.to_le_bytes(), rights.to_le_bytes()].concat());
+                bytes.extend(number.to_le_bytes());
+            }
+            bytes
+        }
+        fn set(path: &Path, name: &std::ffi::CStr, value: &[u8]) -> io::Result<()> {
+            let path = cstring(path.as_os_str())?;
+            // SAFETY: both names and the value are live for the call.
+            if unsafe { libc::setxattr(path.as_ptr(), name.as_ptr(), value.as_ptr().cast(), value.len(), 0) } < 0 { return Err(io::Error::last_os_error()); }
+            Ok(())
+        }
+        fn get(path: &Path) -> Option<Vec<u8>> {
+            let path = cstring(path.as_os_str()).unwrap();
+            let mut value = vec![0u8; 1024];
+            // SAFETY: both names are live and the buffer is writable for its length.
+            let length = unsafe { libc::getxattr(path.as_ptr(), c"system.posix_acl_access".as_ptr(), value.as_mut_ptr().cast(), value.len()) };
+            (length >= 0).then(|| { value.truncate(length as usize); value })
+        }
+        let scratch = scratch("list");
+        let path = scratch.join("source");
+        std::fs::write(&path, "bytes").unwrap();
+        // Another user may read and write, and the owning group may do nothing.
+        let guest = list(&[(0x01, 6, NOBODY), (0x02, 6, 1001), (0x04, 0, NOBODY), (0x10, 6, NOBODY), (0x20, 0, NOBODY)]);
+        match set(&path, c"system.posix_acl_access", &guest) {
+            Err(error) if error.raw_os_error() == Some(libc::ENOTSUP) => { std::fs::remove_dir_all(&scratch).unwrap(); return; },
+            result => result.unwrap(),
+        }
+        replace(&path);
+        assert_eq!(get(&path), Some(guest.clone()));
+
+        let private = scratch.join("private");
+        std::fs::write(&private, "bytes").unwrap();
+        std::fs::set_permissions(&private, std::fs::Permissions::from_mode(0o640)).unwrap();
+        set(&scratch, c"system.posix_acl_default", &guest).unwrap();
+        replace(&private);
+        assert_eq!((get(&private), private.metadata().unwrap().mode() & 0o7777), (None, 0o640));
+
+        let mut shrunk = list(&[(0x01, 6, NOBODY), (0x02, 6, 1001), (0x04, 6, NOBODY), (0x10, 6, NOBODY), (0x20, 4, NOBODY)]);
+        shrink_owning_group(&mut shrunk);
+        assert_eq!(shrunk, list(&[(0x01, 6, NOBODY), (0x02, 6, 1001), (0x04, 4, NOBODY), (0x10, 6, NOBODY), (0x20, 4, NOBODY)]));
+        std::fs::remove_dir_all(&scratch).unwrap();
+    }
 
     #[test]
     fn dropping_a_replacement_source_releases_its_lock_while_a_copy_of_the_descriptor_is_open() {
