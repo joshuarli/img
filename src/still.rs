@@ -379,7 +379,7 @@ pub fn describe(bytes: &[u8]) -> Result<Description, Error> {
             let (width,height)=if let Some(grid)=parser.grid_config() {
                 if grid.output_width==0||grid.output_height==0 {return Err(Error::new(ErrorKind::Unsupported,"grid inspection requires declared canvas dimensions"));}
                 (grid.output_width,grid.output_height)
-            } else {let header=parser.primary_metadata()?;(header.max_frame_width.get(),header.max_frame_height.get())};
+            } else {let header=parser.primary_metadata()?;(header.width.get(),header.height.get())};
             let exif=parser.exif().transpose()?;
             let cicp=match parser.color_info() { Some(avif_container::ColorInformation::Nclx {color_primaries,transfer_characteristics,matrix_coefficients,full_range})=>Some([color_primaries,transfer_characteristics,matrix_coefficients,full_range as u16]), _=>None };
             let bitstream_hdr=if parser.grid_config().is_none() {avif::bitstream_hdr(&parser.primary_data()?)?} else {false};

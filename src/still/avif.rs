@@ -20,11 +20,11 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
         return Err(Error::new(ErrorKind::Unsupported, "AVIF container transforms or premultiplied alpha are unsupported"));
     }
     let header = parser.primary_metadata()?;
-    super::check_dimensions(header.max_frame_width.get(), header.max_frame_height.get())?;
+    super::check_dimensions(header.width.get(), header.height.get())?;
     if !header.still_picture { return Err(Error::new(ErrorKind::Unsupported, "AVIF requires a still AV1 bitstream")); }
     let data = parser.primary_data()?;
     if bitstream_hdr(&data)? {return Err(Error::new(ErrorKind::Unsupported,"AVIF HDR metadata requires independently validated processing"));}
-    let frame = super::av1::decode_still(&data, stop)?;
+    let frame = super::av1::decode_still(&data, header.width.get(), header.height.get(), stop)?;
     let (width, height) = (frame.width, frame.height);
     let [y, u, v] = frame.planes();
     let (matrix, full_range) = match parser.color_info() {
