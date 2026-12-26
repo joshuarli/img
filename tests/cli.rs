@@ -307,6 +307,20 @@ fn equivalent_case_and_unicode_destinations_fail_before_any_publication() {
 }
 
 #[test]
+fn diagnostics_that_nobody_reads_change_neither_the_work_nor_the_report() {
+    let scratch=common::Scratch::new("unread-diagnostics");
+    for name in ["a.png","b.png"] {common::write_png(&scratch.0.join(name),32,32);}
+    fs::write(scratch.0.join("broken.png"),b"no image").unwrap();
+    let mut child=Command::new(env!("CARGO_BIN_EXE_img")).arg("optimize").arg(&scratch.0)
+        .args(["--in-place","--max-dimension","8","--score","0","--effort","fast","--verbose","--json"]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    drop(child.stderr.take());
+    let output=child.wait_with_output().unwrap();assert_eq!(output.status.code(),Some(5));
+    let report:Value=serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!((report["results"].as_array().unwrap().len(),report["failures"].as_array().unwrap().len()),(2,1),"{report}");
+    for name in ["a.png","b.png"] {assert_eq!(img::still::StillImage::decode(&fs::read(scratch.0.join(name)).unwrap()).unwrap().dimensions(),(8,8));}
+}
+
+#[test]
 fn quiet_suppresses_diagnostics_but_keeps_comparison_data() {
     let scratch=common::Scratch::new("quiet-data");let input=scratch.0.join("source.png");common::write_png(&input,16,16);
     let output=success(run(&["compare".as_ref(),input.as_os_str(),input.as_os_str(),"--quiet".as_ref()]));assert_eq!(std::str::from_utf8(&output.stdout).unwrap().trim().parse::<f64>().unwrap(),100.0);assert!(output.stderr.is_empty());

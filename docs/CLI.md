@@ -61,7 +61,7 @@ precision and animation/multiple-image signals, including JPEG MPF and gain-map 
 A single `-` input reads bounded stdin. Binary `-o -` requires one input and a
 concrete explicit format. Batch stdout, auto stdout, JSON plus binary stdout,
 and in-place stdin are refused. Winners are verified and buffered before stdout.
-Broken pipes are output errors. Diagnostics and progress go to stderr.
+Broken pipes are output errors. Diagnostics and progress go to stderr, and a failure to write them there changes nothing else.
 `--quiet` suppresses success diagnostics; inspect and compare still print their data. `--verbose` prints admission, publication
 and evaluated candidate settings. Quiet and verbose conflict.
 

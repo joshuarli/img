@@ -287,7 +287,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
         let format=output.extension().and_then(Format::from_extension).map(|format|format.extension()).unwrap_or("unknown");
         return Ok(Completed {input:job.input.clone(),output:Some(output.clone()),status:"skipped",value:json!({"input":job.input.to_str(),"output":output.to_str(),"format":format,"inputBytes":input_bytes,"outputBytes":output_bytes,"score":null,"elapsedMs":0.0,"status":"skipped","warnings":[]})});
     }
-    if args.verbose {eprintln!("{}: admitted",job.input.display());}
+    if args.verbose {diagnose!("{}: admitted",job.input.display());}
     let start=Instant::now();
     let _directory=if args.in_place {Some(InPlaceDirectory::acquire(&job.input,&CANCELLED).map_err(|e|Failure::new(&job.input,None,if e.kind()==io::ErrorKind::Interrupted {"input.cancelled"} else {"input.io"},e,3))?)} else {None};
     let admission=budget.admission();
@@ -332,7 +332,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
         .map_err(|e|Failure::new(&job.input,job.destinations.first().map(|p|p.1.as_path()),match e.kind() {still::ErrorKind::Encode=>"output.encode",still::ErrorKind::Score=>"input.score",still::ErrorKind::Unsupported=>"input.unsupported",still::ErrorKind::Limit=>"input.limit",still::ErrorKind::Invalid=>"input.decode"},&e,if e.kind()==still::ErrorKind::Encode {4} else {3}))?;
     let output=job.destinations.iter().find(|p|p.0==outcome.format).map(|p|p.1.clone()).ok_or_else(||Failure::new(&job.input,None,"output.plan","winner has no planned destination",4))?;
     if CANCELLED.load(Ordering::Relaxed) {return Err(Failure::new(&job.input,Some(&output),"input.cancelled","cancelled before publication",3));}
-    if args.verbose {for evaluation in &outcome.evaluations {eprintln!("{}: {:?} quality={:?} sampling={:?} bytes={:?} score={:?} encodeMs={:.3} failure={:?}",job.input.display(),evaluation.format,evaluation.quality,evaluation.sampling,evaluation.bytes,evaluation.score,evaluation.encode_ms,evaluation.failure);}}
+    if args.verbose {for evaluation in &outcome.evaluations {diagnose!("{}: {:?} quality={:?} sampling={:?} bytes={:?} score={:?} encodeMs={:.3} failure={:?}",job.input.display(),evaluation.format,evaluation.quality,evaluation.sampling,evaluation.bytes,evaluation.score,evaluation.encode_ms,evaluation.failure);}}
     if output==Path::new("-") {stdout_bytes(&outcome.bytes,false).map_err(|e|Failure::new(&job.input,Some(&output),"output.io",e,4))?;}
     else if !(args.in_place && outcome.unchanged) {
         publication::create_parent(&output).map_err(|e|Failure::new(&job.input,Some(&output),"output.path",e,4))?;
@@ -340,7 +340,7 @@ fn execute(job:&Job,args:&Arguments,budget:&MemoryBudget)->Result<Completed,Fail
         let destination=if args.in_place {match &source {Some(InputSource::Replacement(source))=>Destination::Replace(source),_=>return Err(Failure::new(&job.input,Some(&output),"output.plan","stdin cannot be replaced",4))}} else {Destination::New(&output)};
         publication::publish_cancellable(&outcome.bytes,destination,timestamp,&cancellation).map_err(|e|Failure::new(&job.input,Some(&output),if e.committed() {"output.committed"} else {"output.publish"},e,4))?;
     }
-    if args.verbose {eprintln!("{}: published {}",job.input.display(),output.display());}
+    if args.verbose {diagnose!("{}: published {}",job.input.display(),output.display());}
     let status=if outcome.unchanged {"unchanged"} else {"written"};
     Ok(Completed {input:job.input.clone(),output:Some(output.clone()),status,value:json!({"input":job.input.to_str(),"output":output.to_str(),"format":outcome.format.extension(),"inputBytes":bytes.len(),"outputBytes":outcome.bytes.len(),"score":outcome.score,"elapsedMs":start.elapsed().as_secs_f64()*1000.0,"status":status,"warnings":outcome.warnings})})
 }
@@ -499,10 +499,10 @@ mod tests {
 }
 fn usage_error(args:&Arguments,message:impl ToString)->u8 {
     let message=message.to_string();
-    eprintln!("error: {message}");
+    diagnose!("error: {message}");
     if args.json {
         let data=serde_json::to_vec(&json!({"schemaVersion":1,"results":[],"failures":[{"input":null,"output":null,"kind":"usage","message":message,"exitCode":2}]})).map_err(io::Error::other).and_then(|mut data| {data.push(b'\n');stdout_bytes(&data,true)});
-        if let Err(error)=data {eprintln!("output: {error}");return 4;}
+        if let Err(error)=data {diagnose!("output: {error}");return 4;}
     }
     2
 }
@@ -516,24 +516,24 @@ fn report(args:&Arguments,completed:Vec<Result<Completed,Failure>>)->u8 {
                     if !args.quiet || matches!(args.command,Command::Inspect|Command::Compare) {
                     if result.status=="compared" {if stdout_bytes(format!("{}\n",result.value["score"]).as_bytes(),true).is_err() {return 4;}}
                     else if result.status=="inspected" {if stdout_bytes(format!("{}: {} {}\n",result.input.display(),result.value["format"],result.value["image"]).as_bytes(),true).is_err() {return 4;}}
-                    else {eprintln!("{}: {} {}",result.input.display(),result.status,result.output.as_deref().unwrap_or(Path::new("-")).display());}
+                    else {diagnose!("{}: {} {}",result.input.display(),result.status,result.output.as_deref().unwrap_or(Path::new("-")).display());}
                     }
-                    if let Some(warnings)=result.value["warnings"].as_array() {for warning in warnings {eprintln!("warning: {warning}");}}
+                    if let Some(warnings)=result.value["warnings"].as_array() {for warning in warnings {diagnose!("warning: {warning}");}}
                 }
                 results.push(result.value);
             },
-            Err(failure)=>{categories.insert(failure.code);if !args.json {eprintln!("{}: {}: {}",failure.input.display(),failure.kind,failure.message);}failures.push(failure.value());},
+            Err(failure)=>{categories.insert(failure.code);if !args.json {diagnose!("{}: {}: {}",failure.input.display(),failure.kind,failure.message);}failures.push(failure.value());},
         }
     }
     let code=if failures.is_empty() {0} else if successes>0||categories.len()>1 {5} else {*categories.first().unwrap_or(&3)};
     if args.json {
         let data=serde_json::to_vec(&json!({"schemaVersion":1,"results":results,"failures":failures})).map_err(io::Error::other).and_then(|mut data| {data.push(b'\n');stdout_bytes(&data,true)});
-        if let Err(error)=data {eprintln!("output: {error}");return 4;}
+        if let Err(error)=data {diagnose!("output: {error}");return 4;}
     }
     code
 }
 pub(crate) fn run(args:Arguments)->u8 {
-    let _signals=match Signals::install() {Ok(guard)=>guard,Err(e)=>{eprintln!("cannot install signal handlers: {e}");return 4;}};
+    let _signals=match Signals::install() {Ok(guard)=>guard,Err(e)=>{diagnose!("cannot install signal handlers: {e}");return 4;}};
     let result=(|| {
         let jobs=match plan(&args) {Ok(jobs)=>jobs,Err(error)=>return usage_error(&args,error)};
         let cpu=std::thread::available_parallelism().map(usize::from).unwrap_or(1);
@@ -543,7 +543,7 @@ pub(crate) fn run(args:Arguments)->u8 {
         };
         let workers=args.jobs.min(cpu).min(jobs.len()).max(1);
         let budget=MemoryBudget::new(memory,&CANCELLED);
-        if args.verbose {eprintln!("workers={workers} requested={} memoryBudgetBytes={memory} decodedQueue=0",args.jobs);}
+        if args.verbose {diagnose!("workers={workers} requested={} memoryBudgetBytes={memory} decodedQueue=0",args.jobs);}
         if args.command==Command::Compare {return report(&args,vec![compare(&jobs,memory)]);}
         let next=AtomicUsize::new(0);let slots=Mutex::new((0..jobs.len()).map(|_|None).collect::<Vec<_>>());
         std::thread::scope(|scope| {
@@ -560,10 +560,10 @@ pub(crate) fn run(args:Arguments)->u8 {
                     }
                 };
                 match std::thread::Builder::new().name("img-image".into()).spawn_scoped(scope,work) {
-                    Ok(handle)=>handles.push(handle),Err(error)=>{eprintln!("cannot start image worker: {error}");break;},
+                    Ok(handle)=>handles.push(handle),Err(error)=>{diagnose!("cannot start image worker: {error}");break;},
                 }
             }
-            for handle in handles {if handle.join().is_err() {eprintln!("image worker failed to join cleanly");}}
+            for handle in handles {if handle.join().is_err() {diagnose!("image worker failed to join cleanly");}}
         });
         let slots=slots.into_inner().unwrap_or_else(|e|e.into_inner());
         let completed=slots.into_iter().enumerate().map(|(i,r)|r.unwrap_or_else(||Err(Failure::new(&jobs[i].input,None,if CANCELLED.load(Ordering::Relaxed) {"input.cancelled"} else {"output.worker"},"work was not admitted",if CANCELLED.load(Ordering::Relaxed) {3} else {4})))).collect();
