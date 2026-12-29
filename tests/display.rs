@@ -31,6 +31,20 @@ fn webp_display_decodes_alpha_and_fits_a_rectangle() {
 }
 
 #[test]
+fn jpeg_display_decodes_baseline_and_progressive_images() {
+    for bytes in [
+        &include_bytes!("files/jpeg/baseline-420.jpg")[..],
+        &include_bytes!("files/jpeg/progressive-422.jpg")[..],
+    ] {
+        let image = DisplayImage::decode(bytes, NonZeroU32::new(32).unwrap(), NonZeroU32::new(32).unwrap()).unwrap();
+        let (width, height) = image.dimensions();
+        assert!(width > 0 && height > 0 && width <= 32 && height <= 32);
+        assert_eq!(image.rgba().len(), width as usize * height as usize * 4);
+        assert!(image.rgba().chunks_exact(4).any(|pixel| pixel[0] != 0 || pixel[1] != 0 || pixel[2] != 0));
+    }
+}
+
+#[test]
 fn avif_display_decodes_into_the_requested_bounds() {
     let image = DisplayImage::decode(include_bytes!("files/generated/film-grain.avif"), NonZeroU32::new(12).unwrap(), NonZeroU32::new(9).unwrap()).unwrap();
     let (width, height) = image.dimensions();

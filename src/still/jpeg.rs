@@ -142,7 +142,10 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     let layout = if gray { SampleLayout::Gray8 } else { SampleLayout::Rgb8 };
     let options = DecoderOptions::default().jpeg_set_out_colorspace(if gray { ColorSpace::Luma } else { ColorSpace::RGB });
     let mut decoder = zune_jpeg::JpegDecoder::new_with_options(ZCursor::new(bytes), options);
+    #[cfg(feature = "native-codecs")]
     decoder.decode_headers().map_err(|e| super::Error::caused(super::ErrorKind::Invalid, e))?;
+    #[cfg(not(feature = "native-codecs"))]
+    let samples = decoder.decode().map_err(|e| super::Error::caused(super::ErrorKind::Invalid, e))?;
     let icc = decoder.icc_profile();
     if structure.icc && icc.is_none() {
         return Err(super::Error::new(super::ErrorKind::Unsupported, "JPEG ICC profile could not be preserved"));
@@ -154,11 +157,14 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     if metadata_bytes.is_none_or(|n| n > MAX_METADATA_BYTES) {
         return Err(super::Error::new(super::ErrorKind::Limit, "decoded metadata exceeds 8 MiB"));
     }
-    let max_memory = super::limits().max_memory_bytes.unwrap_or(super::IMAGE_MEMORY_BYTES) as usize;
-    let samples = libjpeg_turbo_sys::decode(bytes, structure.width, structure.height, gray, max_memory, &|| stop.is_cancelled()).map_err(|failure| match failure {
-        libjpeg_turbo_sys::Failure::Invalid(message) => super::Error::new(super::ErrorKind::Invalid, message),
-        libjpeg_turbo_sys::Failure::Cancelled => super::Error::new(super::ErrorKind::Invalid, "operation cancelled"),
-    })?;
+    #[cfg(feature = "native-codecs")]
+    let samples = {
+        let max_memory = super::limits().max_memory_bytes.unwrap_or(super::IMAGE_MEMORY_BYTES) as usize;
+        libjpeg_turbo_sys::decode(bytes, structure.width, structure.height, gray, max_memory, &|| stop.is_cancelled()).map_err(|failure| match failure {
+            libjpeg_turbo_sys::Failure::Invalid(message) => super::Error::new(super::ErrorKind::Invalid, message),
+            libjpeg_turbo_sys::Failure::Cancelled => super::Error::new(super::ErrorKind::Invalid, "operation cancelled"),
+        })?
+    };
     let mut image = StillImage::from_samples(structure.width, structure.height, layout, samples)?;
     image.format = Format::Jpeg;
     image.info.format = zencodec::ImageFormat::Jpeg;
