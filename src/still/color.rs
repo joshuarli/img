@@ -34,6 +34,7 @@ pub(crate) struct PreparedPlanes {
 
 /// Orientation-correct, color-managed pixels clipped to sRGB and ready for display.
 #[cfg(feature = "resize")]
+#[derive(Debug)]
 pub struct DisplayImage {
     width: u32,
     height: u32,
@@ -43,12 +44,20 @@ pub struct DisplayImage {
 #[cfg(feature = "resize")]
 impl DisplayImage {
     /// Decode a still image, apply its orientation and color profile, and fit it within a maximum width and height.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when decoding fails, the image exceeds configured limits, or its format or color profile is unsupported.
     pub fn decode(bytes: &[u8], maximum_width: std::num::NonZeroU32, maximum_height: std::num::NonZeroU32) -> Result<Self, Error> {
         let still = StillImage::decode(bytes)?;
         Self::from_still(&still, maximum_width, maximum_height)
     }
 
     /// Prepare an already decoded image for display and fit it within a maximum width and height.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the image's color profile is unsupported or resizing fails.
     pub fn from_still(still: &StillImage, maximum_width: std::num::NonZeroU32, maximum_height: std::num::NonZeroU32) -> Result<Self, Error> {
         let mut prepared = still.prepare()?;
         for color in prepared.rgb.iter_mut().flatten() { *color = color.clamp(0.0, 1.0); }

@@ -2,9 +2,9 @@
 Bounded JPEG, PNG, WebP and AVIF conversion and verified optimization.
 
 [`still`] decodes bounded still images and preserves explicit sample layouts.
-[`optimizer`] selects verified actual encoded bytes under one global encode cap.
-[`perceptual`] compares orientation-correct SDR pixels with exact alpha.
-[`publication`] creates outputs atomically without clobbering existing files.
+`optimizer` selects verified actual encoded bytes under one global encode cap.
+`perceptual` compares orientation-correct SDR pixels with exact alpha.
+`publication` creates outputs atomically without clobbering existing files.
 
 Scoring supports eight-bit SDR profiles. Exact PNG paths preserve sixteen-bit
 samples. The repository's docs describe supported representations, independent
