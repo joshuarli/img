@@ -14,6 +14,7 @@ pub enum SamplePreservation {
 }
 
 /// Orientation-correct SDR sRGB pixels in linear light, with separate exact alpha.
+#[derive(Clone)]
 pub struct PreparedImage {
     pub(crate) width: u32,
     pub(crate) height: u32,
@@ -22,12 +23,69 @@ pub struct PreparedImage {
 }
 
 /// Planar linear-light sRGB samples in display orientation, for scoring.
+#[cfg(feature = "native-codecs")]
 pub(crate) struct PreparedPlanes {
     pub(crate) width: u32,
     pub(crate) height: u32,
     pub(crate) planes: [Vec<f32>; 3],
     /// Exact alpha, or `None` when every sample is opaque.
     pub(crate) alpha: Option<Vec<u8>>,
+}
+
+/// Orientation-correct, color-managed pixels clipped to sRGB and ready for display.
+#[cfg(feature = "resize")]
+#[derive(Debug)]
+pub struct DisplayImage {
+    width: u32,
+    height: u32,
+    rgba: Vec<u8>,
+}
+
+#[cfg(feature = "resize")]
+impl DisplayImage {
+    /// Decode a still image, apply its orientation and color profile, and fit it within a maximum width and height.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when decoding fails, the image exceeds configured limits, or its format or color profile is unsupported.
+    pub fn decode(bytes: &[u8], maximum_width: std::num::NonZeroU32, maximum_height: std::num::NonZeroU32) -> Result<Self, Error> {
+        let still = StillImage::decode(bytes)?;
+        Self::from_still(&still, maximum_width, maximum_height)
+    }
+
+    /// Prepare an already decoded image for display and fit it within a maximum width and height.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the image's color profile is unsupported or resizing fails.
+    pub fn from_still(still: &StillImage, maximum_width: std::num::NonZeroU32, maximum_height: std::num::NonZeroU32) -> Result<Self, Error> {
+        let mut prepared = still.prepare()?;
+        for color in prepared.rgb.iter_mut().flatten() { *color = color.clamp(0.0, 1.0); }
+        let (width, height) = prepared.dimensions();
+        let prepared = if width > maximum_width.get() || height > maximum_height.get() {
+            prepared.fit_within(maximum_width, maximum_height)?
+        } else {
+            prepared
+        };
+        let mut rgba = Vec::with_capacity(prepared.rgb.len() * 4);
+        for (rgb, &alpha) in prepared.rgb.iter().zip(&prepared.alpha) {
+            let alpha = alpha as f32 / 255.0;
+            for &channel in rgb {
+                rgba.push((linear_to_srgb(checked_sdr(channel)?) * 255.0).round() as u8);
+            }
+            rgba.push((alpha * 255.0).round() as u8);
+        }
+        Ok(Self { width: prepared.width, height: prepared.height, rgba })
+    }
+
+    /// Dimensions after orientation and size limiting.
+    pub fn dimensions(&self) -> (u32, u32) { (self.width, self.height) }
+
+    /// Tightly packed, straight-alpha sRGB pixels in RGBA order.
+    pub fn rgba(&self) -> &[u8] { &self.rgba }
+
+    /// Consume the image and return its tightly packed, straight-alpha sRGB pixels in RGBA order.
+    pub fn into_rgba(self) -> Vec<u8> { self.rgba }
 }
 
 impl PreparedImage {
@@ -37,6 +95,43 @@ impl PreparedImage {
     pub fn linear_rgb(&self) -> &[[f32; 3]] { &self.rgb }
     /// Exact decoded alpha, with 255 for opaque images.
     pub fn alpha(&self) -> &[u8] { &self.alpha }
+
+    /// Resize in linear light with premultiplied alpha, preserving aspect ratio and never enlarging.
+    pub fn fit_within(&self, maximum_width: std::num::NonZeroU32, maximum_height: std::num::NonZeroU32) -> Result<Self, Error> {
+        #[cfg(not(feature = "resize"))]
+        { let _ = (maximum_width, maximum_height); Err(Error::new(ErrorKind::Unsupported, "resize support is disabled")) }
+        #[cfg(feature = "resize")]
+        {
+            use fast_image_resize::{images::TypedImage, pixels::F32x4, FilterType, ResizeAlg, ResizeOptions, Resizer};
+            let (width, height) = fit_dimensions(self.width, self.height, maximum_width.get(), maximum_height.get());
+            if (width, height) == (self.width, self.height) { return Ok(self.clone()); }
+            let pixels = self.rgb.iter().zip(&self.alpha).map(|(rgb, &alpha)| {
+                let alpha = alpha as f32 / 255.0;
+                F32x4::new([rgb[0] * alpha, rgb[1] * alpha, rgb[2] * alpha, alpha])
+            }).collect();
+            let source = TypedImage::from_pixels(self.width, self.height, pixels).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+            let mut resized = TypedImage::<F32x4>::new(width, height);
+            let options = ResizeOptions { algorithm: ResizeAlg::Convolution(FilterType::Bilinear), mul_div_alpha: false, ..ResizeOptions::default() };
+            Resizer::new().resize_typed(&source, &mut resized, &options).map_err(|e| Error::caused(ErrorKind::Invalid, e))?;
+            let mut rgb = Vec::with_capacity(width as usize * height as usize);
+            let mut alpha = Vec::with_capacity(width as usize * height as usize);
+            for pixel in resized.pixels() {
+                let a = checked_sdr(pixel.0[3])?;
+                alpha.push((a * 255.0).round() as u8);
+                rgb.push(std::array::from_fn(|channel| if a > 0.0 { (pixel.0[channel] / a).clamp(0.0, 1.0) } else { 0.0 }));
+            }
+            Ok(Self { width, height, rgb, alpha })
+        }
+    }
+}
+
+fn fit_dimensions(width: u32, height: u32, maximum_width: u32, maximum_height: u32) -> (u32, u32) {
+    if width <= maximum_width && height <= maximum_height { return (width, height); }
+    if u64::from(maximum_width) * u64::from(height) <= u64::from(maximum_height) * u64::from(width) {
+        (maximum_width, (u64::from(height) * u64::from(maximum_width) / u64::from(width)).max(1) as u32)
+    } else {
+        ((u64::from(width) * u64::from(maximum_height) / u64::from(height)).max(1) as u32, maximum_height)
+    }
 }
 
 pub(crate) fn transform_options() -> TransformOptions {
@@ -182,6 +277,7 @@ impl StillImage {
     }
 
     /// [`Self::prepare`] as owned planes, without intermediate interleaved copies.
+    #[cfg(feature = "native-codecs")]
     pub(crate) fn prepare_planar(&self) -> Result<PreparedPlanes, Error> {
         if self.bit_depth() != 8 || self.info.source_color.bit_depth.is_some_and(|d| d > 8) {
             return Err(Error::new(ErrorKind::Unsupported, "scoring and resizing require eight-bit SDR samples"));

@@ -115,6 +115,7 @@ fn dropped_segment(marker: u8, payload: &[u8]) -> Option<String> {
     })
 }
 
+#[cfg(feature = "native-codecs")]
 pub(crate) fn lossless_passthrough_warning(bytes: &[u8]) -> Option<&'static str> {
     let structure=structure(bytes).ok()?;
     if structure.auxiliary && structure.hdr {return Some("JPEG auxiliary image and HDR gain map preserved without processing; passed through unchanged");}
@@ -123,7 +124,9 @@ pub(crate) fn lossless_passthrough_warning(bytes: &[u8]) -> Option<&'static str>
     None
 }
 
-use super::{Effort, EncodingMode, Format, SampleLayout, StillImage, MAX_METADATA_BYTES};
+use super::{Format, SampleLayout, StillImage, MAX_METADATA_BYTES};
+#[cfg(feature = "native-codecs")]
+use super::{Effort, EncodingMode};
 
 pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, structure: &Structure) -> Result<StillImage, super::Error> {
     use zune_core::{bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions};
@@ -139,7 +142,10 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     let layout = if gray { SampleLayout::Gray8 } else { SampleLayout::Rgb8 };
     let options = DecoderOptions::default().jpeg_set_out_colorspace(if gray { ColorSpace::Luma } else { ColorSpace::RGB });
     let mut decoder = zune_jpeg::JpegDecoder::new_with_options(ZCursor::new(bytes), options);
+    #[cfg(feature = "native-codecs")]
     decoder.decode_headers().map_err(|e| super::Error::caused(super::ErrorKind::Invalid, e))?;
+    #[cfg(not(feature = "native-codecs"))]
+    let samples = decoder.decode().map_err(|e| super::Error::caused(super::ErrorKind::Invalid, e))?;
     let icc = decoder.icc_profile();
     if structure.icc && icc.is_none() {
         return Err(super::Error::new(super::ErrorKind::Unsupported, "JPEG ICC profile could not be preserved"));
@@ -151,11 +157,14 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     if metadata_bytes.is_none_or(|n| n > MAX_METADATA_BYTES) {
         return Err(super::Error::new(super::ErrorKind::Limit, "decoded metadata exceeds 8 MiB"));
     }
-    let max_memory = super::limits().max_memory_bytes.unwrap_or(super::IMAGE_MEMORY_BYTES) as usize;
-    let samples = libjpeg_turbo_sys::decode(bytes, structure.width, structure.height, gray, max_memory, &|| stop.is_cancelled()).map_err(|failure| match failure {
-        libjpeg_turbo_sys::Failure::Invalid(message) => super::Error::new(super::ErrorKind::Invalid, message),
-        libjpeg_turbo_sys::Failure::Cancelled => super::Error::new(super::ErrorKind::Invalid, "operation cancelled"),
-    })?;
+    #[cfg(feature = "native-codecs")]
+    let samples = {
+        let max_memory = super::limits().max_memory_bytes.unwrap_or(super::IMAGE_MEMORY_BYTES) as usize;
+        libjpeg_turbo_sys::decode(bytes, structure.width, structure.height, gray, max_memory, &|| stop.is_cancelled()).map_err(|failure| match failure {
+            libjpeg_turbo_sys::Failure::Invalid(message) => super::Error::new(super::ErrorKind::Invalid, message),
+            libjpeg_turbo_sys::Failure::Cancelled => super::Error::new(super::ErrorKind::Invalid, "operation cancelled"),
+        })?
+    };
     let mut image = StillImage::from_samples(structure.width, structure.height, layout, samples)?;
     image.format = Format::Jpeg;
     image.info.format = zencodec::ImageFormat::Jpeg;
@@ -174,12 +183,15 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation, str
     Ok(image)
 }
 
+#[cfg(feature = "native-codecs")]
 fn xmp_app1(xmp: &[u8]) -> Vec<u8> {
     let mut payload = b"http://ns.adobe.com/xap/1.0/\0".to_vec();
     payload.extend_from_slice(xmp);
     payload
 }
 
+#[cfg(feature = "native-codecs")]
+#[cfg(feature = "native-codecs")]
 pub(super) fn encode(image: &StillImage, mode: super::EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, super::Error> {
     let EncodingMode::Quality(quality) = mode else {
         return Err(super::Error::new(super::ErrorKind::Unsupported, "JPEG lossless requires original-byte preservation"));
@@ -187,6 +199,8 @@ pub(super) fn encode(image: &StillImage, mode: super::EncodingMode, effort: Effo
     encode_sampled(image, quality, super::JpegSampling::Yuv444, effort, stop)
 }
 
+#[cfg(feature = "native-codecs")]
+#[cfg(feature = "native-codecs")]
 pub(super) fn encode_sampled(image: &StillImage, quality: super::Quality, sampling: super::JpegSampling, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, super::Error> {
     if stop.is_cancelled() { return Err(super::Error::new(super::ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 {

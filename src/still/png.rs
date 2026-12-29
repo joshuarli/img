@@ -1,4 +1,6 @@
-use super::{Effort, EncodingMode, Error, ErrorKind, MAX_METADATA_BYTES, SampleLayout, StillImage};
+use super::{Error, ErrorKind, MAX_METADATA_BYTES, SampleLayout, StillImage};
+#[cfg(feature = "native-codecs")]
+use super::{Effort, EncodingMode};
 
 pub(crate) fn is_color_chunk(kind:&[u8])->bool {
     matches!(kind,b"iCCP"|b"cICP"|b"sRGB"|b"gAMA"|b"cHRM"|b"cLLI"|b"mDCV")
@@ -131,6 +133,7 @@ fn exif_from_chunks(chunks: &[Vec<u8>]) -> Result<Option<Vec<u8>>, Error> {
     Ok(None)
 }
 
+#[cfg(feature = "native-codecs")]
 pub(super) fn restore_metadata(bytes: &[u8], metadata: &[Vec<u8>]) -> Result<Vec<u8>, Error> {
     if metadata.is_empty() { return Ok(bytes.to_vec()); }
     let mut output = bytes[..33].to_vec();
@@ -146,6 +149,7 @@ pub(super) fn restore_metadata(bytes: &[u8], metadata: &[Vec<u8>]) -> Result<Vec
     Ok(output)
 }
 
+#[cfg(feature = "native-codecs")]
 fn oxipng_options(image: &StillImage, effort: Effort) -> oxipng::Options {
     let mut options = match effort {
         Effort::Fast => {
@@ -176,6 +180,7 @@ fn oxipng_options(image: &StillImage, effort: Effort) -> oxipng::Options {
     options
 }
 
+#[cfg(feature = "native-codecs")]
 fn png_encode(image: &StillImage, effort: Effort, samples: Vec<u8>, indexed: Option<(Vec<u8>, Option<Vec<u8>>)>) -> Result<Vec<u8>, Error> {
     use oxipng::{BitDepth, ColorType, RawImage};
     let (width, height) = image.dimensions();
@@ -218,8 +223,10 @@ fn png_encode(image: &StillImage, effort: Effort, samples: Vec<u8>, indexed: Opt
     Ok(bytes)
 }
 
+#[cfg(feature = "native-codecs")]
 pub(super) fn palette_colors(quality: super::Quality) -> usize { (2.0 + quality.value() * 254.0 / 100.0).round().clamp(2.0, 256.0) as usize }
 
+#[cfg(feature = "native-codecs")]
 fn palette_path(image: &StillImage, quality: super::Quality, effort: Effort) -> Result<Vec<u8>, Error> {
     if image.bit_depth() != 8 || image.is_grayscale() { return Err(Error::new(ErrorKind::Unsupported, "palette quality requires eight-bit RGB or RGBA samples")); }
     let channels = image.pixels.descriptor().channels();
@@ -317,6 +324,7 @@ pub(super) fn decode(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> 
     Ok(image)
 }
 
+#[cfg(feature = "native-codecs")]
 pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     if image.png_metadata.iter().any(|chunk| {
         let kind = &chunk[4..8];
@@ -343,6 +351,7 @@ pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, sto
     Ok(bytes)
 }
 
+#[cfg(feature = "native-codecs")]
 fn chunk(kind: &[u8; 4], data: &[u8]) -> Vec<u8> {
     let mut chunk = (data.len() as u32).to_be_bytes().to_vec();
     chunk.extend_from_slice(kind); chunk.extend_from_slice(data);

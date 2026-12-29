@@ -1,4 +1,6 @@
-use super::{Effort, EncodingMode, Error, ErrorKind, Format, SampleLayout, StillImage};
+use super::{Error, ErrorKind, Format, SampleLayout, StillImage};
+#[cfg(feature = "native-codecs")]
+use super::{Effort, EncodingMode};
 use super::av1::Chroma;
 use super::avif_container;
 
@@ -108,17 +110,21 @@ pub(super) fn bitstream_hdr(mut data:&[u8])->Result<bool,Error> {
 }
 
 /// Images this large encode with four libaom row threads; smaller ones finish faster on one.
+#[cfg(feature = "native-codecs")]
 const THREADED_PIXELS: u64 = 1 << 18;
 
+#[cfg(feature = "native-codecs")]
 pub(super) fn native_quality(quality: super::Quality) -> u8 { libavif_sys::qindex(quality.value()) }
 
 /// Whether AVIF output must hold the samples in display order. AVIF readers turn a picture as its container says and
 /// ignore the orientation in EXIF, which is where every other format keeps it. An AVIF source already shows what its
 /// samples hold, whatever its EXIF says.
+#[cfg(feature = "native-codecs")]
 pub(crate) fn needs_upright(image: &StillImage) -> bool {
     image.format != Format::Avif && image.metadata.orientation != zencodec::Orientation::Identity
 }
 
+#[cfg(feature = "native-codecs")]
 pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     let EncodingMode::Quality(quality) = mode else { return Err(Error::new(ErrorKind::Unsupported, "strict lossless AVIF encoding is unsupported")); };
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }

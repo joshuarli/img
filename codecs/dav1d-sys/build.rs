@@ -16,9 +16,10 @@ fn main() {
     assert!(arch == "aarch64" || arch == "x86_64");
     let arm = arch == "aarch64";
     let linux = os == "linux";
+    let pure_c = env::var_os("CARGO_FEATURE_PURE_C").is_some();
     let mut config = String::new();
     for (key, value) in [
-        ("CONFIG_8BPC", true), ("CONFIG_16BPC", true), ("HAVE_ASM", true), ("CONFIG_ASM_DEBUG", false),
+        ("CONFIG_8BPC", true), ("CONFIG_16BPC", true), ("HAVE_ASM", !pure_c), ("CONFIG_ASM_DEBUG", false),
         ("TRIM_DSP_FUNCTIONS", true), ("CONFIG_LOG", true), ("HAVE_CLOCK_GETTIME", true),
         ("HAVE_SIGACTION", true), ("HAVE_POSIX_MEMALIGN", true), ("HAVE_MEMALIGN", linux),
         ("HAVE_ALIGNED_ALLOC", true), ("HAVE_DLSYM", linux), ("HAVE_SYS_TYPES_H", true),
@@ -49,20 +50,24 @@ fn main() {
     for name in common.split_whitespace() { b.file(root.join(format!("src/{name}.c"))); }
     if arm {
         b.file(root.join("src/arm/cpu.c"));
-        let mut assembly = build(&root, &out);
-        for name in "itx looprestoration_common msac refmvs cdef filmgrain ipred loopfilter looprestoration mc mc_dotprod cdef16 filmgrain16 ipred16 itx16 loopfilter16 looprestoration16 mc16 mc16_sve".split_whitespace() {
-            assembly.file(root.join(format!("src/arm/64/{name}.S")));
+        if !pure_c {
+            let mut assembly = build(&root, &out);
+            for name in "itx looprestoration_common msac refmvs cdef filmgrain ipred loopfilter looprestoration mc mc_dotprod cdef16 filmgrain16 ipred16 itx16 loopfilter16 looprestoration16 mc16 mc16_sve".split_whitespace() {
+                assembly.file(root.join(format!("src/arm/64/{name}.S")));
+            }
+            assembly.compile("dav1d_arm");
         }
-        assembly.compile("dav1d_arm");
     } else {
         b.file(root.join("src/x86/cpu.c"));
         // x86inc.asm tests `%ifdef PREFIX`, so Linux must leave it undefined as meson does.
         fs::write(out.join("config.asm"), format!("%define private_prefix dav1d\n%define FORCE_VEX_ENCODING 0\n%define ARCH_X86_64 1\n%define ARCH_X86_32 0\n%define PIC 1\n{}", if os == "macos" { "%define PREFIX 1\n" } else { "" })).unwrap();
         let names = "cpuid msac pal refmvs itx_avx512 cdef_avx2 cdef_avx512 itx_avx2 cdef_sse itx_sse filmgrain_avx512 ipred_avx512 loopfilter_avx512 looprestoration_avx512 mc_avx512 filmgrain_avx2 ipred_avx2 loopfilter_avx2 looprestoration_avx2 mc_avx2 filmgrain_sse ipred_sse loopfilter_sse looprestoration_sse mc_sse cdef16_avx512 filmgrain16_avx512 ipred16_avx512 itx16_avx512 loopfilter16_avx512 looprestoration16_avx512 mc16_avx512 cdef16_avx2 filmgrain16_avx2 ipred16_avx2 itx16_avx2 loopfilter16_avx2 looprestoration16_avx2 mc16_avx2 cdef16_sse filmgrain16_sse ipred16_sse itx16_sse loopfilter16_sse looprestoration16_sse mc16_sse";
-        for name in names.split_whitespace() {
-            let obj = out.join(format!("{name}.o"));
-            assert!(Command::new(env::var_os("NASM").unwrap_or_else(|| "nasm".into())).arg("-f").arg(if os == "macos" { "macho64" } else { "elf64" }).arg("-I").arg(format!("{}/src/", root.display())).arg("-I").arg(format!("{}/", out.display())).arg(root.join(format!("src/x86/{name}.asm"))).arg("-o").arg(&obj).status().unwrap().success());
-            b.object(obj);
+        if !pure_c {
+            for name in names.split_whitespace() {
+                let obj = out.join(format!("{name}.o"));
+                assert!(Command::new(env::var_os("NASM").unwrap_or_else(|| "nasm".into())).arg("-f").arg(if os == "macos" { "macho64" } else { "elf64" }).arg("-I").arg(format!("{}/src/", root.display())).arg("-I").arg(format!("{}/", out.display())).arg(root.join(format!("src/x86/{name}.asm"))).arg("-o").arg(&obj).status().unwrap().success());
+                b.object(obj);
+            }
         }
     }
     b.file("shim.c");

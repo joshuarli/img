@@ -1,4 +1,7 @@
-use super::{Effort, EncodingMode, Error, ErrorKind, Format, Quality, SampleLayout, StillImage, MAX_METADATA_BYTES};
+use super::{Error, ErrorKind, Format, SampleLayout, StillImage, MAX_METADATA_BYTES};
+#[cfg(feature = "native-codecs")]
+use super::{Effort, EncodingMode, Quality};
+#[cfg(feature = "native-codecs")]
 use std::borrow::Cow;
 
 type Decoder<'a> = image_webp::WebPDecoder<std::io::Cursor<&'a [u8]>>;
@@ -112,6 +115,7 @@ fn read_metadata(decoder: &mut Decoder<'_>) -> Result<zencodec::Metadata, Error>
     Ok(metadata)
 }
 
+#[cfg(feature = "native-codecs")]
 pub(crate) fn inspect_source(bytes: &[u8]) -> Result<(u32, u32, zencodec::Metadata), Error> {
     let mut decoder = open(bytes)?;
     if decoder.is_animated() { return Err(Error::new(ErrorKind::Unsupported, "WebP animation is unsupported")); }
@@ -121,6 +125,7 @@ pub(crate) fn inspect_source(bytes: &[u8]) -> Result<(u32, u32, zencodec::Metada
     Ok((width, height, metadata))
 }
 
+#[cfg(feature = "native-codecs")]
 fn encode_samples(image: &StillImage) -> (Cow<'_, [u8]>, usize) {
     let samples = image.sample_bytes();
     match (image.is_grayscale(), image.has_alpha()) {
@@ -131,6 +136,7 @@ fn encode_samples(image: &StillImage) -> (Cow<'_, [u8]>, usize) {
     }
 }
 
+#[cfg(feature = "native-codecs")]
 fn webkit_metadata(image: &StillImage) -> webpkit::Metadata {
     webpkit::Metadata::none()
         .with_icc_profile(image.metadata.icc_profile.as_deref().map(<[u8]>::to_vec))
@@ -138,6 +144,7 @@ fn webkit_metadata(image: &StillImage) -> webpkit::Metadata {
         .with_xmp(image.metadata.xmp.as_deref().map(<[u8]>::to_vec))
 }
 
+#[cfg(feature = "native-codecs")]
 fn libwebp_mode(mode: EncodingMode, effort: Effort) -> img_libwebp_sys::Mode {
     match (mode, effort) {
         (EncodingMode::Lossless, Effort::Fast) => img_libwebp_sys::Mode::Lossless { level: 1 },
@@ -149,6 +156,7 @@ fn libwebp_mode(mode: EncodingMode, effort: Effort) -> img_libwebp_sys::Mode {
     }
 }
 
+#[cfg(feature = "native-codecs")]
 pub(crate) fn encode_lossy_webp_source(source: &[u8], quality: Quality, effort: Effort, metadata: &zencodec::Metadata, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     let method = match effort {
@@ -179,6 +187,7 @@ pub(crate) fn encode_lossy_webp_source(source: &[u8], quality: Quality, effort: 
     Ok(bytes)
 }
 
+#[cfg(feature = "native-codecs")]
 fn encode_lossless_edge(image: &StillImage, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
@@ -198,6 +207,7 @@ fn encode_lossless_edge(image: &StillImage, effort: Effort, stop: &crate::cancel
     result.map_err(|e| Error::new(ErrorKind::Encode, e.to_string()))
 }
 
+#[cfg(feature = "native-codecs")]
 fn encode_libwebp(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     if stop.is_cancelled() { return Err(Error::new(ErrorKind::Invalid, "operation cancelled")); }
     if image.bit_depth() != 8 { return Err(Error::new(ErrorKind::Unsupported, "WebP encoding requires eight-bit samples")); }
@@ -219,6 +229,7 @@ fn encode_libwebp(image: &StillImage, mode: EncodingMode, effort: Effort, stop: 
     encode_libwebp_settings(image, samples, metadata, settings, stop)
 }
 
+#[cfg(feature = "native-codecs")]
 fn encode_libwebp_settings(image: &StillImage, samples: img_libwebp_sys::Samples<'_>, metadata: img_libwebp_sys::Metadata<'_>, settings: img_libwebp_sys::Settings, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     let (width, height) = image.dimensions();
     let progress = |_| !stop.is_cancelled();
@@ -231,6 +242,7 @@ fn encode_libwebp_settings(image: &StillImage, samples: img_libwebp_sys::Samples
     })
 }
 
+#[cfg(feature = "native-codecs")]
 pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     // WebP samples are always RGB. Readers ignore a gray profile on them, which shows the picture in other tones.
     if image.is_grayscale() && image.metadata.icc_profile.as_deref().and_then(|icc| icc.get(16..20)) == Some(b"GRAY") {
@@ -247,6 +259,7 @@ pub(super) fn encode(image: &StillImage, mode: EncodingMode, effort: Effort, sto
     Ok(bytes)
 }
 
+#[cfg(feature = "native-codecs")]
 pub(crate) fn probe(image: &StillImage, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
     let (width, height) = image.dimensions();
     if width > 16_383 || height > 16_383 {
