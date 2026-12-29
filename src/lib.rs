@@ -47,7 +47,7 @@ pub mod error;
 pub mod exit;
 
 /// Bounded still-image operations.
-#[cfg(feature = "native-codecs")]
+#[cfg(feature = "decoder")]
 pub mod still;
 
 /// Atomic per-file output publication.
@@ -68,5 +68,5 @@ pub mod optimizer;
 pub mod allocator;
 
 /// Cooperative cancellation of image work.
-#[cfg(feature = "native-codecs")]
+#[cfg(feature = "decoder")]
 pub mod cancellation;

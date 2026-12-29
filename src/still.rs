@@ -10,7 +10,10 @@ mod avif_container;
 mod av1;
 pub(crate) mod webp;
 pub(crate) mod color;
+#[cfg(feature = "resize")]
+pub use color::DisplayImage;
 pub use color::{PreparedImage, SamplePreservation};
+#[cfg(feature = "native-codecs")]
 pub(crate) use color::PreparedPlanes;
 
 /// Maximum compressed input, including stdin.
@@ -57,8 +60,10 @@ impl SampleLayout {
 }
 
 /// Validated direct encoder control, independent of a perceptual score.
+#[cfg(feature = "native-codecs")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Quality(f32);
+#[cfg(feature = "native-codecs")]
 impl Quality {
     /// Accept a finite value from zero through one hundred, inclusive.
     pub fn new(value: f32) -> Result<Self, Error> {
@@ -70,6 +75,7 @@ impl Quality {
 }
 
 /// Encoding work level and global candidate budget.
+#[cfg(feature = "native-codecs")]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Effort {
     /// At most eight encodes.
@@ -79,6 +85,7 @@ pub enum Effort {
     /// At most sixty-four encodes.
     Best,
 }
+#[cfg(feature = "native-codecs")]
 impl Effort {
     /// Total candidate cap across all eligible formats.
     /// Fast runs nine format candidates plus one reserve (ten) under the owner-granted cap,
@@ -87,6 +94,7 @@ impl Effort {
 }
 
 /// Exact-sample encoding or direct lossy encoder control.
+#[cfg(feature = "native-codecs")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum EncodingMode {
     /// Require exact decoded samples.
@@ -96,6 +104,7 @@ pub enum EncodingMode {
 }
 
 /// JPEG chroma sampling for color output; grayscale output has no chroma.
+#[cfg(feature = "native-codecs")]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum JpegSampling {
     /// Full-resolution chroma.
@@ -284,16 +293,23 @@ impl StillImage {
     }
 
     /// Encode a candidate without silently discarding alpha or reducing precision.
+    #[cfg(feature = "native-codecs")]
     pub fn encode(&self, format: Format, mode: EncodingMode, effort: Effort) -> Result<Vec<u8>, Error> { self.encode_cancellable(format,mode,effort,&crate::cancellation::Cancellation::default()) }
 
+    #[cfg(feature = "native-codecs")]
+    #[cfg(feature = "native-codecs")]
     pub(crate) fn encode_jpeg_cancellable(&self, quality: Quality, sampling: JpegSampling, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> { jpeg::encode_sampled(self, quality, sampling, effort, stop) }
 
+    #[cfg(feature = "native-codecs")]
     /// The encoder control a direct quality reaches for formats whose encoders quantize it; equal controls encode identically.
+    #[cfg(feature = "native-codecs")]
     pub(crate) fn quantized_quality(format: Format, quality: Quality) -> Option<usize> {
         match format { Format::Avif => Some(avif::native_quality(quality).into()), Format::Png => Some(png::palette_colors(quality)), Format::Jpeg | Format::Webp => None }
     }
 
+    #[cfg(feature = "native-codecs")]
     /// Encode with cooperative codec cancellation where supported.
+    #[cfg(feature = "native-codecs")]
     pub fn encode_cancellable(&self, format: Format, mode: EncodingMode, effort: Effort, stop: &crate::cancellation::Cancellation) -> Result<Vec<u8>, Error> {
         match format {
             Format::Png => png::encode(self, mode, effort,stop),
@@ -303,6 +319,8 @@ impl StillImage {
         }
     }
 
+    #[cfg(feature = "native-codecs")]
+    #[cfg(feature = "native-codecs")]
     fn without_opaque_alpha(&self) -> Result<Cow<'_ , Self>, Error> {
         if !self.has_alpha() { return Ok(Cow::Borrowed(self)); }
         let channels = self.pixels.descriptor().channels();

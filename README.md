@@ -1,6 +1,9 @@
 # Optimize and convert still images
 
 img optimizes JPEG, PNG, WebP and AVIF with verified decoded fidelity.
+
+The `display` Cargo feature exposes a bounded, orientation-correct RGBA
+decoder for GUI clients. See [Display decoding](docs/DISPLAY.md).
 New outputs use atomic publication and refuse existing destinations.
 This branch contains an operation-first CLI with breaking changes from 0.14.0.
 

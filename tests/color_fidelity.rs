@@ -1,7 +1,7 @@
 mod common;
 
 use std::{borrow::Cow, io::Cursor, num::NonZeroU32};
-use img::still::{Effort, EncodingMode, Format, SampleLayout, SamplePreservation, StillImage};
+use img::still::{DisplayImage, Effort, EncodingMode, Format, SampleLayout, SamplePreservation, StillImage};
 
 fn png_image(width: u32, height: u32, samples: &[u8], color: png::ColorType, icc: Option<Vec<u8>>, orientation: Option<u8>) -> StillImage {
     let mut info = png::Info::default(); info.width = width; info.height = height;
@@ -95,6 +95,18 @@ fn profile_and_gray_resize_keep_color_semantics_and_exact_alpha() {
     let gray = png_image(8, 4, &[91; 32], png::ColorType::Grayscale, None, None);
     let resized = gray.resize_to_fit(NonZeroU32::new(4).unwrap()).unwrap();
     assert!(resized.is_grayscale()); assert_eq!(resized.samples(), vec![91; 8]);
+}
+
+#[test]
+fn display_pixels_are_oriented_srgb_rgba_and_bounded() {
+    let image = png_image(3, 2, &[255, 0, 0, 255, 0, 0], png::ColorType::Grayscale, None, Some(6));
+    let display = DisplayImage::from_still(&image, NonZeroU32::new(2).unwrap(), NonZeroU32::new(2).unwrap()).unwrap();
+    assert_eq!(display.dimensions(), (1, 2));
+    assert_eq!(display.rgba().len(), 1 * 2 * 4);
+    assert_eq!(display.rgba().chunks_exact(4).map(|p| p[3]).collect::<Vec<_>>(), vec![255; 2]);
+    let upright = DisplayImage::from_still(&image, NonZeroU32::new(4).unwrap(), NonZeroU32::new(4).unwrap()).unwrap();
+    assert_eq!(upright.dimensions(), (2, 3));
+    assert_eq!(upright.rgba().chunks_exact(4).map(|p| p[0]).collect::<Vec<_>>(), [255, 255, 0, 0, 0, 0]);
 }
 
 #[test]

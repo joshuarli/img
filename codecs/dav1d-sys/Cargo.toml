@@ -6,5 +6,8 @@ license = "BSD-2-Clause"
 publish = false
 links = "img_dav1d"
 
+[features]
+pure-c = []
+
 [build-dependencies]
 cc = "1"
