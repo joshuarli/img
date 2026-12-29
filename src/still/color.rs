@@ -42,17 +42,22 @@ pub struct DisplayImage {
 
 #[cfg(feature = "resize")]
 impl DisplayImage {
-    /// Decode a still image, apply its orientation and color profile, and fit it within a maximum side length.
+    /// Decode a still image, apply its orientation and color profile, and fit it within a maximum width and height.
     pub fn decode(bytes: &[u8], maximum_width: std::num::NonZeroU32, maximum_height: std::num::NonZeroU32) -> Result<Self, Error> {
         let still = StillImage::decode(bytes)?;
         Self::from_still(&still, maximum_width, maximum_height)
     }
 
-    /// Prepare an already decoded image for display and fit it within a maximum side length.
+    /// Prepare an already decoded image for display and fit it within a maximum width and height.
     pub fn from_still(still: &StillImage, maximum_width: std::num::NonZeroU32, maximum_height: std::num::NonZeroU32) -> Result<Self, Error> {
         let mut prepared = still.prepare()?;
         for color in prepared.rgb.iter_mut().flatten() { *color = color.clamp(0.0, 1.0); }
-        let prepared = prepared.fit_within(maximum_width, maximum_height)?;
+        let (width, height) = prepared.dimensions();
+        let prepared = if width > maximum_width.get() || height > maximum_height.get() {
+            prepared.fit_within(maximum_width, maximum_height)?
+        } else {
+            prepared
+        };
         let mut rgba = Vec::with_capacity(prepared.rgb.len() * 4);
         for (rgb, &alpha) in prepared.rgb.iter().zip(&prepared.alpha) {
             let alpha = alpha as f32 / 255.0;

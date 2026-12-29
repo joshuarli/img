@@ -251,10 +251,15 @@ impl StillImage {
     }
 
     /// Decode actual encoded bytes. Animation and unsupported precision fail.
-    pub fn decode(bytes: &[u8]) -> Result<Self, Error> { Self::decode_cancellable(bytes,&crate::cancellation::Cancellation::default()) }
+    pub fn decode(bytes: &[u8]) -> Result<Self, Error> { Self::decode_with_cancellation(bytes,&crate::cancellation::Cancellation::default()) }
 
     /// Decode with cooperative codec cancellation where supported.
+    #[cfg(feature = "native-codecs")]
     pub fn decode_cancellable(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> Result<Self, Error> {
+        Self::decode_with_cancellation(bytes, stop)
+    }
+
+    fn decode_with_cancellation(bytes: &[u8], stop: &crate::cancellation::Cancellation) -> Result<Self, Error> {
         limits().check_input_size(bytes.len() as u64).map_err(|e| Error::caused(ErrorKind::Limit, e))?;
         let format = Format::sniff(bytes)?;
         match format {
