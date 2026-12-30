@@ -68,7 +68,7 @@ Run `img --help` for the complete command reference and examples. See [CLI contr
 [Benchmark evidence](BENCHMARKS.md) distinguishes measured results from deferred gates.
 
 Supported hosts are macOS ARM64 and Linux ARM64/x86-64. For source builds and
-checks, see [DEVELOPMENT.md](docs/DEVELOPMENT.md). Open defects are in [TODO.md](TODO.md).
+checks, see [DEVELOPMENT.md](docs/DEVELOPMENT.md). Open defects are in [work/tickets](work/tickets).
 
 img's source is Apache-2.0 with the upstream MIT notice preserved. Every
 production dependency is permissively licensed, so binary distributions carry

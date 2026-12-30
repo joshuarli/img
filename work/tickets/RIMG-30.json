@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-30"
+  },
+  "title": "Offer lossless JPEG entropy optimization that preserves auxiliary images",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Same-format lossless JPEG optimization copies the original bytes, including MPF auxiliary images and HDR gain maps since `c41ba35`. In the archive trials, the default score-95 search returned every file unchanged (260/260 and 70/70 in separate samples). A 290-file `jpegtran -copy all -optimize -progressive` trial saved 3.48% (60.4 MB to 58.3 MB) with identical coefficients. That command drops trailing MPF gain-map images. Where: src/optimizer.rs:333 and :366; docs/OPTIMIZATION.md:22.",
+  "recommendation": "Add a coefficient-preserving JPEG path (Huffman table optimization and progressive rescan) for --lossless that keeps metadata and MPF auxiliary images byte-identical, verified by decoded-sample equality and by comparing the auxiliary payloads before and after.",
+  "scope": [
+    "src/optimizer.rs",
+    "docs/OPTIMIZATION.md"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-35"
+  },
+  "title": "Decide what else a photo keeps when it is replaced in place",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Extended attributes such as desktop tags and comments, the creation time, and other hard links to the file are lost without a word. A JPEG's comments, IPTC captions and vendor segments are lost with a warning, and its JFIF resolution without one. The modification time is new unless `--preserve-timestamps` is given, and a read-only file is replaced like any other.",
+  "recommendation": "Open product choices for the owner. Copying comments and the IPTC segment as they are, and user attributes on both systems, would keep what people typed in themselves.",
+  "scope": [
+    "src/publication.rs",
+    "src/still/jpeg.rs"
+  ]
+}

@@ -11,7 +11,7 @@ Hard invariants:
 - Do not run formatters or change the pinned toolchain (`rust-toolchain.toml`).
 - Performance means lower wall time, higher successful batch throughput and smaller output at verified fidelity. Total CPU time is not a gate; memory limits and admission budgets are constraints, and timings record CPU architecture, thread counts and host load.
 
-Open work: [roadmap.md](docs/roadmap.md) (Status is the resume point) and [TODO.md](TODO.md).
+Open work: [roadmap.md](docs/roadmap.md) (Status is the resume point) and [work/tickets](work/tickets).
 
 ## Topic map
 

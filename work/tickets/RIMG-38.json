@@ -1,0 +1,21 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-38"
+  },
+  "title": "Decide on valid or tolerated files that are still refused",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Each of these is refused on purpose, and other readers show it: an AVIF with a box that img does not know next to `meta`, such as the `uuid` box of content credentials, which the format tells readers to skip; a WebP whose header flags a chunk that is not there; a PNG with gAMA 1/2.2 and no sRGB chunk, on its way to another format; a gray image with a gray ICC profile, on its way to WebP. Where: src/still/avif_container.rs, `parse_top_level_box`; src/still/webp.rs; src/optimizer.rs, `required_png_color`.",
+  "recommendation": "Open product choices for the owner. Skipping unknown AVIF boxes with a warning, and converting gray profiles to sRGB for lossy WebP, would help most.",
+  "done_when": [
+    "Each case is read or stays refused by choice, with a test."
+  ],
+  "scope": [
+    "src/still/avif_container.rs",
+    "src/still/webp.rs",
+    "src/optimizer.rs"
+  ]
+}

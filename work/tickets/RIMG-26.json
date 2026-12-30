@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-26"
+  },
+  "title": "Confirm benchmark overlap-test stability on Alpine and macOS",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The overlap test used to keep a contaminated round in the Alpine image. Commit `72e9b93` replaced the renamed BusyBox applet with a portable fake build process and switched to a portable process query. The repaired test passed 20/20 on the local Linux host, and CI run [49016086989](https://github.com/joshuarli/img/actions/runs/49016086989) passed the full suite on macOS ARM64 and both Linux musl architectures. Equivalent repeated-run evidence on Alpine and macOS is still missing. Where: tests/test_bench.py:307; .github/workflows/ci.yml.",
+  "recommendation": "Run `python3 -m unittest -q tests.test_bench.Evidence.test_a_round_overlapping_a_build_is_discarded_with_its_disposition` 20 times in the Linux CI image and on macOS. Retain the assertion that the overlapping round is discarded.",
+  "scope": [
+    "tests/test_bench.py",
+    ".github/workflows/ci.yml"
+  ]
+}
