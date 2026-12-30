@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-20"
+  },
+  "title": "Decide where to run the independent WebP oracle",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Webpkit's conformance test checks frozen `dwebp` pixel outputs, and img uses webpkit's decoder as the reference for its own WebP output. Webpkit's optional `oracle` feature enables test hooks and the `libwebp-sys` dependency. The imported crate has no live differential test that calls that dependency. Where: codecs/webpkit/Cargo.toml:23; codecs/webpkit/tests/conformance.rs; codecs/webpkit/src/lossy.rs:339; tests/webp_codec.rs.",
+  "recommendation": "Decide whether to add live differential tests within the existing unsafe-code boundary or retire the unused dependency and any hooks with no remaining consumers. Preserve the frozen conformance checks.",
+  "scope": [
+    "codecs/webpkit/Cargo.toml",
+    "codecs/webpkit/tests/conformance.rs",
+    "codecs/webpkit/src/lossy.rs",
+    "tests/webp_codec.rs"
+  ]
+}

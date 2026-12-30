@@ -1,0 +1,20 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-32"
+  },
+  "title": "Decide what happens to extended XMP when a JPEG is re-encoded",
+  "priority": "P4",
+  "state": "open",
+  "problem": "XMP over 64 KB is split into a main packet and extension segments. Decoding keeps only the main packet, so a re-encoded JPEG, or a conversion, loses the extension with only a warning, although metadata is kept by default. The check after encoding compares against the decoded packet and cannot see the loss. A file that holds only extension segments is described as having XMP, and its decoded image has none. Where: src/still/jpeg.rs structure() and decode(); docs/OPTIMIZATION.md:25.",
+  "recommendation": "Open product choice for the owner: join the extension and write it back, refuse to re-encode such a file while metadata is kept, or accept the loss and document it.",
+  "done_when": [
+    "The choice is made, and a test pins it for a JPEG with an extension segment."
+  ],
+  "scope": [
+    "src/still/jpeg.rs",
+    "docs/OPTIMIZATION.md"
+  ]
+}

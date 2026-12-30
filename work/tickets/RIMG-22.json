@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-22"
+  },
+  "title": "Decide whether to reduce webpkit internal API",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Unused-per-build decoder, animation, metadata, mux and configuration APIs remain exposed under __internals; removing them changes the imported upstream module surface. Where: codecs/webpkit/src/lib.rs __internals; codecs/webpkit/src/lossless; codecs/webpkit/src/lossy.",
+  "recommendation": "Assess consumers and decide with the owner whether to retain or remove the unused internal API.",
+  "scope": [
+    "codecs/webpkit/src/lib.rs",
+    "codecs/webpkit/src/lossless",
+    "codecs/webpkit/src/lossy"
+  ]
+}

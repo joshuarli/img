@@ -1,0 +1,20 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-36"
+  },
+  "title": "Read AVIF pictures the way their container turns them",
+  "priority": "P3",
+  "state": "open",
+  "problem": "An AVIF that its container rotates or mirrors is refused. Common encoders write every portrait photo that way, so such files can be inspected but not converted. The reverse is also open: when only EXIF states an orientation, img applies it, while browsers and libavif ignore it. A file whose samples were turned already and that kept the old tag is then turned twice in other formats. AVIF files that img itself wrote before it stored them upright are the opposite case: there the tag is right, and only img shows them upright. Where: src/still/avif.rs, `decode`; src/still.rs, `describe`.",
+  "recommendation": "Turn the samples by `irot` and `imir` when decoding, as the format defines, and set the EXIF tag to one. Then choose for files with nothing but the tag: ignore it, as other readers do, or keep applying it for the sake of img's earlier output.",
+  "done_when": [
+    "Files in all eight orientations decode to the picture that libavif shows, and a test pins the choice for a tag without a container transform."
+  ],
+  "scope": [
+    "src/still/avif.rs",
+    "src/still.rs"
+  ]
+}

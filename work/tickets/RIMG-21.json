@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-21"
+  },
+  "title": "Decide whether to retire unused img API and scratch examples",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Some exported limits and error helpers have only test callers, including `LimitSet::suggested_side` and `input_config_error`. There are 15 tracked `scratch-*.rs` examples. Their reproduction value and the library API's external consumers have yet to be established. Where: src/limits.rs; src/error.rs; examples/scratch-*.rs.",
+  "recommendation": "Assess consumers and reproduction needs before deciding whether to remove the unused surface and examples.",
+  "scope": [
+    "src/limits.rs",
+    "src/error.rs"
+  ]
+}

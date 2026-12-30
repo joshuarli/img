@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-37"
+  },
+  "title": "Bound lossless WebP encoding at a side of 16,384 pixels",
+  "priority": "P4",
+  "state": "open",
+  "problem": "libwebp stops at 16,383 pixels, so an image that is exactly 16,384 wide or high is encoded by webpkit. That took 19 s for a 16,384x256 gradient at fast effort and more than 85 s at balanced, where libwebp needs 1.8 s and 3.6 s for four times the pixels. The encoder does not look at the cancellation flag, so an interrupt waits for it. Where: src/still/webp.rs, `encode_lossless_edge`.",
+  "recommendation": "Refuse that side for WebP, or lower the effort there and pass a cancellation check into webpkit.",
+  "done_when": [
+    "An interrupt ends a 16,384x1024 encode within a second, and the time per pixel is within ten times that of 16,383."
+  ],
+  "scope": [
+    "src/still/webp.rs"
+  ]
+}

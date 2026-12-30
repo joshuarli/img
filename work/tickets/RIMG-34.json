@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-34"
+  },
+  "title": "Keep a photo's access control list when it is replaced in place on macOS",
+  "priority": "P3",
+  "state": "open",
+  "problem": "On Linux an in-place replacement copies the source's list, or removes the one the folder gave the new file. On macOS neither happens: rules that kept someone out are lost, and inherited ones are added. Mode bits, owner and group are kept. Found by reading; not run on macOS. Where: src/publication.rs, `copy_access_list`.",
+  "recommendation": "Copy the list with fcopyfile or the acl functions, clear an inherited one if the source has none, and test both on a Mac.",
+  "done_when": [
+    "The Linux test of the list has a macOS counterpart."
+  ],
+  "scope": [
+    "src/publication.rs"
+  ]
+}

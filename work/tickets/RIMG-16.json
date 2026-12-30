@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/img",
+    "id": "RIMG-16"
+  },
+  "title": "Measure branch coverage of critical contracts",
+  "priority": "P4",
+  "state": "open",
+  "problem": "The LLVM coverage audit in PR #14 reported line and region coverage. The critical-contract branches still lack a recorded coverage result.",
+  "recommendation": "Check whether the pinned toolchain can produce branch coverage and use compatible tooling to report it for the critical contracts. Keep the result informational.",
+  "scope": [
+    "src/still.rs",
+    "src/publication.rs",
+    "src/runtime.rs",
+    "src/exit.rs"
+  ]
+}
