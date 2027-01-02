@@ -6,7 +6,8 @@ fn main() {
     println!("cargo:rerun-if-changed={}", webp.display());
     println!("cargo:rerun-if-changed=shim.c");
     println!("cargo:rerun-if-changed=config");
-    let target = env::var("TARGET").unwrap();
+    // A glibc host, such as the lint runner, builds with the musl configuration.
+    let target = env::var("TARGET").unwrap().replace("-linux-gnu", "-linux-musl");
     assert!(matches!(target.as_str(), "x86_64-unknown-linux-musl" | "aarch64-unknown-linux-musl" | "aarch64-apple-darwin"),
         "supported targets: x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, aarch64-apple-darwin");
     build_webp_cc(&webp, &target);
