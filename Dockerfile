@@ -16,7 +16,6 @@ RUN apk add --no-cache --repository=https://mirror.17166969.xyz/current/alpine/v
     make=4.4.1-r4 \
     musl-dev=1.2.6-r3 \
     nasm \
-    perl=5.42.3-r0 \
     pkgconf=2.5.1-r0 \
     && ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so \
     && ln -s /opt/laputa/bin/clang /usr/local/bin/cc

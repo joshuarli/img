@@ -27,18 +27,7 @@ printf 'DENIED %s %s\n' "$0" "$*" > "$(mktemp "$IMG_NATIVE_TOOL_LOG/denied.XXXXX
 exit 97
 GUARD
 chmod +x "$proof_dir/denied"
-for tool in pkg-config bindgen; do cp "$proof_dir/denied" "$proof_dir/$tool"; done
-real_cmake="$(command -v cmake)"
-cat > "$proof_dir/cmake" <<WRAP
-#!/bin/sh
-if test "\$PWD" = "$root/codecs/libavif-sys" && test "\$#" -eq 1 && test "\$1" = --version; then exec "$real_cmake" "\$@"; fi
-if test "\$PWD" = "$root/codecs/libjpeg-turbo-sys" && test "\$#" -eq 1 && test "\$1" = --version; then exec "$real_cmake" "\$@"; fi
-if test "\$PWD" = "$root/codecs/libwebp-sys" && test "\$#" -eq 1 && test "\$1" = --version; then exec "$real_cmake" "\$@"; fi
-case "\$PWD" in "\$CARGO_TARGET_DIR"/*/build/libavif-sys*/out/build|"\$CARGO_TARGET_DIR"/*/build/libjpeg-turbo-sys*/out/build|"\$CARGO_TARGET_DIR"/*/build/img-libwebp-sys*/out/build) exec "$real_cmake" "\$@" ;; esac
-printf 'DENIED cmake %s %s\n' "\$PWD" "\$*" > "\$(mktemp "\$IMG_NATIVE_TOOL_LOG/denied.XXXXXX")"
-exit 97
-WRAP
-chmod +x "$proof_dir/cmake"
+for tool in pkg-config bindgen cmake ninja make; do cp "$proof_dir/denied" "$proof_dir/$tool"; done
 if command -v nasm >/dev/null 2>&1; then
     real_nasm="$(command -v nasm)"
     cat > "$proof_dir/nasm" <<WRAP
@@ -83,14 +72,6 @@ for record in sorted(Path(log).iterdir()):
             path = str(Path(arg if arg.startswith('/') else f'{cwd}/{arg}').resolve())
             if any(path.startswith(prefix) for prefix in allowed):
                 sources.add(path)
-            elif re.fullmatch(re.escape(target) + r'/[^/]+/build/(libavif-sys|libjpeg-turbo-sys|img-libwebp-sys)/[^/]+/out/build/CMakeFiles/CMakeScratch/TryCompile-[^/]+/[A-Za-z_]+\.(c|cxx)', path):
-                continue
-            elif re.fullmatch(re.escape(target) + r'/[^/]+/build/(libavif-sys|libjpeg-turbo-sys|img-libwebp-sys)/[^/]+/out/build/CMakeFiles/[^/]+/CompilerId(C|CXX)/CMake(C|CXX)CompilerId\.(c|cpp)', path):
-                continue
-            elif re.fullmatch(r'.*/share/cmake/Modules/CMake(C|CXX)CompilerABI\.(c|cpp)', path) and '/CMakeScratch/TryCompile-' in cwd:
-                continue
-            elif re.fullmatch(re.escape(target) + r'/[^/]+/build/libavif-sys/[^/]+/out/build/(gen_src/aom_(version|av1|pc|dsp)_no_op\.c|config/aom_config\.c)', path):
-                continue
             elif path.startswith(target + '/') and '-E' in args:
                 continue
             elif path.startswith(target + '/') and Path(path).name in ('flag_check.c', 'flag_check.cpp') and Path(path).read_text() == 'int main(void) { return 0; }':

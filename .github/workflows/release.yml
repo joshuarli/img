@@ -99,11 +99,6 @@ jobs:
       - name: Install macOS development references
         if: matrix.docker_platform == ''
         run: brew install dav1d webp little-cms2 pkgconf
-      - uses: laputa-systems/buildlib/setup@v0.17.0
-        if: matrix.docker_platform == ''
-        with:
-          tools: cmake
-          lock: .github/tools.lock.json
       - name: Install pinned macOS kache
         if: matrix.docker_platform == ''
         run: scripts/install-ci-kache

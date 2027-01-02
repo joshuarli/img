@@ -13,7 +13,7 @@ is compiled.
 - Upstream: <https://github.com/webmproject/libwebp>, tag `v1.6.0`, tag object `b7e29b9d75bd31422b00c2a446d49d7af06c328d`, commit `4fa21912338357f89e4fd51cf2368325b59e9bd9`, tree `3a7830b9713d9187cf1211862d4571ff58b0d507`.
 - License: BSD-3-Clause (`vendor/libwebp/COPYING`) with the upstream patent grant (`vendor/libwebp/PATENTS`).
 - Local changes: none. The snapshot retains the library sources and build files needed for the static encoder, mux and SharpYUV libraries; tests, examples, image input helpers and command-line tools are omitted.
-- Build: CMake, static `webp`, `webpmux` and `sharpyuv` libraries, upstream SIMD enabled, tools and extras disabled. The narrow C shim owns `WebPPicture`, `WebPMemoryWriter` and `WebPMux` cleanup, imports tightly packed RGB/RGBA samples, forwards encoder progress as cooperative cancellation, and muxes ICC, EXIF and XMP chunks supplied by img.
+- Build: static `webp`, `webpmux` and `sharpyuv` libraries, upstream SIMD enabled, tools and extras disabled. The supported targets use `cc` and the reference-generated configurations recorded below. The narrow C shim owns `WebPPicture`, `WebPMemoryWriter` and `WebPMux` cleanup, imports tightly packed RGB/RGBA samples, forwards encoder progress as cooperative cancellation, and muxes ICC, EXIF and XMP chunks supplied by img.
 - Regeneration: verify the `v1.6.0` tag and commit above in a fresh upstream clone, replace the retained files without local edits, then run the WebP tests and `make native-build-check`.
 
 ## libjpeg-turbo 3.2.1
@@ -28,8 +28,10 @@ is compiled.
   extracted unmodified into `vendor/libjpeg-turbo`.
 - License: IJG and BSD-3-Clause (`LICENSE.md`, `README.ijg`); this software is
   based in part on the work of the Independent JPEG Group.
-- Build: CMake, static libjpeg API library only, SIMD required (NEON on ARM64,
-  NASM on x86-64); TurboJPEG, tools, tests and arithmetic coding are off. The
+- Build: static libjpeg API library only, SIMD required (NEON on ARM64,
+  NASM on x86-64); TurboJPEG, tools, tests and arithmetic coding are off.
+  The supported targets use `cc` and the reference-generated configurations recorded
+  below; x86-64 also uses NASM. The
   shim decodes with the accurate integer IDCT and fancy upsampling, turns every
   libjpeg warning into an error and applies img's memory limit.
 - Local patch, `src/jmemnobs.c`: `jpeg_get_large` and `jpeg_free_large` map
@@ -218,4 +220,108 @@ On Alpine, the release image uses `g++` and `linux-headers`: GCC supplies its C+
 
 The AVIF encoder uses libavif v1.4.2, commit `bd32fb40a3b2028eb555b67f769c57a32ed8a1b4`, and libaom v3.13.1, commit `d772e334cc724105040382a977ebb10dfd393293`. Both are BSD-2-Clause; libaom also includes the AOM Patent License 1.0. Retained files are byte-identical to the upstream tarballs except one patch: `build/cmake/aom_optimization.cmake` also reads `nasm -h` and accepts `-Oflags`, because NASM 3 prints options only in `-h` and spells multipass optimization `-Oflags` and libaom's check otherwise rejects the Alpine release image's NASM 3.01. Drop the patch once upstream accepts NASM 3. A second libaom patch, in `aom_mem/aom_mem.c`, maps blocks of at least 1 MiB directly with `mmap` (the preceding page stores the tagged mapping address and length) and unmaps them in `aom_free`, so frame and analysis buffers freed between candidate encodes return their pages instead of staying in the system allocator's large-block cache; this cut scored AVIF peak footprint from 105 to 86 B/px at 3 MP with identical output. A third libaom patch adds the control `AV1E_SET_IMG_CQ_QINDEX` (`aom/aomcx.h`, `av1/av1_cx_iface.c`), which sets the constant-quality base qindex (1 to 255) directly instead of through the 0 to 63 `cq-level` scale; 0 keeps the upstream derivation. libavif carries two matching patches in `src/codec_aom.c`: the codec option `img-cq-qindex` calls that control after encoder initialization, and `aomQualityToQuantizer` is no longer `static`, so the shim can map integer qualities to the qindex values libavif itself would choose. libaom's bundled fastfeat, vector and x86inc licenses accompany release binaries.
 
-To regenerate, verify and extract the tarballs pinned by `benchmarks/codecs/avif/build.sh` into `vendor/libaom` and `vendor/libavif` (strip each archive's top directory), then trim. From libaom, remove `apps/`, `doc/`, `examples/`, `tools/`, `third_party/googletest`, `third_party/highway`, `third_party/libwebm`, `third_party/libyuv`, and everything in `test/` except `test.cmake` and `test_data_util.cmake`, which the top-level CMakeLists includes unconditionally. From libavif, keep only `LICENSE`, `include/` and `src/`. The build sets `CONFIG_LIBYUV=0`, `CONFIG_WEBM_IO=0` and leaves `CONFIG_HIGHWAY` at its default of 0, so the removed trees are never referenced. The local `libavif-sys` crate builds libaom statically with CMake, with decoding and upstream tools disabled, and compiles libavif with only AOM encoding enabled. It does not discover system codec libraries. CMake requires Perl for libaom's generated headers; x86-64 SIMD requires NASM.
+To regenerate, verify and extract the tarballs pinned by `benchmarks/codecs/avif/build.sh` into `vendor/libaom` and `vendor/libavif` (strip each archive's top directory), then trim. From libaom, remove `apps/`, `doc/`, `examples/`, `tools/`, `third_party/googletest`, `third_party/highway`, `third_party/libwebm`, `third_party/libyuv`, and everything in `test/` except `test.cmake` and `test_data_util.cmake`, which the top-level CMakeLists includes unconditionally. From libavif, keep only `LICENSE`, `include/` and `src/`. The build sets `CONFIG_LIBYUV=0`, `CONFIG_WEBM_IO=0` and leaves `CONFIG_HIGHWAY` at its default of 0, so the removed trees are never referenced. The local `libavif-sys` crate builds libaom statically, with decoding and upstream tools disabled, and compiles libavif with only AOM encoding enabled. It does not discover system codec libraries. The supported targets use `cc` and the reference-generated configurations recorded below; x86-64 also uses NASM.
+
+### x86-64 Linux musl configuration references
+
+On Alpine x86-64, with GCC 15.2 and NASM 3.01, the following CMake Release
+configurations produced the committed files under each sys crate's
+`config` directories (identical files are shared in `common` or `arm64`). Run these from the repository
+root with `TMPDIR=$PWD/.work/tmp` and empty output directories:
+
+```sh
+cmake -S vendor/libwebp -B "$TMPDIR/webp-ref" -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_LIBDIR=lib -DWEBP_ENABLE_SIMD=ON \
+  -DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BUILD_CWEBP=OFF -DWEBP_BUILD_DWEBP=OFF \
+  -DWEBP_BUILD_GIF2WEBP=OFF -DWEBP_BUILD_IMG2WEBP=OFF -DWEBP_BUILD_VWEBP=OFF \
+  -DWEBP_BUILD_WEBPINFO=OFF -DWEBP_BUILD_WEBPMUX=OFF -DWEBP_BUILD_EXTRAS=OFF \
+  -DWEBP_BUILD_LIBWEBPMUX=ON
+cmake --build "$TMPDIR/webp-ref"
+cmake -S vendor/libjpeg-turbo -B "$TMPDIR/jpeg-ref" -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DREQUIRE_SIMD=ON \
+  -DWITH_TURBOJPEG=OFF -DWITH_TOOLS=OFF -DWITH_TESTS=OFF \
+  -DWITH_ARITH_DEC=OFF -DWITH_ARITH_ENC=OFF \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_LIBDIR=lib
+cmake --build "$TMPDIR/jpeg-ref"
+cmake -S vendor/libaom -B "$TMPDIR/aom-ref" -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DBUILD_SHARED_LIBS=OFF -DCONFIG_AV1_ENCODER=1 -DCONFIG_AV1_DECODER=0 \
+  -DENABLE_NASM=ON -DENABLE_TESTS=0 -DENABLE_EXAMPLES=0 -DENABLE_TOOLS=0 \
+  -DENABLE_DOCS=0 -DCONFIG_LIBYUV=0 -DCONFIG_WEBM_IO=0
+cmake --build "$TMPDIR/aom-ref"
+```
+
+Copy WebP's `src/webp/config.h`; JPEG's `jconfig.h`, `jconfigint.h`, and
+`jversion.h`; and AOM's `config/{aom_config.h,aom_config.asm,aom_config.c,
+aom_dsp_rtcd.h,aom_scale_rtcd.h,aom_version.h,av1_rtcd.h}` and
+`gen_src/{aom_av1_no_op.c,aom_dsp_no_op.c}` from the respective build trees.
+Remove trailing whitespace from the two generated no-op C files. The generated
+JPEG build date, AOM copyright year and AOM build-configuration string depend
+on the generation date and build directory. Compare generated
+configuration, `compile_commands.json`, defined archive symbols and SIMD flags
+when updating; run the codec tests on each supported target.
+
+### ARM64 configuration references
+
+Use empty output directories. Choose one platform setup below, then run the
+three configuration commands that follow. CMake, Perl and Ninja are needed
+for reference generation, not product builds. On an ARM64 Mac with Apple Clang:
+
+```sh
+set -- -DCMAKE_OSX_ARCHITECTURES=arm64
+aom_cpu=
+```
+
+For Linux musl, set `llvm` to the `bin` directory of the owned clang that
+builds the release. Another compiler can fail libaom's feature probes and
+silently drop SIMD: `zig cc` rejects its `-march` flags, which leaves only
+baseline NEON.
+
+```sh
+set -- -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
+  -DCMAKE_C_COMPILER="$llvm/clang" -DCMAKE_CXX_COMPILER="$llvm/clang++" \
+  -DCMAKE_C_COMPILER_TARGET=aarch64-linux-musl \
+  -DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-musl \
+  -DCMAKE_ASM_COMPILER_TARGET=aarch64-linux-musl \
+  -DCMAKE_AR="$llvm/llvm-ar" -DCMAKE_RANLIB="$llvm/llvm-ranlib" \
+  -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
+aom_cpu=-DAOM_TARGET_CPU=arm64
+```
+
+Then, in the same shell and from the repository root:
+
+```sh
+cmake -S vendor/libwebp -B "$TMPDIR/arm-webp-ref" -G Ninja "$@" \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_LIBDIR=lib -DWEBP_ENABLE_SIMD=ON \
+  -DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BUILD_CWEBP=OFF -DWEBP_BUILD_DWEBP=OFF \
+  -DWEBP_BUILD_GIF2WEBP=OFF -DWEBP_BUILD_IMG2WEBP=OFF -DWEBP_BUILD_VWEBP=OFF \
+  -DWEBP_BUILD_WEBPINFO=OFF -DWEBP_BUILD_WEBPMUX=OFF -DWEBP_BUILD_EXTRAS=OFF \
+  -DWEBP_BUILD_LIBWEBPMUX=ON
+cmake --build "$TMPDIR/arm-webp-ref"
+cmake -S vendor/libjpeg-turbo -B "$TMPDIR/arm-jpeg-ref" -G Ninja "$@" \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DREQUIRE_SIMD=ON \
+  -DWITH_TURBOJPEG=OFF -DWITH_TOOLS=OFF -DWITH_TESTS=OFF \
+  -DWITH_ARITH_DEC=OFF -DWITH_ARITH_ENC=OFF \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_LIBDIR=lib
+cmake --build "$TMPDIR/arm-jpeg-ref"
+cmake -S vendor/libaom -B "$TMPDIR/arm-aom-ref" -G Ninja "$@" ${aom_cpu:+"$aom_cpu"} \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DBUILD_SHARED_LIBS=OFF -DCONFIG_AV1_ENCODER=1 -DCONFIG_AV1_DECODER=0 \
+  -DENABLE_NASM=OFF -DENABLE_TESTS=0 -DENABLE_EXAMPLES=0 -DENABLE_TOOLS=0 \
+  -DENABLE_DOCS=0 -DCONFIG_LIBYUV=0 -DCONFIG_WEBM_IO=0
+cmake --build "$TMPDIR/arm-aom-ref"
+```
+
+Copy JPEG's `simd/arm/neon-compat.h` in addition to its listed headers.
+The ARM references do not assemble JPEG `.S` files: the SIMD archive lists
+16 C sources. Both ARM64 targets use one AOM configuration: CRC32,
+dot-product, i8mm, SVE and SVE2 are on with per-file `-march` flags and
+selected at run time. The two references differ only in `CONFIG_PIC`, which
+affects x86 assembly alone. Compare `compile_commands.json`,
+dispatch headers and archive symbols whenever regenerating, since compiler
+feature probes can change these partitions. Product builds do not run CMake,
+Ninja or Perl.
