@@ -31,13 +31,12 @@ fn build_avif(avif: &std::path::Path, aom: &std::path::Path) {
 // Source and ISA lists follow the CMake Release archives for each target.
 fn build_aom_cc(aom: &std::path::Path, target: &str) {
     let base = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("config");
-    let config = base.join(target);
-    let shared = base.join("common");
-    let arm_shared = base.join("arm64");
     let x86 = target.starts_with("x86_64");
+    let config = base.join(if x86 { target } else { "arm64" });
+    let shared = base.join("common");
     let build = || {
         let mut b = cc::Build::new();
-        b.include(aom).include(&config).include(&arm_shared).include(&shared).include(aom.join("common"))
+        b.include(aom).include(&config).include(&shared).include(aom.join("common"))
             .std("c99").opt_level(3).pic(true).warnings(false)
             .flag("-U_FORTIFY_SOURCE").define("_FORTIFY_SOURCE", "0")
             .define("_LARGEFILE_SOURCE", None).define("_FILE_OFFSET_BITS", "64")
@@ -48,15 +47,14 @@ fn build_aom_cc(aom: &std::path::Path, target: &str) {
     let mut core = build();
     for file in COMMON { core.file(aom.join(file)); }
     if !x86 { for file in ARM_CORE { core.file(aom.join(file)); } }
-    let cfg = if x86 { &config } else { &arm_shared };
-    core.file(cfg.join("config/aom_config.c"));
+    core.file(config.join("config/aom_config.c"));
     for file in ["gen_src/aom_av1_no_op.c", "gen_src/aom_dsp_no_op.c"] { core.file(shared.join(file)); }
     let x86_groups: &[(&str, &[&str])] = &[("-msse2", SSE2), ("-msse3", SSE3), ("-mssse3", SSSE3),
         ("-msse4.1", SSE41), ("-msse4.2", SSE42), ("-mavx", AVX), ("-mavx2", AVX2)];
-    let mac_groups: &[(&str, &[&str])] = &[("-march=armv8-a+crc", CRC32),
+    let arm_groups: &[(&str, &[&str])] = &[("-march=armv8-a+crc", CRC32),
         ("-march=armv8.2-a+dotprod", DOTPROD), ("-march=armv8.2-a+dotprod+i8mm", I8MM),
         ("-march=armv8.2-a+dotprod+i8mm+sve", SVE), ("-march=armv9-a+i8mm+sve2", SVE2)];
-    let groups = if x86 { x86_groups } else if target == "aarch64-apple-darwin" { mac_groups } else { &[] };
+    let groups = if x86 { x86_groups } else { arm_groups };
     for &(flag, files) in groups {
         let mut simd = build();
         simd.flag(flag).cargo_metadata(false);

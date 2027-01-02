@@ -274,16 +274,19 @@ set -- -DCMAKE_OSX_ARCHITECTURES=arm64
 aom_cpu=
 ```
 
-For a Linux musl cross-reference with Zig:
+For Linux musl, set `llvm` to the `bin` directory of the owned clang that
+builds the release. Another compiler can fail libaom's feature probes and
+silently drop SIMD: `zig cc` rejects its `-march` flags, which leaves only
+baseline NEON.
 
 ```sh
-mkdir -p "$TMPDIR/arm-ref-bin"
-printf '#!/bin/sh\nexec zig cc -target aarch64-linux-musl "$@"\n' > "$TMPDIR/arm-ref-bin/cc"
-printf '#!/bin/sh\nexec zig c++ -target aarch64-linux-musl "$@"\n' > "$TMPDIR/arm-ref-bin/c++"
-chmod +x "$TMPDIR/arm-ref-bin/cc" "$TMPDIR/arm-ref-bin/c++"
 set -- -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
-  -DCMAKE_C_COMPILER="$TMPDIR/arm-ref-bin/cc" \
-  -DCMAKE_CXX_COMPILER="$TMPDIR/arm-ref-bin/c++"
+  -DCMAKE_C_COMPILER="$llvm/clang" -DCMAKE_CXX_COMPILER="$llvm/clang++" \
+  -DCMAKE_C_COMPILER_TARGET=aarch64-linux-musl \
+  -DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-musl \
+  -DCMAKE_ASM_COMPILER_TARGET=aarch64-linux-musl \
+  -DCMAKE_AR="$llvm/llvm-ar" -DCMAKE_RANLIB="$llvm/llvm-ranlib" \
+  -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
 aom_cpu=-DAOM_TARGET_CPU=arm64
 ```
 
@@ -315,11 +318,10 @@ cmake --build "$TMPDIR/arm-aom-ref"
 
 Copy JPEG's `simd/arm/neon-compat.h` in addition to its listed headers.
 The ARM references do not assemble JPEG `.S` files: the SIMD archive lists
-16 C sources. AOM's Apple Clang reference enables CRC32, dot-product, i8mm,
-SVE and SVE2 with per-file `-march` flags; the Zig musl reference enables
-baseline NEON only. The AOM `cc` archive uses PIC; the musl reference did not
-explicitly request PIC, so some constant pointer tables have different ELF
-symbol classifications despite matching names. Compare `compile_commands.json`,
+16 C sources. Both ARM64 targets use one AOM configuration: CRC32,
+dot-product, i8mm, SVE and SVE2 are on with per-file `-march` flags and
+selected at run time. The two references differ only in `CONFIG_PIC`, which
+affects x86 assembly alone. Compare `compile_commands.json`,
 dispatch headers and archive symbols whenever regenerating, since compiler
 feature probes can change these partitions. Product builds do not run CMake,
 Ninja or Perl.
