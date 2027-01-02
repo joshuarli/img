@@ -57,7 +57,7 @@ jobs:
         run: brew install dav1d webp little-cms2 pkgconf
       - uses: laputa-systems/buildlib/setup@v0.17.0
         with:
-          tools: cmake kache
+          tools: kache
           lock: .github/tools.lock.json
       - name: Install pinned Rust
         run: rustup show active-toolchain

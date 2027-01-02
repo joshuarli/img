@@ -6,46 +6,16 @@ fn main() {
     println!("cargo:rerun-if-changed={}", webp.display());
     println!("cargo:rerun-if-changed=shim.c");
     println!("cargo:rerun-if-changed=config");
-    if env::var("TARGET").unwrap() == "x86_64-unknown-linux-musl" {
-        build_webp_cc(&webp);
-        return;
-    }
-    let dst = cmake::Config::new(&webp)
-        .profile("Release")
-        .define("BUILD_SHARED_LIBS", "OFF")
-        .define("CMAKE_INSTALL_LIBDIR", "lib")
-        .define("WEBP_ENABLE_SIMD", "ON")
-        .define("WEBP_BUILD_ANIM_UTILS", "OFF")
-        .define("WEBP_BUILD_CWEBP", "OFF")
-        .define("WEBP_BUILD_DWEBP", "OFF")
-        .define("WEBP_BUILD_GIF2WEBP", "OFF")
-        .define("WEBP_BUILD_IMG2WEBP", "OFF")
-        .define("WEBP_BUILD_VWEBP", "OFF")
-        .define("WEBP_BUILD_WEBPINFO", "OFF")
-        .define("WEBP_BUILD_WEBPMUX", "OFF")
-        .define("WEBP_BUILD_EXTRAS", "OFF")
-        .define("WEBP_BUILD_LIBWEBPMUX", "ON")
-        .build();
-    cc::Build::new()
-        .include(&webp)
-        .include(webp.join("src"))
-        .include(dst.join("include"))
-        .warnings(false)
-        .file("shim.c")
-        .compile("img_webp_shim");
-    println!("cargo:rustc-link-search=native={}", dst.join("lib").display());
-    println!("cargo:rustc-link-lib=static=webpmux");
-    println!("cargo:rustc-link-lib=static=webp");
-    println!("cargo:rustc-link-lib=static=sharpyuv");
-    if env::var("CARGO_CFG_TARGET_OS").unwrap() != "windows" { println!("cargo:rustc-link-lib=m"); }
+    let target = env::var("TARGET").unwrap();
+    assert!(matches!(target.as_str(), "x86_64-unknown-linux-musl" | "aarch64-unknown-linux-musl" | "aarch64-apple-darwin"),
+        "supported targets: x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, aarch64-apple-darwin");
+    build_webp_cc(&webp, &target);
 }
 
-// These source lists and flags mirror the x86_64-musl CMake Release build.
-// Keep the CMake path for targets whose generated configuration has not yet
-// been captured and verified on its target platform.
-fn build_webp_cc(webp: &std::path::Path) {
+// Source lists and per-file flags mirror the CMake Release builds.
+fn build_webp_cc(webp: &std::path::Path, target: &str) {
     let config = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
-        .join("config/x86_64-unknown-linux-musl");
+        .join("config").join(target);
     let build = || {
         let mut build = cc::Build::new();
         build.include(&config).include(webp).include(webp.join("src"))
@@ -63,14 +33,16 @@ fn build_webp_cc(webp: &std::path::Path) {
 
     let mut core = build();
     for file in CORE { core.file(webp.join(file)); }
-    let mut sse41 = build();
-    sse41.flag("-msse4.1").cargo_metadata(false);
-    for file in SSE41 { sse41.file(webp.join(file)); }
-    let mut avx2 = build();
-    avx2.flag("-mavx2").cargo_metadata(false);
-    for file in AVX2 { avx2.file(webp.join(file)); }
-    for obj in sse41.compile_intermediates().into_iter().chain(avx2.compile_intermediates()) {
-        core.object(obj);
+    if target.starts_with("x86_64") {
+        let mut sse41 = build();
+        sse41.flag("-msse4.1").cargo_metadata(false);
+        for file in SSE41 { sse41.file(webp.join(file)); }
+        let mut avx2 = build();
+        avx2.flag("-mavx2").cargo_metadata(false);
+        for file in AVX2 { avx2.file(webp.join(file)); }
+        for obj in sse41.compile_intermediates().into_iter().chain(avx2.compile_intermediates()) { core.object(obj); }
+    } else {
+        for file in SSE41.iter().chain(AVX2) { core.file(webp.join(file)); }
     }
     core.compile("webp");
     let mut sharp = build();

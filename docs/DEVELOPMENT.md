@@ -15,10 +15,10 @@ make lint test
 ```
 
 `scripts/setup-dev` installs the distribution packages, the fleet's owned
-musl clang, mold, cmake and git, rustup with a musl host
+musl clang, mold and git, rustup with a musl host
 (`<arch>-unknown-linux-musl`), and the pinned nightly from
 `rust-toolchain.toml` with `rust-src`. It then fetches the locked
-crates. It installs no distribution compiler: clang, mold, cmake, git and the AVIF
+crates. It installs no distribution compiler: clang, mold, git and the AVIF
 test oracle's dav1d come from the owned releases pinned in
 `.github/tools.lock.json`, installed through `bootstrap/buildlib-tasks`.
 `.work/musl/env` puts the toolchain on `PATH` and sets the build environment
@@ -31,10 +31,8 @@ toolchain or tools change.
 | C and C++ compilers, linker | owned clang and mold | owned clang and mold | jpegli, libjpeg-turbo, libaom, libavif, dav1d, libwebp, libdeflate |
 | musl headers and loader | `musl`, `linux-libc-dev`, headers from the musl release the owned LLVM bundles | `musl-dev`, `linux-headers` | the owned clang and the musl Rust host |
 | `libgcc_s.so.1` for the musl Rust host | built from the owned LLVM's libunwind | `libgcc` | rustc, proc macros, build scripts |
-| `cmake` | owned cmake | owned cmake | libjpeg-turbo, libaom, libwebp |
-| `make` | `make` | `make` | the codec builds and `setup-dev` |
+| `make` | `make` | `make` | the check commands and `setup-dev` |
 | `nasm` | `nasm` | `nasm` | x86-64 assembly in dav1d, libaom, libjpeg-turbo |
-| `perl` | `perl` | `perl` | libaom's build |
 | `pkg-config`, reference dav1d | `pkg-config`, owned `ffmpeg-play-sdk` | `pkgconf`, `dav1d-dev` | the native AVIF reference helper in `tests/avif_codec.rs` |
 | `ps`, `pgrep` | `procps` | BusyBox | `tests/test_bench.py`, `scripts/bench` |
 | `git`, `python3` (3.11+) | `git`, `python3` | `git`, `python3` | `tests/test_bench.py` |

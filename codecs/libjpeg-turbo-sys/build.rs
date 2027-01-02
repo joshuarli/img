@@ -1,55 +1,45 @@
 use std::{env, path::PathBuf};
 
 fn main() {
+    let target = env::var("TARGET").unwrap();
+    assert!(matches!(target.as_str(), "x86_64-unknown-linux-musl" | "aarch64-unknown-linux-musl" | "aarch64-apple-darwin"),
+        "supported targets: x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, aarch64-apple-darwin");
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../..");
     let turbo = root.join("vendor/libjpeg-turbo");
     println!("cargo:rerun-if-changed={}", turbo.display());
     println!("cargo:rerun-if-changed=shim.c");
     println!("cargo:rerun-if-changed=config");
     println!("cargo:rerun-if-env-changed=NASM");
-    if env::var("TARGET").unwrap() == "x86_64-unknown-linux-musl" {
-        build_jpeg_cc(&turbo);
-        return;
-    }
-    let dst = cmake::Config::new(&turbo)
-        .profile("Release")
-        .define("ENABLE_SHARED", "OFF")
-        .define("ENABLE_STATIC", "ON")
-        .define("REQUIRE_SIMD", "ON")
-        .define("WITH_TURBOJPEG", "OFF")
-        .define("WITH_TOOLS", "OFF")
-        .define("WITH_TESTS", "OFF")
-        .define("WITH_ARITH_DEC", "OFF")
-        .define("WITH_ARITH_ENC", "OFF")
-        .define("CMAKE_POSITION_INDEPENDENT_CODE", "ON")
-        .define("CMAKE_INSTALL_LIBDIR", "lib")
-        .build();
-    cc::Build::new().include(dst.join("include")).warnings(false).file("shim.c").compile("img_turbo");
-    println!("cargo:rustc-link-search=native={}", dst.join("lib").display());
-    println!("cargo:rustc-link-lib=static=jpeg");
+    build_jpeg_cc(&turbo, &target);
 }
 
-// Source lists and NASM options match the x86_64-musl CMake Release build.
-fn build_jpeg_cc(turbo: &std::path::Path) {
-    let config = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
-        .join("config/x86_64-unknown-linux-musl");
-    cc::Build::new().include(&config).include(turbo.join("src"))
+fn build_jpeg_cc(turbo: &std::path::Path, target: &str) {
+    let base = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("config");
+    let config = base.join(target);
+    let arm = base.join("arm64");
+    let common = base.join("common");
+    let x86 = target.starts_with("x86_64");
+    cc::Build::new().include(&config).include(&arm).include(&common).include(turbo.join("src"))
         .warnings(false).file("shim.c").compile("img_turbo");
-    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let mut build = cc::Build::new();
-    build.include(&config).include(turbo.join("src"))
+    build.include(&config).include(&arm).include(&common).include(arm.join("simd/arm")).include(turbo.join("src"))
         .opt_level(3).pic(true).define("NDEBUG", None).warnings(false);
     for file in SOURCES { build.file(turbo.join(file)); }
-    for file in ASM {
-        let source = turbo.join(file);
-        let obj = out.join(source.file_name().unwrap()).with_extension("o");
-        let status = std::process::Command::new(env::var_os("NASM").unwrap_or_else(|| "nasm".into()))
-            .arg("-f").arg("elf64").args(["-DELF", "-D__x86_64__", "-DPIC"])
-            .arg(format!("-I{}/", turbo.join("simd/nasm").display()))
-            .arg(format!("-I{}/", turbo.join("simd/x86_64").display()))
-            .arg("-o").arg(&obj).arg(source).status().expect("run nasm");
-        assert!(status.success(), "nasm failed for {file}");
-        build.object(obj);
+    if x86 {
+        let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+        for file in ASM {
+            let source = turbo.join(file);
+            let obj = out.join(source.file_name().unwrap()).with_extension("o");
+            let status = std::process::Command::new(env::var_os("NASM").unwrap_or_else(|| "nasm".into()))
+                .arg("-f").arg("elf64").args(["-DELF", "-D__x86_64__", "-DPIC"])
+                .arg(format!("-I{}/", turbo.join("simd/nasm").display()))
+                .arg(format!("-I{}/", turbo.join("simd/x86_64").display()))
+                .arg("-o").arg(&obj).arg(source).status().expect("run nasm");
+            assert!(status.success(), "nasm failed for {file}");
+            build.object(obj);
+        }
+    } else {
+        for file in ARM { build.file(turbo.join(file)); }
     }
     build.compile("jpeg");
 }
@@ -184,4 +174,22 @@ const ASM: &[&str] = &[
     "simd/x86_64/jfdctint-avx2.asm",
     "simd/x86_64/jidctint-avx2.asm",
     "simd/x86_64/jquanti-avx2.asm",
+];
+
+const ARM: &[&str] = &[
+    "simd/arm/jccolor-neon.c",
+    "simd/arm/jcgray-neon.c",
+    "simd/arm/aarch64/jchuff-neon.c",
+    "simd/arm/jcphuff-neon.c",
+    "simd/arm/jcsample-neon.c",
+    "simd/arm/jdcolor-neon.c",
+    "simd/arm/jdmerge-neon.c",
+    "simd/arm/jdsample-neon.c",
+    "simd/arm/jfdctfst-neon.c",
+    "simd/arm/jfdctint-neon.c",
+    "simd/arm/jidctfst-neon.c",
+    "simd/arm/jidctint-neon.c",
+    "simd/arm/jidctred-neon.c",
+    "simd/arm/jquanti-neon.c",
+    "simd/arm/aarch64/jsimdcpu.c",
 ];

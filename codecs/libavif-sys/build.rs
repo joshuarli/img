@@ -1,6 +1,9 @@
 use std::{env, path::PathBuf};
 
 fn main() {
+    let target = env::var("TARGET").unwrap();
+    assert!(matches!(target.as_str(), "x86_64-unknown-linux-musl" | "aarch64-unknown-linux-musl" | "aarch64-apple-darwin"),
+        "supported targets: x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, aarch64-apple-darwin");
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../..");
     let aom = root.join("vendor/libaom");
     let avif = root.join("vendor/libavif");
@@ -9,29 +12,9 @@ fn main() {
     println!("cargo:rerun-if-changed=shim.c");
     println!("cargo:rerun-if-changed=config");
     println!("cargo:rerun-if-env-changed=NASM");
-    if env::var("TARGET").unwrap() == "x86_64-unknown-linux-musl" {
-        build_avif(&avif, &aom);
-        build_aom_cc(&aom);
-        println!("cargo:rustc-link-lib=m");
-        return;
-    }
-    let dst = cmake::Config::new(&aom)
-        .profile("Release")
-        .define("BUILD_SHARED_LIBS", "OFF")
-        .define("CONFIG_AV1_ENCODER", "1")
-        .define("CONFIG_AV1_DECODER", "0")
-        .define("ENABLE_NASM", "ON")
-        .define("ENABLE_TESTS", "0")
-        .define("ENABLE_EXAMPLES", "0")
-        .define("ENABLE_TOOLS", "0")
-        .define("ENABLE_DOCS", "0")
-        .define("CONFIG_LIBYUV", "0")
-        .define("CONFIG_WEBM_IO", "0")
-        .build();
-    build_avif(&avif, &dst.join("include"));
-    println!("cargo:rustc-link-search=native={}", dst.join("lib").display());
-    println!("cargo:rustc-link-lib=static=aom");
-    if env::var("CARGO_CFG_TARGET_OS").unwrap() != "windows" { println!("cargo:rustc-link-lib=m"); }
+    build_avif(&avif, &aom);
+    build_aom_cc(&aom, &target);
+    println!("cargo:rustc-link-lib=m");
 }
 
 fn build_avif(avif: &std::path::Path, aom: &std::path::Path) {
@@ -45,26 +28,36 @@ fn build_avif(avif: &std::path::Path, aom: &std::path::Path) {
     build.file("shim.c").compile("avif");
 }
 
-// x86_64-musl source and ISA lists match the CMake Release archive.
-fn build_aom_cc(aom: &std::path::Path) {
-    let config = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
-        .join("config/x86_64-unknown-linux-musl");
+// Source and ISA lists follow the CMake Release archives for each target.
+fn build_aom_cc(aom: &std::path::Path, target: &str) {
+    let base = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("config");
+    let config = base.join(target);
+    let shared = base.join("common");
+    let arm_shared = base.join("arm64");
+    let x86 = target.starts_with("x86_64");
     let build = || {
         let mut b = cc::Build::new();
-        b.include(aom).include(&config).include(aom.join("common"))
+        b.include(aom).include(&config).include(&arm_shared).include(&shared).include(aom.join("common"))
             .std("c99").opt_level(3).pic(true).warnings(false)
             .flag("-U_FORTIFY_SOURCE").define("_FORTIFY_SOURCE", "0")
             .define("_LARGEFILE_SOURCE", None).define("_FILE_OFFSET_BITS", "64")
             .define("NDEBUG", None);
+        if !x86 { b.flag_if_supported("-flax-vector-conversions=none"); }
         b
     };
     let mut core = build();
-    for file in CORE { core.file(aom.join(file)); }
-    for file in ["config/aom_config.c", "gen_src/aom_av1_no_op.c", "gen_src/aom_dsp_no_op.c"] {
-        core.file(config.join(file));
-    }
-    for (flag, files) in [("-msse2", SSE2), ("-msse3", SSE3), ("-mssse3", SSSE3),
-                          ("-msse4.1", SSE41), ("-msse4.2", SSE42), ("-mavx", AVX), ("-mavx2", AVX2)] {
+    for file in COMMON { core.file(aom.join(file)); }
+    if !x86 { for file in ARM_CORE { core.file(aom.join(file)); } }
+    let cfg = if x86 { &config } else { &arm_shared };
+    core.file(cfg.join("config/aom_config.c"));
+    for file in ["gen_src/aom_av1_no_op.c", "gen_src/aom_dsp_no_op.c"] { core.file(shared.join(file)); }
+    let x86_groups: &[(&str, &[&str])] = &[("-msse2", SSE2), ("-msse3", SSE3), ("-mssse3", SSSE3),
+        ("-msse4.1", SSE41), ("-msse4.2", SSE42), ("-mavx", AVX), ("-mavx2", AVX2)];
+    let mac_groups: &[(&str, &[&str])] = &[("-march=armv8-a+crc", CRC32),
+        ("-march=armv8.2-a+dotprod", DOTPROD), ("-march=armv8.2-a+dotprod+i8mm", I8MM),
+        ("-march=armv8.2-a+dotprod+i8mm+sve", SVE), ("-march=armv9-a+i8mm+sve2", SVE2)];
+    let groups = if x86 { x86_groups } else if target == "aarch64-apple-darwin" { mac_groups } else { &[] };
+    for &(flag, files) in groups {
         let mut simd = build();
         simd.flag(flag).cargo_metadata(false);
         if flag == "-mavx2" {
@@ -74,22 +67,23 @@ fn build_aom_cc(aom: &std::path::Path) {
         for file in files { simd.file(aom.join(file)); }
         for obj in simd.compile_intermediates() { core.object(obj); }
     }
-    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    for file in ASM {
-        let source = aom.join(file);
-        let obj = out.join(source.file_name().unwrap()).with_extension("o");
-        let status = std::process::Command::new(env::var_os("NASM").unwrap_or_else(|| "nasm".into()))
-            .arg("-f").arg("elf64").arg("-DPIC")
-            .arg(format!("-I{}/", aom.display()))
-            .arg(format!("-I{}/", config.display()))
-            .arg("-o").arg(&obj).arg(source).status().expect("run nasm");
-        assert!(status.success(), "nasm failed for {file}");
-        core.object(obj);
+    if x86 {
+        let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+        for file in ASM {
+            let source = aom.join(file);
+            let obj = out.join(source.file_name().unwrap()).with_extension("o");
+            let status = std::process::Command::new(env::var_os("NASM").unwrap_or_else(|| "nasm".into()))
+                .arg("-f").arg("elf64").arg("-DPIC")
+                .arg(format!("-I{}/", aom.display())).arg(format!("-I{}/", config.display()))
+                .arg("-o").arg(&obj).arg(source).status().expect("run nasm");
+            assert!(status.success(), "nasm failed for {file}");
+            core.object(obj);
+        }
     }
     core.compile("aom");
 }
 
-const CORE: &[&str] = &[
+const COMMON: &[&str] = &[
     "aom_dsp/aom_dsp_rtcd.c",
     "aom_scale/aom_scale_rtcd.c",
     "av1/common/av1_rtcd.c",
@@ -241,6 +235,93 @@ const CORE: &[&str] = &[
     "third_party/fastfeat/nonmax.c",
     "third_party/vector/vector.c",
     "av1/encoder/dwt.c",
+];
+
+const ARM_CORE: &[&str] = &[
+    "aom_dsp/arm/aom_convolve_copy_neon.c",
+    "aom_dsp/arm/aom_convolve8_neon.c",
+    "aom_dsp/arm/aom_scaled_convolve8_neon.c",
+    "aom_dsp/arm/loopfilter_neon.c",
+    "aom_dsp/arm/intrapred_neon.c",
+    "aom_dsp/arm/blend_a64_mask_neon.c",
+    "aom_dsp/arm/highbd_blend_a64_hmask_neon.c",
+    "aom_dsp/arm/highbd_blend_a64_mask_neon.c",
+    "aom_dsp/arm/highbd_blend_a64_vmask_neon.c",
+    "aom_dsp/arm/highbd_convolve8_neon.c",
+    "aom_dsp/arm/highbd_intrapred_neon.c",
+    "aom_dsp/arm/highbd_loopfilter_neon.c",
+    "aom_dsp/flow_estimation/arm/disflow_neon.c",
+    "aom_dsp/arm/avg_pred_neon.c",
+    "aom_dsp/arm/fwd_txfm_neon.c",
+    "aom_dsp/arm/sadxd_neon.c",
+    "aom_dsp/arm/sad_neon.c",
+    "aom_dsp/arm/masked_sad_neon.c",
+    "aom_dsp/arm/subpel_variance_neon.c",
+    "aom_dsp/arm/variance_neon.c",
+    "aom_dsp/arm/hadamard_neon.c",
+    "aom_dsp/arm/avg_neon.c",
+    "aom_dsp/arm/obmc_variance_neon.c",
+    "aom_dsp/arm/obmc_sad_neon.c",
+    "aom_dsp/arm/sse_neon.c",
+    "aom_dsp/arm/subtract_neon.c",
+    "aom_dsp/arm/sum_squares_neon.c",
+    "aom_dsp/arm/blk_sse_sum_neon.c",
+    "aom_dsp/arm/highbd_avg_neon.c",
+    "aom_dsp/arm/highbd_avg_pred_neon.c",
+    "aom_dsp/arm/highbd_hadamard_neon.c",
+    "aom_dsp/arm/highbd_masked_sad_neon.c",
+    "aom_dsp/arm/highbd_obmc_sad_neon.c",
+    "aom_dsp/arm/highbd_obmc_variance_neon.c",
+    "aom_dsp/arm/highbd_quantize_neon.c",
+    "aom_dsp/arm/highbd_sad_neon.c",
+    "aom_dsp/arm/highbd_sadxd_neon.c",
+    "aom_dsp/arm/highbd_sse_neon.c",
+    "aom_dsp/arm/highbd_subpel_variance_neon.c",
+    "aom_dsp/arm/highbd_variance_neon.c",
+    "aom_ports/aarch64_cpudetect.c",
+    "av1/common/arm/av1_convolve_horiz_rs_neon.c",
+    "av1/common/arm/av1_convolve_scale_neon.c",
+    "av1/common/arm/av1_inv_txfm_neon.c",
+    "av1/common/arm/av1_txfm_neon.c",
+    "av1/common/arm/blend_a64_hmask_neon.c",
+    "av1/common/arm/blend_a64_vmask_neon.c",
+    "av1/common/arm/cdef_block_neon.c",
+    "av1/common/arm/cfl_neon.c",
+    "av1/common/arm/compound_convolve_neon.c",
+    "av1/common/arm/convolve_neon.c",
+    "av1/common/arm/highbd_inv_txfm_neon.c",
+    "av1/common/arm/reconinter_neon.c",
+    "av1/common/arm/reconintra_neon.c",
+    "av1/common/arm/resize_neon.c",
+    "av1/common/arm/selfguided_neon.c",
+    "av1/common/arm/warp_plane_neon.c",
+    "av1/common/arm/wiener_convolve_neon.c",
+    "av1/common/arm/highbd_compound_convolve_neon.c",
+    "av1/common/arm/highbd_convolve_horiz_rs_neon.c",
+    "av1/common/arm/highbd_convolve_neon.c",
+    "av1/common/arm/highbd_convolve_scale_neon.c",
+    "av1/common/arm/highbd_reconinter_neon.c",
+    "av1/common/arm/highbd_reconintra_neon.c",
+    "av1/common/arm/highbd_warp_plane_neon.c",
+    "av1/common/arm/highbd_wiener_convolve_neon.c",
+    "av1/encoder/arm/av1_error_neon.c",
+    "av1/encoder/arm/av1_fwd_txfm2d_neon.c",
+    "av1/encoder/arm/av1_k_means_neon.c",
+    "av1/encoder/arm/cnn_neon.c",
+    "av1/encoder/arm/encodetxb_neon.c",
+    "av1/encoder/arm/highbd_fwd_txfm_neon.c",
+    "av1/encoder/arm/hybrid_fwd_txfm_neon.c",
+    "av1/encoder/arm/pickrst_neon.c",
+    "av1/encoder/arm/quantize_neon.c",
+    "av1/encoder/arm/rdopt_neon.c",
+    "av1/encoder/arm/reconinter_enc_neon.c",
+    "av1/encoder/arm/temporal_filter_neon.c",
+    "av1/encoder/arm/wedge_utils_neon.c",
+    "av1/encoder/arm/ml_neon.c",
+    "av1/encoder/arm/av1_highbd_quantize_neon.c",
+    "av1/encoder/arm/highbd_pickrst_neon.c",
+    "av1/encoder/arm/highbd_rdopt_neon.c",
+    "av1/encoder/arm/highbd_temporal_filter_neon.c",
 ];
 
 const SSE2: &[&str] = &[
@@ -428,4 +509,56 @@ const ASM: &[&str] = &[
     "av1/encoder/x86/dct_sse2.asm",
     "av1/encoder/x86/error_sse2.asm",
     "av1/encoder/x86/av1_quantize_ssse3_x86_64.asm",
+];
+
+const CRC32: &[&str] = &[
+    "av1/encoder/arm/hash_arm_crc32.c",
+];
+
+const DOTPROD: &[&str] = &[
+    "aom_dsp/arm/aom_convolve8_neon_dotprod.c",
+    "aom_dsp/arm/aom_scaled_convolve8_neon_dotprod.c",
+    "aom_dsp/arm/sad_neon_dotprod.c",
+    "aom_dsp/arm/sadxd_neon_dotprod.c",
+    "aom_dsp/arm/sse_neon_dotprod.c",
+    "aom_dsp/arm/sum_squares_neon_dotprod.c",
+    "aom_dsp/arm/variance_neon_dotprod.c",
+    "aom_dsp/arm/highbd_variance_neon_dotprod.c",
+    "av1/common/arm/av1_convolve_scale_neon_dotprod.c",
+    "av1/common/arm/compound_convolve_neon_dotprod.c",
+    "av1/common/arm/convolve_neon_dotprod.c",
+    "av1/common/arm/resize_neon_dotprod.c",
+    "av1/encoder/arm/temporal_filter_neon_dotprod.c",
+];
+
+const I8MM: &[&str] = &[
+    "aom_dsp/arm/aom_convolve8_neon_i8mm.c",
+    "aom_dsp/arm/aom_scaled_convolve8_neon_i8mm.c",
+    "av1/common/arm/av1_convolve_scale_neon_i8mm.c",
+    "av1/common/arm/compound_convolve_neon_i8mm.c",
+    "av1/common/arm/convolve_neon_i8mm.c",
+    "av1/common/arm/resize_neon_i8mm.c",
+    "av1/common/arm/warp_plane_neon_i8mm.c",
+];
+
+const SVE: &[&str] = &[
+    "aom_dsp/arm/highbd_convolve8_sve.c",
+    "aom_dsp/flow_estimation/arm/disflow_sve.c",
+    "aom_dsp/arm/avg_sve.c",
+    "aom_dsp/arm/blk_sse_sum_sve.c",
+    "aom_dsp/arm/sum_squares_sve.c",
+    "aom_dsp/arm/highbd_sse_sve.c",
+    "aom_dsp/arm/highbd_variance_sve.c",
+    "av1/common/arm/highbd_warp_plane_sve.c",
+    "av1/common/arm/warp_plane_sve.c",
+    "av1/encoder/arm/av1_error_sve.c",
+    "av1/encoder/arm/pickrst_sve.c",
+    "av1/encoder/arm/wedge_utils_sve.c",
+    "av1/encoder/arm/highbd_pickrst_sve.c",
+];
+
+const SVE2: &[&str] = &[
+    "av1/common/arm/convolve_sve2.c",
+    "av1/common/arm/highbd_compound_convolve_sve2.c",
+    "av1/common/arm/highbd_convolve_sve2.c",
 ];
